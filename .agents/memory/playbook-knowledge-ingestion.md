@@ -25,3 +25,21 @@ through the admin UI were invisible to the assistant. Capturing standard answers
 isolation). Do playbook write + ingest in one DB transaction to avoid orphaned
 articles/chunks. If you add another source of answerable content, ingest it the
 same way rather than expecting the assistant to read its table.
+
+## Reproducible seed: split ownership
+
+The O'Bryan seed is split across two scripts. The structured-data seeder owns the
+`playbooks` rows; the knowledge-base ingester owns `knowledge_articles` +
+`knowledge_chunks` and **fully wipes the org's knowledge base on every run** before
+rebuilding it. Consequence: any playbook-derived knowledge (and its back-link) must
+be (re)created by the ingester, not the structured seeder — otherwise the wipe
+clobbers it.
+
+**Rule:** Before the ingester deletes the org's articles/chunks, first null every
+`playbooks.knowledge_article_id` for that org, so the wipe never leaves playbooks
+pointing at deleted articles. Re-link after the new articles are created.
+
+**Why:** A rerun otherwise leaves dangling links on any playbook that had a
+knowledge link set (e.g. one created through the app UI), which the app's
+re-ingest/cleanup-on-edit logic then trusts.
+

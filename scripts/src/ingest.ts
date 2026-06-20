@@ -6,8 +6,9 @@ import {
   knowledgeArticlesTable,
   knowledgeChunksTable,
   organizationsTable,
+  playbooksTable,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
@@ -164,6 +165,12 @@ async function main() {
   const orgId = org.id;
 
   console.log("Clearing knowledge base for organization...");
+  // Null out any existing playbook -> article links first so the wipe below
+  // cannot leave playbooks pointing at deleted articles.
+  await db
+    .update(playbooksTable)
+    .set({ knowledgeArticleId: null })
+    .where(eq(playbooksTable.organizationId, orgId));
   await db
     .delete(knowledgeChunksTable)
     .where(eq(knowledgeChunksTable.organizationId, orgId));
@@ -216,6 +223,55 @@ async function main() {
       `  + ${src.title} — ${chunks.length} chunks (${text.length} chars)`,
     );
   }
+
+  // Mirror the standard-answers playbook into the knowledge base so the
+  // assistant can cite it. The playbook row itself is created by the seed
+  // script; here we create its linked article + chunk and back-link it.
+  const qa = {
+    title: "How We Answer the Most Common Questions",
+    source: "Playbook",
+    category: "Team Expectations",
+    description:
+      "Standard answers the owner gives to the questions the team asks most often. When you are unsure how to respond to one of these, default to the answer below.",
+    steps: [
+      'If you find yourself asking "what do you want me to do?" - talk to your shop lead or service manager first. They set the priorities for the work in front of you.',
+      "If a vehicle needs additional work, put it on the ticket. The owner reviews it and calls the customer. Document the needed work so it can be approved - never sit on it.",
+      "If you are stuck on a decision, 1-3-1 it: bring 1 clearly defined problem, 3 possible solutions, and 1 recommendation. Do not bring a problem without options.",
+      "Lead with solutions, not rebuttals. Before explaining why something cannot be done, find a way it can. Bring the fix, not the excuse.",
+    ],
+  };
+  const qaBody = `${qa.description}\n\nSteps:\n${qa.steps
+    .map((s, i) => `${i + 1}. ${s}`)
+    .join("\n")}`;
+  const [qaArticle] = await db
+    .insert(knowledgeArticlesTable)
+    .values({
+      organizationId: orgId,
+      title: qa.title,
+      source: qa.source,
+      category: qa.category,
+      groupKey: null,
+      summary: qa.description,
+      body: qaBody,
+    })
+    .returning();
+  await db.insert(knowledgeChunksTable).values({
+    organizationId: orgId,
+    articleId: qaArticle.id,
+    heading: "",
+    content: qaBody,
+    ordinal: 0,
+  });
+  await db
+    .update(playbooksTable)
+    .set({ knowledgeArticleId: qaArticle.id })
+    .where(
+      and(
+        eq(playbooksTable.organizationId, orgId),
+        eq(playbooksTable.title, qa.title),
+      ),
+    );
+  console.log(`  + ${qa.title} — 1 chunk (playbook-derived)`);
 
   console.log("Knowledge ingest complete.");
   await pool.end();

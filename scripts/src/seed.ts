@@ -390,6 +390,19 @@ async function main() {
   console.log("Seeding playbooks (standards)...");
   await db.insert(playbooksTable).values(withOrg([
     {
+      title: "How We Answer the Most Common Questions",
+      category: "Team Expectations",
+      owner: "Owner",
+      description:
+        "Standard answers the owner gives to the questions the team asks most often. When you are unsure how to respond to one of these, default to the answer below.",
+      steps: [
+        'If you find yourself asking "what do you want me to do?" - talk to your shop lead or service manager first. They set the priorities for the work in front of you.',
+        "If a vehicle needs additional work, put it on the ticket. The owner reviews it and calls the customer. Document the needed work so it can be approved - never sit on it.",
+        "If you are stuck on a decision, 1-3-1 it: bring 1 clearly defined problem, 3 possible solutions, and 1 recommendation. Do not bring a problem without options.",
+        "Lead with solutions, not rebuttals. Before explaining why something cannot be done, find a way it can. Bring the fix, not the excuse.",
+      ],
+    },
+    {
       title: "Company-Wide Standards",
       category: "Operations",
       owner: "Store Manager",
