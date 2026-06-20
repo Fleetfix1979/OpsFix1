@@ -32,6 +32,20 @@ const SUGGESTIONS = [
   "How do I handle a customer who wants to decline work?",
 ];
 
+// Surfaces a friendly message for illustration failures. When the server
+// returns a 429 (daily picture quota reached) it carries a specific,
+// human-readable message we want to show verbatim.
+function illustrationErrorMessage(error: unknown): string {
+  const status = (error as { status?: number } | null)?.status;
+  const serverMessage = (
+    error as { data?: { error?: unknown } } | null
+  )?.data?.error;
+  if (status === 429 && typeof serverMessage === "string" && serverMessage) {
+    return serverMessage;
+  }
+  return "Couldn't create a picture. Please try again.";
+}
+
 export function AskPlaybook({
   open,
   onOpenChange,
@@ -223,7 +237,7 @@ export function AskPlaybook({
 
                 {illustrate.isError && (
                   <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                    Couldn&apos;t create a picture. Please try again.
+                    {illustrationErrorMessage(illustrate.error)}
                   </div>
                 )}
 

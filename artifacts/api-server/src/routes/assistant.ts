@@ -9,6 +9,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { AskAssistantBody, IllustrateAnswerBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
+import { enforceIllustrationQuota } from "../middlewares/illustrationQuota";
 import { generateIllustration } from "../lib/illustrate";
 
 const router: IRouter = Router();
@@ -161,7 +162,7 @@ Give them the path to follow per our standards, citing the numbered standards yo
 });
 
 // Generate an illustrative picture for a given answer and store it.
-router.post("/assistant/illustrate", async (req, res) => {
+router.post("/assistant/illustrate", enforceIllustrationQuota, async (req, res) => {
   const { organizationId } = getOrg(req);
   const { question, answer } = IllustrateAnswerBody.parse(req.body);
 
