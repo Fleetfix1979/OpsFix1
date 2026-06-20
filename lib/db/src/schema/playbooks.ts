@@ -10,6 +10,7 @@ export const playbooksTable = pgTable("playbooks", {
   steps: jsonb("steps").$type<string[]>().notNull().default([]),
   owner: text("owner").notNull(),
   videoUrl: text("video_url"),
+  groupKey: text("group_key"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

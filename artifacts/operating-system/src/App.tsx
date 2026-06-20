@@ -13,6 +13,7 @@ import Compass from "@/pages/compass";
 import Meetings from "@/pages/meetings";
 import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
+import Team from "@/pages/team";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ function Router() {
     <AppLayout>
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/team/:group" component={Team} />
         <Route path="/memos" component={Memos} />
         <Route path="/playbooks" component={Playbooks} />
         <Route path="/roles" component={Roles} />

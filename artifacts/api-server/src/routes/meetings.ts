@@ -7,7 +7,13 @@ const router: IRouter = Router();
 
 router.get("/meetings", async (_req, res) => {
   const rows = await db.select().from(meetingsTable).orderBy(meetingsTable.id);
-  res.json(rows.map((m) => ({ ...m, nextDate: m.nextDate ?? null })));
+  res.json(
+    rows.map((m) => ({
+      ...m,
+      nextDate: m.nextDate ?? null,
+      groupKey: m.groupKey ?? null,
+    })),
+  );
 });
 
 router.get("/meetings/:id", async (req, res) => {

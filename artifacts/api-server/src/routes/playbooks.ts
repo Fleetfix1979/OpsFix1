@@ -14,6 +14,7 @@ function serialize(p: Playbook) {
     steps: p.steps,
     owner: p.owner,
     videoUrl: p.videoUrl ?? null,
+    groupKey: p.groupKey ?? null,
     updatedAt: p.updatedAt.toISOString(),
   };
 }

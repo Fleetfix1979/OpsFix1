@@ -9,6 +9,7 @@ export const meetingsTable = pgTable("meetings", {
   agenda: text("agenda").notNull().default(""),
   owner: text("owner").notNull(),
   nextDate: text("next_date"),
+  groupKey: text("group_key"),
 });
 
 export const insertMeetingSchema = createInsertSchema(meetingsTable).omit({

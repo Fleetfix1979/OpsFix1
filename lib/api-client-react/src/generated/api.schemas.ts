@@ -45,6 +45,8 @@ export interface Meeting {
   owner: string;
   /** @nullable */
   nextDate: string | null;
+  /** @nullable */
+  groupKey: string | null;
 }
 
 export interface DashboardSummary {
@@ -103,6 +105,8 @@ export interface Playbook {
   owner: string;
   /** @nullable */
   videoUrl: string | null;
+  /** @nullable */
+  groupKey: string | null;
   updatedAt: string;
 }
 
@@ -115,6 +119,8 @@ export interface PlaybookInput {
   owner: string;
   /** @nullable */
   videoUrl?: string | null;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface PlaybookUpdate {
@@ -126,6 +132,8 @@ export interface PlaybookUpdate {
   owner?: string;
   /** @nullable */
   videoUrl?: string | null;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface Kpi {
@@ -142,6 +150,8 @@ export interface Role {
   reportsTo: string | null;
   responsibilities: string;
   kpis: Kpi[];
+  /** @nullable */
+  groupKey: string | null;
 }
 
 export interface RoleInput {
@@ -153,6 +163,8 @@ export interface RoleInput {
   reportsTo?: string | null;
   responsibilities: string;
   kpis: Kpi[];
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface RoleUpdate {
@@ -164,6 +176,8 @@ export interface RoleUpdate {
   reportsTo?: string | null;
   responsibilities?: string;
   kpis?: Kpi[];
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface CoreValue {
@@ -217,6 +231,8 @@ export interface MeetingInput {
   owner: string;
   /** @nullable */
   nextDate?: string | null;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface MeetingUpdate {
@@ -227,6 +243,8 @@ export interface MeetingUpdate {
   owner?: string;
   /** @nullable */
   nextDate?: string | null;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface Task {

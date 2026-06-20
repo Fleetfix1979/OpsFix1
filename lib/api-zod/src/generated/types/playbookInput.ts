@@ -15,4 +15,6 @@ export interface PlaybookInput {
   owner: string;
   /** @nullable */
   videoUrl?: string | null;
+  /** @nullable */
+  groupKey?: string | null;
 }

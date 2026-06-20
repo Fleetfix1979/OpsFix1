@@ -16,4 +16,6 @@ export interface RoleInput {
   reportsTo?: string | null;
   responsibilities: string;
   kpis: Kpi[];
+  /** @nullable */
+  groupKey?: string | null;
 }

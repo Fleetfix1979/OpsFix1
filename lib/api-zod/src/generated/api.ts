@@ -53,7 +53,8 @@ export const GetDashboardSummaryResponse = zod.object({
   "cadence": zod.string().describe('One of: daily, weekly, monthly, quarterly'),
   "agenda": zod.string(),
   "owner": zod.string(),
-  "nextDate": zod.string().nullable()
+  "nextDate": zod.string().nullable(),
+  "groupKey": zod.string().nullable()
 }))
 })
 
@@ -188,6 +189,7 @@ export const ListPlaybooksResponseItem = zod.object({
   "steps": zod.array(zod.string()),
   "owner": zod.string(),
   "videoUrl": zod.string().nullable(),
+  "groupKey": zod.string().nullable(),
   "updatedAt": zod.string()
 })
 export const ListPlaybooksResponse = zod.array(ListPlaybooksResponseItem)
@@ -205,7 +207,8 @@ export const CreatePlaybookBody = zod.object({
   "description": zod.string(),
   "steps": zod.array(zod.string()),
   "owner": zod.string(),
-  "videoUrl": zod.string().nullish()
+  "videoUrl": zod.string().nullish(),
+  "groupKey": zod.string().nullish()
 })
 
 
@@ -224,6 +227,7 @@ export const GetPlaybookResponse = zod.object({
   "steps": zod.array(zod.string()),
   "owner": zod.string(),
   "videoUrl": zod.string().nullable(),
+  "groupKey": zod.string().nullable(),
   "updatedAt": zod.string()
 })
 
@@ -244,7 +248,8 @@ export const UpdatePlaybookBody = zod.object({
   "description": zod.string().optional(),
   "steps": zod.array(zod.string()).optional(),
   "owner": zod.string().optional(),
-  "videoUrl": zod.string().nullish()
+  "videoUrl": zod.string().nullish(),
+  "groupKey": zod.string().nullish()
 })
 
 export const UpdatePlaybookResponse = zod.object({
@@ -255,6 +260,7 @@ export const UpdatePlaybookResponse = zod.object({
   "steps": zod.array(zod.string()),
   "owner": zod.string(),
   "videoUrl": zod.string().nullable(),
+  "groupKey": zod.string().nullable(),
   "updatedAt": zod.string()
 })
 
@@ -280,7 +286,8 @@ export const ListRolesResponseItem = zod.object({
   "kpis": zod.array(zod.object({
   "name": zod.string(),
   "target": zod.string()
-}))
+})),
+  "groupKey": zod.string().nullable()
 })
 export const ListRolesResponse = zod.array(ListRolesResponseItem)
 
@@ -300,7 +307,8 @@ export const CreateRoleBody = zod.object({
   "kpis": zod.array(zod.object({
   "name": zod.string(),
   "target": zod.string()
-}))
+})),
+  "groupKey": zod.string().nullish()
 })
 
 
@@ -321,7 +329,8 @@ export const GetRoleResponse = zod.object({
   "kpis": zod.array(zod.object({
   "name": zod.string(),
   "target": zod.string()
-}))
+})),
+  "groupKey": zod.string().nullable()
 })
 
 
@@ -344,7 +353,8 @@ export const UpdateRoleBody = zod.object({
   "kpis": zod.array(zod.object({
   "name": zod.string(),
   "target": zod.string()
-})).optional()
+})).optional(),
+  "groupKey": zod.string().nullish()
 })
 
 export const UpdateRoleResponse = zod.object({
@@ -357,7 +367,8 @@ export const UpdateRoleResponse = zod.object({
   "kpis": zod.array(zod.object({
   "name": zod.string(),
   "target": zod.string()
-}))
+})),
+  "groupKey": zod.string().nullable()
 })
 
 
@@ -492,7 +503,8 @@ export const ListMeetingsResponseItem = zod.object({
   "cadence": zod.string().describe('One of: daily, weekly, monthly, quarterly'),
   "agenda": zod.string(),
   "owner": zod.string(),
-  "nextDate": zod.string().nullable()
+  "nextDate": zod.string().nullable(),
+  "groupKey": zod.string().nullable()
 })
 export const ListMeetingsResponse = zod.array(ListMeetingsResponseItem)
 
@@ -508,7 +520,8 @@ export const CreateMeetingBody = zod.object({
   "cadence": zod.string(),
   "agenda": zod.string(),
   "owner": zod.string(),
-  "nextDate": zod.string().nullish()
+  "nextDate": zod.string().nullish(),
+  "groupKey": zod.string().nullish()
 })
 
 
@@ -525,7 +538,8 @@ export const GetMeetingResponse = zod.object({
   "cadence": zod.string().describe('One of: daily, weekly, monthly, quarterly'),
   "agenda": zod.string(),
   "owner": zod.string(),
-  "nextDate": zod.string().nullable()
+  "nextDate": zod.string().nullable(),
+  "groupKey": zod.string().nullable()
 })
 
 
@@ -544,7 +558,8 @@ export const UpdateMeetingBody = zod.object({
   "cadence": zod.string().optional(),
   "agenda": zod.string().optional(),
   "owner": zod.string().optional(),
-  "nextDate": zod.string().nullish()
+  "nextDate": zod.string().nullish(),
+  "groupKey": zod.string().nullish()
 })
 
 export const UpdateMeetingResponse = zod.object({
@@ -553,7 +568,8 @@ export const UpdateMeetingResponse = zod.object({
   "cadence": zod.string().describe('One of: daily, weekly, monthly, quarterly'),
   "agenda": zod.string(),
   "owner": zod.string(),
-  "nextDate": zod.string().nullable()
+  "nextDate": zod.string().nullable(),
+  "groupKey": zod.string().nullable()
 })
 
 

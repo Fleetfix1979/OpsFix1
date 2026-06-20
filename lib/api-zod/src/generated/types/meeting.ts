@@ -15,4 +15,6 @@ export interface Meeting {
   owner: string;
   /** @nullable */
   nextDate: string | null;
+  /** @nullable */
+  groupKey: string | null;
 }

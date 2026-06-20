@@ -12,6 +12,7 @@ export const rolesTable = pgTable("roles", {
   reportsTo: text("reports_to"),
   responsibilities: text("responsibilities").notNull().default(""),
   kpis: jsonb("kpis").$type<Kpi[]>().notNull().default([]),
+  groupKey: text("group_key"),
 });
 
 export const insertRoleSchema = createInsertSchema(rolesTable).omit({

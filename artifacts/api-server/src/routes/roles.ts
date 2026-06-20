@@ -14,6 +14,7 @@ function serialize(r: Role) {
     reportsTo: r.reportsTo ?? null,
     responsibilities: r.responsibilities,
     kpis: r.kpis,
+    groupKey: r.groupKey ?? null,
   };
 }
 
