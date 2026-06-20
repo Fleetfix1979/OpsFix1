@@ -16,6 +16,7 @@ import teamRouter from "./team";
 import meRouter from "./me";
 import onboardingRouter from "./onboarding";
 import billingRouter from "./billing";
+import storageRouter from "./storage";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
 import { enforceAccess } from "../middlewares/enforceAccess";
 
@@ -25,6 +26,11 @@ router.use(healthRouter);
 
 // Everything below requires an authenticated user with a resolved organization.
 router.use(requireAuthAndOrg);
+
+// Authenticated object serving (illustrations), scoped to the caller's org.
+// Reachable even when the subscription has lapsed so already-rendered content
+// keeps its images.
+router.use(storageRouter);
 
 // Reachable even when the subscription has lapsed, so the upgrade screen works.
 router.use(meRouter);

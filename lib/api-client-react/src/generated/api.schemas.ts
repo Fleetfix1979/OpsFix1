@@ -206,6 +206,18 @@ export interface AssistantAnswer {
   citations: AssistantCitation[];
 }
 
+export interface AssistantIllustrateInput {
+  /** @minLength 1 */
+  question: string;
+  /** @minLength 1 */
+  answer: string;
+}
+
+export interface AssistantIllustration {
+  objectPath: string;
+  description: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "wouter";
-import { useAskAssistant } from "@workspace/api-client-react";
-import type { AssistantAnswer } from "@workspace/api-client-react";
+import {
+  useAskAssistant,
+  useIllustrateAnswer,
+} from "@workspace/api-client-react";
+import type {
+  AssistantAnswer,
+  AssistantIllustration,
+} from "@workspace/api-client-react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +16,13 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Send, FileText, Loader2 } from "lucide-react";
+import {
+  Sparkles,
+  Send,
+  FileText,
+  Loader2,
+  ImageIcon,
+} from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
 const SUGGESTIONS = [
@@ -28,24 +40,42 @@ export function AskPlaybook({
   onOpenChange: (open: boolean) => void;
 }) {
   const [question, setQuestion] = useState("");
+  const [asked, setAsked] = useState("");
   const [groupKey, setGroupKey] = useState<string | null>(null);
   const [result, setResult] = useState<AssistantAnswer | null>(null);
+  const [illustration, setIllustration] =
+    useState<AssistantIllustration | null>(null);
   const ask = useAskAssistant();
+  const illustrate = useIllustrateAnswer();
 
   const submit = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed || ask.isPending) return;
     setResult(null);
+    setIllustration(null);
+    illustrate.reset();
+    setAsked(trimmed);
     const data = await ask.mutateAsync({
       data: { question: trimmed, groupKey: groupKey ?? undefined },
     });
     setResult(data);
   };
 
+  const makePicture = async () => {
+    if (!result || illustrate.isPending) return;
+    const data = await illustrate.mutateAsync({
+      data: { question: asked, answer: result.answer },
+    });
+    setIllustration(data);
+  };
+
   const reset = () => {
     setQuestion("");
+    setAsked("");
     setResult(null);
+    setIllustration(null);
     ask.reset();
+    illustrate.reset();
   };
 
   return (
@@ -170,6 +200,46 @@ export function AskPlaybook({
                 <div className="whitespace-pre-wrap text-sm leading-relaxed">
                   {result.answer}
                 </div>
+              </div>
+
+              <div className="space-y-3">
+                {!illustration && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={makePicture}
+                    disabled={illustrate.isPending}
+                  >
+                    {illustrate.isPending ? (
+                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ImageIcon className="mr-1.5 h-4 w-4" />
+                    )}
+                    {illustrate.isPending
+                      ? "Creating a picture..."
+                      : "Generate a picture for this answer"}
+                  </Button>
+                )}
+
+                {illustrate.isError && (
+                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                    Couldn&apos;t create a picture. Please try again.
+                  </div>
+                )}
+
+                {illustration && (
+                  <figure className="space-y-2">
+                    <img
+                      src={`/api/storage${illustration.objectPath}`}
+                      alt={illustration.description}
+                      className="w-full rounded-xl border bg-muted"
+                      loading="lazy"
+                    />
+                    <figcaption className="text-xs text-muted-foreground">
+                      {illustration.description}
+                    </figcaption>
+                  </figure>
+                )}
               </div>
 
               {result.citations.length > 0 && (

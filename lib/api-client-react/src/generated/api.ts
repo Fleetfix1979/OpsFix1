@@ -22,6 +22,8 @@ import type {
 import type {
   AssistantAnswer,
   AssistantAskInput,
+  AssistantIllustrateInput,
+  AssistantIllustration,
   BillingRedirect,
   BillingRedirectInput,
   BillingStatus,
@@ -3235,6 +3237,77 @@ export const useAskAssistant = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getAskAssistantMutationOptions(options));
+    }
+
+export const getIllustrateAnswerUrl = () => {
+
+
+
+
+  return `/api/assistant/illustrate`
+}
+
+/**
+ * @summary Generate an illustrative picture for an assistant answer
+ */
+export const illustrateAnswer = async (assistantIllustrateInput: AssistantIllustrateInput, options?: RequestInit): Promise<AssistantIllustration> => {
+
+  return customFetch<AssistantIllustration>(getIllustrateAnswerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      assistantIllustrateInput,)
+  }
+);}
+
+
+
+
+export const getIllustrateAnswerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof illustrateAnswer>>, TError,{data: BodyType<AssistantIllustrateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof illustrateAnswer>>, TError,{data: BodyType<AssistantIllustrateInput>}, TContext> => {
+
+const mutationKey = ['illustrateAnswer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof illustrateAnswer>>, {data: BodyType<AssistantIllustrateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  illustrateAnswer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IllustrateAnswerMutationResult = NonNullable<Awaited<ReturnType<typeof illustrateAnswer>>>
+    export type IllustrateAnswerMutationBody = BodyType<AssistantIllustrateInput>
+    export type IllustrateAnswerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate an illustrative picture for an assistant answer
+ */
+export const useIllustrateAnswer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof illustrateAnswer>>, TError,{data: BodyType<AssistantIllustrateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof illustrateAnswer>>,
+        TError,
+        {data: BodyType<AssistantIllustrateInput>},
+        TContext
+      > => {
+      return useMutation(getIllustrateAnswerMutationOptions(options));
     }
 
 export const getGetMeUrl = () => {

@@ -733,6 +733,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/AssistantAnswer"
 
+  /assistant/illustrate:
+    post:
+      operationId: illustrateAnswer
+      tags: [assistant]
+      summary: Generate an illustrative picture for an assistant answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantIllustrateInput"
+      responses:
+        "200":
+          description: Generated illustration stored in object storage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantIllustration"
+
   /me:
     get:
       operationId: getMe
@@ -1329,6 +1348,28 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssistantCitation"
+    AssistantIllustrateInput:
+      type: object
+      required:
+        - question
+        - answer
+      properties:
+        question:
+          type: string
+          minLength: 1
+        answer:
+          type: string
+          minLength: 1
+    AssistantIllustration:
+      type: object
+      required:
+        - objectPath
+        - description
+      properties:
+        objectPath:
+          type: string
+        description:
+          type: string
     HealthStatus:
       type: object
       properties:

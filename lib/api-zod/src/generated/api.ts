@@ -781,6 +781,24 @@ export const AskAssistantResponse = zod.object({
 
 
 /**
+ * @summary Generate an illustrative picture for an assistant answer
+ */
+
+
+
+
+export const IllustrateAnswerBody = zod.object({
+  "question": zod.string().min(1),
+  "answer": zod.string().min(1)
+})
+
+export const IllustrateAnswerResponse = zod.object({
+  "objectPath": zod.string(),
+  "description": zod.string()
+})
+
+
+/**
  * @summary Get the current user and their organization
  */
 export const GetMeResponse = zod.object({
