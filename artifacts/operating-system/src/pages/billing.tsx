@@ -219,7 +219,7 @@ function GatedScreen({
             Your free trial has ended
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Subscribe to keep using Business OS and restore access for your team.
+            Subscribe to keep using OpsFix and restore access for your team.
           </p>
         </div>
         <PlanCard status={status}>

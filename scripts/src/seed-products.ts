@@ -1,11 +1,11 @@
 import { getUncachableStripeClient } from "./stripeClient";
 
-const PLAN_NAME = "Business OS";
+const PLAN_NAME = "OpsFix";
 const MONTHLY_PRICE_CENTS = 4700;
 const CURRENCY = "usd";
 
 /**
- * Idempotently ensures a single "Business OS" subscription product exists in
+ * Idempotently ensures a single "OpsFix" subscription product exists in
  * Stripe with a $47/month recurring price. Safe to run multiple times -- it
  * reuses an existing matching product/price instead of creating duplicates.
  */
@@ -22,7 +22,7 @@ async function main() {
   } else {
     product = await stripe.products.create({
       name: PLAN_NAME,
-      description: "Business OS subscription — full access for your team.",
+      description: "OpsFix subscription — full access for your team.",
     });
     console.log(`Created product ${product.id}`);
   }

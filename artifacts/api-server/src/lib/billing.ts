@@ -4,7 +4,7 @@ import { getUncachableStripeClient } from "./stripeClient";
 import { logger } from "./logger";
 
 export const MONTHLY_PRICE_CENTS = 4700;
-export const PLAN_NAME = "Business OS";
+export const PLAN_NAME = "OpsFix";
 
 export interface SubscriptionInfo {
   id: string;
@@ -86,7 +86,7 @@ export const PLAN_CURRENCY = "usd";
 export const PLAN_INTERVAL = "month";
 
 /**
- * Returns the active recurring price id for the single Business OS plan from
+ * Returns the active recurring price id for the single OpsFix plan from
  * the synced `stripe.prices` table, or null if it hasn't synced yet.
  * Constrained to the exact plan (name, amount, currency, monthly interval) so
  * checkout can never bind to some other product/price that happens to exist.

@@ -120,7 +120,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-background">
       <aside className="w-64 bg-sidebar border-r border-sidebar-border text-sidebar-foreground flex flex-col hidden md:flex">
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
-          <div className="font-serif font-bold text-xl tracking-tight text-white">Business OS</div>
+          <div className="font-serif font-bold text-xl tracking-tight text-white">OpsFix</div>
         </div>
         <div className="px-3 pt-4">
           <button
@@ -151,7 +151,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
         <TrialBanner />
         <header className="h-16 border-b bg-card flex items-center justify-between px-6 shrink-0 md:hidden">
-          <div className="font-serif font-bold text-xl tracking-tight">Business OS</div>
+          <div className="font-serif font-bold text-xl tracking-tight">OpsFix</div>
           <button
             type="button"
             onClick={() => setAskOpen(true)}

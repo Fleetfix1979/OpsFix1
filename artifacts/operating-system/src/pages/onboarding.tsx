@@ -26,7 +26,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] bg-background flex flex-col">
       <header className="h-16 border-b bg-card flex items-center px-6 shrink-0">
         <div className="font-serif font-bold text-xl tracking-tight">
-          Business OS
+          OpsFix
         </div>
         <div className="ml-3 text-sm text-muted-foreground">Setup</div>
       </header>

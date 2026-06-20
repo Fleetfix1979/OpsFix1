@@ -51,7 +51,7 @@ export default function Landing() {
       <header className="h-16 border-b bg-card/60 backdrop-blur">
         <div className="max-w-6xl mx-auto h-full px-6 flex items-center justify-between">
           <div className="font-serif font-bold text-xl tracking-tight">
-            Business OS
+            OpsFix
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -120,7 +120,7 @@ export default function Landing() {
 
       <footer className="border-t">
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
-          <div className="font-serif font-bold text-foreground">Business OS</div>
+          <div className="font-serif font-bold text-foreground">OpsFix</div>
           <div className="flex items-center gap-4">
             <a href={`${basePath}/sign-in`} className="hover:text-foreground">
               Sign in
