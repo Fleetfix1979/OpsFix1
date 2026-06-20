@@ -724,3 +724,59 @@ export const DeleteTaskParams = zod.object({
 })
 
 
+/**
+ * @summary List knowledge articles
+ */
+export const ListKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "category": zod.string(),
+  "groupKey": zod.string().nullable(),
+  "summary": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListKnowledgeResponse = zod.array(ListKnowledgeResponseItem)
+
+
+/**
+ * @summary Get a knowledge article
+ */
+export const GetKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetKnowledgeResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "category": zod.string(),
+  "groupKey": zod.string().nullable(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Ask the playbook assistant a question
+ */
+
+
+
+export const AskAssistantBody = zod.object({
+  "question": zod.string().min(1),
+  "groupKey": zod.string().nullish()
+})
+
+export const AskAssistantResponse = zod.object({
+  "answer": zod.string(),
+  "citations": zod.array(zod.object({
+  "articleId": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "heading": zod.string()
+}))
+})
+
+

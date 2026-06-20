@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './assistantAnswer';
+export * from './assistantAskInput';
+export * from './assistantCitation';
 export * from './companyProfile';
 export * from './companyProfileInput';
 export * from './coreValue';
@@ -17,6 +20,8 @@ export * from './goal';
 export * from './goalInput';
 export * from './goalUpdate';
 export * from './healthStatus';
+export * from './knowledgeArticle';
+export * from './knowledgeArticleSummary';
 export * from './kpi';
 export * from './meeting';
 export * from './meetingInput';

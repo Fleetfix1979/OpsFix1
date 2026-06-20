@@ -14,6 +14,9 @@ import Meetings from "@/pages/meetings";
 import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
 import Team from "@/pages/team";
+import Knowledge from "@/pages/knowledge";
+import KnowledgeDetail from "@/pages/knowledge-detail";
+import Accountability from "@/pages/accountability";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +26,9 @@ function Router() {
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/team/:group" component={Team} />
+        <Route path="/knowledge" component={Knowledge} />
+        <Route path="/knowledge/:id" component={KnowledgeDetail} />
+        <Route path="/accountability" component={Accountability} />
         <Route path="/memos" component={Memos} />
         <Route path="/playbooks" component={Playbooks} />
         <Route path="/roles" component={Roles} />

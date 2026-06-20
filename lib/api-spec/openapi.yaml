@@ -30,6 +30,10 @@ tags:
     description: Project tasks / checklist items
   - name: company
     description: Company profile (mission, vision, market)
+  - name: knowledge
+    description: Knowledge base of role playbooks and company standards
+  - name: assistant
+    description: AI assistant grounded in company standards
 paths:
   /healthz:
     get:
@@ -672,6 +676,55 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /knowledge:
+    get:
+      operationId: listKnowledge
+      tags: [knowledge]
+      summary: List knowledge articles
+      responses:
+        "200":
+          description: Knowledge articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeArticleSummary"
+  /knowledge/{id}:
+    get:
+      operationId: getKnowledge
+      tags: [knowledge]
+      summary: Get a knowledge article
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Knowledge article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /assistant/ask:
+    post:
+      operationId: askAssistant
+      tags: [assistant]
+      summary: Ask the playbook assistant a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantAskInput"
+      responses:
+        "200":
+          description: Assistant answer grounded in company standards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantAnswer"
+
 components:
   parameters:
     IdParam:
@@ -688,6 +741,97 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    KnowledgeArticleSummary:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - category
+        - groupKey
+        - summary
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        category:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+        updatedAt:
+          type: string
+    KnowledgeArticle:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - category
+        - groupKey
+        - summary
+        - body
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        category:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+        body:
+          type: string
+        updatedAt:
+          type: string
+    AssistantAskInput:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+    AssistantCitation:
+      type: object
+      required:
+        - articleId
+        - title
+        - source
+        - heading
+      properties:
+        articleId:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        heading:
+          type: string
+    AssistantAnswer:
+      type: object
+      required:
+        - answer
+        - citations
+      properties:
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantCitation"
     HealthStatus:
       type: object
       properties:

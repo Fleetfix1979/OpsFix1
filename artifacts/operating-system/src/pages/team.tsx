@@ -4,11 +4,12 @@ import {
   useListRoles,
   useListPlaybooks,
   useListMeetings,
+  useListKnowledge,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, BookOpen, Calendar, Target, User } from "lucide-react";
+import { ArrowLeft, BookOpen, Calendar, Target, User, FileText } from "lucide-react";
 import { getGroup, ROLE_GROUPS } from "@/lib/roleGroups";
 
 export default function Team() {
@@ -19,6 +20,7 @@ export default function Team() {
   const { data: roles, isLoading: rolesLoading } = useListRoles();
   const { data: playbooks, isLoading: pbLoading } = useListPlaybooks();
   const { data: meetings, isLoading: mtLoading } = useListMeetings();
+  const { data: knowledge } = useListKnowledge();
 
   if (!group) {
     return (
@@ -36,6 +38,9 @@ export default function Team() {
   const groupRoles = (roles ?? []).filter((r) => r.groupKey === group.key);
   const groupPlaybooks = (playbooks ?? []).filter((p) => p.groupKey === group.key);
   const groupMeetings = (meetings ?? []).filter((m) => m.groupKey === group.key);
+  const groupKnowledge = (knowledge ?? []).filter(
+    (k) => k.groupKey === group.key || k.groupKey === null,
+  );
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -139,6 +144,42 @@ export default function Team() {
                         </div>
                         <p className="text-sm text-muted-foreground">{p.description}</p>
                         <div className="text-xs text-muted-foreground pt-1">{p.steps.length} steps &middot; {p.owner}</div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Reference documents */}
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-serif font-bold flex items-center gap-2">
+                <FileText className="h-5 w-5" style={{ color: group.color }} /> Reference Documents
+              </h2>
+              <Link href="/knowledge" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Browse all
+              </Link>
+            </div>
+            {groupKnowledge.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No reference documents for this team yet.</p>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-4">
+                {groupKnowledge.map((k) => (
+                  <Link key={k.id} href={`/knowledge/${k.id}`}>
+                    <Card className="hover:border-primary/50 transition-colors cursor-pointer h-full">
+                      <CardContent className="p-5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="font-serif font-bold flex items-center gap-2 min-w-0">
+                            <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                            <span className="truncate">{k.title}</span>
+                          </div>
+                          <Badge variant={k.groupKey === null ? "secondary" : "outline"} className="text-[10px] shrink-0">
+                            {k.groupKey === null ? "Company-wide" : group.label}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{k.summary}</p>
                       </CardContent>
                     </Card>
                   </Link>

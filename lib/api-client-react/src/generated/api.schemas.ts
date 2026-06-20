@@ -5,6 +5,48 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface KnowledgeArticleSummary {
+  id: number;
+  title: string;
+  source: string;
+  category: string;
+  /** @nullable */
+  groupKey: string | null;
+  summary: string;
+  updatedAt: string;
+}
+
+export interface KnowledgeArticle {
+  id: number;
+  title: string;
+  source: string;
+  category: string;
+  /** @nullable */
+  groupKey: string | null;
+  summary: string;
+  body: string;
+  updatedAt: string;
+}
+
+export interface AssistantAskInput {
+  /** @minLength 1 */
+  question: string;
+  /** @nullable */
+  groupKey?: string | null;
+}
+
+export interface AssistantCitation {
+  articleId: number;
+  title: string;
+  source: string;
+  heading: string;
+}
+
+export interface AssistantAnswer {
+  answer: string;
+  citations: AssistantCitation[];
+}
+
 export interface HealthStatus {
   status: string;
 }

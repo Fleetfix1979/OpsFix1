@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AssistantAnswer,
+  AssistantAskInput,
   CompanyProfile,
   CompanyProfileInput,
   CoreValue,
@@ -30,6 +32,8 @@ import type {
   GoalInput,
   GoalUpdate,
   HealthStatus,
+  KnowledgeArticle,
+  KnowledgeArticleSummary,
   Meeting,
   MeetingInput,
   MeetingUpdate,
@@ -2994,5 +2998,230 @@ export const useDeleteTask = <TError = ErrorType<NotFoundResponse>,
         TContext
       > => {
       return useMutation(getDeleteTaskMutationOptions(options));
+    }
+
+export const getListKnowledgeUrl = () => {
+
+
+
+
+  return `/api/knowledge`
+}
+
+/**
+ * @summary List knowledge articles
+ */
+export const listKnowledge = async ( options?: RequestInit): Promise<KnowledgeArticleSummary[]> => {
+
+  return customFetch<KnowledgeArticleSummary[]>(getListKnowledgeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListKnowledgeQueryKey = () => {
+    return [
+    `/api/knowledge`
+    ] as const;
+    }
+
+
+export const getListKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof listKnowledge>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListKnowledgeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listKnowledge>>> = ({ signal }) => listKnowledge({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof listKnowledge>>>
+export type ListKnowledgeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List knowledge articles
+ */
+
+export function useListKnowledge<TData = Awaited<ReturnType<typeof listKnowledge>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListKnowledgeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/knowledge/${id}`
+}
+
+/**
+ * @summary Get a knowledge article
+ */
+export const getKnowledge = async (id: number, options?: RequestInit): Promise<KnowledgeArticle> => {
+
+  return customFetch<KnowledgeArticle>(getGetKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKnowledgeQueryKey = (id: number,) => {
+    return [
+    `/api/knowledge/${id}`
+    ] as const;
+    }
+
+
+export const getGetKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof getKnowledge>>, TError = ErrorType<NotFoundResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKnowledgeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKnowledge>>> = ({ signal }) => getKnowledge(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof getKnowledge>>>
+export type GetKnowledgeQueryError = ErrorType<NotFoundResponse>
+
+
+/**
+ * @summary Get a knowledge article
+ */
+
+export function useGetKnowledge<TData = Awaited<ReturnType<typeof getKnowledge>>, TError = ErrorType<NotFoundResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKnowledgeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAskAssistantUrl = () => {
+
+
+
+
+  return `/api/assistant/ask`
+}
+
+/**
+ * @summary Ask the playbook assistant a question
+ */
+export const askAssistant = async (assistantAskInput: AssistantAskInput, options?: RequestInit): Promise<AssistantAnswer> => {
+
+  return customFetch<AssistantAnswer>(getAskAssistantUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      assistantAskInput,)
+  }
+);}
+
+
+
+
+export const getAskAssistantMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAssistant>>, TError,{data: BodyType<AssistantAskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof askAssistant>>, TError,{data: BodyType<AssistantAskInput>}, TContext> => {
+
+const mutationKey = ['askAssistant'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof askAssistant>>, {data: BodyType<AssistantAskInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  askAssistant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AskAssistantMutationResult = NonNullable<Awaited<ReturnType<typeof askAssistant>>>
+    export type AskAssistantMutationBody = BodyType<AssistantAskInput>
+    export type AskAssistantMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Ask the playbook assistant a question
+ */
+export const useAskAssistant = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAssistant>>, TError,{data: BodyType<AssistantAskInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof askAssistant>>,
+        TError,
+        {data: BodyType<AssistantAskInput>},
+        TContext
+      > => {
+      return useMutation(getAskAssistantMutationOptions(options));
     }
 

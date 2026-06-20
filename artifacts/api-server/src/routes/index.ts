@@ -10,6 +10,8 @@ import goalsRouter from "./goals";
 import meetingsRouter from "./meetings";
 import projectsRouter from "./projects";
 import tasksRouter from "./tasks";
+import knowledgeRouter from "./knowledge";
+import assistantRouter from "./assistant";
 
 const router: IRouter = Router();
 
@@ -24,5 +26,7 @@ router.use(goalsRouter);
 router.use(meetingsRouter);
 router.use(projectsRouter);
 router.use(tasksRouter);
+router.use(knowledgeRouter);
+router.use(assistantRouter);
 
 export default router;

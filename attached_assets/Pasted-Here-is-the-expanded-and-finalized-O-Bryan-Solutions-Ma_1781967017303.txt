@@ -1,0 +1,403 @@
+Here is the expanded and finalized **O’Bryan Solutions Master Operational Playbook** for your internal operations hub.
+
+I have built the new items—Time Off Requests, Self-Learning, Software Research, Heavy-Duty Diagnostics, and Testing Discipline—directly into our **Why / Expectation / Outcome** framework. This tells your team exactly *why* the standard exists, *how* to execute it without asking you, and what happens when they do it right.
+
+Strict sentence-level citations have been preserved to ensure your hub's search engine functions perfectly.
+
+---
+
+# O’Bryan Solutions Master Operational Playbook
+
+## 1. Role Purpose & Cultural Vision Alignment
+
+The Technician is the hands-on expert who delivers the promise made by the sales team. This role exists to complete all repairs and services with excellence, precision, and integrity, while performing thorough inspections to identify needed repairs, enabling the sales team to serve customers responsibly. Every repair and inspection must reflect our core mission of fixing cars right the first time and caring for people when we fall short.
+
+* **The Why:** Technicians form the foundation of customer trust. Without honest inspections and precise execution, the service advisors cannot sell accurately, and our reputation in the community collapses.
+* **The Expectation:** Approach every vehicle as if your own family's safety depends on it. Partner seamlessly with front-of-house (FOH) staff, commit to continuous micro-learning, and mentor developing technicians to scale the shop’s overall billable efficiency.
+
+
+* **The Outcome:** A smooth, highly profitable shop floor where vehicles are fixed right the first time, client safety is guaranteed, and comeback complaints are completely eliminated.
+
+---
+
+## 2. Company-Wide Operational Baselines
+
+### Uniform and Appearance
+
+* 
+**The Rule:** All team members are required to be in full company uniform attire at all times. There are absolutely no exceptions.
+
+
+* **The Why:** Professional appearance instantly communicates technical competence, organizational discipline, and brand authority to our clients and fleet partners.
+* **The Expectation:** Arrive clean, fully uniformed, and presentation-ready every single day before clocking in.
+* **The Outcome:** A cohesive, elite team environment that reinforces customer confidence and mirrors our premium craftsmanship.
+
+### Schedule, Production, and Breaks
+
+* 
+**The Rule:** Standard shop operations run Monday through Friday , and physical shop production/bay operations strictly begin at **8:00 AM CST**. All hourly employees and technicians are required to clock out for a full 1-hour lunch break daily.
+
+
+* 
+**The Why:** Strict start times maximize bay utilization, while mandatory, timed lunch breaks prevent workflow logjams and protect the front counter's morning scheduling logic.
+
+
+* 
+**The Expectation:** Be at your designated station or meeting space before the morning bell , and ensure all light maintenance scheduled before the **11:30 AM cutoff** is pushed through seamlessly so lunch schedules are never disrupted.
+
+
+* **The Outcome:** Optimized daily production volumes, predictable job completion times for advisors, and a well-rested team operating without burnout.
+
+### Requesting Time Off (Connecteam Compliance)
+
+* 
+**The Rule:** All requests for vacation, personal days, or schedule adjustments must be submitted digitally through the Connecteam platform. Verbal, texted, or paper requests to the manager will not be processed.
+
+
+* **The Why:** Staffing levels directly impact how the front counter schedules appointments. If a technician is missing without digital tracking, the shop overbooks, bays sit empty, and customer promises are broken.
+* 
+**The Expectation:** Log into Connecteam, navigate to the time-off module, select your dates, and submit your request well in advance so management can adjust the shop's capacity limits.
+
+
+* **The Outcome:** Zero surprise scheduling gaps, organized bay capacity, and automated, error-free tracking of your available time-off balance.
+
+### Continuous Professional Growth (Shopcoach Modules)
+
+* 
+**The Rule:** Complete the mandatory daily micro-learning modules on the Shopcoach app during your shift.
+
+
+* **The Why:** Automotive and diesel technology changes daily. Regular, incremental training updates your technical skill set, protects you from diagnostic blind spots, and increases your earning potential.
+* 
+**The Expectation:** Dedicate a specific window daily to open Shopcoach, complete your assigned micro-module, and implement those active learning techniques directly in your bay.
+
+
+* **The Outcome:** Faster diagnostic times, elevated technician tier advancement, and a shop floor that easily handles modern vehicle complexities.
+
+### On-Call Rotation
+
+* 
+**The Rule:** The physical shop is closed on weekends , except for designated employees on the emergency on-call rotation schedule who cover service and roadside needs on an alternating every-other-week and weekend schedule.
+
+
+* 
+**The Why:** Commercial and fleet clients operate 24/7; providing responsive, emergency roadside support keeps their business assets operational and locks in their long-term loyalty.
+
+
+* 
+**The Expectation:** Maintain complete availability, keep communication channels open, and execute emergency duties flawlessly when assigned to your on-call rotation week.
+
+
+* **The Outcome:** Monopolized regional fleet accounts and a reputation as the most reliable commercial service provider in the market.
+
+### Company Vehicle Operations (Strictly Excludes Customer Cars)
+
+* 
+**The Rule:** Anyone driving a company-owned asset or mobile service truck must have the **Federated DriveSafe** app active with Bluetooth enabled at all times. A physical vehicle walk-around and fluid check report must be submitted daily *before* driving any shop vehicle or mobile unit. This does not apply to customer car road tests.
+
+
+* 
+**The Why:** This protects our team members, keeps our mobile fleet assets in peak operational condition, minimizes catastrophic mechanical failures on the road, and maintains compliance with our commercial insurance mandates.
+
+
+* 
+**The Expectation:** Launch the app immediately upon stepping into a company asset and log the physical fluid/walk-around inspection without cutting corners.
+
+
+* **The Outcome:** Zero preventable fleet breakdowns, clean commercial insurance safety records, and prolonged service lives for company-owned assets.
+
+---
+
+## 3. Core Workflow & Physical Board Discipline
+
+### Attendance & Meeting Sequence
+
+* 
+**The Rule:** Technicians must be clocked in and in full uniform by **7:30 AM CST** for the daily meeting led by the Service Manager. The Quality Control Specialist must arrive by **7:45 AM CST** for the General Staff Meeting. Production begins precisely at **8:00 AM CST**.
+
+
+* 
+**The Why:** Morning syncs eliminate production surprises by mapping out the day's projected completions, heavy repair timelines, and waiter schedules before a single tool is lifted.
+
+
+* 
+**The Expectation:** Arrive mentally locked-in, actively contribute to workflow coordination, and transition straight to your bay or testing assets the moment the meeting concludes.
+
+
+* **The Outcome:** Complete alignment between the shop floor, parts department, and front counter, allowing the shop to move fluidly from hour one.
+
+### Clipboard & Magnetic Wall Board Timelines
+
+Every vehicle assigned to a bay requires a digital inspection. All team members must strictly respect the physical tracking board categories using clipboards and magnets to eliminate communication gaps between the floor and the front counter:
+
+| Job/Vehicle Type | Required Action & Timeline | Rationale & "Why" | Expected Outcome |
+| --- | --- | --- | --- |
+| **Waiters** | Complete and process inspections or critical diagnostics **immediately** to hit the front-counter's **15-minute window**.
+
+ | Customers are physically waiting in the lobby; slow turnaround damages their experience.
+
+ | Advisors present estimates rapidly, keeping lobby times low and closing jobs quickly.
+
+ |
+| **Drop-offs / Heavy Trailers** | Evaluations, inspections, or pressure tests must be actively underway within **60 minutes** of assignment.
+
+ | Prevents vehicle backups and keeps corporate fleet managers informed early in the day.
+
+ | Constant, predictable vehicle throughput across all active bays. |
+| **Show & Tell Prep** | Deliver diagnostic proof, failure photos, and metrics to the advisor within **10 minutes** of job completion.
+
+ | Advisors need immediate, bulletproof proof to present to the client without guessing vehicle status.
+
+ | Seamless client communication, rapid job approvals, and zero front-counter hesitation.
+
+ |
+
+### Self-Estimating & The "3Cs" Protocol
+
+* 
+**The Rule:** Technicians must independently build their own parts and labor estimates inside **Tekmetric**. Every single diagnostic line item must be documented using the strict **Concern, Cause, and Correction** format, including explicit tolerances and exact precision measurements.
+
+
+* 
+**The Why:** Technicians are the mechanical authority; relying on advisors or parts managers to structure your technical repair path slows down the sales process and introduces estimating errors.
+
+
+* 
+**The Expectation:** Build structurally perfect estimates inside Tekmetric before they reach the counter. Document live engineering data (sensor voltages, leak-down percentages, working PSI) so there is zero ambiguity.
+
+
+* 
+**The Outcome:** Error-free parts ordering, perfect labor-hour tracking, and bulletproof estimates that can be explained to a client instantly.
+
+
+
+### Strict Repair Priority Levels
+
+To allow customers and fleet managers to prioritize safety and budget responsibly, every recommended item must be mapped to these exact priority numbers:
+
+1. 
+**Priority 1:** Safety hazards, DOT violations, imminent breakdowns, or high-pressure leaks requiring immediate attention.
+
+
+2. 
+**Priority 2:** Advanced component wear, system efficiency loss, weeping seals, or strategic maintenance due soon.
+
+
+3. 
+**Priority 3:** Light preventative maintenance, fluid exchanges, or filter services.
+
+
+
+---
+
+## 4. Technical Research Reference Stack
+
+### Automotive Research (ProDemand & Identifix)
+
+* **The Standard:** Before beginning teardown, component replacement, or complex wiring tracking on passenger or light-duty vehicles, look up the service documentation inside **ProDemand** and cross-reference known failures via **Identifix**.
+* **The Why:** Guessing at specifications, hidden bolt locations, or wiring routes leads to broken parts, incorrect diagnostic conclusions, and costly comebacks. Pattern-failure research saves hours of aimless troubleshooting.
+* **The Expectation:** Pull up the exact year, make, and model inside ProDemand to verify OEM technical bulletins, structural disassembly steps, and factory torque values. Use Identifix to see validated real-world fixes for that specific code or symptom.
+* **The Outcome:** 100% accurate mechanical execution, zero stripped or over-torqued fasteners, and targeted diagnostic tracks that fix the vehicle right the first time.
+
+### Medium & Heavy Duty Truck Research (Truck.ProDemand)
+
+* 
+**The Standard:** All Class 4–8 vehicles and commercial trailer technical specifications, wiring configurations, and component removal sequences must be referenced inside **Truck.ProDemand**.
+
+
+* **The Why:** Commercial assets feature highly complex, high-voltage, and heavy-duty configurations that vary drastically across chassis builders. Missing a single specific OEM routing guide or torque sequence can cause a catastrophic highway failure.
+* 
+**The Expectation:** Use Truck.ProDemand to pull up technical schematics, fluid capacities, and torque specs for the heavy vehicle currently sitting in your bay.
+
+
+* **The Outcome:** Safe, heavy-duty mechanical repairs that match strict commercial operating standards and keep fleet accounts protected.
+
+---
+
+## 5. Advanced Heavy-Duty Diagnostics & Testing Discipline
+
+### Heavy-Duty Software Scanning (JPRO & Cummins Insite)
+
+* 
+**The Standard:** Use **JPRO** for comprehensive, bumper-to-bumper commercial vehicle module scans, and launch **Cummins Insite** for deep-dive diagnostics, parameter changes, and forced regenerations on all Cummins power plants.
+
+
+* **The Why:** Generic scan tools cannot speak to proprietary commercial vehicle control networks (CAN bus) or emission controllers. Specialized software is required to read deep trouble trees, track parasitic network draws, and monitor live sensors simultaneously.
+
+
+* 
+**The Expectation:** Connect the hardware interface securely, run a full vehicle health scan via JPRO to verify network integrity, and use Cummins Insite to track precise bi-directional engine data (e.g., fuel rail pressures, cylinder cut-out testing, DPF soot loading).
+
+
+* 
+**The Outcome:** Swift, accurate pinpointing of complex commercial and network communication faults, reducing fleet downtime significantly.
+
+
+
+### Physical Testing Discipline vs. Parts Guessing
+
+* **The Standard:** Parts may never be recommended or added to an estimate based strictly on an OBD-II trouble code. Technicians must conduct complete physical testing—including voltage drop tests, circuit loading, pressure/flow diagnostics, or engine mechanical evaluations—to isolate the failure.
+
+
+* **The Why:** Codes only state that a circuit or reading is out of range; they do not tell you if it's a failed component, a broken wire, a corroded ground, or a mechanical system restriction. Guessing with the customer's money kills shop transparency and trust.
+* 
+**The Expectation:** Break out your digital multimeter, pressure gauges, or flow meters. Verify voltage drops using Ohm’s law, measure actual working PSI against relief limits, and document those physical metrics directly inside Tekmetric and Notefix before requesting parts.
+
+
+* 
+**The Outcome:** Bulletproof diagnostic proof for "Show & Tell" packages , an unshakeable digital footprint , and complete accuracy that passes Quality Control audits seamlessly on the first attempt.
+
+
+
+---
+
+## 6. Communication Guardrails & Tech Stack
+
+> ### 🚷 CRITICAL RULE: The Single Line of Communication
+> 
+> 
+> * **The Mandate:** All technicians and quality control specialists are **strictly required to defer 100% of customer and fleet manager questions to the sales/advisor teams**. A technician or specialist must **never** speak or communicate directly with a client regarding vehicle status, diagnoses, outcomes, or financial costs.
+> * **The Why:** Funneling all communication through our advisors ensures a single, clear line of communication. Direct technician-to-client talks cause major confusion regarding pricing, disrupt the advisor's workflow, and pull the technician away from billable bay production time.
+> * **The Expectation:** Put 100% of your technical expertise, scan tool graphs, and conclusions straight into the RO digital notes via Tekmetric and Notefix. If it isn't documented digitally, it didn't happen.
+> 
+> 
+> * **The Outcome:** Total protection of bay production time, clear consumer expectations managed by professional sales teams, and an unshakeable digital paper trail for every vehicle.
+> 
+> 
+
+---
+
+## 7. Role-Specific Technical Blueprints
+
+### C-Level Technician (Maintenance & Inspection Specialist)
+
+* 
+**Role Focus:** High-volume preventative maintenance, fluid exchanges, light mechanical R&R, and digital vehicle inspections (DVIs).
+
+
+* 
+**Core Tasks:** Flawless execution of oil changes, tire rotations, brake pad/rotor replacements, battery installations, and fluid flushes. Act as the shop’s most efficient digital inspector by spotting and filming leaks, worn suspension, and tire wear patterns in Tekmetric.
+
+
+* 
+**Why it Matters:** You drive the upfront shop volume and uncover the secondary service opportunities that keep the entire shop fed with work.
+
+
+* 
+**The Expectation:** Push light maintenance scheduled before the **11:30 AM cutoff** through seamlessly so lunch schedules stay perfectly on track. Maintain a foundational tool set so you never borrow from other bays.
+
+
+* 
+**The Outcome:** High bay turnover, pristine inspection data for advisors, and fluid daily transitions.
+
+
+
+### B-Level Technician (General Repair & Mid-Level Diagnostics)
+
+* 
+**Role Focus:** Serving as the mechanical backbone of the shop floor, bridging the gap between high-volume maintenance and master-level diagnostics.
+
+
+* 
+**Core Tasks:** Independently diagnose and repair standard mechanical failures across brake systems (master cylinders, calipers, hydraulic bleeding, basic ABS), steering/suspension (4-wheel alignments, ball joints, tie rods, control arms, shocks/struts), drivetrain (CV axles, clutches, differential services), and light electrical (voltage drops using Ohm's Law, reading OBD-II codes, checking MAP/Oxygen sensors) .
+
+
+* 
+**Why it Matters:** Your speed and independence on core automotive repairs keep the shop floor highly productive and profitable without bottlenecking master technicians.
+
+
+* 
+**The Expectation:** Execute complete digital inspections within strict board thresholds and build flawless parts/labor paths independently inside Tekmetric without relying on parts managers or advisors.
+
+
+* **The Outcome:** Rapid turnaround on heavy-volume mechanical repairs and steady, reliable bay flow.
+
+### A-Level Technician / Master ASE Automotive Technician
+
+* 
+**Role Focus:** The ultimate diagnostic powerhouse, technical authority of the shop floor, and operational mentor.
+
+
+* 
+**Core Tasks:** Master-level electrical troubleshooting, complex driveability failures, advanced CAN bus network communications, module programming/re-flashing, internal engine/transmission diagnostics, major assembly R&R, and precision engine mechanical measurements .
+
+
+* 
+**Why it Matters:** You resolve the shop’s most complex diagnostic road blocks and actively elevate the skills of lower-tier technicians to step up overall shop capability.
+
+
+* 
+**The Expectation:** Establish critical diagnostic paths for waiters within 15 minutes, deliver bulletproof "Show & Tell" packages to advisors within 10 minutes of completion, and ensure estimates are structurally perfect.
+
+
+* 
+**The Outcome:** Maximized billable efficiency, rapid resolution of difficult electrical/network issues, and continuous upskilling across the entire shop floor.
+
+
+
+### Diesel Technician for Truck/Trailer (Commercial Fleet Specialist)
+
+* 
+**Role Focus:** The commercial fleet power, fluid systems authority, and heavy-duty compliance specialist.
+
+
+* 
+**Core Tasks:** Class 4–8 truck repairs, diesel engine diagnostics, heavy emission systems troubleshooting (DPF, DOC, SCR), complex air brake overhauls, heavy-duty suspension replacements, fifth wheel slider maintenance, structural trailer repairs, and advanced high-pressure hydraulics testing, cylinder rebuilding, and custom hose fabrication .
+
+
+* 
+**Why it Matters:** Commercial assets must remain safe and strictly DOT-compliant; minimizing fleet downtime is the single most important factor for our business accounts.
+
+
+* 
+**The Expectation:** Adhere to tight commercial board constraints. Establish custom hose duplication paths within 15 minutes, start drop-off DOT safety checks within 60 minutes, and clearly account for bulk inventory items (hoses, fittings, fluid oils) inside Tekmetric.
+
+
+* 
+**The Outcome:** Total compliance for commercial fleet clients, zero DOT violations, and maximized workflow velocity for heavy trailer assets.
+
+
+
+### Hydraulics & Hose Specialist
+
+* 
+**Role Focus:** The shop’s ultimate technical authority on high-pressure fluid power systems.
+
+
+* 
+**Core Tasks:** Diagnostic testing, systematic analysis, mechanical repair, and custom fabrication of hydraulic components, lines, and hoses for industrial and fleet equipment. Rebuild cylinders, pumps, hydrostatic drives, and valve banks to OEM specs. Measure, clean, and crimp high-pressure hoses using strict routing disciplines to prevent twisting or chafing.
+
+
+* 
+**Why it Matters:** High-pressure fluid systems are volatile and critical to heavy machinery; precise testing and hose fabrication guarantee operator safety and peak system efficiency.
+
+
+* 
+**The Expectation:** Match thread styles (NPT, JIC, ORFS, SAE Flange, Metric, BSPP) and spiral pressure ratings perfectly to the application without shortcuts. Establish walk-in hose build paths within 15 minutes of assignment.
+
+
+* 
+**The Outcome:** Safe, leak-free operation of industrial equipment and zero premature hose failures.
+
+
+
+### Quality Control (QC) Specialist
+
+* 
+**Role Focus:** The final line of defense protecting the shop’s craftsmanship, safety reputation, and customer satisfaction. Verifies mechanical integrity and drives the shop's physical tracking systems.
+
+
+* 
+**Core Tasks:** Verify that the vehicle matches the exact "Correction" on the RO via a strict 3Cs audit. Verify fluid levels, wheel lug torques, and perform post-repair system scans. Conduct rigorous road tests, manage vehicle presentation (remove protective covers, check for grease smudges), and actively manage the physical magnetic board positions .
+
+
+* 
+**Why it Matters:** You guarantee our craftsmanship. Your real-time management of physical clipboards and magnets ensures advisors always know exactly when a vehicle is ready for a client presentation without having to leave the front counter.
+
+
+* 
+**The Expectation:** The moment a technician finishes a job, move their physical clipboard/magnet to "QC Pending". Post-evaluation, immediately update the board to *"Passed QC / Ready for Show & Tell"* or *"Failed QC / Returned to Bay"*. Log explicit data for any failures into Notefix.
+
+
+* 
+**The Outcome:** Flawless vehicle delivery, zero client comebacks due to careless mistakes, and zero communication gaps between the shop floor and front counter.

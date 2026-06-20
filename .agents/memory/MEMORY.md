@@ -1,1 +1,2 @@
-- [Design subagent behavior](design-subagent-behavior.md) — DESIGN subagent may stop early with stubs; also misplaces font @import in index.css (must be first line).
+- [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
+- [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.

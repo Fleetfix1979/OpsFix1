@@ -1,0 +1,206 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  db,
+  pool,
+  knowledgeArticlesTable,
+  knowledgeChunksTable,
+} from "@workspace/db";
+
+const ASSETS = path.resolve(process.cwd(), "../attached_assets");
+
+type Source = {
+  file: string;
+  title: string;
+  source: string;
+  category: string;
+  groupKey: string | null;
+  summary: string;
+};
+
+const SOURCES: Source[] = [
+  {
+    file: "SOP_PLAYBOOK_-_OPERATIONAL_GUIDELINE_(2)_1781965011329.pdf",
+    title: "Company SOP & Operational Guidelines",
+    source: "Master SOP Playbook",
+    category: "Company-Wide",
+    groupKey: null,
+    summary:
+      "The master operational guideline covering company-wide standards, the tech stack, daily workflow, and the rules every O'Bryan team member follows.",
+  },
+  {
+    file: "managers_full_playbook_1781973088668.pdf",
+    title: "Managers Operations Playbook",
+    source: "Managers Playbook",
+    category: "Management",
+    groupKey: "management",
+    summary:
+      "Front-of-house and parts leadership standards: Store Manager, Service Manager, and Parts Manager duties, financial targets, emergency blueprints, and legal procedures.",
+  },
+  {
+    file: "parts_standards_1781971596227.pdf",
+    title: "Parts Manager Standards",
+    source: "Parts Manager Standards",
+    category: "Management",
+    groupKey: "management",
+    summary:
+      "Sourcing arbitrage, margin protection, the sub-$30 matrix, Effective Labor Rate protection, Gross Profit Per Hour, and warranty-tier sourcing for the Parts Manager.",
+  },
+  {
+    file: "Pasted-Here-is-the-expanded-and-finalized-O-Bryan-Solutions-Ma_1781970785183.txt",
+    title: "Technician Master Operational Playbook",
+    source: "Technician Playbook",
+    category: "Technicians",
+    groupKey: "technicians",
+    summary:
+      "The technician's full playbook: board discipline, self-estimating and the 3Cs protocol, repair priority levels, research stack (ProDemand, Identifix, JPRO, Cummins Insite), and testing discipline.",
+  },
+  {
+    file: "Pasted-6-Outside-Sales-Commercial-Fleet-Framework-CrimpFix-Sol_1781972224227.txt",
+    title: "Outside Sales & Commercial Fleet Framework",
+    source: "Outside Sales Framework",
+    category: "Sales",
+    groupKey: "sales",
+    summary:
+      "CrimpFix Solutions commercial fleet acquisition: target sectors, gatekeeper bypass, on-site lead activation, and the wet-torque hydraulic hose standard.",
+  },
+  {
+    file: "Discovery,_Expectations,_Accountability_1781973022547.pdf",
+    title: "Discovery, Expectations & Accountability",
+    source: "Accountability Framework",
+    category: "Accountability",
+    groupKey: "management",
+    summary:
+      "The manager coaching framework for underperforming areas: Discovery (Unwilling or Untrained), Expectation Setting, and Accountability — with sign-off per area.",
+  },
+];
+
+async function extractPdf(buf: Buffer): Promise<string> {
+  const mod: any = await import("pdf-parse");
+  const PDFParse = mod.PDFParse;
+  const parser = new PDFParse({ data: new Uint8Array(buf) });
+  const result = await parser.getText();
+  return result?.text ?? "";
+}
+
+function cleanText(raw: string): string {
+  return raw
+    .replace(/\r/g, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]{2,}/g, " ").trimEnd())
+    .join("\n")
+    .trim();
+}
+
+function isHeading(line: string): boolean {
+  const t = line.trim();
+  if (!t) return false;
+  if (/^#{1,6}\s+/.test(t)) return true;
+  if (t.length > 72) return false;
+  if (/[.,;:?]$/.test(t)) return false;
+  if (/^[-*•\d]/.test(t)) return false;
+  const words = t.split(/\s+/);
+  if (words.length > 9) return false;
+  const letters = t.replace(/[^A-Za-z]/g, "");
+  if (letters.length < 3) return false;
+  const isAllCaps = t === t.toUpperCase() && /[A-Z]/.test(t);
+  const isTitleish =
+    words.filter((w) => /^[A-Z0-9(]/.test(w)).length >= Math.ceil(words.length * 0.6);
+  return isAllCaps || isTitleish;
+}
+
+type Chunk = { heading: string; content: string };
+
+function chunkText(text: string): Chunk[] {
+  const lines = text.split("\n");
+  const chunks: Chunk[] = [];
+  let heading = "";
+  let buf: string[] = [];
+
+  const flush = () => {
+    const content = buf.join("\n").trim();
+    if (content.length >= 20) chunks.push({ heading, content });
+    buf = [];
+  };
+
+  for (const line of lines) {
+    if (isHeading(line)) {
+      flush();
+      heading = line.trim().replace(/^#{1,6}\s+/, "");
+      continue;
+    }
+    buf.push(line);
+    if (buf.join("\n").length > 1300 && line.trim() === "") flush();
+  }
+  flush();
+  return chunks;
+}
+
+function deriveSummary(fallback: string, chunks: Chunk[]): string {
+  for (const c of chunks) {
+    const para = c.content.replace(/\s+/g, " ").trim();
+    if (para.length > 60) return para.slice(0, 280);
+  }
+  return fallback;
+}
+
+async function main() {
+  console.log("Clearing knowledge base...");
+  await db.delete(knowledgeChunksTable);
+  await db.delete(knowledgeArticlesTable);
+
+  for (const src of SOURCES) {
+    const full = path.join(ASSETS, src.file);
+    if (!fs.existsSync(full)) {
+      console.warn(`  ! missing: ${src.file} — skipping`);
+      continue;
+    }
+    const buf = fs.readFileSync(full);
+    let raw = "";
+    if (src.file.toLowerCase().endsWith(".pdf")) {
+      raw = await extractPdf(buf);
+    } else {
+      raw = buf.toString("utf8");
+    }
+    const text = cleanText(raw);
+    const chunks = chunkText(text);
+    const summary = src.summary || deriveSummary(src.summary, chunks);
+
+    const [article] = await db
+      .insert(knowledgeArticlesTable)
+      .values({
+        title: src.title,
+        source: src.source,
+        category: src.category,
+        groupKey: src.groupKey,
+        summary,
+        body: text,
+      })
+      .returning();
+
+    if (chunks.length) {
+      await db.insert(knowledgeChunksTable).values(
+        chunks.map((c, i) => ({
+          articleId: article.id,
+          heading: c.heading,
+          content: c.content,
+          ordinal: i,
+        })),
+      );
+    }
+    console.log(
+      `  + ${src.title} — ${chunks.length} chunks (${text.length} chars)`,
+    );
+  }
+
+  console.log("Knowledge ingest complete.");
+  await pool.end();
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
