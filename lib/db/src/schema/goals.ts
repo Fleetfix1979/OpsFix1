@@ -1,0 +1,17 @@
+import { pgTable, serial, text, integer } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const goalsTable = pgTable("goals", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  horizon: text("horizon").notNull(),
+  progress: integer("progress").notNull().default(0),
+});
+
+export const insertGoalSchema = createInsertSchema(goalsTable).omit({
+  id: true,
+});
+export type InsertGoal = z.infer<typeof insertGoalSchema>;
+export type Goal = typeof goalsTable.$inferSelect;

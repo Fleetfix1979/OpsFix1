@@ -1,0 +1,21 @@
+import { pgTable, serial, text, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const playbooksTable = pgTable("playbooks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  category: text("category").notNull(),
+  description: text("description").notNull().default(""),
+  steps: jsonb("steps").$type<string[]>().notNull().default([]),
+  owner: text("owner").notNull(),
+  videoUrl: text("video_url"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertPlaybookSchema = createInsertSchema(playbooksTable).omit({
+  id: true,
+  updatedAt: true,
+});
+export type InsertPlaybook = z.infer<typeof insertPlaybookSchema>;
+export type Playbook = typeof playbooksTable.$inferSelect;

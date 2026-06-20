@@ -1,0 +1,1 @@
+- [Design subagent behavior](design-subagent-behavior.md) — DESIGN subagent may stop early with stubs; also misplaces font @import in index.css (must be first line).
