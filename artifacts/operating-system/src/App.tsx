@@ -165,12 +165,15 @@ function AppOrOnboarding() {
     );
   }
 
-  if (data && data.organization.onboardingStatus !== "complete") {
-    return <Onboarding role={data.role} />;
-  }
-
+  // Check access gating BEFORE onboarding: a trial-expired / unpaid org must
+  // always reach the upgrade screen to restore access, even if it never
+  // finished onboarding (otherwise it gets stuck — onboarding APIs are gated).
   if (data && isOrgGated(data.organization)) {
     return <Billing gated />;
+  }
+
+  if (data && data.organization.onboardingStatus !== "complete") {
+    return <Onboarding role={data.role} />;
   }
 
   return <AppShell />;

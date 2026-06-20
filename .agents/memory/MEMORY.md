@@ -1,4 +1,5 @@
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
+- [E2E org gating setup](e2e-org-gating-setup.md) — self-serve orgs have domain=NULL; pre-insert a domain-keyed gated org so a fresh sign-in joins it; confirm trial_ends_at<now() before blaming frontend.
 - [tenant isolation audit](tenant-isolation-audit.md) — cross-tenant leaks hide in non-CRUD paths: RAG/assistant join queries and unscoped seed/ingest deletes; scope by org explicitly.
 - [api-server dev restart](api-server-dev-restart.md) — api-server dev builds once (no watcher); restart its workflow after backend edits or you test stale code. Vite web hot-reloads.

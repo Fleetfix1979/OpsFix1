@@ -67,8 +67,8 @@ export default function Billing({ gated = false }: { gated?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const returnUrl = `${window.location.origin}${basePath}/billing?checkout=success`;
-  const cancelReturnUrl = `${window.location.origin}${basePath}/billing`;
+  // Pass a clean URL; the server appends checkout=success|cancel itself.
+  const returnUrl = `${window.location.origin}${basePath}/billing`;
 
   const checkout = useCreateBillingCheckout({
     mutation: {
@@ -137,7 +137,7 @@ export default function Billing({ gated = false }: { gated?: boolean }) {
   const onSubscribe = () =>
     checkout.mutate({ data: { returnUrl } });
   const onManage = () =>
-    portal.mutate({ data: { returnUrl: cancelReturnUrl } });
+    portal.mutate({ data: { returnUrl } });
 
   if (gated) {
     return (
