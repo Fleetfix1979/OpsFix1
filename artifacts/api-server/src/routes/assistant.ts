@@ -4,9 +4,10 @@ import {
   knowledgeArticlesTable,
   knowledgeChunksTable,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { getOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
 
@@ -36,6 +37,7 @@ type ScoredChunk = {
 };
 
 router.post("/assistant/ask", async (req, res) => {
+  const { organizationId } = getOrg(req);
   const { question, groupKey } = AskAssistantBody.parse(req.body);
 
   const rows = await db
@@ -51,8 +53,12 @@ router.post("/assistant/ask", async (req, res) => {
     .from(knowledgeChunksTable)
     .innerJoin(
       knowledgeArticlesTable,
-      eq(knowledgeChunksTable.articleId, knowledgeArticlesTable.id),
-    );
+      and(
+        eq(knowledgeChunksTable.articleId, knowledgeArticlesTable.id),
+        eq(knowledgeArticlesTable.organizationId, organizationId),
+      ),
+    )
+    .where(eq(knowledgeChunksTable.organizationId, organizationId));
 
   const terms = tokenize(question);
   const scored: ScoredChunk[] = rows.map((r) => {

@@ -5,7 +5,11 @@ import {
   pool,
   knowledgeArticlesTable,
   knowledgeChunksTable,
+  organizationsTable,
 } from "@workspace/db";
+import { eq } from "drizzle-orm";
+
+const ORG_DOMAIN = "obryanautorepair.com";
 
 const ASSETS = path.resolve(process.cwd(), "../attached_assets");
 
@@ -148,9 +152,24 @@ function deriveSummary(fallback: string, chunks: Chunk[]): string {
 }
 
 async function main() {
-  console.log("Clearing knowledge base...");
-  await db.delete(knowledgeChunksTable);
-  await db.delete(knowledgeArticlesTable);
+  const [org] = await db
+    .select()
+    .from(organizationsTable)
+    .where(eq(organizationsTable.domain, ORG_DOMAIN));
+  if (!org) {
+    throw new Error(
+      `Organization with domain ${ORG_DOMAIN} not found. Run the seed script first.`,
+    );
+  }
+  const orgId = org.id;
+
+  console.log("Clearing knowledge base for organization...");
+  await db
+    .delete(knowledgeChunksTable)
+    .where(eq(knowledgeChunksTable.organizationId, orgId));
+  await db
+    .delete(knowledgeArticlesTable)
+    .where(eq(knowledgeArticlesTable.organizationId, orgId));
 
   for (const src of SOURCES) {
     const full = path.join(ASSETS, src.file);
@@ -172,6 +191,7 @@ async function main() {
     const [article] = await db
       .insert(knowledgeArticlesTable)
       .values({
+        organizationId: orgId,
         title: src.title,
         source: src.source,
         category: src.category,
@@ -184,6 +204,7 @@ async function main() {
     if (chunks.length) {
       await db.insert(knowledgeChunksTable).values(
         chunks.map((c, i) => ({
+          organizationId: orgId,
           articleId: article.id,
           heading: c.heading,
           content: c.content,

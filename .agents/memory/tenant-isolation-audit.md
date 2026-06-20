@@ -1,0 +1,15 @@
+---
+name: tenant-isolation-audit
+description: Where cross-tenant leaks hide in this Business OS multi-tenant conversion — the non-CRUD paths that bypass org scoping.
+---
+
+# Tenant isolation: the easy-to-miss paths
+
+Every tenant table carries a notNull `organizationId` FK (cascade). Standard CRUD routes filter/scope correctly, but the dangerous spots are the paths that don't look like CRUD:
+
+- **RAG / assistant retrieval** — the knowledge lexical-retrieval query in the assistant route must filter BOTH `knowledge_chunks.organization_id` (WHERE) AND `knowledge_articles.organization_id` (in the join's `and(...)`), using `getOrg(req).organizationId`. It's easy to forget because it reads via a join, not a simple `findMany`.
+- **Seed/ingest scripts** — destructive `db.delete(table)` with NO where clause wipes ALL orgs. Ingest must resolve the O'Bryan org first, then scope deletes with `where(eq(table.organizationId, orgId))` and tag every insert with `organizationId`.
+
+**Why:** an architect review caught both — the assistant let any tenant ground answers on another tenant's corpus, and ingest's unscoped deletes could wipe every org's knowledge.
+
+**How to apply:** when adding any new query that crosses the knowledge tables or any maintenance/seed script, scope by org explicitly. Don't assume `requireAuthAndOrg` mounting is enough — the middleware sets context but the query must still use it.

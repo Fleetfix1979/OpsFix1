@@ -10,6 +10,7 @@ import {
   meetingsTable,
   projectsTable,
   tasksTable,
+  organizationsTable,
 } from "@workspace/db";
 
 async function main() {
@@ -24,9 +25,26 @@ async function main() {
   await db.delete(valuesTable);
   await db.delete(memosTable);
   await db.delete(companyTable);
+  await db.delete(organizationsTable);
+
+  console.log("Seeding organization...");
+  const [org] = await db
+    .insert(organizationsTable)
+    .values({
+      name: "O'Bryan Solutions",
+      domain: "obryanautorepair.com",
+      accessStatus: "free_domain",
+      trialEndsAt: null,
+    })
+    .returning();
+  if (!org) throw new Error("Failed to create organization");
+  const orgId = org.id;
+  const withOrg = <T>(rows: T[]): (T & { organizationId: number })[] =>
+    rows.map((r) => ({ ...r, organizationId: orgId }));
 
   console.log("Seeding company...");
   await db.insert(companyTable).values({
+    organizationId: orgId,
     name: "O'Bryan Solutions",
     mission:
       "Deliver elite automotive and commercial fleet repair through disciplined process, master craftsmanship, and a single, clear line of communication with every customer.",
@@ -37,7 +55,7 @@ async function main() {
   });
 
   console.log("Seeding core values...");
-  await db.insert(valuesTable).values([
+  await db.insert(valuesTable).values(withOrg([
     {
       title: "One Line of Communication",
       description:
@@ -63,10 +81,10 @@ async function main() {
       description:
         "Full company uniform, on time, clocked in, and operational. Zero tolerance for exceptions — discipline on the floor shows in the work.",
     },
-  ]);
+  ]));
 
   console.log("Seeding goals...");
-  await db.insert(goalsTable).values([
+  await db.insert(goalsTable).values(withOrg([
     {
       title: "50%+ Front-Counter Close Ratio",
       description:
@@ -102,10 +120,10 @@ async function main() {
       horizon: "10-year",
       progress: 15,
     },
-  ]);
+  ]));
 
   console.log("Seeding memos...");
-  await db.insert(memosTable).values([
+  await db.insert(memosTable).values(withOrg([
     {
       title: "Company-Wide Standards: Non-Negotiables",
       body: "Regardless of rank or role, every team member adheres to the baseline rules: full company uniform at all times, shop production begins strictly at 8:00 AM CST Monday-Friday, clock in/out for every shift with a full 1-hour lunch for hourly staff, and mandatory daily use of the full tech stack (Connecteam, Tekmetric, Shopcoach, Notefix, Fleet Sales Tracker). Anyone driving a company vehicle must run the Federated DriveSafe app with Bluetooth enabled and turn in a daily walk-around and fluid check.",
@@ -134,10 +152,10 @@ async function main() {
       category: "Sales",
       pinned: false,
     },
-  ]);
+  ]));
 
   console.log("Seeding roles...");
-  await db.insert(rolesTable).values([
+  await db.insert(rolesTable).values(withOrg([
     // LEADERSHIP
     {
       title: "Owner / Executive Leadership",
@@ -151,6 +169,62 @@ async function main() {
         { name: "Overall Net Profit", target: "Meet/exceed annual plan" },
         { name: "Revenue Growth", target: "Year-over-year increase" },
         { name: "Customer Reputation", target: "4.8+ star average" },
+      ],
+    },
+    {
+      title: "General Manager",
+      holder: "Open",
+      department: "Leadership",
+      reportsTo: "Owner / Executive Leadership",
+      groupKey: "leadership",
+      responsibilities:
+        "Audits systems, work orders, calls, and inspections daily. Diagnoses problems in real time and lends support to the leadership team. Makes expense decisions according to company policy. Recruits, onboards, and trains for retention of key players. Reports to the Owner or District Manager.",
+      kpis: [
+        { name: "Daily Audit Compliance", target: "Systems, WOs, calls, inspections" },
+        { name: "Key Player Retention", target: "Hire, train, retain" },
+        { name: "Expense Discipline", target: "Within company policy" },
+      ],
+    },
+    {
+      title: "Production Lead",
+      holder: "Open",
+      department: "Leadership",
+      reportsTo: "General Manager",
+      groupKey: "leadership",
+      responsibilities:
+        "All revenue is generated in the back of the house. Hires and trains technicians for retention and culture. Assesses individual talents and training needs and builds a training program for each tech. Assigns technician challenge levels and sets production goals for teams and techs. Empowers employees to solve problems, designs workflow management protocol, and tracks key metrics daily in close communication with the Sales Lead.\n\nEvery Car Every Time: inspect every car (do not rely on AWRO) and build a sales strategy for every car — safety first, what will fail next, next neglected maintenance, and the recommended maintenance schedule going forward.\n\nEfficiency = Production: schedule the day around ability not availability, take away distractions, stop verbal communication, coordinate work with parts arrival, and manage the work by operations.",
+      kpis: [
+        { name: "Every Car Every Time", target: "100% inspected" },
+        { name: "Technician Efficiency", target: "Hit production goals" },
+        { name: "Declined Service Capture", target: "15-20% recovered" },
+      ],
+    },
+    {
+      title: "Sales Lead",
+      holder: "Open",
+      department: "Leadership",
+      reportsTo: "General Manager",
+      groupKey: "leadership",
+      responsibilities:
+        "Drives curb selling, phone call analysis, and phone training. Ensures technician quotes are at expectations and owns gross profit dollars. Trains the sales team and sets goals. Monitors close ratio, CSI, technician inspections, and oil change conversions. Captures 15-20% of declined services and ensures customers are enrolled in the CRM for maintenance. Maintains close communication with the Production Lead and GM.",
+      kpis: [
+        { name: "Gross Profit Dollars", target: "Meet/exceed goal" },
+        { name: "Close Ratio", target: "Hit target" },
+        { name: "Declined Service Capture", target: "15-20% enrolled in CRM" },
+      ],
+    },
+    {
+      title: "Bookkeeper",
+      holder: "Open",
+      department: "Leadership",
+      reportsTo: "General Manager",
+      groupKey: "leadership",
+      responsibilities:
+        "Records all transactions correctly. Reviews batches and deposits daily and rectifies with the POS back office. Runs payroll, pays invoices, and posts accrual entries.",
+      kpis: [
+        { name: "Daily Batch & Deposit Review", target: "Reconciled daily" },
+        { name: "Payroll Accuracy", target: "On-time, error-free" },
+        { name: "POS Reconciliation", target: "Rectified daily" },
       ],
     },
     // MANAGEMENT
@@ -310,10 +384,10 @@ async function main() {
         { name: "Road Test Coverage", target: "All major repairs" },
       ],
     },
-  ]);
+  ]));
 
   console.log("Seeding playbooks (standards)...");
-  await db.insert(playbooksTable).values([
+  await db.insert(playbooksTable).values(withOrg([
     {
       title: "Company-Wide Standards",
       category: "Operations",
@@ -442,10 +516,10 @@ async function main() {
         "Update the board to 'Passed QC' or 'Failed QC / Returned to Bay'; return the vehicle cleaner than it arrived.",
       ],
     },
-  ]);
+  ]));
 
   console.log("Seeding meetings...");
-  await db.insert(meetingsTable).values([
+  await db.insert(meetingsTable).values(withOrg([
     {
       title: "Sales & Service Advisor Meeting",
       cadence: "daily",
@@ -482,12 +556,13 @@ async function main() {
       agenda:
         "Weekly leadership review with the Service Manager and Parts Manager: P&L, sales pacing, staffing, and policy rollouts.",
     },
-  ]);
+  ]));
 
   console.log("Seeding projects...");
   const [rollout] = await db
     .insert(projectsTable)
     .values({
+      organizationId: orgId,
       name: "Tech Stack Compliance Rollout",
       description:
         "Drive 100% daily adoption of Connecteam, Tekmetric, Shopcoach, Notefix, Fleet Sales Tracker, and Federated DriveSafe across the team.",
@@ -500,6 +575,7 @@ async function main() {
   const [reModel] = await db
     .insert(projectsTable)
     .values({
+      organizationId: orgId,
       name: "Rules of Engagement Training",
       description:
         "In-person huddles to train and secure 100% sign-off on the Service Advisor Rules of Engagement and ticket ownership policy.",
@@ -510,20 +586,20 @@ async function main() {
     .returning();
 
   if (rollout) {
-    await db.insert(tasksTable).values([
+    await db.insert(tasksTable).values(withOrg([
       { projectId: rollout.id, title: "Audit current app login compliance per employee", done: true, assignee: "Service Manager" },
       { projectId: rollout.id, title: "Verify daily Shopcoach micro-learning completion", done: false, assignee: "Service Manager" },
       { projectId: rollout.id, title: "Confirm DriveSafe active on all company-vehicle drivers", done: false, assignee: "Store Manager" },
       { projectId: rollout.id, title: "Report weekly compliance percentage", done: false, assignee: "Service Manager" },
-    ]);
+    ]));
   }
 
   if (reModel) {
-    await db.insert(tasksTable).values([
+    await db.insert(tasksTable).values(withOrg([
       { projectId: reModel.id, title: "Schedule Week 3 operational review huddle", done: false, assignee: "Store Manager" },
       { projectId: reModel.id, title: "Walk team through ticket ownership priority hierarchy", done: false, assignee: "Store Manager" },
       { projectId: reModel.id, title: "Log completions and secure 100% sign-off", done: false, assignee: "Store Manager" },
-    ]);
+    ]));
   }
 
   console.log("Seed complete.");

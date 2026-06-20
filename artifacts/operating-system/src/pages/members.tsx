@@ -43,7 +43,7 @@ export default function Members() {
   const isOwner = meQuery.data?.role === "owner";
 
   const invitationsQuery = useListInvitations({
-    query: { enabled: isOwner },
+    query: { enabled: isOwner, queryKey: getListInvitationsQueryKey() },
   });
 
   const [email, setEmail] = React.useState("");

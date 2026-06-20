@@ -1,2 +1,3 @@
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
+- [tenant isolation audit](tenant-isolation-audit.md) — cross-tenant leaks hide in non-CRUD paths: RAG/assistant join queries and unscoped seed/ingest deletes; scope by org explicitly.

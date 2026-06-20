@@ -6,15 +6,10 @@ import {
   invitationsTable,
 } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
-import { z } from "zod/v4";
+import { CreateInvitationBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
-
-const CreateInvitationSchema = z.object({
-  email: z.string().email(),
-  role: z.enum(["member", "owner"]).default("member"),
-});
 
 router.get("/team/members", async (req, res) => {
   const ctx = getOrg(req);
@@ -71,8 +66,9 @@ router.post("/team/invitations", async (req, res) => {
     res.status(403).json({ error: "Only owners can invite teammates" });
     return;
   }
-  const body = CreateInvitationSchema.parse(req.body);
+  const body = CreateInvitationBody.parse(req.body);
   const email = body.email.toLowerCase();
+  const role = body.role ?? "member";
 
   // Already a member?
   const [existingMember] = await db
@@ -117,7 +113,7 @@ router.post("/team/invitations", async (req, res) => {
     .values({
       organizationId: ctx.organizationId,
       email,
-      role: body.role,
+      role,
       status: "pending",
       invitedByUserId: ctx.userId,
     })
