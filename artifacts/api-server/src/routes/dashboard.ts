@@ -10,6 +10,8 @@ import {
   tasksTable,
   type Memo,
 } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { getOrg } from "../middlewares/tenancy";
 const router: IRouter = Router();
 
 function serializeMemo(m: Memo) {
@@ -24,16 +26,17 @@ function serializeMemo(m: Memo) {
   };
 }
 
-router.get("/dashboard/summary", async (_req, res) => {
+router.get("/dashboard/summary", async (req, res) => {
+  const { organizationId } = getOrg(req);
   const [memos, playbooks, roles, goals, meetings, projects, tasks] =
     await Promise.all([
-      db.select().from(memosTable),
-      db.select().from(playbooksTable),
-      db.select().from(rolesTable),
-      db.select().from(goalsTable),
-      db.select().from(meetingsTable),
-      db.select().from(projectsTable),
-      db.select().from(tasksTable),
+      db.select().from(memosTable).where(eq(memosTable.organizationId, organizationId)),
+      db.select().from(playbooksTable).where(eq(playbooksTable.organizationId, organizationId)),
+      db.select().from(rolesTable).where(eq(rolesTable.organizationId, organizationId)),
+      db.select().from(goalsTable).where(eq(goalsTable.organizationId, organizationId)),
+      db.select().from(meetingsTable).where(eq(meetingsTable.organizationId, organizationId)),
+      db.select().from(projectsTable).where(eq(projectsTable.organizationId, organizationId)),
+      db.select().from(tasksTable).where(eq(tasksTable.organizationId, organizationId)),
     ]);
 
   const pinnedMemos = memos

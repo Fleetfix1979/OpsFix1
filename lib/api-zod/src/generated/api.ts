@@ -780,3 +780,67 @@ export const AskAssistantResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the current user and their organization
+ */
+export const GetMeResponse = zod.object({
+  "user": zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string()
+}),
+  "organization": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "domain": zod.string().nullable(),
+  "accessStatus": zod.string(),
+  "trialEndsAt": zod.string().nullable()
+}),
+  "role": zod.string()
+})
+
+
+/**
+ * @summary List members of the current organization
+ */
+export const ListTeamMembersResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "isSelf": zod.boolean()
+})
+export const ListTeamMembersResponse = zod.array(ListTeamMembersResponseItem)
+
+
+/**
+ * @summary List pending invitations for the current organization
+ */
+export const ListInvitationsResponseItem = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "role": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
+
+
+/**
+ * @summary Invite a teammate by email (owners only)
+ */
+export const CreateInvitationBody = zod.object({
+  "email": zod.string().email(),
+  "role": zod.enum(['member', 'owner']).optional()
+})
+
+
+/**
+ * @summary Revoke a pending invitation (owners only)
+ */
+export const DeleteInvitationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+

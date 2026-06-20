@@ -1,9 +1,13 @@
 import { pgTable, serial, integer, text, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+import { organizationsTable } from "./organizations";
 
 export const knowledgeArticlesTable = pgTable("knowledge_articles", {
   id: serial("id").primaryKey(),
+  organizationId: integer("organization_id")
+    .notNull()
+    .references(() => organizationsTable.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   source: text("source").notNull().default(""),
   category: text("category").notNull().default(""),
@@ -15,6 +19,9 @@ export const knowledgeArticlesTable = pgTable("knowledge_articles", {
 
 export const knowledgeChunksTable = pgTable("knowledge_chunks", {
   id: serial("id").primaryKey(),
+  organizationId: integer("organization_id")
+    .notNull()
+    .references(() => organizationsTable.id, { onDelete: "cascade" }),
   articleId: integer("article_id").notNull(),
   heading: text("heading").notNull().default(""),
   content: text("content").notNull().default(""),

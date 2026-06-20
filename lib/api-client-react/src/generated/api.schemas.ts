@@ -5,6 +5,58 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type MeUser = {
+  id: number;
+  email: string;
+  name: string;
+};
+
+export type MeOrganization = {
+  id: number;
+  name: string;
+  /** @nullable */
+  domain: string | null;
+  accessStatus: string;
+  /** @nullable */
+  trialEndsAt: string | null;
+};
+
+export interface Me {
+  user: MeUser;
+  organization: MeOrganization;
+  role: string;
+}
+
+export interface TeamMember {
+  id: number;
+  userId: number;
+  email: string;
+  name: string;
+  role: string;
+  isSelf: boolean;
+}
+
+export interface Invitation {
+  id: number;
+  email: string;
+  role: string;
+  status: string;
+  createdAt: string;
+}
+
+export type InvitationInputRole = typeof InvitationInputRole[keyof typeof InvitationInputRole];
+
+
+export const InvitationInputRole = {
+  member: 'member',
+  owner: 'owner',
+} as const;
+
+export interface InvitationInput {
+  email: string;
+  role?: InvitationInputRole;
+}
+
 export interface KnowledgeArticleSummary {
   id: number;
   title: string;

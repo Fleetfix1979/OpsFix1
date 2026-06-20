@@ -34,6 +34,10 @@ tags:
     description: Knowledge base of role playbooks and company standards
   - name: assistant
     description: AI assistant grounded in company standards
+  - name: me
+    description: Current authenticated user and organization
+  - name: team
+    description: Organization members and invitations
 paths:
   /healthz:
     get:
@@ -725,6 +729,77 @@ paths:
               schema:
                 $ref: "#/components/schemas/AssistantAnswer"
 
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get the current user and their organization
+      responses:
+        "200":
+          description: Current user, organization, and role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+
+  /team/members:
+    get:
+      operationId: listTeamMembers
+      tags: [team]
+      summary: List members of the current organization
+      responses:
+        "200":
+          description: Organization members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+
+  /team/invitations:
+    get:
+      operationId: listInvitations
+      tags: [team]
+      summary: List pending invitations for the current organization
+      responses:
+        "200":
+          description: Pending invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invitation"
+    post:
+      operationId: createInvitation
+      tags: [team]
+      summary: Invite a teammate by email (owners only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationInput"
+      responses:
+        "201":
+          description: Invitation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invitation"
+
+  /team/invitations/{id}:
+    delete:
+      operationId: deleteInvitation
+      tags: [team]
+      summary: Revoke a pending invitation (owners only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Invitation revoked
+
 components:
   parameters:
     IdParam:
@@ -741,6 +816,99 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    Me:
+      type: object
+      required:
+        - user
+        - organization
+        - role
+      properties:
+        user:
+          type: object
+          required:
+            - id
+            - email
+            - name
+          properties:
+            id:
+              type: integer
+            email:
+              type: string
+            name:
+              type: string
+        organization:
+          type: object
+          required:
+            - id
+            - name
+            - domain
+            - accessStatus
+            - trialEndsAt
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            domain:
+              type: ["string", "null"]
+            accessStatus:
+              type: string
+            trialEndsAt:
+              type: ["string", "null"]
+        role:
+          type: string
+    TeamMember:
+      type: object
+      required:
+        - id
+        - userId
+        - email
+        - name
+        - role
+        - isSelf
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        isSelf:
+          type: boolean
+    Invitation:
+      type: object
+      required:
+        - id
+        - email
+        - role
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+    InvitationInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [member, owner]
     KnowledgeArticleSummary:
       type: object
       required:

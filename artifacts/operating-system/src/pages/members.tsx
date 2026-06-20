@@ -1,0 +1,240 @@
+import React from "react";
+import {
+  useGetMe,
+  useListTeamMembers,
+  useListInvitations,
+  useCreateInvitation,
+  useDeleteInvitation,
+  getListInvitationsQueryKey,
+  InvitationInputRole,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Mail, Trash2, UserPlus, Users } from "lucide-react";
+
+function initials(name: string, email: string) {
+  const base = (name || email || "?").trim();
+  const parts = base.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return base.slice(0, 2).toUpperCase();
+}
+
+function roleLabel(role: string) {
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
+export default function Members() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const meQuery = useGetMe();
+  const membersQuery = useListTeamMembers();
+  const isOwner = meQuery.data?.role === "owner";
+
+  const invitationsQuery = useListInvitations({
+    query: { enabled: isOwner },
+  });
+
+  const [email, setEmail] = React.useState("");
+  const [role, setRole] = React.useState<InvitationInputRole>(
+    InvitationInputRole.member,
+  );
+
+  const invalidateInvitations = () =>
+    queryClient.invalidateQueries({ queryKey: getListInvitationsQueryKey() });
+
+  const createInvitation = useCreateInvitation({
+    mutation: {
+      onSuccess: () => {
+        setEmail("");
+        setRole(InvitationInputRole.member);
+        invalidateInvitations();
+        toast({ title: "Invitation sent" });
+      },
+      onError: () => {
+        toast({
+          title: "Could not send invitation",
+          description: "Check the email address and try again.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
+
+  const deleteInvitation = useDeleteInvitation({
+    mutation: {
+      onSuccess: () => {
+        invalidateInvitations();
+        toast({ title: "Invitation revoked" });
+      },
+    },
+  });
+
+  const handleInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    createInvitation.mutate({ data: { email: trimmed, role } });
+  };
+
+  const members = membersQuery.data ?? [];
+  const invitations = invitationsQuery.data ?? [];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="font-serif font-bold text-3xl tracking-tight flex items-center gap-3">
+          <Users className="h-7 w-7 text-primary" />
+          Team
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          People with access to {meQuery.data?.organization.name ?? "your workspace"}.
+        </p>
+      </div>
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <UserPlus className="h-5 w-5 text-primary" />
+              Invite a teammate
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form
+              onSubmit={handleInvite}
+              className="flex flex-col sm:flex-row gap-3 sm:items-end"
+            >
+              <div className="flex-1">
+                <label className="text-sm font-medium mb-1.5 block">Email</label>
+                <Input
+                  type="email"
+                  required
+                  placeholder="teammate@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="w-full sm:w-40">
+                <label className="text-sm font-medium mb-1.5 block">Role</label>
+                <Select
+                  value={role}
+                  onValueChange={(v) => setRole(v as InvitationInputRole)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={InvitationInputRole.member}>
+                      Member
+                    </SelectItem>
+                    <SelectItem value={InvitationInputRole.owner}>
+                      Owner
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type="submit" disabled={createInvitation.isPending}>
+                {createInvitation.isPending ? "Sending..." : "Send invite"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Members</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {membersQuery.isLoading ? (
+            <div className="p-6 text-sm text-muted-foreground">Loading...</div>
+          ) : members.length === 0 ? (
+            <div className="p-6 text-sm text-muted-foreground">
+              No members yet.
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {members.map((m) => (
+                <li
+                  key={m.id}
+                  className="flex items-center gap-4 px-6 py-4"
+                >
+                  <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
+                    {initials(m.name, m.email)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">
+                      {m.name || m.email}
+                      {m.isSelf && (
+                        <span className="text-muted-foreground font-normal">
+                          {" "}
+                          (you)
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm text-muted-foreground truncate">
+                      {m.email}
+                    </div>
+                  </div>
+                  <Badge variant={m.role === "owner" ? "default" : "secondary"}>
+                    {roleLabel(m.role)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      {isOwner && invitations.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Mail className="h-5 w-5 text-primary" />
+              Pending invitations
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <ul className="divide-y">
+              {invitations.map((inv) => (
+                <li
+                  key={inv.id}
+                  className="flex items-center gap-4 px-6 py-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">{inv.email}</div>
+                    <div className="text-sm text-muted-foreground">
+                      Invited as {roleLabel(inv.role)}
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                    disabled={deleteInvitation.isPending}
+                    onClick={() => deleteInvitation.mutate({ id: inv.id })}
+                  >
+                    <Trash2 className="h-4 w-4 mr-1.5" />
+                    Revoke
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

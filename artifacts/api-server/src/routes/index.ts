@@ -12,10 +12,19 @@ import projectsRouter from "./projects";
 import tasksRouter from "./tasks";
 import knowledgeRouter from "./knowledge";
 import assistantRouter from "./assistant";
+import teamRouter from "./team";
+import meRouter from "./me";
+import { requireAuthAndOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+
+// Everything below requires an authenticated user with a resolved organization.
+router.use(requireAuthAndOrg);
+
+router.use(meRouter);
+router.use(teamRouter);
 router.use(dashboardRouter);
 router.use(companyRouter);
 router.use(memosRouter);

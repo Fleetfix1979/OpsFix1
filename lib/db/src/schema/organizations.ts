@@ -1,0 +1,74 @@
+import {
+  pgTable,
+  serial,
+  integer,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const organizationsTable = pgTable("organizations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  // Email domain that grants automatic membership (e.g. "obryanautorepair.com").
+  // Null for self-serve organizations created on signup.
+  domain: text("domain"),
+  // "free_domain" | "trialing" | "active" | "past_due"
+  accessStatus: text("access_status").notNull().default("trialing"),
+  trialEndsAt: timestamp("trial_ends_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const usersTable = pgTable("users", {
+  id: serial("id").primaryKey(),
+  clerkUserId: text("clerk_user_id").notNull().unique(),
+  email: text("email").notNull(),
+  name: text("name").notNull().default(""),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const membershipsTable = pgTable(
+  "memberships",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    // "owner" | "member"
+    role: text("role").notNull().default("member"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.userId, table.organizationId)],
+);
+
+export const invitationsTable = pgTable("invitations", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id")
+    .notNull()
+    .references(() => organizationsTable.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  // "owner" | "member"
+  role: text("role").notNull().default("member"),
+  // "pending" | "accepted"
+  status: text("status").notNull().default("pending"),
+  invitedByUserId: integer("invited_by_user_id").references(
+    () => usersTable.id,
+    { onDelete: "set null" },
+  ),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertOrganizationSchema = createInsertSchema(
+  organizationsTable,
+).omit({ id: true, createdAt: true });
+export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
+export type Organization = typeof organizationsTable.$inferSelect;
+
+export type User = typeof usersTable.$inferSelect;
+export type Membership = typeof membershipsTable.$inferSelect;
+export type Invitation = typeof invitationsTable.$inferSelect;

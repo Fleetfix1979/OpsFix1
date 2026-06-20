@@ -11,8 +11,76 @@ import {
   Sparkles,
   Library,
   Scale,
+  UserPlus,
+  LogOut,
 } from "lucide-react";
+import { useClerk, useUser } from "@clerk/react";
+import { useGetMe } from "@workspace/api-client-react";
 import { AskPlaybook } from "@/components/AskPlaybook";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function trialDaysLeft(trialEndsAt: string | null): number | null {
+  if (!trialEndsAt) return null;
+  const end = new Date(trialEndsAt).getTime();
+  if (Number.isNaN(end)) return null;
+  const ms = end - Date.now();
+  return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
+}
+
+function TrialBanner() {
+  const { data } = useGetMe();
+  const org = data?.organization;
+  if (!org || org.accessStatus !== "trialing") return null;
+  const days = trialDaysLeft(org.trialEndsAt);
+  if (days === null) return null;
+
+  return (
+    <div className="bg-primary/10 border-b border-primary/20 text-primary px-6 py-2.5 text-sm font-medium flex items-center gap-2 shrink-0">
+      <Sparkles className="h-4 w-4" />
+      {days > 0
+        ? `${days} ${days === 1 ? "day" : "days"} left in your free trial`
+        : "Your free trial has ended"}
+    </div>
+  );
+}
+
+function UserFooter() {
+  const { user } = useUser();
+  const { signOut } = useClerk();
+
+  const name =
+    user?.fullName ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "Account";
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+
+  return (
+    <div className="border-t border-sidebar-border p-3">
+      <div className="flex items-center gap-3 px-2 py-1.5">
+        <div className="h-9 w-9 rounded-full bg-sidebar-primary/20 text-white flex items-center justify-center text-sm font-semibold shrink-0">
+          {(name || "?").trim().slice(0, 2).toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium text-white truncate">{name}</div>
+          {email && (
+            <div className="text-xs text-sidebar-foreground/60 truncate">
+              {email}
+            </div>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => signOut({ redirectUrl: basePath || "/" })}
+        className="mt-1 w-full flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground transition-colors text-sm"
+      >
+        <LogOut className="h-4 w-4" />
+        <span>Log out</span>
+      </button>
+    </div>
+  );
+}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -39,6 +107,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Compass", href: "/compass", icon: Compass },
     { name: "Meetings", href: "/meetings", icon: Calendar },
     { name: "Projects", href: "/projects", icon: FolderKanban },
+    { name: "Team", href: "/members", icon: UserPlus },
   ];
 
   return (
@@ -71,8 +140,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+        <UserFooter />
       </aside>
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <TrialBanner />
         <header className="h-16 border-b bg-card flex items-center justify-between px-6 shrink-0 md:hidden">
           <div className="font-serif font-bold text-xl tracking-tight">Business OS</div>
           <button
