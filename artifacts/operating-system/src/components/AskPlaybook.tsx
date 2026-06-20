@@ -1,13 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "wouter";
-import {
-  useAskAssistant,
-  useIllustrateAnswer,
-} from "@workspace/api-client-react";
-import type {
-  AssistantAnswer,
-  AssistantIllustration,
-} from "@workspace/api-client-react";
+import { useAskAssistant } from "@workspace/api-client-react";
+import type { AssistantAnswer } from "@workspace/api-client-react";
 import {
   Dialog,
   DialogContent,
@@ -16,13 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Sparkles,
-  Send,
-  FileText,
-  Loader2,
-  ImageIcon,
-} from "lucide-react";
+import { Sparkles, Send, FileText, Loader2 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
 const SUGGESTIONS = [
@@ -32,20 +20,6 @@ const SUGGESTIONS = [
   "How do I handle a customer who wants to decline work?",
 ];
 
-// Surfaces a friendly message for illustration failures. When the server
-// returns a 429 (daily picture quota reached) it carries a specific,
-// human-readable message we want to show verbatim.
-function illustrationErrorMessage(error: unknown): string {
-  const status = (error as { status?: number } | null)?.status;
-  const serverMessage = (
-    error as { data?: { error?: unknown } } | null
-  )?.data?.error;
-  if (status === 429 && typeof serverMessage === "string" && serverMessage) {
-    return serverMessage;
-  }
-  return "Couldn't create a picture. Please try again.";
-}
-
 export function AskPlaybook({
   open,
   onOpenChange,
@@ -54,42 +28,24 @@ export function AskPlaybook({
   onOpenChange: (open: boolean) => void;
 }) {
   const [question, setQuestion] = useState("");
-  const [asked, setAsked] = useState("");
   const [groupKey, setGroupKey] = useState<string | null>(null);
   const [result, setResult] = useState<AssistantAnswer | null>(null);
-  const [illustration, setIllustration] =
-    useState<AssistantIllustration | null>(null);
   const ask = useAskAssistant();
-  const illustrate = useIllustrateAnswer();
 
   const submit = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed || ask.isPending) return;
     setResult(null);
-    setIllustration(null);
-    illustrate.reset();
-    setAsked(trimmed);
     const data = await ask.mutateAsync({
       data: { question: trimmed, groupKey: groupKey ?? undefined },
     });
     setResult(data);
   };
 
-  const makePicture = async () => {
-    if (!result || illustrate.isPending) return;
-    const data = await illustrate.mutateAsync({
-      data: { question: asked, answer: result.answer },
-    });
-    setIllustration(data);
-  };
-
   const reset = () => {
     setQuestion("");
-    setAsked("");
     setResult(null);
-    setIllustration(null);
     ask.reset();
-    illustrate.reset();
   };
 
   return (
@@ -214,46 +170,6 @@ export function AskPlaybook({
                 <div className="whitespace-pre-wrap text-sm leading-relaxed">
                   {result.answer}
                 </div>
-              </div>
-
-              <div className="space-y-3">
-                {!illustration && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={makePicture}
-                    disabled={illustrate.isPending}
-                  >
-                    {illustrate.isPending ? (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    ) : (
-                      <ImageIcon className="mr-1.5 h-4 w-4" />
-                    )}
-                    {illustrate.isPending
-                      ? "Creating a picture..."
-                      : "Generate a picture for this answer"}
-                  </Button>
-                )}
-
-                {illustrate.isError && (
-                  <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                    {illustrationErrorMessage(illustrate.error)}
-                  </div>
-                )}
-
-                {illustration && (
-                  <figure className="space-y-2">
-                    <img
-                      src={`/api/storage${illustration.objectPath}`}
-                      alt={illustration.description}
-                      className="w-full rounded-xl border bg-muted"
-                      loading="lazy"
-                    />
-                    <figcaption className="text-xs text-muted-foreground">
-                      {illustration.description}
-                    </figcaption>
-                  </figure>
-                )}
               </div>
 
               {result.citations.length > 0 && (

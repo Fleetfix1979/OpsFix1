@@ -3,6 +3,7 @@ import { db, playbooksTable, type Playbook } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { CreatePlaybookBody, UpdatePlaybookBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
+import { ingestPlaybook, removeArticle } from "../lib/knowledgeIngest";
 
 const router: IRouter = Router();
 
@@ -45,11 +46,30 @@ router.get("/playbooks/:id", async (req, res) => {
 router.post("/playbooks", async (req, res) => {
   const { organizationId } = getOrg(req);
   const body = CreatePlaybookBody.parse(req.body);
-  const [row] = await db
-    .insert(playbooksTable)
-    .values({ ...body, organizationId, updatedAt: new Date() })
-    .returning();
-  res.status(201).json(serialize(row!));
+  const row = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(playbooksTable)
+      .values({ ...body, organizationId, updatedAt: new Date() })
+      .returning();
+    // Mirror the playbook into the knowledge base so the assistant can cite it.
+    const articleId = await ingestPlaybook(tx, organizationId, {
+      title: created!.title,
+      category: created!.category,
+      description: created!.description,
+      steps: created!.steps,
+      groupKey: created!.groupKey,
+    });
+    if (articleId !== null) {
+      const [linked] = await tx
+        .update(playbooksTable)
+        .set({ knowledgeArticleId: articleId })
+        .where(eq(playbooksTable.id, created!.id))
+        .returning();
+      return linked!;
+    }
+    return created!;
+  });
+  res.status(201).json(serialize(row));
 });
 
 router.patch("/playbooks/:id", async (req, res) => {
@@ -57,11 +77,31 @@ router.patch("/playbooks/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Invalid id parameter" }); return; }
   const body = UpdatePlaybookBody.parse(req.body);
-  const [row] = await db
-    .update(playbooksTable)
-    .set({ ...body, updatedAt: new Date() })
-    .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)))
-    .returning();
+  const row = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(playbooksTable)
+      .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)));
+    if (!existing) return null;
+    // Replace the previously ingested article with the updated content.
+    if (existing.knowledgeArticleId !== null) {
+      await removeArticle(tx, organizationId, existing.knowledgeArticleId);
+    }
+    const merged = { ...existing, ...body };
+    const articleId = await ingestPlaybook(tx, organizationId, {
+      title: merged.title,
+      category: merged.category,
+      description: merged.description,
+      steps: merged.steps,
+      groupKey: merged.groupKey,
+    });
+    const [updated] = await tx
+      .update(playbooksTable)
+      .set({ ...body, knowledgeArticleId: articleId, updatedAt: new Date() })
+      .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)))
+      .returning();
+    return updated ?? null;
+  });
   if (!row) { res.status(404).json({ error: "Playbook not found" }); return; }
   res.json(serialize(row));
 });
@@ -70,11 +110,21 @@ router.delete("/playbooks/:id", async (req, res) => {
   const { organizationId } = getOrg(req);
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Invalid id parameter" }); return; }
-  const [row] = await db
-    .delete(playbooksTable)
-    .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)))
-    .returning();
-  if (!row) { res.status(404).json({ error: "Playbook not found" }); return; }
+  const deleted = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(playbooksTable)
+      .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)));
+    if (!existing) return false;
+    if (existing.knowledgeArticleId !== null) {
+      await removeArticle(tx, organizationId, existing.knowledgeArticleId);
+    }
+    await tx
+      .delete(playbooksTable)
+      .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)));
+    return true;
+  });
+  if (!deleted) { res.status(404).json({ error: "Playbook not found" }); return; }
   res.status(204).end();
 });
 

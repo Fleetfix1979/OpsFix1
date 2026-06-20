@@ -1,0 +1,126 @@
+import {
+  db,
+  knowledgeArticlesTable,
+  knowledgeChunksTable,
+} from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export interface ArticleInput {
+  title: string;
+  source: string;
+  category: string;
+  groupKey?: string | null;
+  summary: string;
+  body: string;
+}
+
+// Splits article body text into reasonably sized chunks for the knowledge base.
+export function chunkBody(body: string): { heading: string; content: string }[] {
+  const paragraphs = body
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s+\n/g, "\n").trim())
+    .filter((p) => p.length >= 20);
+  const chunks: { heading: string; content: string }[] = [];
+  let buf = "";
+  for (const p of paragraphs) {
+    if ((buf + "\n\n" + p).length > 1200 && buf) {
+      chunks.push({ heading: "", content: buf.trim() });
+      buf = p;
+    } else {
+      buf = buf ? `${buf}\n\n${p}` : p;
+    }
+  }
+  if (buf.trim().length >= 20) chunks.push({ heading: "", content: buf.trim() });
+  return chunks;
+}
+
+// Renders a playbook's description + steps into a single article body.
+export function playbookBody(description: string, steps: string[]): string {
+  const numbered = steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+  return `${description}\n\nSteps:\n${numbered}`.trim();
+}
+
+// Inserts an article and its chunks, returning the new article id.
+export async function ingestArticle(
+  tx: Tx,
+  organizationId: number,
+  article: ArticleInput,
+): Promise<number | null> {
+  const [created] = await tx
+    .insert(knowledgeArticlesTable)
+    .values({
+      organizationId,
+      title: article.title,
+      source: article.source,
+      category: article.category,
+      groupKey: article.groupKey ?? null,
+      summary: article.summary,
+      body: article.body,
+    })
+    .returning();
+  if (!created) return null;
+  const chunks = chunkBody(article.body);
+  if (chunks.length) {
+    await tx.insert(knowledgeChunksTable).values(
+      chunks.map((c, i) => ({
+        organizationId,
+        articleId: created.id,
+        heading: c.heading,
+        content: c.content,
+        ordinal: i,
+      })),
+    );
+  }
+  return created.id;
+}
+
+// Removes an article and its chunks for an organization.
+export async function removeArticle(
+  tx: Tx,
+  organizationId: number,
+  articleId: number,
+): Promise<void> {
+  await tx
+    .delete(knowledgeChunksTable)
+    .where(
+      and(
+        eq(knowledgeChunksTable.organizationId, organizationId),
+        eq(knowledgeChunksTable.articleId, articleId),
+      ),
+    );
+  await tx
+    .delete(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.organizationId, organizationId),
+        eq(knowledgeArticlesTable.id, articleId),
+      ),
+    );
+}
+
+export interface PlaybookArticleInput {
+  title: string;
+  category: string;
+  description: string;
+  steps: string[];
+  groupKey?: string | null;
+}
+
+// Ingests a playbook into the knowledge base as a citable article.
+export async function ingestPlaybook(
+  tx: Tx,
+  organizationId: number,
+  playbook: PlaybookArticleInput,
+): Promise<number | null> {
+  const body = playbookBody(playbook.description, playbook.steps);
+  return ingestArticle(tx, organizationId, {
+    title: playbook.title,
+    source: "Playbook",
+    category: playbook.category,
+    groupKey: playbook.groupKey ?? null,
+    summary: playbook.description,
+    body,
+  });
+}

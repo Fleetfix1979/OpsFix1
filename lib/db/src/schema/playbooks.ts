@@ -22,12 +22,14 @@ export const playbooksTable = pgTable("playbooks", {
   owner: text("owner").notNull(),
   videoUrl: text("video_url"),
   groupKey: text("group_key"),
+  knowledgeArticleId: integer("knowledge_article_id"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const insertPlaybookSchema = createInsertSchema(playbooksTable).omit({
   id: true,
   updatedAt: true,
+  knowledgeArticleId: true,
 });
 export type InsertPlaybook = z.infer<typeof insertPlaybookSchema>;
 export type Playbook = typeof playbooksTable.$inferSelect;

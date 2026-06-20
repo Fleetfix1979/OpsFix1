@@ -733,52 +733,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/AssistantAnswer"
 
-  /assistant/illustrate:
-    post:
-      operationId: illustrateAnswer
-      tags: [assistant]
-      summary: Generate an illustrative picture for an assistant answer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AssistantIllustrateInput"
-      responses:
-        "200":
-          description: Generated illustration stored in object storage
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AssistantIllustration"
-
-  /assistant/illustrations:
-    get:
-      operationId: listIllustrations
-      tags: [assistant]
-      summary: List saved illustrations for the current organization
-      responses:
-        "200":
-          description: Saved illustrations, newest first
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/AssistantIllustrationItem"
-  /assistant/illustrations/{id}:
-    delete:
-      operationId: deleteIllustration
-      tags: [assistant]
-      summary: Delete a saved illustration
-      parameters:
-        - $ref: "#/components/parameters/IdParam"
-      responses:
-        "204":
-          description: Deleted
-        "404":
-          $ref: "#/components/responses/NotFound"
-
   /me:
     get:
       operationId: getMe
@@ -1375,48 +1329,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssistantCitation"
-    AssistantIllustrateInput:
-      type: object
-      required:
-        - question
-        - answer
-      properties:
-        question:
-          type: string
-          minLength: 1
-        answer:
-          type: string
-          minLength: 1
-    AssistantIllustration:
-      type: object
-      required:
-        - objectPath
-        - description
-      properties:
-        objectPath:
-          type: string
-        description:
-          type: string
-    AssistantIllustrationItem:
-      type: object
-      required:
-        - id
-        - question
-        - description
-        - objectPath
-        - createdAt
-      properties:
-        id:
-          type: integer
-        question:
-          type: string
-        description:
-          type: string
-        objectPath:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
     HealthStatus:
       type: object
       properties:

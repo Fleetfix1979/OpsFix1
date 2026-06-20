@@ -29,13 +29,10 @@ import {
   generatePlaybooks,
   generateArticles,
   buildAnswerContext,
-  type GeneratedPlaybook,
-  type GeneratedArticle,
 } from "../lib/onboardingAI";
+import { ingestArticle, ingestPlaybook } from "../lib/knowledgeIngest";
 
 const router: IRouter = Router();
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function newId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
@@ -181,62 +178,6 @@ router.post("/onboarding/positions", async (req, res) => {
     .returning();
   res.json(serialize(row!, "in_progress"));
 });
-
-// Splits article body text into reasonably sized chunks for the knowledge base.
-function chunkBody(body: string): { heading: string; content: string }[] {
-  const paragraphs = body
-    .split(/\n{2,}/)
-    .map((p) => p.replace(/\s+\n/g, "\n").trim())
-    .filter((p) => p.length >= 20);
-  const chunks: { heading: string; content: string }[] = [];
-  let buf = "";
-  for (const p of paragraphs) {
-    if ((buf + "\n\n" + p).length > 1200 && buf) {
-      chunks.push({ heading: "", content: buf.trim() });
-      buf = p;
-    } else {
-      buf = buf ? `${buf}\n\n${p}` : p;
-    }
-  }
-  if (buf.trim().length >= 20) chunks.push({ heading: "", content: buf.trim() });
-  return chunks;
-}
-
-function playbookBody(p: GeneratedPlaybook): string {
-  const steps = p.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
-  return `${p.description}\n\nSteps:\n${steps}`.trim();
-}
-
-async function ingestArticle(
-  tx: Tx,
-  organizationId: number,
-  article: GeneratedArticle,
-  chunks: { heading: string; content: string }[],
-) {
-  const [created] = await tx
-    .insert(knowledgeArticlesTable)
-    .values({
-      organizationId,
-      title: article.title,
-      source: article.source,
-      category: article.category,
-      groupKey: article.groupKey,
-      summary: article.summary,
-      body: article.body,
-    })
-    .returning();
-  if (created && chunks.length) {
-    await tx.insert(knowledgeChunksTable).values(
-      chunks.map((c, i) => ({
-        organizationId,
-        articleId: created.id,
-        heading: c.heading,
-        content: c.content,
-        ordinal: i,
-      })),
-    );
-  }
-}
 
 router.post("/onboarding/generate", async (req, res) => {
   const { organizationId, role } = getOrg(req);
@@ -385,9 +326,22 @@ router.post("/onboarding/generate", async (req, res) => {
       );
     }
 
-    if (playbooks.length) {
-      await tx.insert(playbooksTable).values(
-        playbooks.map((p) => ({
+    // Ingest generated articles + every playbook into the knowledge base so
+    // the assistant can cite them.
+    for (const a of articles) {
+      await ingestArticle(tx, organizationId, {
+        title: a.title,
+        source: a.source,
+        category: a.category,
+        groupKey: a.groupKey,
+        summary: a.summary,
+        body: a.body,
+      });
+    }
+    for (const p of playbooks) {
+      const [row] = await tx
+        .insert(playbooksTable)
+        .values({
           organizationId,
           title: p.title,
           category: p.category,
@@ -396,30 +350,22 @@ router.post("/onboarding/generate", async (req, res) => {
           owner: p.owner,
           groupKey: p.groupKey,
           updatedAt: new Date(),
-        })),
-      );
-    }
-
-    // Ingest generated articles + every playbook into the knowledge base so
-    // the assistant can cite them.
-    for (const a of articles) {
-      await ingestArticle(tx, organizationId, a, chunkBody(a.body));
-    }
-    for (const p of playbooks) {
-      const body = playbookBody(p);
-      await ingestArticle(
-        tx,
-        organizationId,
-        {
-          title: p.title,
-          source: "Playbook",
-          category: p.category,
-          groupKey: p.groupKey,
-          summary: p.description,
-          body,
-        },
-        chunkBody(body),
-      );
+        })
+        .returning();
+      if (!row) continue;
+      const articleId = await ingestPlaybook(tx, organizationId, {
+        title: p.title,
+        category: p.category,
+        description: p.description,
+        steps: p.steps,
+        groupKey: p.groupKey,
+      });
+      if (articleId !== null) {
+        await tx
+          .update(playbooksTable)
+          .set({ knowledgeArticleId: articleId })
+          .where(eq(playbooksTable.id, row.id));
+      }
     }
 
     await tx

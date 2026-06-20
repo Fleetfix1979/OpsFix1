@@ -3,14 +3,11 @@ import {
   db,
   knowledgeArticlesTable,
   knowledgeChunksTable,
-  knowledgeIllustrationsTable,
 } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
-import { AskAssistantBody, IllustrateAnswerBody } from "@workspace/api-zod";
+import { eq, and } from "drizzle-orm";
+import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
-import { enforceIllustrationQuota } from "../middlewares/illustrationQuota";
-import { generateIllustration } from "../lib/illustrate";
 
 const router: IRouter = Router();
 
@@ -159,80 +156,6 @@ Give them the path to follow per our standards, citing the numbered standards yo
       .status(502)
       .json({ error: "The assistant is temporarily unavailable. Try again." });
   }
-});
-
-// Generate an illustrative picture for a given answer and store it.
-router.post("/assistant/illustrate", enforceIllustrationQuota, async (req, res) => {
-  const { organizationId } = getOrg(req);
-  const { question, answer } = IllustrateAnswerBody.parse(req.body);
-
-  // Cap input size to bound prompt cost and discourage abuse of the
-  // (expensive) image-generation endpoint.
-  if (question.length > 1000 || answer.length > 8000) {
-    res.status(400).json({ error: "Question or answer is too long." });
-    return;
-  }
-
-  try {
-    const result = await generateIllustration(question, answer);
-    await db.insert(knowledgeIllustrationsTable).values({
-      organizationId,
-      question,
-      prompt: result.prompt,
-      description: result.description,
-      objectPath: result.objectPath,
-    });
-    res.json({
-      objectPath: result.objectPath,
-      description: result.description,
-    });
-  } catch (err) {
-    console.error("illustration error", err);
-    res.status(502).json({
-      error: "Could not generate a picture right now. Please try again.",
-    });
-  }
-});
-
-// List saved illustrations for the caller's organization, newest first.
-router.get("/assistant/illustrations", async (req, res) => {
-  const { organizationId } = getOrg(req);
-  const rows = await db
-    .select({
-      id: knowledgeIllustrationsTable.id,
-      question: knowledgeIllustrationsTable.question,
-      description: knowledgeIllustrationsTable.description,
-      objectPath: knowledgeIllustrationsTable.objectPath,
-      createdAt: knowledgeIllustrationsTable.createdAt,
-    })
-    .from(knowledgeIllustrationsTable)
-    .where(eq(knowledgeIllustrationsTable.organizationId, organizationId))
-    .orderBy(desc(knowledgeIllustrationsTable.createdAt));
-  res.json(rows);
-});
-
-// Delete a saved illustration, scoped to the caller's organization.
-router.delete("/assistant/illustrations/:id", async (req, res) => {
-  const { organizationId } = getOrg(req);
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
-  const [deleted] = await db
-    .delete(knowledgeIllustrationsTable)
-    .where(
-      and(
-        eq(knowledgeIllustrationsTable.id, id),
-        eq(knowledgeIllustrationsTable.organizationId, organizationId),
-      ),
-    )
-    .returning({ id: knowledgeIllustrationsTable.id });
-  if (!deleted) {
-    res.status(404).json({ error: "Not found" });
-    return;
-  }
-  res.status(204).end();
 });
 
 export default router;

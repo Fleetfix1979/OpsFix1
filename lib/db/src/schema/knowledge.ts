@@ -28,27 +28,6 @@ export const knowledgeChunksTable = pgTable("knowledge_chunks", {
   ordinal: integer("ordinal").notNull().default(0),
 });
 
-export const knowledgeIllustrationsTable = pgTable("knowledge_illustrations", {
-  id: serial("id").primaryKey(),
-  organizationId: integer("organization_id")
-    .notNull()
-    .references(() => organizationsTable.id, { onDelete: "cascade" }),
-  question: text("question").notNull().default(""),
-  prompt: text("prompt").notNull().default(""),
-  description: text("description").notNull().default(""),
-  objectPath: text("object_path").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const insertKnowledgeIllustrationSchema = createInsertSchema(
-  knowledgeIllustrationsTable,
-).omit({ id: true, createdAt: true });
-export type InsertKnowledgeIllustration = z.infer<
-  typeof insertKnowledgeIllustrationSchema
->;
-export type KnowledgeIllustration =
-  typeof knowledgeIllustrationsTable.$inferSelect;
-
 export const insertKnowledgeArticleSchema = createInsertSchema(
   knowledgeArticlesTable,
 ).omit({ id: true, updatedAt: true });
