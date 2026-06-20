@@ -64,15 +64,20 @@ function RoleWheel({ counts }: { counts: Record<string, number> }) {
               aria-label={`${group.label} view`}
               onClick={() => navigate(`/team/${group.key}`)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") navigate(`/team/${group.key}`);
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate(`/team/${group.key}`);
+                }
               }}
+              onFocus={() => setHovered(group.key)}
+              onBlur={() => setHovered(null)}
               onMouseEnter={() => setHovered(group.key)}
               onMouseLeave={() => setHovered(null)}
+              className="rw-wedge"
               style={{
                 cursor: "pointer",
                 transform: `translate(${offX}px, ${offY}px)`,
                 transition: "transform 220ms cubic-bezier(0.22,1,0.36,1)",
-                outline: "none",
               }}
             >
               <path
