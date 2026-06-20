@@ -1,15 +1,35 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useListKnowledge } from "@workspace/api-client-react";
+import {
+  useListKnowledge,
+  useListIllustrations,
+  useDeleteIllustration,
+  getListIllustrationsQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Library, FileText, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Library, FileText, Search, ImageIcon, Trash2, Loader2 } from "lucide-react";
 import { getGroup } from "@/lib/roleGroups";
 
 export default function Knowledge() {
   const { data: articles, isLoading } = useListKnowledge();
+  const { data: illustrations, isLoading: illustrationsLoading } =
+    useListIllustrations();
+  const queryClient = useQueryClient();
+  const deleteIllustration = useDeleteIllustration({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getListIllustrationsQueryKey(),
+        });
+      },
+    },
+  });
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -102,6 +122,81 @@ export default function Knowledge() {
           })}
         </div>
       )}
+
+      <div className="pt-6 border-t space-y-4">
+        <div>
+          <h2 className="text-2xl font-serif font-bold tracking-tight flex items-center gap-2">
+            <ImageIcon className="h-6 w-6 text-primary" /> Saved Pictures
+          </h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Illustrations created from{" "}
+            <span className="font-medium">Ask the Playbook</span> answers. Browse
+            and reuse the pictures your team has generated.
+          </p>
+        </div>
+
+        {illustrationsLoading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-64 w-full" />
+            ))}
+          </div>
+        ) : (illustrations ?? []).length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            No saved pictures yet. Generate one from an Ask the Playbook answer
+            and it will show up here.
+          </p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(illustrations ?? []).map((ill) => (
+              <Card key={ill.id} className="overflow-hidden flex flex-col">
+                <img
+                  src={`/api/storage${ill.objectPath}`}
+                  alt={ill.description}
+                  className="w-full aspect-square object-cover bg-muted"
+                  loading="lazy"
+                />
+                <CardContent className="p-4 space-y-2 flex flex-col flex-1">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    Question
+                  </p>
+                  <p className="text-sm font-medium line-clamp-2">
+                    {ill.question}
+                  </p>
+                  <p className="text-xs text-muted-foreground line-clamp-3">
+                    {ill.description}
+                  </p>
+                  <div className="flex items-center justify-between pt-2 mt-auto">
+                    <span className="text-[11px] text-muted-foreground">
+                      {new Date(ill.createdAt).toLocaleDateString()}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground hover:text-destructive h-8 px-2"
+                      disabled={
+                        deleteIllustration.isPending &&
+                        pendingDeleteId === ill.id
+                      }
+                      onClick={() => {
+                        setPendingDeleteId(ill.id);
+                        deleteIllustration.mutate({ id: ill.id });
+                      }}
+                    >
+                      {deleteIllustration.isPending &&
+                      pendingDeleteId === ill.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

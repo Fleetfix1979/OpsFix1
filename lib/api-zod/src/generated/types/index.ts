@@ -11,6 +11,7 @@ export * from './assistantAskInput';
 export * from './assistantCitation';
 export * from './assistantIllustrateInput';
 export * from './assistantIllustration';
+export * from './assistantIllustrationItem';
 export * from './billingPlan';
 export * from './billingRedirect';
 export * from './billingRedirectInput';

@@ -799,6 +799,27 @@ export const IllustrateAnswerResponse = zod.object({
 
 
 /**
+ * @summary List saved illustrations for the current organization
+ */
+export const ListIllustrationsResponseItem = zod.object({
+  "id": zod.number(),
+  "question": zod.string(),
+  "description": zod.string(),
+  "objectPath": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListIllustrationsResponse = zod.array(ListIllustrationsResponseItem)
+
+
+/**
+ * @summary Delete a saved illustration
+ */
+export const DeleteIllustrationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get the current user and their organization
  */
 export const GetMeResponse = zod.object({

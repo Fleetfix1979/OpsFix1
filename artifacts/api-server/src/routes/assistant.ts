@@ -5,7 +5,7 @@ import {
   knowledgeChunksTable,
   knowledgeIllustrationsTable,
 } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { AskAssistantBody, IllustrateAnswerBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
@@ -191,6 +191,47 @@ router.post("/assistant/illustrate", async (req, res) => {
       error: "Could not generate a picture right now. Please try again.",
     });
   }
+});
+
+// List saved illustrations for the caller's organization, newest first.
+router.get("/assistant/illustrations", async (req, res) => {
+  const { organizationId } = getOrg(req);
+  const rows = await db
+    .select({
+      id: knowledgeIllustrationsTable.id,
+      question: knowledgeIllustrationsTable.question,
+      description: knowledgeIllustrationsTable.description,
+      objectPath: knowledgeIllustrationsTable.objectPath,
+      createdAt: knowledgeIllustrationsTable.createdAt,
+    })
+    .from(knowledgeIllustrationsTable)
+    .where(eq(knowledgeIllustrationsTable.organizationId, organizationId))
+    .orderBy(desc(knowledgeIllustrationsTable.createdAt));
+  res.json(rows);
+});
+
+// Delete a saved illustration, scoped to the caller's organization.
+router.delete("/assistant/illustrations/:id", async (req, res) => {
+  const { organizationId } = getOrg(req);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  const [deleted] = await db
+    .delete(knowledgeIllustrationsTable)
+    .where(
+      and(
+        eq(knowledgeIllustrationsTable.id, id),
+        eq(knowledgeIllustrationsTable.organizationId, organizationId),
+      ),
+    )
+    .returning({ id: knowledgeIllustrationsTable.id });
+  if (!deleted) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  res.status(204).end();
 });
 
 export default router;

@@ -24,6 +24,7 @@ import type {
   AssistantAskInput,
   AssistantIllustrateInput,
   AssistantIllustration,
+  AssistantIllustrationItem,
   BillingRedirect,
   BillingRedirectInput,
   BillingStatus,
@@ -3308,6 +3309,153 @@ export const useIllustrateAnswer = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getIllustrateAnswerMutationOptions(options));
+    }
+
+export const getListIllustrationsUrl = () => {
+
+
+
+
+  return `/api/assistant/illustrations`
+}
+
+/**
+ * @summary List saved illustrations for the current organization
+ */
+export const listIllustrations = async ( options?: RequestInit): Promise<AssistantIllustrationItem[]> => {
+
+  return customFetch<AssistantIllustrationItem[]>(getListIllustrationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListIllustrationsQueryKey = () => {
+    return [
+    `/api/assistant/illustrations`
+    ] as const;
+    }
+
+
+export const getListIllustrationsQueryOptions = <TData = Awaited<ReturnType<typeof listIllustrations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listIllustrations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListIllustrationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listIllustrations>>> = ({ signal }) => listIllustrations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listIllustrations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListIllustrationsQueryResult = NonNullable<Awaited<ReturnType<typeof listIllustrations>>>
+export type ListIllustrationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List saved illustrations for the current organization
+ */
+
+export function useListIllustrations<TData = Awaited<ReturnType<typeof listIllustrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listIllustrations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListIllustrationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteIllustrationUrl = (id: number,) => {
+
+
+
+
+  return `/api/assistant/illustrations/${id}`
+}
+
+/**
+ * @summary Delete a saved illustration
+ */
+export const deleteIllustration = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteIllustrationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteIllustrationMutationOptions = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteIllustration>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteIllustration>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteIllustration'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteIllustration>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteIllustration(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteIllustrationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteIllustration>>>
+
+    export type DeleteIllustrationMutationError = ErrorType<NotFoundResponse>
+
+    /**
+ * @summary Delete a saved illustration
+ */
+export const useDeleteIllustration = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteIllustration>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteIllustration>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteIllustrationMutationOptions(options));
     }
 
 export const getGetMeUrl = () => {

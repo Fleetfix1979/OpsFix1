@@ -218,6 +218,14 @@ export interface AssistantIllustration {
   description: string;
 }
 
+export interface AssistantIllustrationItem {
+  id: number;
+  question: string;
+  description: string;
+  objectPath: string;
+  createdAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
