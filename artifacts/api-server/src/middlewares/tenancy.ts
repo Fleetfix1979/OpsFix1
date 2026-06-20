@@ -9,6 +9,7 @@ import {
   type Organization,
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { reconcileOrgAccess } from "../lib/billing";
 
 const TRIAL_DAYS = 10;
 
@@ -214,6 +215,9 @@ export async function requireAuthAndOrg(
       res.status(500).json({ error: "Failed to resolve organization" });
       return;
     }
+
+    // Keep the cached access status in sync with the latest Stripe subscription.
+    organization = await reconcileOrgAccess(organization);
 
     req.orgContext = {
       userId: user.id,

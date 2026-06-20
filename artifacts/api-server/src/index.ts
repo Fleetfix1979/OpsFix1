@@ -1,5 +1,46 @@
+import { runMigrations } from "stripe-replit-sync";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { getStripeSync } from "./lib/stripeClient";
+
+/**
+ * Sets up the local `stripe` schema, registers the managed webhook, and
+ * backfills existing Stripe data. Non-fatal: if Stripe isn't connected yet the
+ * app still serves the trial experience; restart after connecting Stripe.
+ */
+async function initStripe() {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    logger.warn("DATABASE_URL not set; skipping Stripe initialization");
+    return;
+  }
+
+  try {
+    await runMigrations({ databaseUrl });
+    logger.info("Stripe schema ready");
+
+    const stripeSync = await getStripeSync();
+
+    const webhookBaseUrl = `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}`;
+    const webhookResult = await stripeSync.findOrCreateManagedWebhook(
+      `${webhookBaseUrl}/api/stripe/webhook`,
+    );
+    logger.info(
+      { url: webhookResult?.url ?? "setup complete" },
+      "Stripe managed webhook configured",
+    );
+
+    stripeSync
+      .syncBackfill()
+      .then(() => logger.info("Stripe data synced"))
+      .catch((err) => logger.error({ err }, "Stripe backfill failed"));
+  } catch (err) {
+    logger.warn(
+      { err },
+      "Stripe not initialized (connect the Stripe integration, then restart)",
+    );
+  }
+}
 
 const rawPort = process.env["PORT"];
 
@@ -14,6 +55,8 @@ const port = Number(rawPort);
 if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
+
+void initStripe();
 
 app.listen(port, (err) => {
   if (err) {

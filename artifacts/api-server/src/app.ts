@@ -15,6 +15,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { WebhookHandlers } from "./lib/webhookHandlers";
 
 const app: Express = express();
 
@@ -40,6 +41,40 @@ app.use(
 
 // Mount the Clerk proxy before body parsers (it streams raw bytes).
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+
+// Stripe webhook must receive the raw body for signature verification, so it is
+// registered BEFORE express.json(). It is intentionally outside the /api auth
+// router (Stripe is not an authenticated user).
+app.post(
+  "/api/stripe/webhook",
+  express.raw({ type: "application/json" }),
+  async (req: Request, res: Response) => {
+    const signature = req.headers["stripe-signature"];
+    if (!signature) {
+      res.status(400).json({ error: "Missing stripe-signature" });
+      return;
+    }
+    try {
+      const sig = Array.isArray(signature) ? signature[0]! : signature;
+      await WebhookHandlers.processWebhook(req.body as Buffer, sig);
+      // Reconcile the affected organization's access from the freshly synced data.
+      try {
+        const event = JSON.parse((req.body as Buffer).toString("utf8"));
+        const customer = event?.data?.object?.customer;
+        if (typeof customer === "string" && customer) {
+          const { reconcileByCustomer } = await import("./lib/billing");
+          await reconcileByCustomer(customer);
+        }
+      } catch (reconcileErr) {
+        req.log?.warn({ err: reconcileErr }, "Webhook reconcile failed");
+      }
+      res.status(200).json({ received: true });
+    } catch (err) {
+      req.log?.error({ err }, "Stripe webhook processing failed");
+      res.status(400).json({ error: "Webhook processing error" });
+    }
+  },
+);
 
 app.use(cors({ credentials: true, origin: true }));
 app.use(express.json());

@@ -40,6 +40,8 @@ tags:
     description: Organization members and invitations
   - name: onboarding
     description: AI-guided onboarding wizard for new organizations
+  - name: billing
+    description: Subscription, trial, and access status (Stripe)
 paths:
   /healthz:
     get:
@@ -872,6 +874,57 @@ paths:
               schema:
                 $ref: "#/components/schemas/OnboardingGenerateResult"
 
+  /billing/status:
+    get:
+      operationId: getBillingStatus
+      tags: [billing]
+      summary: Get the organization's subscription and access status
+      responses:
+        "200":
+          description: Billing status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingStatus"
+
+  /billing/checkout:
+    post:
+      operationId: createBillingCheckout
+      tags: [billing]
+      summary: Create a Stripe Checkout session to subscribe (owners only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingRedirectInput"
+      responses:
+        "200":
+          description: Checkout session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRedirect"
+
+  /billing/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [billing]
+      summary: Create a Stripe Customer Portal session (owners only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingRedirectInput"
+      responses:
+        "200":
+          description: Customer portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRedirect"
+
 components:
   parameters:
     IdParam:
@@ -1064,6 +1117,75 @@ components:
               type: ["string", "null"]
         role:
           type: string
+    BillingPlan:
+      type: object
+      required:
+        - name
+        - amount
+        - currency
+        - interval
+      properties:
+        name:
+          type: string
+        amount:
+          type: integer
+          description: Amount in the smallest currency unit (cents).
+        currency:
+          type: string
+        interval:
+          type: string
+    BillingSubscription:
+      type: object
+      required:
+        - id
+        - status
+        - currentPeriodEnd
+        - cancelAtPeriodEnd
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        currentPeriodEnd:
+          type: ["string", "null"]
+        cancelAtPeriodEnd:
+          type: boolean
+    BillingStatus:
+      type: object
+      required:
+        - accessStatus
+        - trialEndsAt
+        - gated
+        - role
+        - plan
+        - subscription
+      properties:
+        accessStatus:
+          type: string
+        trialEndsAt:
+          type: ["string", "null"]
+        gated:
+          type: boolean
+        role:
+          type: string
+        plan:
+          $ref: "#/components/schemas/BillingPlan"
+        subscription:
+          oneOf:
+            - $ref: "#/components/schemas/BillingSubscription"
+            - type: "null"
+    BillingRedirectInput:
+      type: object
+      properties:
+        returnUrl:
+          type: string
+    BillingRedirect:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: ["string", "null"]
     TeamMember:
       type: object
       required:

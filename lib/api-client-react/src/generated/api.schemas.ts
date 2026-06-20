@@ -99,6 +99,41 @@ export interface Me {
   role: string;
 }
 
+export interface BillingPlan {
+  name: string;
+  /** Amount in the smallest currency unit (cents). */
+  amount: number;
+  currency: string;
+  interval: string;
+}
+
+export interface BillingSubscription {
+  id: string;
+  status: string;
+  /** @nullable */
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface BillingStatus {
+  accessStatus: string;
+  /** @nullable */
+  trialEndsAt: string | null;
+  gated: boolean;
+  role: string;
+  plan: BillingPlan;
+  subscription: BillingSubscription | null;
+}
+
+export interface BillingRedirectInput {
+  returnUrl?: string;
+}
+
+export interface BillingRedirect {
+  /** @nullable */
+  url: string | null;
+}
+
 export interface TeamMember {
   id: number;
   userId: number;

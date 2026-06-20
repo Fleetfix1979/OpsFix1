@@ -15,7 +15,9 @@ import assistantRouter from "./assistant";
 import teamRouter from "./team";
 import meRouter from "./me";
 import onboardingRouter from "./onboarding";
+import billingRouter from "./billing";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
+import { enforceAccess } from "../middlewares/enforceAccess";
 
 const router: IRouter = Router();
 
@@ -24,7 +26,13 @@ router.use(healthRouter);
 // Everything below requires an authenticated user with a resolved organization.
 router.use(requireAuthAndOrg);
 
+// Reachable even when the subscription has lapsed, so the upgrade screen works.
 router.use(meRouter);
+router.use(billingRouter);
+
+// Gate the rest of the app for trial-expired / unpaid self-serve orgs.
+router.use(enforceAccess);
+
 router.use(teamRouter);
 router.use(onboardingRouter);
 router.use(dashboardRouter);

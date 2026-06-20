@@ -12,6 +12,7 @@ import {
   Library,
   Scale,
   UserPlus,
+  CreditCard,
   LogOut,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
@@ -85,6 +86,8 @@ function UserFooter() {
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [askOpen, setAskOpen] = React.useState(false);
+  const { data: me } = useGetMe();
+  const showBilling = me?.organization.accessStatus !== "free_domain";
 
   React.useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -108,6 +111,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Meetings", href: "/meetings", icon: Calendar },
     { name: "Projects", href: "/projects", icon: FolderKanban },
     { name: "Team", href: "/members", icon: UserPlus },
+    ...(showBilling
+      ? [{ name: "Billing", href: "/billing", icon: CreditCard }]
+      : []),
   ];
 
   return (

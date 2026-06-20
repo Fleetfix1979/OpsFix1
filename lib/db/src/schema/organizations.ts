@@ -15,11 +15,14 @@ export const organizationsTable = pgTable("organizations", {
   // Email domain that grants automatic membership (e.g. "obryanautorepair.com").
   // Null for self-serve organizations created on signup.
   domain: text("domain"),
-  // "free_domain" | "trialing" | "active" | "past_due"
+  // "free_domain" | "trialing" | "active" | "past_due" | "canceled"
   accessStatus: text("access_status").notNull().default("trialing"),
   // "not_started" | "in_progress" | "complete"
   onboardingStatus: text("onboarding_status").notNull().default("not_started"),
   trialEndsAt: timestamp("trial_ends_at"),
+  // Stripe linkage for self-serve (non-free-domain) organizations.
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -962,3 +962,50 @@ export const GenerateOnboardingResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the organization's subscription and access status
+ */
+export const GetBillingStatusResponse = zod.object({
+  "accessStatus": zod.string(),
+  "trialEndsAt": zod.string().nullable(),
+  "gated": zod.boolean(),
+  "role": zod.string(),
+  "plan": zod.object({
+  "name": zod.string(),
+  "amount": zod.number().describe('Amount in the smallest currency unit (cents).'),
+  "currency": zod.string(),
+  "interval": zod.string()
+}),
+  "subscription": zod.union([zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "currentPeriodEnd": zod.string().nullable(),
+  "cancelAtPeriodEnd": zod.boolean()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Create a Stripe Checkout session to subscribe (owners only)
+ */
+export const CreateBillingCheckoutBody = zod.object({
+  "returnUrl": zod.string().optional()
+})
+
+export const CreateBillingCheckoutResponse = zod.object({
+  "url": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create a Stripe Customer Portal session (owners only)
+ */
+export const CreateBillingPortalBody = zod.object({
+  "returnUrl": zod.string().optional()
+})
+
+export const CreateBillingPortalResponse = zod.object({
+  "url": zod.string().nullable()
+})
+
+

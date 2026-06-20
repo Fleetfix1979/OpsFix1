@@ -33,8 +33,10 @@ import Accountability from "@/pages/accountability";
 import Members from "@/pages/members";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
+import Billing from "@/pages/billing";
 import { useGetMe } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
+import { isOrgGated } from "@/lib/access";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -142,6 +144,9 @@ function AppShell() {
         <Route path="/meetings" component={Meetings} />
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/billing">
+          <Billing />
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
@@ -162,6 +167,10 @@ function AppOrOnboarding() {
 
   if (data && data.organization.onboardingStatus !== "complete") {
     return <Onboarding role={data.role} />;
+  }
+
+  if (data && isOrgGated(data.organization)) {
+    return <Billing gated />;
   }
 
   return <AppShell />;
