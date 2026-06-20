@@ -34,6 +34,7 @@ async function main() {
       name: "O'Bryan Solutions",
       domain: "obryanautorepair.com",
       accessStatus: "free_domain",
+      onboardingStatus: "complete",
       trialEndsAt: null,
     })
     .returning();

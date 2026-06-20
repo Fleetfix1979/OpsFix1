@@ -794,6 +794,7 @@ export const GetMeResponse = zod.object({
   "name": zod.string(),
   "domain": zod.string().nullable(),
   "accessStatus": zod.string(),
+  "onboardingStatus": zod.string(),
   "trialEndsAt": zod.string().nullable()
 }),
   "role": zod.string()
@@ -841,6 +842,123 @@ export const CreateInvitationBody = zod.object({
  */
 export const DeleteInvitationParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get the current organization's onboarding state
+ */
+export const GetOnboardingResponse = zod.object({
+  "status": zod.string(),
+  "step": zod.number(),
+  "industry": zod.string(),
+  "companyName": zod.string(),
+  "size": zod.string(),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+})),
+  "answers": zod.record(zod.string(), zod.string()),
+  "positions": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string()
+})),
+  "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+}))),
+  "roleAnswers": zod.record(zod.string(), zod.string())
+})
+
+
+/**
+ * @summary Submit industry and basics; generate the tailored questionnaire
+ */
+
+
+
+export const SubmitOnboardingBasicsBody = zod.object({
+  "industry": zod.string().min(1),
+  "companyName": zod.string().optional(),
+  "size": zod.string().optional()
+})
+
+export const SubmitOnboardingBasicsResponse = zod.object({
+  "status": zod.string(),
+  "step": zod.number(),
+  "industry": zod.string(),
+  "companyName": zod.string(),
+  "size": zod.string(),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+})),
+  "answers": zod.record(zod.string(), zod.string()),
+  "positions": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string()
+})),
+  "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+}))),
+  "roleAnswers": zod.record(zod.string(), zod.string())
+})
+
+
+/**
+ * @summary Save business answers and positions; generate role questions
+ */
+export const SubmitOnboardingPositionsBody = zod.object({
+  "answers": zod.record(zod.string(), zod.string()),
+  "positions": zod.array(zod.string())
+})
+
+export const SubmitOnboardingPositionsResponse = zod.object({
+  "status": zod.string(),
+  "step": zod.number(),
+  "industry": zod.string(),
+  "companyName": zod.string(),
+  "size": zod.string(),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+})),
+  "answers": zod.record(zod.string(), zod.string()),
+  "positions": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string()
+})),
+  "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
+  "id": zod.string(),
+  "question": zod.string(),
+  "kind": zod.enum(['business', 'contingency'])
+}))),
+  "roleAnswers": zod.record(zod.string(), zod.string())
+})
+
+
+/**
+ * @summary Save role answers and generate the full operations hub
+ */
+export const GenerateOnboardingBody = zod.object({
+  "roleAnswers": zod.record(zod.string(), zod.string())
+})
+
+export const GenerateOnboardingResponse = zod.object({
+  "status": zod.string(),
+  "counts": zod.object({
+  "roles": zod.number(),
+  "playbooks": zod.number(),
+  "meetings": zod.number(),
+  "values": zod.number(),
+  "articles": zod.number()
+})
 })
 
 

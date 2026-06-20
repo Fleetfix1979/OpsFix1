@@ -17,6 +17,8 @@ export const organizationsTable = pgTable("organizations", {
   domain: text("domain"),
   // "free_domain" | "trialing" | "active" | "past_due"
   accessStatus: text("access_status").notNull().default("trialing"),
+  // "not_started" | "in_progress" | "complete"
+  onboardingStatus: text("onboarding_status").notNull().default("not_started"),
   trialEndsAt: timestamp("trial_ends_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

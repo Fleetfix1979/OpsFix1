@@ -12,6 +12,7 @@ export type MeOrganization = {
   /** @nullable */
   domain: string | null;
   accessStatus: string;
+  onboardingStatus: string;
   /** @nullable */
   trialEndsAt: string | null;
 };

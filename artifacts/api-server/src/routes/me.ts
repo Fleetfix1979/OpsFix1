@@ -16,6 +16,7 @@ router.get("/me", async (req, res) => {
       name: ctx.organization.name,
       domain: ctx.organization.domain ?? null,
       accessStatus: ctx.organization.accessStatus,
+      onboardingStatus: ctx.organization.onboardingStatus,
       trialEndsAt: ctx.organization.trialEndsAt
         ? ctx.organization.trialEndsAt.toISOString()
         : null,

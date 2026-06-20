@@ -38,6 +38,8 @@ tags:
     description: Current authenticated user and organization
   - name: team
     description: Organization members and invitations
+  - name: onboarding
+    description: AI-guided onboarding wizard for new organizations
 paths:
   /healthz:
     get:
@@ -800,6 +802,76 @@ paths:
         "204":
           description: Invitation revoked
 
+  /onboarding:
+    get:
+      operationId: getOnboarding
+      tags: [onboarding]
+      summary: Get the current organization's onboarding state
+      responses:
+        "200":
+          description: Onboarding state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingState"
+
+  /onboarding/basics:
+    post:
+      operationId: submitOnboardingBasics
+      tags: [onboarding]
+      summary: Submit industry and basics; generate the tailored questionnaire
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingBasicsInput"
+      responses:
+        "200":
+          description: Updated onboarding state with generated questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingState"
+
+  /onboarding/positions:
+    post:
+      operationId: submitOnboardingPositions
+      tags: [onboarding]
+      summary: Save business answers and positions; generate role questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingPositionsInput"
+      responses:
+        "200":
+          description: Updated onboarding state with generated role questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingState"
+
+  /onboarding/generate:
+    post:
+      operationId: generateOnboarding
+      tags: [onboarding]
+      summary: Save role answers and generate the full operations hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingGenerateInput"
+      responses:
+        "200":
+          description: Generation result with created counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingGenerateResult"
+
 components:
   parameters:
     IdParam:
@@ -816,6 +888,138 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    OnboardingQuestion:
+      type: object
+      required:
+        - id
+        - question
+        - kind
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        kind:
+          type: string
+          enum: [business, contingency]
+    OnboardingPosition:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+    OnboardingState:
+      type: object
+      required:
+        - status
+        - step
+        - industry
+        - companyName
+        - size
+        - questions
+        - answers
+        - positions
+        - roleQuestions
+        - roleAnswers
+      properties:
+        status:
+          type: string
+        step:
+          type: integer
+        industry:
+          type: string
+        companyName:
+          type: string
+        size:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OnboardingQuestion"
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OnboardingPosition"
+        roleQuestions:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/OnboardingQuestion"
+        roleAnswers:
+          type: object
+          additionalProperties:
+            type: string
+    OnboardingBasicsInput:
+      type: object
+      required:
+        - industry
+      properties:
+        industry:
+          type: string
+          minLength: 1
+        companyName:
+          type: string
+        size:
+          type: string
+    OnboardingPositionsInput:
+      type: object
+      required:
+        - answers
+        - positions
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+        positions:
+          type: array
+          items:
+            type: string
+    OnboardingGenerateInput:
+      type: object
+      required:
+        - roleAnswers
+      properties:
+        roleAnswers:
+          type: object
+          additionalProperties:
+            type: string
+    OnboardingGenerateResult:
+      type: object
+      required:
+        - status
+        - counts
+      properties:
+        status:
+          type: string
+        counts:
+          type: object
+          required:
+            - roles
+            - playbooks
+            - meetings
+            - values
+            - articles
+          properties:
+            roles:
+              type: integer
+            playbooks:
+              type: integer
+            meetings:
+              type: integer
+            values:
+              type: integer
+            articles:
+              type: integer
     Me:
       type: object
       required:
@@ -843,6 +1047,7 @@ components:
             - name
             - domain
             - accessStatus
+            - onboardingStatus
             - trialEndsAt
           properties:
             id:
@@ -852,6 +1057,8 @@ components:
             domain:
               type: ["string", "null"]
             accessStatus:
+              type: string
+            onboardingStatus:
               type: string
             trialEndsAt:
               type: ["string", "null"]

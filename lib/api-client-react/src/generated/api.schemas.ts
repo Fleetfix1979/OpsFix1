@@ -5,6 +5,77 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type OnboardingQuestionKind = typeof OnboardingQuestionKind[keyof typeof OnboardingQuestionKind];
+
+
+export const OnboardingQuestionKind = {
+  business: 'business',
+  contingency: 'contingency',
+} as const;
+
+export interface OnboardingQuestion {
+  id: string;
+  question: string;
+  kind: OnboardingQuestionKind;
+}
+
+export interface OnboardingPosition {
+  id: string;
+  title: string;
+}
+
+export type OnboardingStateAnswers = {[key: string]: string};
+
+export type OnboardingStateRoleQuestions = {[key: string]: OnboardingQuestion[]};
+
+export type OnboardingStateRoleAnswers = {[key: string]: string};
+
+export interface OnboardingState {
+  status: string;
+  step: number;
+  industry: string;
+  companyName: string;
+  size: string;
+  questions: OnboardingQuestion[];
+  answers: OnboardingStateAnswers;
+  positions: OnboardingPosition[];
+  roleQuestions: OnboardingStateRoleQuestions;
+  roleAnswers: OnboardingStateRoleAnswers;
+}
+
+export interface OnboardingBasicsInput {
+  /** @minLength 1 */
+  industry: string;
+  companyName?: string;
+  size?: string;
+}
+
+export type OnboardingPositionsInputAnswers = {[key: string]: string};
+
+export interface OnboardingPositionsInput {
+  answers: OnboardingPositionsInputAnswers;
+  positions: string[];
+}
+
+export type OnboardingGenerateInputRoleAnswers = {[key: string]: string};
+
+export interface OnboardingGenerateInput {
+  roleAnswers: OnboardingGenerateInputRoleAnswers;
+}
+
+export type OnboardingGenerateResultCounts = {
+  roles: number;
+  playbooks: number;
+  meetings: number;
+  values: number;
+  articles: number;
+};
+
+export interface OnboardingGenerateResult {
+  status: string;
+  counts: OnboardingGenerateResultCounts;
+}
+
 export type MeUser = {
   id: number;
   email: string;
@@ -17,6 +88,7 @@ export type MeOrganization = {
   /** @nullable */
   domain: string | null;
   accessStatus: string;
+  onboardingStatus: string;
   /** @nullable */
   trialEndsAt: string | null;
 };

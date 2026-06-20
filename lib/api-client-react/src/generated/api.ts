@@ -44,6 +44,11 @@ import type {
   MemoInput,
   MemoUpdate,
   NotFoundResponse,
+  OnboardingBasicsInput,
+  OnboardingGenerateInput,
+  OnboardingGenerateResult,
+  OnboardingPositionsInput,
+  OnboardingState,
   Playbook,
   PlaybookInput,
   PlaybookUpdate,
@@ -3599,5 +3604,295 @@ export const useDeleteInvitation = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteInvitationMutationOptions(options));
+    }
+
+export const getGetOnboardingUrl = () => {
+
+
+
+
+  return `/api/onboarding`
+}
+
+/**
+ * @summary Get the current organization's onboarding state
+ */
+export const getOnboarding = async ( options?: RequestInit): Promise<OnboardingState> => {
+
+  return customFetch<OnboardingState>(getGetOnboardingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOnboardingQueryKey = () => {
+    return [
+    `/api/onboarding`
+    ] as const;
+    }
+
+
+export const getGetOnboardingQueryOptions = <TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOnboardingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOnboarding>>> = ({ signal }) => getOnboarding({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOnboardingQueryResult = NonNullable<Awaited<ReturnType<typeof getOnboarding>>>
+export type GetOnboardingQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the current organization's onboarding state
+ */
+
+export function useGetOnboarding<TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOnboardingQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSubmitOnboardingBasicsUrl = () => {
+
+
+
+
+  return `/api/onboarding/basics`
+}
+
+/**
+ * @summary Submit industry and basics; generate the tailored questionnaire
+ */
+export const submitOnboardingBasics = async (onboardingBasicsInput: OnboardingBasicsInput, options?: RequestInit): Promise<OnboardingState> => {
+
+  return customFetch<OnboardingState>(getSubmitOnboardingBasicsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      onboardingBasicsInput,)
+  }
+);}
+
+
+
+
+export const getSubmitOnboardingBasicsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingBasics>>, TError,{data: BodyType<OnboardingBasicsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingBasics>>, TError,{data: BodyType<OnboardingBasicsInput>}, TContext> => {
+
+const mutationKey = ['submitOnboardingBasics'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitOnboardingBasics>>, {data: BodyType<OnboardingBasicsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitOnboardingBasics(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitOnboardingBasicsMutationResult = NonNullable<Awaited<ReturnType<typeof submitOnboardingBasics>>>
+    export type SubmitOnboardingBasicsMutationBody = BodyType<OnboardingBasicsInput>
+    export type SubmitOnboardingBasicsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Submit industry and basics; generate the tailored questionnaire
+ */
+export const useSubmitOnboardingBasics = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingBasics>>, TError,{data: BodyType<OnboardingBasicsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitOnboardingBasics>>,
+        TError,
+        {data: BodyType<OnboardingBasicsInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitOnboardingBasicsMutationOptions(options));
+    }
+
+export const getSubmitOnboardingPositionsUrl = () => {
+
+
+
+
+  return `/api/onboarding/positions`
+}
+
+/**
+ * @summary Save business answers and positions; generate role questions
+ */
+export const submitOnboardingPositions = async (onboardingPositionsInput: OnboardingPositionsInput, options?: RequestInit): Promise<OnboardingState> => {
+
+  return customFetch<OnboardingState>(getSubmitOnboardingPositionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      onboardingPositionsInput,)
+  }
+);}
+
+
+
+
+export const getSubmitOnboardingPositionsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingPositions>>, TError,{data: BodyType<OnboardingPositionsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingPositions>>, TError,{data: BodyType<OnboardingPositionsInput>}, TContext> => {
+
+const mutationKey = ['submitOnboardingPositions'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitOnboardingPositions>>, {data: BodyType<OnboardingPositionsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitOnboardingPositions(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitOnboardingPositionsMutationResult = NonNullable<Awaited<ReturnType<typeof submitOnboardingPositions>>>
+    export type SubmitOnboardingPositionsMutationBody = BodyType<OnboardingPositionsInput>
+    export type SubmitOnboardingPositionsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save business answers and positions; generate role questions
+ */
+export const useSubmitOnboardingPositions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitOnboardingPositions>>, TError,{data: BodyType<OnboardingPositionsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitOnboardingPositions>>,
+        TError,
+        {data: BodyType<OnboardingPositionsInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitOnboardingPositionsMutationOptions(options));
+    }
+
+export const getGenerateOnboardingUrl = () => {
+
+
+
+
+  return `/api/onboarding/generate`
+}
+
+/**
+ * @summary Save role answers and generate the full operations hub
+ */
+export const generateOnboarding = async (onboardingGenerateInput: OnboardingGenerateInput, options?: RequestInit): Promise<OnboardingGenerateResult> => {
+
+  return customFetch<OnboardingGenerateResult>(getGenerateOnboardingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      onboardingGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateOnboardingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateOnboarding>>, TError,{data: BodyType<OnboardingGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateOnboarding>>, TError,{data: BodyType<OnboardingGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateOnboarding'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateOnboarding>>, {data: BodyType<OnboardingGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateOnboarding(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateOnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof generateOnboarding>>>
+    export type GenerateOnboardingMutationBody = BodyType<OnboardingGenerateInput>
+    export type GenerateOnboardingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save role answers and generate the full operations hub
+ */
+export const useGenerateOnboarding = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateOnboarding>>, TError,{data: BodyType<OnboardingGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateOnboarding>>,
+        TError,
+        {data: BodyType<OnboardingGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateOnboardingMutationOptions(options));
     }
 

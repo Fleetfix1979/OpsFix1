@@ -32,6 +32,9 @@ import KnowledgeDetail from "@/pages/knowledge-detail";
 import Accountability from "@/pages/accountability";
 import Members from "@/pages/members";
 import Landing from "@/pages/landing";
+import Onboarding from "@/pages/onboarding";
+import { useGetMe } from "@workspace/api-client-react";
+import { Spinner } from "@/components/ui/spinner";
 
 // REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
 // same build serves multiple Clerk custom domains. Do not inline the env var, leave
@@ -145,11 +148,30 @@ function AppShell() {
   );
 }
 
+// Decides whether a signed-in user sees the onboarding wizard or the full app.
+function AppOrOnboarding() {
+  const { data, isLoading } = useGetMe();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-background">
+        <Spinner className="h-8 w-8 text-primary" />
+      </div>
+    );
+  }
+
+  if (data && data.organization.onboardingStatus !== "complete") {
+    return <Onboarding role={data.role} />;
+  }
+
+  return <AppShell />;
+}
+
 function HomeRoute() {
   return (
     <>
       <Show when="signed-in">
-        <AppShell />
+        <AppOrOnboarding />
       </Show>
       <Show when="signed-out">
         <Landing />
@@ -162,7 +184,7 @@ function ProtectedRoutes() {
   return (
     <>
       <Show when="signed-in">
-        <AppShell />
+        <AppOrOnboarding />
       </Show>
       <Show when="signed-out">
         <Redirect to="/" />

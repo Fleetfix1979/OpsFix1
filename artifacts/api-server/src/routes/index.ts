@@ -14,6 +14,7 @@ import knowledgeRouter from "./knowledge";
 import assistantRouter from "./assistant";
 import teamRouter from "./team";
 import meRouter from "./me";
+import onboardingRouter from "./onboarding";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
@@ -25,6 +26,7 @@ router.use(requireAuthAndOrg);
 
 router.use(meRouter);
 router.use(teamRouter);
+router.use(onboardingRouter);
 router.use(dashboardRouter);
 router.use(companyRouter);
 router.use(memosRouter);
