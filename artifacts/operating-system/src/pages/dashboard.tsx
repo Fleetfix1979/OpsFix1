@@ -6,9 +6,10 @@ import {
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { FileText, Calendar } from "lucide-react";
 import { ROLE_GROUPS, type RoleGroup } from "@/lib/roleGroups";
+import { RoleWheelDialog } from "@/components/RoleWheelDialog";
 
 const CENTER = 200;
 const R_OUTER = 188;
@@ -39,8 +40,13 @@ function annularSector(startDeg: number, endDeg: number): string {
 // Four 90-degree wedges centered at the cardinal points (top, right, bottom, left).
 const WEDGE_BASES = [-135, -45, 45, 135];
 
-function RoleWheel({ counts }: { counts: Record<string, number> }) {
-  const [, navigate] = useLocation();
+function RoleWheel({
+  counts,
+  onSelectGroup,
+}: {
+  counts: Record<string, number>;
+  onSelectGroup: (group: RoleGroup) => void;
+}) {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
@@ -62,11 +68,11 @@ function RoleWheel({ counts }: { counts: Record<string, number> }) {
               role="button"
               tabIndex={0}
               aria-label={`${group.label} view`}
-              onClick={() => navigate(`/team/${group.key}`)}
+              onClick={() => onSelectGroup(group)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  navigate(`/team/${group.key}`);
+                  onSelectGroup(group);
                 }
               }}
               onFocus={() => setHovered(group.key)}
@@ -129,6 +135,7 @@ export default function Dashboard() {
   const { data: summary, isLoading } = useGetDashboardSummary();
   const { data: roles } = useListRoles();
   const { data: company } = useGetCompanyProfile();
+  const [wheelGroup, setWheelGroup] = useState<RoleGroup | null>(null);
 
   const counts: Record<string, number> = {};
   for (const g of ROLE_GROUPS) counts[g.key] = 0;
@@ -156,7 +163,7 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <RoleWheel counts={counts} />
+      <RoleWheel counts={counts} onSelectGroup={setWheelGroup} />
 
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {ROLE_GROUPS.map((g) => (
@@ -223,6 +230,17 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {wheelGroup && (
+        <RoleWheelDialog
+          subject={{
+            groupKey: wheelGroup.key,
+            centerTitle: wheelGroup.label,
+            centerSubtitle: wheelGroup.tagline,
+          }}
+          onClose={() => setWheelGroup(null)}
+        />
+      )}
     </div>
   );
 }

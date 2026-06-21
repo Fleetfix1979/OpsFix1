@@ -182,7 +182,15 @@ export default function Roles() {
       </div>
 
       {wheelRole && (
-        <RoleWheelDialog role={wheelRole} onClose={() => setWheelRole(null)} />
+        <RoleWheelDialog
+          subject={{
+            groupKey: wheelRole.groupKey ?? null,
+            centerTitle: wheelRole.title,
+            centerSubtitle: wheelRole.holder,
+            role: wheelRole,
+          }}
+          onClose={() => setWheelRole(null)}
+        />
       )}
     </div>
   );

@@ -51,18 +51,30 @@ function Chip({ children }: { children: React.ReactNode }) {
   );
 }
 
+export interface WheelSubject {
+  /** Group scope for content filtering; null means company-wide. */
+  groupKey: string | null;
+  /** Title shown in the wheel hub and header. */
+  centerTitle: string;
+  /** Subtitle (e.g. role holder, or team tagline). */
+  centerSubtitle?: string;
+  /** Optional specific role, when opened from a single role card. */
+  role?: Role;
+}
+
 export function RoleWheelDialog({
-  role,
+  subject,
   onClose,
 }: {
-  role: Role;
+  subject: WheelSubject;
   onClose: () => void;
 }) {
   const [active, setActive] = useState<WheelSegmentKey>("vision");
 
-  const group = role.groupKey ? getGroup(role.groupKey) : undefined;
+  const role = subject.role;
+  const group = subject.groupKey ? getGroup(subject.groupKey) : undefined;
   const accent = group?.color ?? FALLBACK_ACCENT;
-  const gk = role.groupKey;
+  const gk = subject.groupKey;
 
   const memos = useListMemos();
   const meetings = useListMeetings();
@@ -161,21 +173,33 @@ export function RoleWheelDialog({
       }
       case "performance": {
         const goalList = goals.data ?? [];
+        const kpiRoles = role
+          ? [role]
+          : scoped(roles.data).filter((r) => r.kpis.length > 0);
         return (
           <div className="space-y-5">
             <div>
               <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">
-                {role.title} KPIs
+                {role ? `${role.title} KPIs` : `${group ? group.label : "Team"} KPIs`}
               </div>
-              {role.kpis.length === 0 ? (
-                <EmptyState>No KPIs defined for this role.</EmptyState>
+              {kpiRoles.length === 0 ? (
+                <EmptyState>No KPIs defined yet.</EmptyState>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  {role.kpis.map((kpi, i) => (
-                    <ItemCard key={i}>
-                      <div className="text-xs text-white/50">{kpi.name}</div>
-                      <div className="mt-1 font-mono font-medium text-white">{kpi.target}</div>
-                    </ItemCard>
+                <div className="space-y-4">
+                  {kpiRoles.map((r) => (
+                    <div key={r.id}>
+                      {!role ? (
+                        <div className="mb-1.5 text-xs font-semibold text-white/70">{r.title}</div>
+                      ) : null}
+                      <div className="grid grid-cols-2 gap-3">
+                        {r.kpis.map((kpi, i) => (
+                          <ItemCard key={i}>
+                            <div className="text-xs text-white/50">{kpi.name}</div>
+                            <div className="mt-1 font-mono font-medium text-white">{kpi.target}</div>
+                          </ItemCard>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -218,7 +242,7 @@ export function RoleWheelDialog({
         const teammates = scoped(roles.data);
         return (
           <div className="space-y-3">
-            {role.reportsTo ? (
+            {role?.reportsTo ? (
               <ItemCard>
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-white/40">
                   Reports to
@@ -235,14 +259,14 @@ export function RoleWheelDialog({
               teammates.map((r) => (
                 <ItemCard
                   key={r.id}
-                  className={r.id === role.id ? "border-emerald-500/40 bg-emerald-500/[0.06]" : ""}
+                  className={role && r.id === role.id ? "border-emerald-500/40 bg-emerald-500/[0.06]" : ""}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="font-semibold text-white">{r.title}</div>
                       <div className="text-sm text-white/55">{r.holder}</div>
                     </div>
-                    {r.id === role.id ? <Chip>This role</Chip> : null}
+                    {role && r.id === role.id ? <Chip>This role</Chip> : null}
                   </div>
                 </ItemCard>
               ))
@@ -355,9 +379,9 @@ export function RoleWheelDialog({
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
                 Continuous Improvement
               </div>
-              <h2 className="mt-1 font-serif text-2xl font-bold text-white">{role.title}</h2>
+              <h2 className="mt-1 font-serif text-2xl font-bold text-white">{subject.centerTitle}</h2>
               <div className="mt-1 flex items-center justify-center gap-2 text-sm text-white/55">
-                <span>{role.holder}</span>
+                {subject.centerSubtitle ? <span>{subject.centerSubtitle}</span> : null}
                 {group ? (
                   <span
                     className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
@@ -372,11 +396,11 @@ export function RoleWheelDialog({
               activeKey={active}
               onSelect={setActive}
               accent={accent}
-              centerTitle={role.title}
-              centerSubtitle={role.holder}
+              centerTitle={subject.centerTitle}
+              centerSubtitle={subject.centerSubtitle}
             />
             <p className="max-w-[320px] text-center text-xs text-white/40">
-              Tap a segment to see this role&apos;s standards, processes and resources.
+              Tap a segment to see the standards, processes and resources for each pillar.
             </p>
           </div>
 
@@ -389,13 +413,20 @@ export function RoleWheelDialog({
               >
                 <SegIcon className="h-5 w-5" style={{ color: accent }} strokeWidth={1.75} />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-white/40">{seg.index}</span>
                   <h3 className="font-serif text-xl font-bold text-white">{seg.label}</h3>
                 </div>
                 <p className="mt-0.5 text-sm text-white/55">{seg.blurb}</p>
               </div>
+              <Link
+                href={seg.route}
+                onClick={onClose}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-white/30 hover:bg-white/[0.1] hover:text-white"
+              >
+                Open section <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
             <div className="flex-1 overflow-y-auto p-6 md:p-8">{renderContent()}</div>
           </div>

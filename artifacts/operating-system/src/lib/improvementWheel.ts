@@ -27,6 +27,8 @@ export interface WheelSegment {
   label: string;
   blurb: string;
   icon: LucideIcon;
+  /** App route this pillar opens in full (the knowledge-base section). */
+  route: string;
 }
 
 /**
@@ -37,6 +39,7 @@ export interface WheelSegment {
 export const WHEEL_SEGMENTS: WheelSegment[] = [
   {
     key: "vision",
+    route: "/compass",
     index: "01",
     label: "Company Vision",
     blurb: "Why we exist and where we are headed.",
@@ -44,6 +47,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "memos",
+    route: "/memos",
     index: "02",
     label: "Memo System",
     blurb: "The latest directives and announcements.",
@@ -51,6 +55,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "knowledge",
+    route: "/knowledge",
     index: "03",
     label: "Books Library",
     blurb: "Standards, SOPs and references for your role.",
@@ -58,6 +63,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "performance",
+    route: "/accountability",
     index: "04",
     label: "Performance",
     blurb: "How your success is measured.",
@@ -65,6 +71,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "team",
+    route: "/roles",
     index: "05",
     label: "Role Library",
     blurb: "Who you work with and report to.",
@@ -72,6 +79,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "workflows",
+    route: "/playbooks",
     index: "06",
     label: "Workflow Processes",
     blurb: "The step-by-step processes you run.",
@@ -79,6 +87,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "meetings",
+    route: "/meetings",
     index: "07",
     label: "Meeting Rhythm",
     blurb: "The cadence that keeps us aligned.",
@@ -86,6 +95,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
   },
   {
     key: "values",
+    route: "/compass",
     index: "08",
     label: "Company Values",
     blurb: "The standard and where we keep improving.",
