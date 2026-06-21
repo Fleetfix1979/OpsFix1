@@ -1,5 +1,6 @@
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
+- [e2e onboarding gate](e2e-onboarding-gate.md) — fresh Clerk test users hit AI onboarding with no data; verify data-dependent UI via mockup-sandbox isolated render, not full e2e.
 - [Production data restore](prod-data-restore.md) — prod DB is SEPARATE from dev & write-locked to tools; seed prod via JSON snapshot bundled in api-server + guarded transactional startup restore behind a prod-only env flag; convert the bootstrap org, don't create one.
 - [Playbook→assistant ingestion](playbook-knowledge-ingestion.md) — assistant grounds only on knowledge_chunks; playbook CRUD + onboarding must mirror playbooks into knowledge_articles/chunks (linked via playbooks.knowledge_article_id), org-scoped.
 - [E2E org gating setup](e2e-org-gating-setup.md) — self-serve orgs have domain=NULL; pre-insert a domain-keyed gated org so a fresh sign-in joins it; confirm trial_ends_at<now() before blaming frontend.

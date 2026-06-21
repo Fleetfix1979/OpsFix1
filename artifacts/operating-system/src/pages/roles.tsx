@@ -2,15 +2,17 @@ import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
   useListRoles, useCreateRole, useUpdateRole, useDeleteRole,
-  getListRolesQueryKey, getGetDashboardSummaryQueryKey
+  getListRolesQueryKey, getGetDashboardSummaryQueryKey,
+  type Role
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Trash2, Edit, User } from "lucide-react";
+import { Plus, Trash2, Edit, User, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { RoleWheelDialog } from "@/components/RoleWheelDialog";
 
 export default function Roles() {
   const queryClient = useQueryClient();
@@ -22,6 +24,7 @@ export default function Roles() {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({ title: "", holder: "", department: "", reportsTo: "", responsibilities: "", kpis: [{name: "", target: ""}] });
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [wheelRole, setWheelRole] = useState<Role | null>(null);
 
   const handleSave = async () => {
     const data = { 
@@ -105,7 +108,21 @@ export default function Roles() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {roles?.map((role) => (
-          <Card key={role.id}>
+          <Card
+            key={role.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`Open continuous improvement wheel for ${role.title}`}
+            className="cursor-pointer transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+            onClick={() => setWheelRole(role)}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setWheelRole(role);
+              }
+            }}
+          >
             <CardHeader className="bg-muted/30 border-b">
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-4">
@@ -118,12 +135,13 @@ export default function Roles() {
                   </div>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={() => {
+                  <Button variant="ghost" size="icon" onClick={(e) => {
+                    e.stopPropagation();
                     setEditingId(role.id);
                     setFormData({ ...role, reportsTo: role.reportsTo || "", kpis: role.kpis.length ? role.kpis : [{name: "", target: ""}] });
                     setOpen(true);
                   }}><Edit className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(role.id)}>
+                  <Button variant="ghost" size="icon" className="text-destructive" onClick={(e) => { e.stopPropagation(); handleDelete(role.id); }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -153,10 +171,19 @@ export default function Roles() {
                   </div>
                 </div>
               )}
+
+              <div className="flex items-center gap-1 pt-1 text-xs font-medium text-primary">
+                Open continuous improvement wheel
+                <ChevronRight className="h-3.5 w-3.5" />
+              </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {wheelRole && (
+        <RoleWheelDialog role={wheelRole} onClose={() => setWheelRole(null)} />
+      )}
     </div>
   );
 }
