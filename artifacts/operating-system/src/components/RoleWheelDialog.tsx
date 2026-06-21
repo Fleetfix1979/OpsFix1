@@ -15,7 +15,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ImprovementWheel } from "@/components/ImprovementWheel";
 import { WHEEL_SEGMENTS, type WheelSegmentKey } from "@/lib/improvementWheel";
 import { getGroup } from "@/lib/roleGroups";
-import { ChevronRight, Pin } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pin } from "lucide-react";
 
 const FALLBACK_ACCENT = "#3f7a59";
 
@@ -63,13 +63,24 @@ export interface WheelSubject {
 }
 
 export function RoleWheelDialog({
-  subject,
+  subject: baseSubject,
   onClose,
 }: {
   subject: WheelSubject;
   onClose: () => void;
 }) {
   const [active, setActive] = useState<WheelSegmentKey>("vision");
+  // When viewing a group, the Role Library lets you drill into a single role.
+  const [drillRole, setDrillRole] = useState<Role | null>(null);
+
+  const subject: WheelSubject = drillRole
+    ? {
+        groupKey: drillRole.groupKey ?? null,
+        centerTitle: drillRole.title,
+        centerSubtitle: drillRole.holder,
+        role: drillRole,
+      }
+    : baseSubject;
 
   const role = subject.role;
   const group = subject.groupKey ? getGroup(subject.groupKey) : undefined;
@@ -256,20 +267,40 @@ export function RoleWheelDialog({
             {teammates.length === 0 ? (
               <EmptyState>No other roles in this group.</EmptyState>
             ) : (
-              teammates.map((r) => (
-                <ItemCard
-                  key={r.id}
-                  className={role && r.id === role.id ? "border-emerald-500/40 bg-emerald-500/[0.06]" : ""}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-semibold text-white">{r.title}</div>
-                      <div className="text-sm text-white/55">{r.holder}</div>
+              teammates.map((r) => {
+                const isCurrent = role != null && r.id === role.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    disabled={isCurrent}
+                    onClick={() => {
+                      if (isCurrent) return;
+                      setDrillRole(r);
+                      setActive("vision");
+                    }}
+                    className={`w-full rounded-lg border p-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 ${
+                      isCurrent
+                        ? "cursor-default border-emerald-500/40 bg-emerald-500/[0.06]"
+                        : "border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.07]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-semibold text-white">{r.title}</div>
+                        <div className="text-sm text-white/55">{r.holder}</div>
+                      </div>
+                      {isCurrent ? (
+                        <Chip>This role</Chip>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                          Open wheel <ChevronRight className="h-3 w-3" />
+                        </span>
+                      )}
                     </div>
-                    {role && r.id === role.id ? <Chip>This role</Chip> : null}
-                  </div>
-                </ItemCard>
-              ))
+                  </button>
+                );
+              })
             )}
           </div>
         );
@@ -375,6 +406,18 @@ export function RoleWheelDialog({
         <div className="grid max-h-[92vh] md:grid-cols-[minmax(0,420px)_1fr]">
           {/* Wheel side */}
           <div className="flex flex-col items-center justify-center gap-5 border-b border-white/10 bg-gradient-to-b from-[#101713] to-[#0b0d0c] p-6 md:border-b-0 md:border-r md:p-8">
+            {drillRole ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDrillRole(null);
+                  setActive("team");
+                }}
+                className="self-start inline-flex items-center gap-1 text-xs font-medium text-white/60 transition-colors hover:text-white"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" /> Back to {baseSubject.centerTitle}
+              </button>
+            ) : null}
             <div className="text-center">
               <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
                 Continuous Improvement

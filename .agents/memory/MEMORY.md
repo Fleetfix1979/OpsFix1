@@ -1,6 +1,6 @@
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
-- [Improvement wheel entry points](improvement-wheel-entry-points.md) — the 8-segment wheel dialog opens from BOTH the Command Center group wheel (group-scoped) and Roles cards (role-scoped) via shared WheelSubject.
+- [Improvement wheel entry points](improvement-wheel-entry-points.md) — wheel dialog is dual-mode (group + role) with role drill-in; every pillar/row must link into its module, the wheel is a launcher.
 - [e2e onboarding gate](e2e-onboarding-gate.md) — fresh Clerk test users hit AI onboarding with no data; verify data-dependent UI via mockup-sandbox isolated render, not full e2e.
 - [Production data restore](prod-data-restore.md) — prod DB is SEPARATE from dev & write-locked to tools; seed prod via JSON snapshot bundled in api-server + guarded transactional startup restore behind a prod-only env flag; convert the bootstrap org, don't create one.
 - [Playbook→assistant ingestion](playbook-knowledge-ingestion.md) — assistant grounds only on knowledge_chunks; playbook CRUD + onboarding must mirror playbooks into knowledge_articles/chunks (linked via playbooks.knowledge_article_id), org-scoped.

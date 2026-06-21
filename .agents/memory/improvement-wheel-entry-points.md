@@ -1,12 +1,10 @@
 ---
 name: Continuous Improvement wheel entry points
-description: Where the 8-segment improvement wheel dialog opens from and how it is scoped
+description: Where the improvement wheel dialog opens from and how it is scoped/drilled
 ---
 
-The Continuous Improvement wheel (RoleWheelDialog + ImprovementWheel) opens from TWO places, both passing a shared `subject: WheelSubject` ({groupKey, centerTitle, centerSubtitle?, role?}):
-- Command Center (dashboard.tsx): the 4-wedge role-GROUP wheel. Clicking a wedge opens the dialog group-scoped (no specific role). It does NOT navigate to /team/:group anymore.
-- Roles page (roles.tsx): clicking a role card opens it role-scoped (subject.role set).
+The Continuous Improvement wheel dialog must stay DUAL-MODE: it opens from the Command Center group wheel (team/group-scoped) AND from individual role cards (role-scoped). From inside a group view, the Role Library segment lets you drill into one role.
 
-**Why:** The user's mental model is the Command Center wheel is the primary entry; an earlier build wired the dialog only to the Roles page, which the user reported as "not opening." The dialog must stay dual-mode.
+**Why:** The user's primary mental model is the Command Center wheel, not the Roles page. An early build wired the dialog to only one entry point and scoped it to a single role; the user reported it as "not opening" and, separately, that role rows "did nothing" because they were not interactive. Both entry points and the drill-in are intentional, not redundant.
 
-**How to apply:** When `subject.role` is absent (group mode), KPIs aggregate across the group's roles and "Reports to" is hidden. Each segment carries a `route` (in improvementWheel.ts) so the detail panel's "Open section" link deep-links into that module.
+**How to apply:** Keep a base subject plus an optional in-dialog drill override (group → specific role). In group mode (no specific role), KPIs aggregate across the group's roles and "Reports to" is hidden. Every pillar must remain a real link into its module section — the wheel is a launcher, so non-interactive rows are a bug.
