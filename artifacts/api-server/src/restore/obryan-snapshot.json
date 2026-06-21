@@ -320,7 +320,7 @@
       "kpis": [
         {
           "name": "Flat-Rate Efficiency",
-          "target": "Top-tier target"
+          "target": "50-60 billed hrs/week"
         },
         {
           "name": "Diagnostic Accuracy",
@@ -329,6 +329,10 @@
         {
           "name": "Estimate 3Cs Quality",
           "target": "100%"
+        },
+        {
+          "name": "Technician Quote",
+          "target": "$1,800 minimum"
         }
       ]
     },
@@ -342,7 +346,7 @@
       "kpis": [
         {
           "name": "Flat-Rate Efficiency",
-          "target": "Meet tier target"
+          "target": "40-50 billed hrs/week"
         },
         {
           "name": "Inspection Timeliness",
@@ -351,6 +355,10 @@
         {
           "name": "Self-Estimating",
           "target": "100% own estimates"
+        },
+        {
+          "name": "Technician Quote",
+          "target": "$1,800 minimum"
         }
       ]
     },
@@ -372,7 +380,11 @@
         },
         {
           "name": "Flat-Rate Efficiency",
-          "target": "Meet tier target"
+          "target": "20-30 billed hrs/week"
+        },
+        {
+          "name": "Technician Quote",
+          "target": "$1,800 minimum"
         }
       ]
     },
@@ -1633,6 +1645,21 @@
         "Log every touch, lead, and account update in the Fleet Sales Tracker.",
         "Coordinate next-day maintenance windows with fleet managers (book by 11:30 AM).",
         "Run Federated DriveSafe with Bluetooth on; submit a daily vehicle walk-around report."
+      ]
+    },
+    {
+      "oldKnowledgeArticleId": null,
+      "title": "Technician Production Standards",
+      "category": "Technicians",
+      "owner": "Service Manager",
+      "groupKey": "technicians",
+      "description": "Weekly billed-hour targets by tier, the minimum technician quote, and the expected pace per car.",
+      "steps": [
+        "A-Level / Master ASE Technician: 50-60 billed hours per week.",
+        "B-Level Technician: 40-50 billed hours per week.",
+        "C-Level Technician: 20-30 billed hours per week.",
+        "Every technician carries a minimum $1,800 technician quote.",
+        "Plan production at 2.5 hours per car — use it to set each tech's daily car count against their weekly billed-hour target."
       ]
     },
     {
