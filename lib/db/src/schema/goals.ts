@@ -12,6 +12,7 @@ export const goalsTable = pgTable("goals", {
   description: text("description").notNull().default(""),
   horizon: text("horizon").notNull(),
   progress: integer("progress").notNull().default(0),
+  groupKey: text("group_key"),
 });
 
 export const insertGoalSchema = createInsertSchema(goalsTable).omit({

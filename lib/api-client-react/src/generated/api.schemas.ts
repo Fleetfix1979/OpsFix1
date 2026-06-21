@@ -406,6 +406,8 @@ export interface Goal {
   /** One of: 1-year, 3-year, 10-year */
   horizon: string;
   progress: number;
+  /** @nullable */
+  groupKey: string | null;
 }
 
 export interface GoalInput {
@@ -414,6 +416,8 @@ export interface GoalInput {
   description: string;
   horizon: string;
   progress?: number;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface GoalUpdate {
@@ -422,6 +426,8 @@ export interface GoalUpdate {
   description?: string;
   horizon?: string;
   progress?: number;
+  /** @nullable */
+  groupKey?: string | null;
 }
 
 export interface MeetingInput {

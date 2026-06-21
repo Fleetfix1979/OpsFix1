@@ -183,7 +183,7 @@ export function RoleWheelDialog({
         );
       }
       case "performance": {
-        const goalList = goals.data ?? [];
+        const goalList = scoped(goals.data);
         const kpiRoles = role
           ? [role]
           : scoped(roles.data).filter((r) => r.kpis.length > 0);

@@ -1689,6 +1689,7 @@ components:
         - description
         - horizon
         - progress
+        - groupKey
       properties:
         id:
           type: integer
@@ -1701,6 +1702,8 @@ components:
           description: "One of: 1-year, 3-year, 10-year"
         progress:
           type: integer
+        groupKey:
+          type: ["string", "null"]
     GoalInput:
       type: object
       required:
@@ -1717,6 +1720,8 @@ components:
           type: string
         progress:
           type: integer
+        groupKey:
+          type: ["string", "null"]
     GoalUpdate:
       type: object
       properties:
@@ -1729,6 +1734,8 @@ components:
           type: string
         progress:
           type: integer
+        groupKey:
+          type: ["string", "null"]
 
     Meeting:
       type: object

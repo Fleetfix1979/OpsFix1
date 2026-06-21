@@ -13,4 +13,6 @@ export interface Goal {
   /** One of: 1-year, 3-year, 10-year */
   horizon: string;
   progress: number;
+  /** @nullable */
+  groupKey: string | null;
 }

@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
+import { ROLE_GROUPS } from "@/lib/roleGroups";
 
 function CompanyProfileSection() {
   const queryClient = useQueryClient();
@@ -174,7 +175,7 @@ function StrategicGoalsSection() {
   const deleteGoal = useDeleteGoal();
 
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({ title: "", description: "", horizon: "1-year", progress: 0 });
+  const [formData, setFormData] = useState({ title: "", description: "", horizon: "1-year", progress: 0, groupKey: null as string | null });
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const handleSave = async () => {
@@ -209,7 +210,7 @@ function StrategicGoalsSection() {
         <CardTitle className="font-serif">Strategic Goals</CardTitle>
         <Dialog open={open} onOpenChange={(val) => {
           setOpen(val);
-          if(!val) { setEditingId(null); setFormData({ title: "", description: "", horizon: "1-year", progress: 0 }); }
+          if(!val) { setEditingId(null); setFormData({ title: "", description: "", horizon: "1-year", progress: 0, groupKey: null }); }
         }}>
           <DialogTrigger asChild>
             <Button size="sm"><Plus className="mr-2 h-4 w-4" /> Add Goal</Button>
@@ -225,6 +226,15 @@ function StrategicGoalsSection() {
                 <option value="3-year">3-year</option>
                 <option value="10-year">10-year</option>
               </select>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Team</label>
+                <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={formData.groupKey ?? ""} onChange={e => setFormData({...formData, groupKey: e.target.value || null})}>
+                  <option value="">Company-wide (all teams)</option>
+                  {ROLE_GROUPS.map(g => (
+                    <option key={g.key} value={g.key}>{g.label}</option>
+                  ))}
+                </select>
+              </div>
               <Textarea placeholder="Description" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
               <div>
                 <label className="text-sm font-medium mb-2 block">Progress ({formData.progress}%)</label>

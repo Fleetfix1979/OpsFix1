@@ -12,4 +12,6 @@ export interface GoalUpdate {
   description?: string;
   horizon?: string;
   progress?: number;
+  /** @nullable */
+  groupKey?: string | null;
 }

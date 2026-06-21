@@ -441,7 +441,8 @@ export const ListGoalsResponseItem = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "horizon": zod.string().describe('One of: 1-year, 3-year, 10-year'),
-  "progress": zod.number()
+  "progress": zod.number(),
+  "groupKey": zod.string().nullable()
 })
 export const ListGoalsResponse = zod.array(ListGoalsResponseItem)
 
@@ -456,7 +457,8 @@ export const CreateGoalBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string(),
   "horizon": zod.string(),
-  "progress": zod.number().optional()
+  "progress": zod.number().optional(),
+  "groupKey": zod.string().nullish()
 })
 
 
@@ -474,7 +476,8 @@ export const UpdateGoalBody = zod.object({
   "title": zod.string().min(1).optional(),
   "description": zod.string().optional(),
   "horizon": zod.string().optional(),
-  "progress": zod.number().optional()
+  "progress": zod.number().optional(),
+  "groupKey": zod.string().nullish()
 })
 
 export const UpdateGoalResponse = zod.object({
@@ -482,7 +485,8 @@ export const UpdateGoalResponse = zod.object({
   "title": zod.string(),
   "description": zod.string(),
   "horizon": zod.string().describe('One of: 1-year, 3-year, 10-year'),
-  "progress": zod.number()
+  "progress": zod.number(),
+  "groupKey": zod.string().nullable()
 })
 
 
