@@ -332,7 +332,7 @@
         },
         {
           "name": "Technician Quote",
-          "target": "$1,800 minimum"
+          "target": "$1,800 avg/car"
         }
       ]
     },
@@ -358,7 +358,7 @@
         },
         {
           "name": "Technician Quote",
-          "target": "$1,800 minimum"
+          "target": "$1,800 avg/car"
         }
       ]
     },
@@ -384,7 +384,7 @@
         },
         {
           "name": "Technician Quote",
-          "target": "$1,800 minimum"
+          "target": "$1,800 avg/car"
         }
       ]
     },
@@ -1658,7 +1658,7 @@
         "A-Level / Master ASE Technician: 50-60 billed hours per week.",
         "B-Level Technician: 40-50 billed hours per week.",
         "C-Level Technician: 20-30 billed hours per week.",
-        "Every technician carries a minimum $1,800 technician quote.",
+        "Every technician averages at least $1,800 in quote per car.",
         "Plan production at 2.5 hours per car — use it to set each tech's daily car count against their weekly billed-hour target."
       ]
     },
