@@ -2,6 +2,7 @@ import { runMigrations } from "stripe-replit-sync";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { getStripeSync } from "./lib/stripeClient";
+import { maybeRestoreObryan } from "./restore/restoreObryan";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -57,6 +58,8 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 void initStripe();
+
+await maybeRestoreObryan();
 
 app.listen(port, (err) => {
   if (err) {
