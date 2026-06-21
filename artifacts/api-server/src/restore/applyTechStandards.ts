@@ -11,9 +11,9 @@ const ORG_DOMAIN = "obryanautorepair.com";
 
 type Kpi = { name: string; target: string };
 
-// Desired technician KPI sets, keyed by role title. These mirror the curated
-// snapshot so a freshly restored workspace and an already-populated one end up
-// identical.
+// Desired KPI sets, keyed by role title (technicians and advisors). These mirror
+// the curated snapshot so a freshly restored workspace and an already-populated
+// one end up identical.
 const ROLE_KPIS: Record<string, Kpi[]> = {
   "A-Level / Master ASE Technician": [
     { name: "Flat-Rate Efficiency", target: "50-60 billed hrs/week" },
@@ -32,6 +32,23 @@ const ROLE_KPIS: Record<string, Kpi[]> = {
     { name: "DVI Documentation", target: "Clear photo/video" },
     { name: "Flat-Rate Efficiency", target: "20-30 billed hrs/week" },
     { name: "Technician Quote", target: "$1,800 avg/car" },
+  ],
+  "Sales Lead": [
+    { name: "Gross Profit Dollars", target: "$60,000/mo minimum" },
+    { name: "Close Ratio", target: "Hit target" },
+    { name: "Declined Service Capture", target: "15-20% enrolled in CRM" },
+  ],
+  "Service Advisor": [
+    { name: "Close Ratio", target: "50% minimum" },
+    { name: "Show & Tell Window", target: "10 minutes" },
+    { name: "Average Repair Order", target: "Meet benchmark" },
+    { name: "Gross Profit Production", target: "$60,000/mo minimum" },
+  ],
+  "Outside Sales": [
+    { name: "New Fleet Accounts", target: "Monthly growth" },
+    { name: "Daily Outside Touches", target: "Logged in tracker" },
+    { name: "Corporate Close Ratio", target: "50% minimum" },
+    { name: "Gross Profit Production", target: "$60,000/mo minimum" },
   ],
 };
 
@@ -114,7 +131,7 @@ export async function maybeApplyTechStandards(): Promise<void> {
     if (rolesUpdated > 0 || playbookCreated) {
       logger.info(
         { orgId, rolesUpdated, playbookCreated },
-        "Applied technician production standards",
+        "Applied production standards",
       );
     }
   } catch (err) {

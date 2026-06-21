@@ -166,7 +166,7 @@
       "kpis": [
         {
           "name": "Gross Profit Dollars",
-          "target": "Meet/exceed goal"
+          "target": "$60,000/mo minimum"
         },
         {
           "name": "Close Ratio",
@@ -285,6 +285,10 @@
         {
           "name": "Average Repair Order",
           "target": "Meet benchmark"
+        },
+        {
+          "name": "Gross Profit Production",
+          "target": "$60,000/mo minimum"
         }
       ]
     },
@@ -307,6 +311,10 @@
         {
           "name": "Corporate Close Ratio",
           "target": "50% minimum"
+        },
+        {
+          "name": "Gross Profit Production",
+          "target": "$60,000/mo minimum"
         }
       ]
     },
