@@ -43,3 +43,15 @@ empty bootstrap org. We must not detach his login.
   a null/empty domain (or an existing un-populated org with the target domain).
   After conversion the org has a domain, so the single-null-domain branch never
   fires again and future customer orgs are never clobbered.
+
+## Updating an ALREADY-populated live org (data fix, not initial seed)
+
+Restore skips populated orgs, and publishing never copies dev rows to prod, so
+edits to existing live data need a different path: add an **idempotent boot-time
+routine** (pattern: `restore/applyTechStandards.ts`, called from `index.ts`
+after `maybeRestoreObryan`) **scoped to the target org by domain**, that
+short-circuits when data already matches and is safe to run every boot. Mirror
+every such change in THREE places: dev DB (shows in dev preview), the seed
+snapshot (future fresh restores), and the boot updater (existing live org). It
+lands in prod on the next Publish. Note `organizations.domain` is not unique;
+resolving by domain takes the first match.
