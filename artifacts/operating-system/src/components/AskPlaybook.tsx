@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Send, FileText, Loader2 } from "lucide-react";
+import { Sparkles, Send, FileText, Loader2, Download } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
 const SUGGESTIONS = [
@@ -171,6 +171,28 @@ export function AskPlaybook({
                   {result.answer}
                 </div>
               </div>
+
+              {result.attachments.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                    Forms
+                  </div>
+                  <div className="space-y-1.5">
+                    {result.attachments.map((a, i) => (
+                      <a
+                        key={`${a.url}-${i}`}
+                        href={`${import.meta.env.BASE_URL}${a.url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
+                      >
+                        <Download className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                        <span className="font-medium">{a.name}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {result.citations.length > 0 && (
                 <div className="space-y-2">

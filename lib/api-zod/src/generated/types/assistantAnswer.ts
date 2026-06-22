@@ -5,9 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AssistantAttachment } from './assistantAttachment';
 import type { AssistantCitation } from './assistantCitation';
 
 export interface AssistantAnswer {
   answer: string;
   citations: AssistantCitation[];
+  attachments: AssistantAttachment[];
 }

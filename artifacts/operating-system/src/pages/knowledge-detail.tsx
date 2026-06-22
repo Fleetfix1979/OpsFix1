@@ -79,7 +79,30 @@ export default function KnowledgeDetail() {
 
       <div className="rounded-xl border bg-card p-6 md:p-8">
         <div className="prose prose-sm md:prose-base max-w-none prose-headings:font-serif prose-headings:font-bold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-a:text-primary leading-relaxed">
-          <ReactMarkdown>{article.body}</ReactMarkdown>
+          <ReactMarkdown
+            components={{
+              a: ({ href, children, ...props }) => {
+                const raw = href ?? "";
+                const isExternal = /^(https?:)?\/\//.test(raw) || raw.startsWith("mailto:");
+                const resolved =
+                  isExternal || raw.startsWith("/")
+                    ? raw
+                    : `${import.meta.env.BASE_URL}${raw}`;
+                return (
+                  <a
+                    href={resolved}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    {...props}
+                  >
+                    {children}
+                  </a>
+                );
+              },
+            }}
+          >
+            {article.body}
+          </ReactMarkdown>
         </div>
       </div>
     </div>

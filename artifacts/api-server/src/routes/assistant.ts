@@ -4,7 +4,7 @@ import {
   knowledgeArticlesTable,
   knowledgeChunksTable,
 } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
@@ -84,6 +84,7 @@ router.post("/assistant/ask", async (req, res) => {
       answer:
         "I couldn't find anything in our standards that covers that. Please ask your manager (Service Manager or Store Manager) so we can document the answer.",
       citations: [],
+      attachments: [],
     });
     return;
   }
@@ -149,7 +150,41 @@ Give them the path to follow per our standards, citing the numbered standards yo
       heading: c.heading,
     }));
 
-    res.json({ answer, citations });
+    // Surface downloadable forms attached to the cited articles. Attachments are
+    // authored as markdown PDF links in the article body; we parse them so the
+    // assistant can pull up the actual files alongside the answer.
+    const citedArticleIds = Array.from(
+      new Set(citationSource.map((c) => c.articleId)),
+    );
+    const attachments: { name: string; url: string }[] = [];
+    if (citedArticleIds.length) {
+      const articleRows = await db
+        .select({
+          id: knowledgeArticlesTable.id,
+          body: knowledgeArticlesTable.body,
+        })
+        .from(knowledgeArticlesTable)
+        .where(
+          and(
+            inArray(knowledgeArticlesTable.id, citedArticleIds),
+            eq(knowledgeArticlesTable.organizationId, organizationId),
+          ),
+        );
+      const seen = new Set<string>();
+      const linkPattern = /\[([^\]]+)\]\((\S+?\.pdf)\)/g;
+      for (const a of articleRows) {
+        for (const m of a.body.matchAll(linkPattern)) {
+          const name = m[1]!.trim();
+          const url = m[2]!.trim();
+          if (!seen.has(url)) {
+            seen.add(url);
+            attachments.push({ name, url });
+          }
+        }
+      }
+    }
+
+    res.json({ answer, citations, attachments });
   } catch (err) {
     console.error("assistant error", err);
     res

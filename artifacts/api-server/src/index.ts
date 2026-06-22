@@ -4,6 +4,7 @@ import { logger } from "./lib/logger";
 import { getStripeSync } from "./lib/stripeClient";
 import { maybeRestoreObryan } from "./restore/restoreObryan";
 import { maybeApplyTechStandards } from "./restore/applyTechStandards";
+import { maybeApplyAbandonedVehicleDoc } from "./restore/applyAbandonedVehicleDoc";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -62,6 +63,7 @@ void initStripe();
 
 await maybeRestoreObryan();
 await maybeApplyTechStandards();
+await maybeApplyAbandonedVehicleDoc();
 
 app.listen(port, (err) => {
   if (err) {

@@ -780,6 +780,10 @@ export const AskAssistantResponse = zod.object({
   "title": zod.string(),
   "source": zod.string(),
   "heading": zod.string()
+})),
+  "attachments": zod.array(zod.object({
+  "name": zod.string(),
+  "url": zod.string()
 }))
 })
 

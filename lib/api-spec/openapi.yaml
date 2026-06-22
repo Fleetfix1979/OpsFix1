@@ -1317,11 +1317,22 @@ components:
           type: string
         heading:
           type: string
+    AssistantAttachment:
+      type: object
+      required:
+        - name
+        - url
+      properties:
+        name:
+          type: string
+        url:
+          type: string
     AssistantAnswer:
       type: object
       required:
         - answer
         - citations
+        - attachments
       properties:
         answer:
           type: string
@@ -1329,6 +1340,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssistantCitation"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantAttachment"
     HealthStatus:
       type: object
       properties:

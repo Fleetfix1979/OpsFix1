@@ -201,9 +201,15 @@ export interface AssistantCitation {
   heading: string;
 }
 
+export interface AssistantAttachment {
+  name: string;
+  url: string;
+}
+
 export interface AssistantAnswer {
   answer: string;
   citations: AssistantCitation[];
+  attachments: AssistantAttachment[];
 }
 
 export interface HealthStatus {
