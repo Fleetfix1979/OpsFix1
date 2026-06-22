@@ -43,6 +43,7 @@ import type {
   Meeting,
   MeetingInput,
   MeetingUpdate,
+  MemberRoleInput,
   Memo,
   MemoInput,
   MemoUpdate,
@@ -3607,6 +3608,78 @@ export const useDeleteInvitation = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteInvitationMutationOptions(options));
+    }
+
+export const getUpdateMemberRoleUrl = (userId: number,) => {
+
+
+
+
+  return `/api/team/members/${userId}/role`
+}
+
+/**
+ * @summary Change a member's access level (owners only)
+ */
+export const updateMemberRole = async (userId: number,
+    memberRoleInput: MemberRoleInput, options?: RequestInit): Promise<TeamMember> => {
+
+  return customFetch<TeamMember>(getUpdateMemberRoleUrl(userId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      memberRoleInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMemberRoleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMemberRole>>, TError,{userId: number;data: BodyType<MemberRoleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMemberRole>>, TError,{userId: number;data: BodyType<MemberRoleInput>}, TContext> => {
+
+const mutationKey = ['updateMemberRole'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMemberRole>>, {userId: number;data: BodyType<MemberRoleInput>}> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  updateMemberRole(userId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMemberRoleMutationResult = NonNullable<Awaited<ReturnType<typeof updateMemberRole>>>
+    export type UpdateMemberRoleMutationBody = BodyType<MemberRoleInput>
+    export type UpdateMemberRoleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Change a member's access level (owners only)
+ */
+export const useUpdateMemberRole = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMemberRole>>, TError,{userId: number;data: BodyType<MemberRoleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMemberRole>>,
+        TError,
+        {userId: number;data: BodyType<MemberRoleInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMemberRoleMutationOptions(options));
     }
 
 export const getGetOnboardingUrl = () => {

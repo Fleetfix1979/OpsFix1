@@ -36,6 +36,8 @@ export * from './me';
 export * from './meeting';
 export * from './meetingInput';
 export * from './meetingUpdate';
+export * from './memberRoleInput';
+export * from './memberRoleInputRole';
 export * from './memo';
 export * from './memoInput';
 export * from './memoUpdate';

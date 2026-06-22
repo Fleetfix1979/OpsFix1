@@ -164,6 +164,18 @@ export interface InvitationInput {
   role?: InvitationInputRole;
 }
 
+export type MemberRoleInputRole = typeof MemberRoleInputRole[keyof typeof MemberRoleInputRole];
+
+
+export const MemberRoleInputRole = {
+  member: 'member',
+  owner: 'owner',
+} as const;
+
+export interface MemberRoleInput {
+  role: MemberRoleInputRole;
+}
+
 export interface KnowledgeArticleSummary {
   id: number;
   title: string;

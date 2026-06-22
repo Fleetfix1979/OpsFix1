@@ -854,6 +854,27 @@ export const DeleteInvitationParams = zod.object({
 
 
 /**
+ * @summary Change a member's access level (owners only)
+ */
+export const UpdateMemberRoleParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const UpdateMemberRoleBody = zod.object({
+  "role": zod.enum(['member', 'owner'])
+})
+
+export const UpdateMemberRoleResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "isSelf": zod.boolean()
+})
+
+
+/**
  * @summary Get the current organization's onboarding state
  */
 export const GetOnboardingResponse = zod.object({

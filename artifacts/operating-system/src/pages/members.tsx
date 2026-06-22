@@ -5,8 +5,11 @@ import {
   useListInvitations,
   useCreateInvitation,
   useDeleteInvitation,
+  useUpdateMemberRole,
   getListInvitationsQueryKey,
+  getListTeamMembersQueryKey,
   InvitationInputRole,
+  MemberRoleInputRole,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,6 +80,28 @@ export default function Members() {
       onSuccess: () => {
         invalidateInvitations();
         toast({ title: "Invitation revoked" });
+      },
+    },
+  });
+
+  const updateMemberRole = useUpdateMemberRole({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getListTeamMembersQueryKey(),
+        });
+        toast({ title: "Role updated" });
+      },
+      onError: (error) => {
+        const isLastOwner =
+          (error as { status?: number })?.status === 409;
+        toast({
+          title: "Could not update role",
+          description: isLastOwner
+            ? "An organization must always have at least one owner."
+            : "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
       },
     },
   });
@@ -188,9 +213,36 @@ export default function Members() {
                       {m.email}
                     </div>
                   </div>
-                  <Badge variant={m.role === "owner" ? "default" : "secondary"}>
-                    {roleLabel(m.role)}
-                  </Badge>
+                  {isOwner ? (
+                    <Select
+                      value={m.role}
+                      onValueChange={(v) =>
+                        updateMemberRole.mutate({
+                          userId: m.userId,
+                          data: { role: v as MemberRoleInputRole },
+                        })
+                      }
+                      disabled={updateMemberRole.isPending}
+                    >
+                      <SelectTrigger className="w-32 shrink-0">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={MemberRoleInputRole.member}>
+                          Member
+                        </SelectItem>
+                        <SelectItem value={MemberRoleInputRole.owner}>
+                          Owner
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge
+                      variant={m.role === "owner" ? "default" : "secondary"}
+                    >
+                      {roleLabel(m.role)}
+                    </Badge>
+                  )}
                 </li>
               ))}
             </ul>

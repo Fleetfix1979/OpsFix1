@@ -804,6 +804,31 @@ paths:
         "204":
           description: Invitation revoked
 
+  /team/members/{userId}/role:
+    patch:
+      operationId: updateMemberRole
+      tags: [team]
+      summary: Change a member's access level (owners only)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberRoleInput"
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+
   /onboarding:
     get:
       operationId: getOnboarding
@@ -1235,6 +1260,14 @@ components:
         email:
           type: string
           format: email
+        role:
+          type: string
+          enum: [member, owner]
+    MemberRoleInput:
+      type: object
+      required:
+        - role
+      properties:
         role:
           type: string
           enum: [member, owner]

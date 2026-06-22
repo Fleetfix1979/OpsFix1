@@ -6,7 +6,7 @@ import {
   invitationsTable,
 } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
-import { CreateInvitationBody } from "@workspace/api-zod";
+import { CreateInvitationBody, UpdateMemberRoleBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
@@ -152,6 +152,92 @@ router.delete("/team/invitations/:id", async (req, res) => {
     return;
   }
   res.status(204).end();
+});
+
+router.patch("/team/members/:userId/role", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can change roles" });
+    return;
+  }
+  const userId = Number(req.params.userId);
+  if (!Number.isInteger(userId)) {
+    res.status(400).json({ error: "Invalid userId parameter" });
+    return;
+  }
+  const body = UpdateMemberRoleBody.parse(req.body);
+
+  // Run the read/guard/write atomically so concurrent demotions can never
+  // leave the organization with zero owners. Lock the org's owner rows for
+  // the duration of the transaction.
+  const result = await db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({ id: membershipsTable.id, role: membershipsTable.role })
+      .from(membershipsTable)
+      .where(
+        and(
+          eq(membershipsTable.userId, userId),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      );
+    if (!target) {
+      return { error: "not_found" as const };
+    }
+
+    if (target.role === "owner" && body.role !== "owner") {
+      const owners = await tx
+        .select({ id: membershipsTable.id })
+        .from(membershipsTable)
+        .where(
+          and(
+            eq(membershipsTable.organizationId, ctx.organizationId),
+            eq(membershipsTable.role, "owner"),
+          ),
+        )
+        .for("update");
+      if (owners.length <= 1) {
+        return { error: "last_owner" as const };
+      }
+    }
+
+    await tx
+      .update(membershipsTable)
+      .set({ role: body.role })
+      .where(eq(membershipsTable.id, target.id));
+
+    const [updated] = await tx
+      .select({
+        membershipId: membershipsTable.id,
+        userId: usersTable.id,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(eq(membershipsTable.id, target.id));
+
+    return { updated: updated! };
+  });
+
+  if ("error" in result) {
+    if (result.error === "not_found") {
+      res.status(404).json({ error: "Member not found" });
+      return;
+    }
+    res.status(409).json({ error: "There must be at least one owner" });
+    return;
+  }
+
+  const updated = result.updated;
+  res.json({
+    id: updated.membershipId,
+    userId: updated.userId,
+    email: updated.email,
+    name: updated.name,
+    role: updated.role,
+    isSelf: updated.userId === ctx.userId,
+  });
 });
 
 export default router;

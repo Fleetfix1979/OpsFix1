@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
   useListRoles, useCreateRole, useUpdateRole, useDeleteRole,
+  useListTeamMembers,
   getListRolesQueryKey, getGetDashboardSummaryQueryKey,
   type Role
 } from "@workspace/api-client-react";
@@ -17,6 +18,7 @@ import { RoleWheelDialog } from "@/components/RoleWheelDialog";
 export default function Roles() {
   const queryClient = useQueryClient();
   const { data: roles, isLoading } = useListRoles();
+  const { data: teamMembers } = useListTeamMembers();
   const createRole = useCreateRole();
   const updateRole = useUpdateRole();
   const deleteRole = useDeleteRole();
@@ -73,7 +75,12 @@ export default function Roles() {
             <div className="space-y-4 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <Input placeholder="Role Title" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
-                <Input placeholder="Role Holder" value={formData.holder} onChange={e => setFormData({...formData, holder: e.target.value})} />
+                <Input placeholder="Role Holder" list="team-member-names" value={formData.holder} onChange={e => setFormData({...formData, holder: e.target.value})} />
+                <datalist id="team-member-names">
+                  {teamMembers?.map((m) => (
+                    <option key={m.id} value={m.name || m.email} />
+                  ))}
+                </datalist>
                 <Input placeholder="Department" value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} />
                 <Input placeholder="Reports To (optional)" value={formData.reportsTo} onChange={e => setFormData({...formData, reportsTo: e.target.value})} />
               </div>
