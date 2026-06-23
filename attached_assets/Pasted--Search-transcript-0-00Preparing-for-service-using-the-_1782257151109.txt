@@ -1,0 +1,39 @@
+
+Search transcript
+0:00Preparing for service using the BG emissions service via tool. Read the product safety data sheet before
+0:088 secondshandling any BG product. Visual inspection before service on vehicles with high mileage is recommended.
+0:1717 secondsIn vehicles with excessive mileage and or carbon deposits, removal of carbon may expose weaknesses in the emissions
+0:2525 secondssystem that are not present before servicing.
+0:2929 secondsIt may be necessary to remove these components and clean them separately using BG emissions system cleaner PNPD20.
+0:4040 secondsNote, during this service, there will be a significant amount of foam coming out of the tailpipe of the vehicle.
+0:4848 secondsStep one, if the engine is hot, the emission system must be cooled before beginning service.
+0:5656 secondsStep two, determine the required adapter and connect to the emission system sensor port before the diesel oxidation catalyst DOC in diesel vehicles.
+1:081 minute, 8 secondsStep three, attach the BG emission service via supply hose to the adapter.
+1:141 minute, 14 secondsMake sure the ball valve on the supply hose is closed.
+1:191 minute, 19 secondsStep four, unscrew the fill cap on the BG emissions service via and fill with BG emissions system cleaner PN PD20.
+1:291 minute, 29 secondsPer engine size, use the following fill.
+1:331 minute, 33 seconds6 to 7 L, 6 quarts, two fills of 3 quarts each recommended.
+1:391 minute, 39 seconds3 L to 5.9 L, four quarts, two fills of two quarts each, recommended.
+1:471 minute, 47 seconds2.9 liter and smaller two quarts.
+1:511 minute, 51 secondsStep five, reinstall the fill cap and place the BG emission service via close to the working area. Connect shop air.
+2:012 minutes, 1 secondSet the air pressure to 60 PSI.
+2:052 minutes, 5 secondsStep six, start the engine. The service is performed with the engine idling.
+2:132 minutes, 13 secondsStep seven, open the ball valve on the supply hose and administer the product until the canister is empty.
+2:212 minutes, 21 secondsNote, if more than four quarts are to be used, turn the pressure regulator to zero counterclockwise.
+2:292 minutes, 29 secondsPress and hold the pressure release button until the gauge reads 0 PSI. Make sure the ball valve on the supply hose
+2:382 minutes, 38 secondsis closed. Repeat steps four through eight.
+2:422 minutes, 42 secondsStep eight, turn the engine off. Step nine, turn the ball valve on the supply
+2:492 minutes, 49 secondshose off. Turn the pressure regulator to zero counterclockwise and press and hold the pressure release button until the
+2:572 minutes, 57 secondsgauge reads 0 PSI. Make sure the ball valve on the supply hose is closed. Turn
+3:053 minutes, 5 secondsthe engine off. Step 10. Let the product soak for 15 minutes.
+3:113 minutes, 11 secondsStep 11. Repeat steps 4 through 9 using BG emission system rinse PN PD21.
+3:203 minutes, 20 secondsPer engine size, use the following fill.
+3:243 minutes, 24 seconds6 to 7 L, 3 quarts. 3 L to 5.9 L, 2
+3:303 minutes, 30 secondsquarts. 2.9 L and smaller, 1 quart. Step 12. When the cleaner and rinse have been
+3:383 minutes, 38 secondsadministered, disconnect the BG emission service via remove the adapter and reconnect the temperature sensor. Reset any engine codes.
+3:493 minutes, 49 secondsThe vehicle should then be set to run a manual regeneration cycle. If that is not possible, the vehicle should be
+3:573 minutes, 57 secondsdriven at highway speeds or in the case of non-highway equipment operated under a load for approximately 30 minutes.
+4:064 minutes, 6 secondsThis is necessary to combust any material within the emission system and downstream within the particulate
+4:134 minutes, 13 secondsfilter. This should be done immediately after the service.
+
+Sync to video time
