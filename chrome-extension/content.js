@@ -9,7 +9,7 @@
   const HOST_ID = "opsfix-ask-launcher";
   if (document.getElementById(HOST_ID)) return;
 
-  chrome.storage.sync.get(["baseUrl"], function (cfg) {
+  chrome.storage.sync.get(["baseUrl", "askPos"], function (cfg) {
     const baseUrl = (cfg && cfg.baseUrl) || "";
     // Don't show the button on the OpsFix app itself.
     if (baseUrl) {
@@ -19,30 +19,50 @@
         /* ignore malformed stored url */
       }
     }
-    mount();
+    mount(cfg && cfg.askPos);
   });
 
-  function mount() {
+  function mount(savedPos) {
     const host = document.createElement("div");
     host.id = HOST_ID;
-    host.style.cssText =
-      "position:fixed;bottom:20px;right:20px;z-index:2147483647;";
+    host.style.cssText = "position:fixed;z-index:2147483647;";
     const shadow = host.attachShadow({ mode: "open" });
+
+    // Place the launcher at a saved spot, or default to the bottom-right.
+    function applyPosition(pos) {
+      if (pos && typeof pos.left === "number" && typeof pos.top === "number") {
+        const w = host.offsetWidth || 180;
+        const h = host.offsetHeight || 48;
+        const left = Math.max(0, Math.min(pos.left, window.innerWidth - w));
+        const top = Math.max(0, Math.min(pos.top, window.innerHeight - h));
+        host.style.left = left + "px";
+        host.style.top = top + "px";
+        host.style.right = "auto";
+        host.style.bottom = "auto";
+      } else {
+        host.style.right = "20px";
+        host.style.bottom = "20px";
+        host.style.left = "auto";
+        host.style.top = "auto";
+      }
+    }
 
     const style = document.createElement("style");
     style.textContent = [
       ":host{all:initial;}",
       "*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}",
-      ".wrap{display:flex;flex-direction:column;align-items:flex-end;gap:12px;}",
+      ".wrap{position:relative;display:flex;flex-direction:column;align-items:flex-end;}",
       ".btn{display:flex;align-items:center;gap:8px;border:none;cursor:pointer;",
       "background:#4F46E5;color:#fff;font-size:14px;font-weight:600;line-height:1;",
       "padding:12px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(79,70,229,.35);",
+      "touch-action:none;user-select:none;",
       "transition:transform .12s ease,box-shadow .12s ease;}",
       ".btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(79,70,229,.45);}",
       ".btn:active{transform:translateY(0);}",
       ".btn svg{display:block;}",
       ".label{white-space:nowrap;}",
-      ".panel{width:340px;max-width:calc(100vw - 40px);background:#fff;color:#0f172a;",
+      ".panel{position:absolute;bottom:calc(100% + 12px);right:0;",
+      "width:340px;max-width:calc(100vw - 40px);background:#fff;color:#0f172a;",
       "border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 18px 48px rgba(15,23,42,.22);",
       "overflow:hidden;display:none;}",
       ".panel.open{display:block;}",
@@ -162,7 +182,71 @@
       closePanel();
     }
 
-    btn.addEventListener("click", togglePanel);
+    // Drag-to-move. A small movement threshold separates a drag from a click so
+    // that simply tapping the button still opens the panel.
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let originLeft = 0;
+    let originTop = 0;
+
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = host.getBoundingClientRect();
+      originLeft = rect.left;
+      originTop = rect.top;
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch (_) {
+        /* ignore */
+      }
+    });
+
+    btn.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      moved = true;
+      const w = host.offsetWidth;
+      const h = host.offsetHeight;
+      const left = Math.max(0, Math.min(originLeft + dx, window.innerWidth - w));
+      const top = Math.max(0, Math.min(originTop + dy, window.innerHeight - h));
+      host.style.left = left + "px";
+      host.style.top = top + "px";
+      host.style.right = "auto";
+      host.style.bottom = "auto";
+    });
+
+    btn.addEventListener("pointerup", function (e) {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        btn.releasePointerCapture(e.pointerId);
+      } catch (_) {
+        /* ignore */
+      }
+      if (moved) {
+        const rect = host.getBoundingClientRect();
+        chrome.storage.sync.set({
+          askPos: { left: rect.left, top: rect.top },
+        });
+      }
+    });
+
+    btn.addEventListener("click", function () {
+      // Swallow the click that ends a drag so it doesn't toggle the panel.
+      if (moved) {
+        moved = false;
+        return;
+      }
+      togglePanel();
+    });
     closeBtn.addEventListener("click", closePanel);
     textarea.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -176,5 +260,14 @@
     shadow.appendChild(style);
     shadow.appendChild(wrap);
     document.documentElement.appendChild(host);
+
+    // Apply the saved/default position now that the host has real dimensions.
+    applyPosition(savedPos);
+
+    // Keep the launcher on-screen if the window is resized.
+    window.addEventListener("resize", function () {
+      const rect = host.getBoundingClientRect();
+      applyPosition({ left: rect.left, top: rect.top });
+    });
   }
 })();
