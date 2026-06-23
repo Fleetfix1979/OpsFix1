@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "VR5C1S7W-z9DZgPuh4I-g"
+uri = "file://OpsFix-Ask-the-Playbook-extension.zip"
+type = "unspecified"
+title = "OpsFix - Ask the Playbook (Chrome extension)"

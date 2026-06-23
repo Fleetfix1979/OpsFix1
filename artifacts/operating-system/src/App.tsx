@@ -32,6 +32,7 @@ import KnowledgeDetail from "@/pages/knowledge-detail";
 import Accountability from "@/pages/accountability";
 import Members from "@/pages/members";
 import Apps from "@/pages/apps";
+import AskEmbed from "@/pages/ask-embed";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
@@ -104,13 +105,23 @@ const clerkAppearance = {
   },
 };
 
+// Only allow same-origin internal paths as a post-sign-in target (avoids open
+// redirects). Returns undefined for anything that isn't a clean "/path".
+function safeRedirectTarget(): string | undefined {
+  const raw = new URLSearchParams(window.location.search).get("redirect_url");
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return undefined;
+  return `${basePath}${raw}`;
+}
+
 function SignInPage() {
+  const redirectTarget = safeRedirectTarget();
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
         signUpUrl={`${basePath}/sign-up`}
+        forceRedirectUrl={redirectTarget}
       />
     </div>
   );
@@ -179,6 +190,23 @@ function AppOrOnboarding() {
   }
 
   return <AppShell />;
+}
+
+// Chrome-less full-screen Ask the Playbook view. Used by the browser extension,
+// which opens it in a popup window. Relies on the user's existing OpsFix login
+// (same-domain, so the Clerk session is shared); signed-out users are sent to
+// sign-in and returned here afterward.
+function AskEmbedRoute() {
+  return (
+    <>
+      <Show when="signed-in">
+        <AskEmbed />
+      </Show>
+      <Show when="signed-out">
+        <Redirect to="/sign-in?redirect_url=/ask" />
+      </Show>
+    </>
+  );
 }
 
 function HomeRoute() {
@@ -265,6 +293,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/" component={HomeRoute} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
+            <Route path="/ask" component={AskEmbedRoute} />
             <Route component={ProtectedRoutes} />
           </Switch>
           <Toaster />

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpsFix - Settings</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #f8fafc;
+        color: #0f172a;
+        display: flex;
+        justify-content: center;
+        padding: 40px 16px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        max-width: 480px;
+        width: 100%;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .brand .mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #4f46e5;
+      }
+      .brand h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      input:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+      .hint {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 8px;
+        line-height: 1.5;
+      }
+      button {
+        margin-top: 18px;
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.92;
+      }
+      .saved {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #16a34a;
+        font-weight: 600;
+        display: none;
+      }
+      .saved.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand">
+        <div class="mark"></div>
+        <h1>OpsFix - Ask the Playbook</h1>
+      </div>
+      <label for="baseUrl">Your OpsFix web address</label>
+      <input
+        id="baseUrl"
+        type="url"
+        placeholder="https://your-opsfix-site.com"
+        autocomplete="off"
+      />
+      <p class="hint">
+        Paste the link you normally use to open OpsFix (the page where you sign
+        in). The floating button will open the Ask-the-Playbook chat from this
+        address. You only need to set this once.
+      </p>
+      <button id="save" type="button">Save</button>
+      <div id="saved" class="saved">Saved. You're all set.</div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>
