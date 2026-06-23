@@ -31,6 +31,7 @@ import Knowledge from "@/pages/knowledge";
 import KnowledgeDetail from "@/pages/knowledge-detail";
 import Accountability from "@/pages/accountability";
 import Members from "@/pages/members";
+import Apps from "@/pages/apps";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
@@ -132,6 +133,7 @@ function AppShell() {
     <AppLayout>
       <Switch>
         <Route path="/" component={Dashboard} />
+        <Route path="/apps" component={Apps} />
         <Route path="/members" component={Members} />
         <Route path="/team/:group" component={Team} />
         <Route path="/knowledge" component={Knowledge} />

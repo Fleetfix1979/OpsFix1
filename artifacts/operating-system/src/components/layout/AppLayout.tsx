@@ -13,6 +13,7 @@ import {
   Scale,
   UserPlus,
   CreditCard,
+  LayoutGrid,
   LogOut,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
@@ -110,6 +111,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Compass", href: "/compass", icon: Compass },
     { name: "Meetings", href: "/meetings", icon: Calendar },
     { name: "Projects", href: "/projects", icon: FolderKanban },
+    { name: "Apps", href: "/apps", icon: LayoutGrid },
     { name: "Team", href: "/members", icon: UserPlus },
     ...(showBilling
       ? [{ name: "Billing", href: "/billing", icon: CreditCard }]
