@@ -197,13 +197,17 @@ function AppOrOnboarding() {
 // (same-domain, so the Clerk session is shared); signed-out users are sent to
 // sign-in and returned here afterward.
 function AskEmbedRoute() {
+  // Preserve any prefilled question (?q=...) through the sign-in redirect so a
+  // signed-out user still gets their question auto-asked after logging in.
+  const target = `/ask${window.location.search}`;
+  const signInTo = `/sign-in?redirect_url=${encodeURIComponent(target)}`;
   return (
     <>
       <Show when="signed-in">
         <AskEmbed />
       </Show>
       <Show when="signed-out">
-        <Redirect to="/sign-in?redirect_url=/ask" />
+        <Redirect to={signInTo} />
       </Show>
     </>
   );

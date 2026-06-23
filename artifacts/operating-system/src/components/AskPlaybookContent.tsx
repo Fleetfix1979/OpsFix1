@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useAskAssistant } from "@workspace/api-client-react";
 import type { AssistantAnswer } from "@workspace/api-client-react";
@@ -16,10 +16,12 @@ const SUGGESTIONS = [
 
 export function AskPlaybookContent({
   onCitationClick,
+  initialQuestion,
 }: {
   onCitationClick?: () => void;
+  initialQuestion?: string;
 }) {
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(initialQuestion ?? "");
   const [groupKey, setGroupKey] = useState<string | null>(null);
   const [result, setResult] = useState<AssistantAnswer | null>(null);
   const ask = useAskAssistant();
@@ -33,6 +35,19 @@ export function AskPlaybookContent({
     });
     setResult(data);
   };
+
+  // When opened with a prefilled question (e.g. from the browser extension's
+  // in-page box passing ?q=...), ask it automatically, exactly once.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current) return;
+    const q = (initialQuestion ?? "").trim();
+    if (q) {
+      autoRan.current = true;
+      submit(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion]);
 
   const reset = () => {
     setQuestion("");

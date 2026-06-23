@@ -2,6 +2,8 @@ import { Sparkles } from "lucide-react";
 import { AskPlaybookContent } from "@/components/AskPlaybookContent";
 
 export default function AskEmbed() {
+  const initialQuestion =
+    new URLSearchParams(window.location.search).get("q") ?? undefined;
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col">
       <header className="h-14 border-b bg-card flex items-center gap-2 px-4 shrink-0">
@@ -16,7 +18,7 @@ export default function AskEmbed() {
             Get the exact path to follow, straight from O&apos;Bryan&apos;s own
             standards. Answers are grounded in our documents only.
           </p>
-          <AskPlaybookContent />
+          <AskPlaybookContent initialQuestion={initialQuestion} />
         </div>
       </div>
     </div>

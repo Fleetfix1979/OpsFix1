@@ -11,7 +11,7 @@ chrome.runtime.onInstalled.addListener(function (details) {
 
 chrome.runtime.onMessage.addListener(function (message) {
   if (message && message.type === "OPEN_ASK") {
-    openChat();
+    openChat(message.question);
   }
 });
 
@@ -25,19 +25,28 @@ chrome.windows.onRemoved.addListener(function (windowId) {
   }
 });
 
-function openChat() {
+function openChat(question) {
   chrome.storage.sync.get(["baseUrl"], function (cfg) {
     const baseUrl = cfg && cfg.baseUrl;
     if (!baseUrl) {
       chrome.runtime.openOptionsPage();
       return;
     }
-    const url = baseUrl.replace(/\/+$/, "") + "/ask";
+    let url = baseUrl.replace(/\/+$/, "") + "/ask";
+    if (question) url += "?q=" + encodeURIComponent(question);
 
     if (popupWindowId !== null) {
       chrome.windows.get(popupWindowId, {}, function (win) {
-        if (chrome.runtime.lastError || !win) {
+        const exists = !chrome.runtime.lastError && win;
+        if (!exists) {
           createPopup(url);
+        } else if (question) {
+          // Replace the existing window so the new question is loaded and
+          // answered automatically (avoids needing tab-navigation permissions).
+          chrome.windows.remove(popupWindowId, function () {
+            popupWindowId = null;
+            createPopup(url);
+          });
         } else {
           chrome.windows.update(popupWindowId, { focused: true });
         }
