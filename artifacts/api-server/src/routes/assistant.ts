@@ -37,7 +37,7 @@ type ScoredChunk = {
 };
 
 router.post("/assistant/ask", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const { organizationId, name } = getOrg(req);
   const { question, groupKey } = AskAssistantBody.parse(req.body);
 
   const rows = await db
@@ -95,6 +95,28 @@ router.post("/assistant/ask", async (req, res) => {
     return `[${i + 1}] (${c.source}) ${label}\n${c.content}`;
   });
 
+  // Light-touch personalization: greet the signed-in person by name and frame
+  // answers for their role. This is tone only and must never alter the facts,
+  // the steps, or the citations.
+  // Sanitize the profile name before placing it in the prompt: take the first
+  // token, keep only name characters, and cap length so a crafted display name
+  // cannot be used to inject instructions.
+  const firstName = ((name ?? "").trim().split(/\s+/)[0] ?? "")
+    .replace(/[^\p{L}'-]/gu, "")
+    .slice(0, 40);
+  const GROUP_LABELS: Record<string, string> = {
+    leadership: "Leadership",
+    management: "the management team",
+    sales: "Sales",
+    technicians: "the technician team",
+  };
+  const roleLabel = groupKey ? GROUP_LABELS[groupKey] : undefined;
+  const personalization = firstName
+    ? `\n\nYou are speaking directly with ${firstName}${
+        roleLabel ? `, who works in ${roleLabel}` : ""
+      }. Open with a brief, friendly greeting that uses their first name, and frame the steps for their role. This personalization affects tone only: never let it change the factual content, the steps, the systems named, or the citations, and never invent role-specific details that are not in the standards.`
+    : "";
+
   const systemPrompt = `You are the O'Bryan Solutions Operations Assistant — an internal resource for shop staff (leadership, managers, sales advisors, and technicians) at an automotive and fleet repair company.
 
 Your job: when a team member has a question or hits a problem, give them the EXACT path to follow according to O'Bryan's own standards and playbooks. Do not give generic industry advice.
@@ -106,7 +128,7 @@ Rules:
 - Explain the "why" briefly only when it helps them act correctly.
 - Every concrete claim or step must be backed by a citation marker like [1] or [2] referencing the numbered standard it came from. Do not state facts that are not supported by a provided standard.
 - If the provided standards do not actually cover the question, say so plainly and tell them who to ask (their manager / Service Manager / Store Manager) rather than inventing an answer. In that case do not invent citations.
-- Keep it tight and actionable. Use short numbered steps or bullets. No emojis.`;
+- Keep it tight and actionable. Use short numbered steps or bullets. No emojis.${personalization}`;
 
   const userPrompt = `Question from a team member: "${question}"
 
