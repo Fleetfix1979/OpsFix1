@@ -9,6 +9,7 @@ import {
   ReceiptText,
   PackageSearch,
   Boxes,
+  Calculator,
 } from "lucide-react";
 
 export interface AppRole {
@@ -366,6 +367,39 @@ export const appDirectory: AppListing[] = [
       "part search",
       "parts catalog",
       "stockroom",
+    ],
+  },
+  {
+    id: "repair-optimizer",
+    icon: Calculator,
+    name: "Repair Optimizer",
+    tagline: "Build cost options to present to clients",
+    description:
+      "Repair Optimizer helps the shop put together clear cost options for the client. Instead of a single take-it-or-leave-it price, it lays out repair pricing choices so customers can compare options and pick the one that fits their budget — making it easier for advisors to present and close the work.",
+    url: "https://repair-optimizer.replit.app/",
+    login: "Repair Optimizer account",
+    roles: [
+      {
+        name: "Service advisor",
+        description: "Build and present cost options to the client",
+      },
+    ],
+    keywords: [
+      "repair optimizer",
+      "cost options",
+      "pricing options",
+      "client pricing",
+      "repair estimate",
+      "estimates",
+      "quotes",
+      "good better best",
+      "service pricing",
+      "customer options",
+      "price comparison",
+      "repair quotes",
+      "advisor tool",
+      "estimating",
+      "ticket builder",
     ],
   },
 ];
