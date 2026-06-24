@@ -16,12 +16,17 @@ import teamRouter from "./team";
 import meRouter from "./me";
 import onboardingRouter from "./onboarding";
 import billingRouter from "./billing";
+import storageRouter, { storagePublicRouter } from "./storage";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
 import { enforceAccess } from "../middlewares/enforceAccess";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+
+// Public object serving (logos, etc.) must be reachable by browser <img> tags
+// without auth, so it is mounted before requireAuthAndOrg.
+router.use(storagePublicRouter);
 
 // Everything below requires an authenticated user with a resolved organization.
 router.use(requireAuthAndOrg);
@@ -34,6 +39,7 @@ router.use(billingRouter);
 router.use(enforceAccess);
 
 router.use(teamRouter);
+router.use(storageRouter);
 router.use(onboardingRouter);
 router.use(dashboardRouter);
 router.use(companyRouter);

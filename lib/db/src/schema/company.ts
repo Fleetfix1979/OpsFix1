@@ -12,6 +12,9 @@ export const companyTable = pgTable("company", {
   mission: text("mission").notNull().default(""),
   vision: text("vision").notNull().default(""),
   targetMarket: text("target_market").notNull().default(""),
+  // Logo shown in the command-center wheel. Either an absolute URL grabbed from
+  // the company website during onboarding, or an uploaded object path.
+  logoUrl: text("logo_url").notNull().default(""),
 });
 
 export const insertCompanySchema = createInsertSchema(companyTable).omit({

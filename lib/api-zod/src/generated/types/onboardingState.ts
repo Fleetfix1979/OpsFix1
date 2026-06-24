@@ -18,6 +18,7 @@ export interface OnboardingState {
   companyName: string;
   size: string;
   website: string;
+  logoUrl?: string;
   questions: OnboardingQuestion[];
   answers: OnboardingStateAnswers;
   positions: OnboardingPosition[];

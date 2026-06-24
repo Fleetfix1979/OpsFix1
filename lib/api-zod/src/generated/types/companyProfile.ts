@@ -12,4 +12,5 @@ export interface CompanyProfile {
   mission: string;
   vision: string;
   targetMarket: string;
+  logoUrl?: string;
 }

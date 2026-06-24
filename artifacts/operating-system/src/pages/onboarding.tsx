@@ -74,6 +74,14 @@ function StepHeader({ step }: { step: number }) {
   );
 }
 
+// Answers support multiple selections. We store them as newline-delimited text
+// inside the existing string answer field (options are single-line phrases, so
+// newline is a safe separator). Any line that is not one of the provided
+// options is treated as the free-text "Other" answer.
+function splitAnswer(value: string): string[] {
+  return value ? value.split("\n").filter((l) => l.length > 0) : [];
+}
+
 function QuestionField({
   question,
   value,
@@ -85,10 +93,15 @@ function QuestionField({
 }) {
   const options = question.options ?? [];
   const hasOptions = options.length > 0;
-  const isOther = value !== "" && !options.includes(value);
+
+  const lines = splitAnswer(value);
+  const selected = lines.filter((l) => options.includes(l));
+  const custom = lines.filter((l) => !options.includes(l)).join("\n");
+  const hasCustom = custom.length > 0;
+
   // Track whether the "Other" free-text box is revealed. It stays open while a
   // custom answer is present (e.g. an AI pre-fill that didn't match an option).
-  const [showOther, setShowOther] = useState(isOther);
+  const [showOther, setShowOther] = useState(hasCustom);
 
   if (!hasOptions) {
     return (
@@ -103,22 +116,36 @@ function QuestionField({
     );
   }
 
+  // Rebuild the stored value from selected options + the custom answer, keeping
+  // options first so order is stable.
+  const commit = (nextSelected: string[], nextCustom: string) => {
+    const parts = [...nextSelected];
+    if (nextCustom.trim()) parts.push(nextCustom.trim());
+    onChange(parts.join("\n"));
+  };
+
+  const toggle = (opt: string) => {
+    const next = selected.includes(opt)
+      ? selected.filter((o) => o !== opt)
+      : [...selected, opt];
+    commit(next, custom);
+  };
+
   return (
     <div className="space-y-2">
       <label className="font-medium text-sm">{question.question}</label>
+      <p className="text-xs text-muted-foreground">Select all that apply.</p>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
-          const selected = value === opt;
+          const isSelected = selected.includes(opt);
           return (
             <button
               key={opt}
               type="button"
-              onClick={() => {
-                setShowOther(false);
-                onChange(opt);
-              }}
+              aria-pressed={isSelected}
+              onClick={() => toggle(opt)}
               className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                selected
+                isSelected
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background hover:bg-muted border-border"
               }`}
@@ -129,12 +156,10 @@ function QuestionField({
         })}
         <button
           type="button"
-          onClick={() => {
-            setShowOther(true);
-            if (!isOther) onChange("");
-          }}
+          aria-pressed={showOther || hasCustom}
+          onClick={() => setShowOther((s) => !s)}
           className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-            showOther || isOther
+            showOther || hasCustom
               ? "bg-primary text-primary-foreground border-primary"
               : "bg-background hover:bg-muted border-border"
           }`}
@@ -142,12 +167,12 @@ function QuestionField({
           Other
         </button>
       </div>
-      {(showOther || isOther) && (
+      {(showOther || hasCustom) && (
         <Input
           autoFocus
-          value={isOther ? value : ""}
-          placeholder="Type your answer"
-          onChange={(e) => onChange(e.target.value)}
+          value={custom}
+          placeholder="Type your own answer"
+          onChange={(e) => commit(selected, e.target.value)}
         />
       )}
     </div>

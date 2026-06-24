@@ -38,6 +38,7 @@ export interface OnboardingState {
   companyName: string;
   size: string;
   website: string;
+  logoUrl?: string;
   questions: OnboardingQuestion[];
   answers: OnboardingStateAnswers;
   positions: OnboardingPosition[];
@@ -290,6 +291,7 @@ export interface CompanyProfile {
   mission: string;
   vision: string;
   targetMarket: string;
+  logoUrl?: string;
 }
 
 export interface CompanyProfileInput {
@@ -298,6 +300,14 @@ export interface CompanyProfileInput {
   mission: string;
   vision: string;
   targetMarket: string;
+  logoUrl?: string;
+}
+
+export interface UploadUrlResponse {
+  /** Presigned PUT URL to upload the file bytes to. */
+  uploadUrl: string;
+  /** App path used to serve the uploaded object (e.g. /storage/objects/...). */
+  objectPath: string;
 }
 
 export interface MemoInput {

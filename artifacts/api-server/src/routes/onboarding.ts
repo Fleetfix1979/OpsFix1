@@ -30,6 +30,7 @@ import {
   generateArticles,
   buildAnswerContext,
   fetchWebsiteText,
+  fetchWebsiteProfile,
   prefillAnswersFromWebsite,
   suggestPositionsFromWebsite,
 } from "../lib/onboardingAI";
@@ -49,6 +50,7 @@ function serialize(row: Onboarding, status: string) {
     companyName: row.companyName,
     size: row.size,
     website: row.website,
+    logoUrl: row.logoUrl,
     questions: row.questions,
     answers: row.answers,
     positions: row.positions,
@@ -126,9 +128,12 @@ router.post("/onboarding/basics", async (req, res) => {
   // Any failure here is non-fatal; the owner just fills things in manually.
   let answers: Record<string, string> = {};
   let positions: OnboardingPosition[] = [];
+  let logoUrl = "";
   if (website) {
     try {
-      const siteText = await fetchWebsiteText(website);
+      const { text: siteText, logoUrl: siteLogo } =
+        await fetchWebsiteProfile(website);
+      logoUrl = siteLogo;
       if (siteText) {
         const [draftAnswers, suggested] = await Promise.all([
           prefillAnswersFromWebsite(basics, siteText, questions),
@@ -149,6 +154,7 @@ router.post("/onboarding/basics", async (req, res) => {
       companyName,
       size,
       website,
+      logoUrl,
       questions,
       answers,
       positions,
@@ -320,6 +326,9 @@ router.post("/onboarding/generate", async (req, res) => {
           mission: profile.company.mission,
           vision: profile.company.vision,
           targetMarket: profile.company.targetMarket,
+          // Keep an existing logo if one was already set (e.g. uploaded), else
+          // fall back to the logo auto-detected from the website.
+          logoUrl: existingCompany.logoUrl || current.logoUrl,
         })
         .where(eq(companyTable.organizationId, organizationId));
     } else {
@@ -329,6 +338,7 @@ router.post("/onboarding/generate", async (req, res) => {
         mission: profile.company.mission,
         vision: profile.company.vision,
         targetMarket: profile.company.targetMarket,
+        logoUrl: current.logoUrl,
       });
     }
     await tx

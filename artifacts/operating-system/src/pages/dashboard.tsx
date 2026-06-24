@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   useGetDashboardSummary,
   useListRoles,
   useGetCompanyProfile,
+  useRequestUploadUrl,
+  useUpdateCompanyProfile,
+  getGetCompanyProfileQueryKey,
 } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { FileText, Calendar } from "lucide-react";
+import { FileText, Calendar, ImagePlus, Loader2 } from "lucide-react";
 import { ROLE_GROUPS, type RoleGroup } from "@/lib/roleGroups";
 import { RoleWheelDialog } from "@/components/RoleWheelDialog";
 
@@ -43,11 +47,20 @@ const WEDGE_BASES = [-135, -45, 45, 135];
 function RoleWheel({
   counts,
   onSelectGroup,
+  companyName,
+  logoUrl,
+  onPickLogo,
+  uploadingLogo,
 }: {
   counts: Record<string, number>;
   onSelectGroup: (group: RoleGroup) => void;
+  companyName: string;
+  logoUrl: string;
+  onPickLogo: (file: File) => void;
+  uploadingLogo: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="relative mx-auto w-full max-w-[460px] aspect-square">
@@ -115,16 +128,60 @@ function RoleWheel({
       {/* Center hub */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div
-          className="flex flex-col items-center justify-center rounded-full bg-card border shadow-sm text-center"
+          className="group relative flex flex-col items-center justify-center overflow-hidden rounded-full bg-card border shadow-sm text-center"
           style={{ width: "47%", height: "47%" }}
         >
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Command Center
-          </div>
-          <div className="px-3 mt-1 text-base md:text-lg font-serif font-bold leading-tight text-foreground">
-            O&apos;Bryan Solutions
-          </div>
-          <div className="mt-1 text-[10px] text-muted-foreground">Pick your team</div>
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={`${companyName || "Company"} logo`}
+              className="max-h-[64%] max-w-[78%] object-contain"
+            />
+          ) : (
+            <>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Command Center
+              </div>
+              <div className="px-3 mt-1 text-base md:text-lg font-serif font-bold leading-tight text-foreground">
+                {companyName || "Your Company"}
+              </div>
+              <div className="mt-1 text-[10px] text-muted-foreground">
+                Pick your team
+              </div>
+            </>
+          )}
+
+          {/* Upload control: appears on hover (always visible while uploading). */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onPickLogo(file);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            disabled={uploadingLogo}
+            onClick={() => fileInputRef.current?.click()}
+            className={`pointer-events-auto absolute bottom-3 inline-flex items-center gap-1 rounded-full border bg-background/90 px-2.5 py-1 text-[10px] font-medium text-foreground shadow-sm backdrop-blur transition-opacity hover:bg-background ${
+              uploadingLogo ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            {uploadingLogo ? (
+              <>
+                <Loader2 className="h-3 w-3 animate-spin" /> Uploading
+              </>
+            ) : (
+              <>
+                <ImagePlus className="h-3 w-3" />
+                {logoUrl ? "Change logo" : "Add logo"}
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>
@@ -136,6 +193,43 @@ export default function Dashboard() {
   const { data: roles } = useListRoles();
   const { data: company } = useGetCompanyProfile();
   const [wheelGroup, setWheelGroup] = useState<RoleGroup | null>(null);
+
+  const queryClient = useQueryClient();
+  const requestUpload = useRequestUploadUrl();
+  const updateCompany = useUpdateCompanyProfile();
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+
+  const handlePickLogo = async (file: File) => {
+    if (!company) return;
+    setLogoError(null);
+    setUploadingLogo(true);
+    try {
+      const { uploadUrl, objectPath } = await requestUpload.mutateAsync();
+      const putRes = await fetch(uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+      });
+      if (!putRes.ok) throw new Error("upload failed");
+      await updateCompany.mutateAsync({
+        data: {
+          name: company.name,
+          mission: company.mission,
+          vision: company.vision,
+          targetMarket: company.targetMarket,
+          logoUrl: `/api/storage${objectPath}`,
+        },
+      });
+      await queryClient.invalidateQueries({
+        queryKey: getGetCompanyProfileQueryKey(),
+      });
+    } catch {
+      setLogoError("Could not upload logo. Please try again.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
 
   const counts: Record<string, number> = {};
   for (const g of ROLE_GROUPS) counts[g.key] = 0;
@@ -163,7 +257,18 @@ export default function Dashboard() {
         </p>
       </div>
 
-      <RoleWheel counts={counts} onSelectGroup={setWheelGroup} />
+      <RoleWheel
+        counts={counts}
+        onSelectGroup={setWheelGroup}
+        companyName={company?.name ?? ""}
+        logoUrl={company?.logoUrl ?? ""}
+        onPickLogo={handlePickLogo}
+        uploadingLogo={uploadingLogo}
+      />
+
+      {logoError && (
+        <p className="-mt-6 text-center text-sm text-destructive">{logoError}</p>
+      )}
 
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {ROLE_GROUPS.map((g) => (

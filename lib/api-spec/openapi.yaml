@@ -950,6 +950,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/BillingRedirect"
 
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL to upload a file to object storage
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
 components:
   parameters:
     IdParam:
@@ -1020,6 +1033,8 @@ components:
         size:
           type: string
         website:
+          type: string
+        logoUrl:
           type: string
         questions:
           type: array
@@ -1461,6 +1476,8 @@ components:
           type: string
         targetMarket:
           type: string
+        logoUrl:
+          type: string
     CompanyProfileInput:
       type: object
       required:
@@ -1478,6 +1495,21 @@ components:
           type: string
         targetMarket:
           type: string
+        logoUrl:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required:
+        - uploadUrl
+        - objectPath
+      properties:
+        uploadUrl:
+          type: string
+          description: Presigned PUT URL to upload the file bytes to.
+        objectPath:
+          type: string
+          description: App path used to serve the uploaded object (e.g. /storage/objects/...).
 
     Memo:
       type: object

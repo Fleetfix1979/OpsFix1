@@ -62,7 +62,15 @@ function asStringArray(value: unknown): string[] {
 }
 
 // Each generated question carries a few suggested answers the owner picks from.
-const OPTIONS_GUIDANCE = `For every question, also provide an "options" array of 3 to 5 short, mutually distinct multiple-choice answers a business owner could pick from. Each option is a brief phrase (not a full sentence, no trailing punctuation), concrete and specific to this industry. The owner can always choose "Other" and type their own, so do not add an "Other" option yourself.`;
+// The owner can select MULTIPLE options, so options should be individually
+// meaningful (not mutually exclusive forced choices).
+const OPTIONS_GUIDANCE = `For every question, also provide an "options" array of 4 to 6 short multiple-choice answers a business owner could pick from. The owner can select MORE THAN ONE option, so make each option an individually meaningful choice rather than mutually exclusive answers. Each option is a brief phrase (not a full sentence, no trailing punctuation), concrete and specific to this industry. The owner can always choose "Other" and type their own, so do not add an "Other" option yourself.`;
+
+// ShopFix is a well-known operating system for automotive repair shops. When the
+// business is an auto repair / automotive service shop, the questionnaire and
+// generated playbooks should surface these proven shop-management systems so the
+// owner can adopt them. Ignore this list for non-automotive businesses.
+const SHOPFIX_SYSTEMS = `If (and only if) this is an automotive repair / service shop, make sure the questions, options, and any generated playbooks explicitly reference these proven ShopFix shop-management systems where relevant: keeping waiters from "eating your lunch" (managing waiting customers so they don't kill technician productivity), dropoff process, the Show & Sell process (showing customers worn/failed parts to authorize work), Gross Profit Dollar Per Hour, Overhead Cost Per Hour, a Quality Control system, and the Board System (the shop production board for tracking cars through the bays). Use the exact names of these systems. Do not invent automotive systems that are not relevant, and do not mention any of this for non-automotive businesses.`;
 
 /**
  * Fetches a public web page and returns a cleaned, truncated plain-text version
@@ -70,24 +78,51 @@ const OPTIONS_GUIDANCE = `For every question, also provide an "options" array of
  * simply skips pre-fill).
  */
 export async function fetchWebsiteText(rawUrl: string): Promise<string> {
+  const page = await fetchWebsitePage(rawUrl);
+  return page ? htmlToText(page.html).slice(0, 6000) : "";
+}
+
+/**
+ * Fetches a website and returns both cleaned text and a best-effort logo URL
+ * (resolved to an absolute URL). Used during onboarding review so we can both
+ * pre-fill answers and grab the company's logo. Returns "" fields on failure.
+ */
+export async function fetchWebsiteProfile(
+  rawUrl: string,
+): Promise<{ text: string; logoUrl: string }> {
+  const page = await fetchWebsitePage(rawUrl);
+  if (!page) return { text: "", logoUrl: "" };
+  return {
+    text: htmlToText(page.html).slice(0, 6000),
+    logoUrl: extractLogoUrl(page.html, page.finalUrl),
+  };
+}
+
+/**
+ * Internal: SSRF-safe fetch of an HTML page. Manually follows redirects so every
+ * hop is re-validated. Returns the raw HTML plus the final resolved URL, or null
+ * on any failure.
+ */
+async function fetchWebsitePage(
+  rawUrl: string,
+): Promise<{ html: string; finalUrl: URL } | null> {
   const trimmed = (rawUrl ?? "").trim();
-  if (!trimmed) return "";
+  if (!trimmed) return null;
   let url = trimmed;
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
-    return "";
+    return null;
   }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 9000);
   try {
-    // Manually follow redirects so every hop is re-validated against SSRF rules.
     let current = parsed;
     for (let hop = 0; hop < 5; hop++) {
-      if (!(await isPublicSafeUrl(current))) return "";
+      if (!(await isPublicSafeUrl(current))) return null;
       const res = await fetch(current.toString(), {
         signal: controller.signal,
         redirect: "manual",
@@ -98,25 +133,73 @@ export async function fetchWebsiteText(rawUrl: string): Promise<string> {
       });
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get("location");
-        if (!location) return "";
+        if (!location) return null;
         try {
           current = new URL(location, current);
         } catch {
-          return "";
+          return null;
         }
         continue;
       }
-      if (!res.ok) return "";
+      if (!res.ok) return null;
       const ctype = res.headers.get("content-type") ?? "";
-      if (!ctype.includes("html") && !ctype.includes("text")) return "";
+      if (!ctype.includes("html") && !ctype.includes("text")) return null;
       const html = await res.text();
-      return htmlToText(html).slice(0, 6000);
+      return { html, finalUrl: current };
     }
-    return "";
+    return null;
   } catch {
-    return "";
+    return null;
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+/**
+ * Best-effort logo extraction from page HTML. Prefers Open Graph / Twitter image
+ * meta tags, then apple-touch-icon, then any <link rel="...icon">. Resolves the
+ * found path to an absolute URL against the page's final URL. Returns "" if none
+ * found or the candidate is not a safe http(s) URL.
+ */
+function extractLogoUrl(html: string, baseUrl: URL): string {
+  const head = html.slice(0, 50000);
+
+  const metaContent = (property: string): string | null => {
+    const re = new RegExp(
+      `<meta[^>]+(?:property|name)=["']${property}["'][^>]*>`,
+      "i",
+    );
+    const tag = head.match(re)?.[0];
+    if (!tag) return null;
+    return tag.match(/content=["']([^"']+)["']/i)?.[1] ?? null;
+  };
+
+  const linkHref = (relPattern: RegExp): string | null => {
+    const tags = head.match(/<link[^>]+>/gi) ?? [];
+    for (const tag of tags) {
+      const rel = tag.match(/rel=["']([^"']+)["']/i)?.[1];
+      if (rel && relPattern.test(rel)) {
+        const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+        if (href) return href;
+      }
+    }
+    return null;
+  };
+
+  const candidate =
+    metaContent("og:image") ||
+    metaContent("og:image:url") ||
+    metaContent("twitter:image") ||
+    linkHref(/apple-touch-icon/i) ||
+    linkHref(/icon/i);
+
+  if (!candidate) return "";
+  try {
+    const abs = new URL(candidate, baseUrl);
+    if (abs.protocol !== "http:" && abs.protocol !== "https:") return "";
+    return abs.toString();
+  } catch {
+    return "";
   }
 }
 
@@ -207,6 +290,7 @@ export async function generateQuestionnaire(
 
 Generate a questionnaire to understand how this specific business operates.
 ${OPTIONS_GUIDANCE}
+${SHOPFIX_SYSTEMS}
 Return JSON with this exact shape:
 {
   "businessQuestions": [ up to 8 { "question": concise question about how the business runs day to day, who the customers are, how work flows, quality standards, and what "good" looks like, "options": [3-5 short suggested answers] } ],
@@ -271,6 +355,7 @@ export async function generateRoleQuestions(
 
 Position to define: "${position.title}"
 ${OPTIONS_GUIDANCE}
+${SHOPFIX_SYSTEMS}
 Return JSON with this exact shape:
 { "questions": [ 4 to 6 { "question": concise question about what this role is responsible for, how their performance is measured, the key tasks/procedures they own, and how they hand off work, "options": [3-5 short suggested answers] } ] }
 Each question is a single plain sentence ending in a question mark. No numbering, no emojis.`;
@@ -569,6 +654,7 @@ export async function generatePlaybooks(
 ${context}
 
 ${GROUP_GUIDANCE}
+${SHOPFIX_SYSTEMS}
 
 Write the company's core playbooks/SOPs. Cover key day-to-day procedures for the listed roles AND at least two contingency/emergency procedures drawn from the edge-case answers. Return JSON with this exact shape:
 { "playbooks": [ 5 to 9 { "title": string, "category": short category, "description": one or two sentences, "steps": [ 4 to 8 concrete ordered steps as plain sentences ], "owner": role title that owns this, "groupKey": one of "leadership"|"management"|"sales"|"technicians"|null } ] }`;

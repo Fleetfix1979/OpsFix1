@@ -67,7 +67,8 @@ export const GetCompanyProfileResponse = zod.object({
   "name": zod.string(),
   "mission": zod.string(),
   "vision": zod.string(),
-  "targetMarket": zod.string()
+  "targetMarket": zod.string(),
+  "logoUrl": zod.string().optional()
 })
 
 
@@ -81,7 +82,8 @@ export const UpdateCompanyProfileBody = zod.object({
   "name": zod.string().min(1),
   "mission": zod.string(),
   "vision": zod.string(),
-  "targetMarket": zod.string()
+  "targetMarket": zod.string(),
+  "logoUrl": zod.string().optional()
 })
 
 export const UpdateCompanyProfileResponse = zod.object({
@@ -89,7 +91,8 @@ export const UpdateCompanyProfileResponse = zod.object({
   "name": zod.string(),
   "mission": zod.string(),
   "vision": zod.string(),
-  "targetMarket": zod.string()
+  "targetMarket": zod.string(),
+  "logoUrl": zod.string().optional()
 })
 
 
@@ -884,6 +887,7 @@ export const GetOnboardingResponse = zod.object({
   "companyName": zod.string(),
   "size": zod.string(),
   "website": zod.string(),
+  "logoUrl": zod.string().optional(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
@@ -925,6 +929,7 @@ export const SubmitOnboardingBasicsResponse = zod.object({
   "companyName": zod.string(),
   "size": zod.string(),
   "website": zod.string(),
+  "logoUrl": zod.string().optional(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
@@ -961,6 +966,7 @@ export const SubmitOnboardingPositionsResponse = zod.object({
   "companyName": zod.string(),
   "size": zod.string(),
   "website": zod.string(),
+  "logoUrl": zod.string().optional(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
@@ -1045,6 +1051,15 @@ export const CreateBillingPortalBody = zod.object({
 
 export const CreateBillingPortalResponse = zod.object({
   "url": zod.string().nullable()
+})
+
+
+/**
+ * @summary Request a presigned URL to upload a file to object storage
+ */
+export const RequestUploadUrlResponse = zod.object({
+  "uploadUrl": zod.string().describe('Presigned PUT URL to upload the file bytes to.'),
+  "objectPath": zod.string().describe('App path used to serve the uploaded object (e.g. \/storage\/objects\/...).')
 })
 
 

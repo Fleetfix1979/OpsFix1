@@ -38,6 +38,8 @@ export const onboardingTable = pgTable("onboarding", {
   size: text("size").notNull().default(""),
   // Optional company website the owner provides so the AI can pre-fill answers.
   website: text("website").notNull().default(""),
+  // Logo URL auto-detected from the company website during review.
+  logoUrl: text("logo_url").notNull().default(""),
   // Generated business + contingency questions.
   questions: jsonb("questions")
     .$type<OnboardingQuestion[]>()

@@ -72,3 +72,4 @@ export * from './task';
 export * from './taskInput';
 export * from './taskUpdate';
 export * from './teamMember';
+export * from './uploadUrlResponse';
