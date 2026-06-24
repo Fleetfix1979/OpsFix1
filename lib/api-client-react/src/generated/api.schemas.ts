@@ -17,6 +17,7 @@ export interface OnboardingQuestion {
   id: string;
   question: string;
   kind: OnboardingQuestionKind;
+  options?: string[];
 }
 
 export interface OnboardingPosition {
@@ -36,6 +37,7 @@ export interface OnboardingState {
   industry: string;
   companyName: string;
   size: string;
+  website: string;
   questions: OnboardingQuestion[];
   answers: OnboardingStateAnswers;
   positions: OnboardingPosition[];
@@ -48,6 +50,7 @@ export interface OnboardingBasicsInput {
   industry: string;
   companyName?: string;
   size?: string;
+  website?: string;
 }
 
 export type OnboardingPositionsInputAnswers = {[key: string]: string};

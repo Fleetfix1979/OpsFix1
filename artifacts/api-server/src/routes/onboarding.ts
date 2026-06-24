@@ -29,6 +29,9 @@ import {
   generatePlaybooks,
   generateArticles,
   buildAnswerContext,
+  fetchWebsiteText,
+  prefillAnswersFromWebsite,
+  suggestPositionsFromWebsite,
 } from "../lib/onboardingAI";
 import { ingestArticle, ingestPlaybook } from "../lib/knowledgeIngest";
 
@@ -45,6 +48,7 @@ function serialize(row: Onboarding, status: string) {
     industry: row.industry,
     companyName: row.companyName,
     size: row.size,
+    website: row.website,
     questions: row.questions,
     answers: row.answers,
     positions: row.positions,
@@ -103,16 +107,39 @@ router.post("/onboarding/basics", async (req, res) => {
   const industry = body.industry.trim();
   const companyName = (body.companyName ?? "").trim();
   const size = (body.size ?? "").trim();
+  const website = (body.website ?? "").trim();
 
   await loadOrCreate(organizationId);
 
+  const basics = { industry, companyName, size };
+
   let questions: OnboardingQuestion[];
   try {
-    questions = await generateQuestionnaire({ industry, companyName, size });
+    questions = await generateQuestionnaire(basics);
   } catch (err) {
     console.error("onboarding basics generation failed", err);
     res.status(502).json({ error: "Could not generate questions. Try again." });
     return;
+  }
+
+  // If a website was provided, use it to pre-fill answers and suggest positions.
+  // Any failure here is non-fatal; the owner just fills things in manually.
+  let answers: Record<string, string> = {};
+  let positions: OnboardingPosition[] = [];
+  if (website) {
+    try {
+      const siteText = await fetchWebsiteText(website);
+      if (siteText) {
+        const [draftAnswers, suggested] = await Promise.all([
+          prefillAnswersFromWebsite(basics, siteText, questions),
+          suggestPositionsFromWebsite(basics, siteText),
+        ]);
+        answers = draftAnswers;
+        positions = suggested.map((title) => ({ id: newId("pos"), title }));
+      }
+    } catch (err) {
+      console.error("onboarding website pre-fill failed (non-fatal)", err);
+    }
   }
 
   const [row] = await db
@@ -121,7 +148,10 @@ router.post("/onboarding/basics", async (req, res) => {
       industry,
       companyName,
       size,
+      website,
       questions,
+      answers,
+      positions,
       step: 2,
       updatedAt: new Date(),
     })
@@ -147,16 +177,15 @@ router.post("/onboarding/positions", async (req, res) => {
     return;
   }
 
+  const basics = {
+    industry: current.industry,
+    companyName: current.companyName,
+    size: current.size,
+  };
+
   let roleQuestions: Record<string, OnboardingQuestion[]>;
   try {
-    roleQuestions = await generateRoleQuestions(
-      {
-        industry: current.industry,
-        companyName: current.companyName,
-        size: current.size,
-      },
-      positions,
-    );
+    roleQuestions = await generateRoleQuestions(basics, positions);
   } catch (err) {
     console.error("onboarding role-question generation failed", err);
     res
@@ -165,12 +194,31 @@ router.post("/onboarding/positions", async (req, res) => {
     return;
   }
 
+  // Pre-fill role answers from the website (re-fetched here). Non-fatal.
+  let roleAnswers: Record<string, string> = {};
+  if (current.website) {
+    try {
+      const siteText = await fetchWebsiteText(current.website);
+      if (siteText) {
+        const allRoleQuestions = Object.values(roleQuestions).flat();
+        roleAnswers = await prefillAnswersFromWebsite(
+          basics,
+          siteText,
+          allRoleQuestions,
+        );
+      }
+    } catch (err) {
+      console.error("onboarding role pre-fill failed (non-fatal)", err);
+    }
+  }
+
   const [row] = await db
     .update(onboardingTable)
     .set({
       answers: body.answers,
       positions,
       roleQuestions,
+      roleAnswers,
       step: 3,
       updatedAt: new Date(),
     })

@@ -15,6 +15,9 @@ export type OnboardingQuestion = {
   question: string;
   // "business" = general operating question, "contingency" = edge-case / emergency
   kind: "business" | "contingency";
+  // Suggested multiple-choice answers. The owner picks one (or "Other" to type
+  // their own). Optional for backward compatibility with older rows.
+  options?: string[];
 };
 
 export type OnboardingPosition = {
@@ -33,6 +36,8 @@ export const onboardingTable = pgTable("onboarding", {
   industry: text("industry").notNull().default(""),
   companyName: text("company_name").notNull().default(""),
   size: text("size").notNull().default(""),
+  // Optional company website the owner provides so the AI can pre-fill answers.
+  website: text("website").notNull().default(""),
   // Generated business + contingency questions.
   questions: jsonb("questions")
     .$type<OnboardingQuestion[]>()

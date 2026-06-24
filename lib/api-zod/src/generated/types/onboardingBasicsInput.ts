@@ -11,4 +11,5 @@ export interface OnboardingBasicsInput {
   industry: string;
   companyName?: string;
   size?: string;
+  website?: string;
 }

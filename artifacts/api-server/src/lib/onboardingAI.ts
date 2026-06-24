@@ -1,3 +1,5 @@
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { batchProcess } from "@workspace/integrations-openai-ai-server/batch";
 import type {
@@ -59,6 +61,127 @@ function asStringArray(value: unknown): string[] {
     .filter((v) => v.length > 0);
 }
 
+// Each generated question carries a few suggested answers the owner picks from.
+const OPTIONS_GUIDANCE = `For every question, also provide an "options" array of 3 to 5 short, mutually distinct multiple-choice answers a business owner could pick from. Each option is a brief phrase (not a full sentence, no trailing punctuation), concrete and specific to this industry. The owner can always choose "Other" and type their own, so do not add an "Other" option yourself.`;
+
+/**
+ * Fetches a public web page and returns a cleaned, truncated plain-text version
+ * suitable for feeding to the model. Returns "" on any failure (the caller then
+ * simply skips pre-fill).
+ */
+export async function fetchWebsiteText(rawUrl: string): Promise<string> {
+  const trimmed = (rawUrl ?? "").trim();
+  if (!trimmed) return "";
+  let url = trimmed;
+  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return "";
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+  try {
+    // Manually follow redirects so every hop is re-validated against SSRF rules.
+    let current = parsed;
+    for (let hop = 0; hop < 5; hop++) {
+      if (!(await isPublicSafeUrl(current))) return "";
+      const res = await fetch(current.toString(), {
+        signal: controller.signal,
+        redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; OpsFixOnboarding/1.0)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location) return "";
+        try {
+          current = new URL(location, current);
+        } catch {
+          return "";
+        }
+        continue;
+      }
+      if (!res.ok) return "";
+      const ctype = res.headers.get("content-type") ?? "";
+      if (!ctype.includes("html") && !ctype.includes("text")) return "";
+      const html = await res.text();
+      return htmlToText(html).slice(0, 6000);
+    }
+    return "";
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * SSRF guard: only allow http(s) URLs whose host resolves entirely to public,
+ * routable IP addresses. Blocks loopback, private, link-local, and other
+ * reserved ranges (including the cloud metadata endpoint 169.254.169.254).
+ */
+async function isPublicSafeUrl(url: URL): Promise<boolean> {
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  try {
+    if (isIP(host)) return !isPrivateAddress(host);
+    const records = await lookup(host, { all: true });
+    if (records.length === 0) return false;
+    return records.every((r) => !isPrivateAddress(r.address));
+  } catch {
+    return false;
+  }
+}
+
+function isPrivateAddress(addr: string): boolean {
+  const ip = addr.toLowerCase();
+  // IPv6 checks (incl. IPv4-mapped form ::ffff:a.b.c.d).
+  if (ip.includes(":")) {
+    if (ip === "::1" || ip === "::") return true;
+    if (ip.startsWith("fe80") || ip.startsWith("fc") || ip.startsWith("fd"))
+      return true;
+    const mapped = ip.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateIPv4(mapped[1]!);
+    return false;
+  }
+  return isPrivateIPv4(ip);
+}
+
+function isPrivateIPv4(ip: string): boolean {
+  const parts = ip.split(".").map((p) => Number(p));
+  if (parts.length !== 4 || parts.some((p) => !Number.isInteger(p) || p < 0 || p > 255))
+    return true;
+  const [a, b] = parts as [number, number, number, number];
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true; // link-local + cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // carrier-grade NAT
+  if (a >= 224) return true; // multicast + reserved
+  return false;
+}
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export type BasicsInput = {
   industry: string;
   companyName: string;
@@ -83,10 +206,11 @@ export async function generateQuestionnaire(
   const user = `${basicsContext(basics)}
 
 Generate a questionnaire to understand how this specific business operates.
+${OPTIONS_GUIDANCE}
 Return JSON with this exact shape:
 {
-  "businessQuestions": [ up to 8 concise questions about how the business runs day to day, who the customers are, how work flows, quality standards, and what "good" looks like ],
-  "contingencyQuestions": [ up to 6 concise questions about edge cases and emergencies specific to this industry, e.g. what to do if a key supplier fails, power or internet goes out, a customer dispute escalates, the trash isn't picked up, or a critical employee is absent ]
+  "businessQuestions": [ up to 8 { "question": concise question about how the business runs day to day, who the customers are, how work flows, quality standards, and what "good" looks like, "options": [3-5 short suggested answers] } ],
+  "contingencyQuestions": [ up to 6 { "question": concise question about edge cases and emergencies specific to this industry (e.g. a key supplier fails, power or internet goes out, a customer dispute escalates, a critical employee is absent), "options": [3-5 short suggested answers] } ]
 }
 Each question must be a single plain sentence ending in a question mark. No numbering, no emojis.`;
 
@@ -95,21 +219,39 @@ Each question must be a single plain sentence ending in a question mark. No numb
     contingencyQuestions?: unknown;
   }>(system, user);
 
-  const business = asStringArray(parsed.businessQuestions).map(
-    (question): OnboardingQuestion => ({
-      id: newId("q"),
-      question,
-      kind: "business",
-    }),
-  );
-  const contingency = asStringArray(parsed.contingencyQuestions).map(
-    (question): OnboardingQuestion => ({
-      id: newId("q"),
-      question,
-      kind: "contingency",
-    }),
-  );
+  const business = toQuestions(parsed.businessQuestions, "business");
+  const contingency = toQuestions(parsed.contingencyQuestions, "contingency");
   return [...business, ...contingency];
+}
+
+/**
+ * Normalizes a model-returned array of questions (each either a plain string or
+ * an object with "question" and "options") into OnboardingQuestion[].
+ */
+function toQuestions(
+  value: unknown,
+  kind: OnboardingQuestion["kind"],
+): OnboardingQuestion[] {
+  if (!Array.isArray(value)) return [];
+  const out: OnboardingQuestion[] = [];
+  for (const item of value) {
+    let question = "";
+    let options: string[] = [];
+    if (typeof item === "string") {
+      question = item.trim();
+    } else if (item && typeof item === "object") {
+      question = String((item as any).question ?? "").trim();
+      options = asStringArray((item as any).options).slice(0, 6);
+    }
+    if (!question) continue;
+    out.push({
+      id: newId("q"),
+      question,
+      kind,
+      ...(options.length ? { options } : {}),
+    });
+  }
+  return out;
 }
 
 /**
@@ -128,22 +270,16 @@ export async function generateRoleQuestions(
       const user = `${basicsContext(basics)}
 
 Position to define: "${position.title}"
-
+${OPTIONS_GUIDANCE}
 Return JSON with this exact shape:
-{ "questions": [ 4 to 6 concise questions about what this role is responsible for, how their performance is measured, the key tasks/procedures they own, and how they hand off work ] }
+{ "questions": [ 4 to 6 { "question": concise question about what this role is responsible for, how their performance is measured, the key tasks/procedures they own, and how they hand off work, "options": [3-5 short suggested answers] } ] }
 Each question is a single plain sentence ending in a question mark. No numbering, no emojis.`;
       const parsed = await chatJson<{ questions?: unknown }>(
         system,
         user,
         2048,
       );
-      const questions = asStringArray(parsed.questions).map(
-        (question): OnboardingQuestion => ({
-          id: newId("rq"),
-          question,
-          kind: "business",
-        }),
-      );
+      const questions = toQuestions(parsed.questions, "business");
       return { positionId: position.id, questions };
     },
     { concurrency: 2, retries: 3 },
@@ -152,6 +288,95 @@ Each question is a single plain sentence ending in a question mark. No numbering
   const map: Record<string, OnboardingQuestion[]> = {};
   for (const r of results) map[r.positionId] = r.questions;
   return map;
+}
+
+/**
+ * Given cleaned website text and a set of questions (with options), draft the
+ * best answer for each question. Picks one of the question's options where it
+ * fits; otherwise writes a short custom answer. Returns a map of
+ * questionId -> answer. Only answers it can reasonably support from the site
+ * are returned; unknown ones are left out so the owner fills them in.
+ */
+export async function prefillAnswersFromWebsite(
+  basics: BasicsInput,
+  websiteText: string,
+  questions: OnboardingQuestion[],
+): Promise<Record<string, string>> {
+  const answerable = questions.filter((q) => q.question.trim().length > 0);
+  if (!websiteText.trim() || answerable.length === 0) return {};
+
+  const system = `You are an operations consultant pre-filling a setup questionnaire for a business using only information found on their public website. Only answer when the website gives you reasonable support. If the site says nothing relevant to a question, omit that question entirely - do not guess. When a provided option fits, return that exact option text. Otherwise return a short custom answer (a brief phrase). Do not use emojis.`;
+
+  const questionBlock = answerable
+    .map((q) => {
+      const opts = (q.options ?? []).length
+        ? ` Options: ${(q.options ?? []).join(" | ")}`
+        : "";
+      return `- id: ${q.id}\n  question: ${q.question}${opts}`;
+    })
+    .join("\n");
+
+  const user = `${basicsContext(basics)}
+
+Website content (may be noisy/truncated):
+"""
+${websiteText}
+"""
+
+Questions to answer from the website:
+${questionBlock}
+
+Return JSON with this exact shape:
+{ "answers": { "<question id>": "<chosen option text or a short custom answer>" } }
+Only include ids you can reasonably answer from the website. Omit the rest.`;
+
+  let parsed: { answers?: unknown };
+  try {
+    parsed = await chatJson<{ answers?: unknown }>(system, user);
+  } catch {
+    return {};
+  }
+
+  const raw =
+    parsed.answers && typeof parsed.answers === "object"
+      ? (parsed.answers as Record<string, unknown>)
+      : {};
+  const valid = new Set(answerable.map((q) => q.id));
+  const out: Record<string, string> = {};
+  for (const [id, value] of Object.entries(raw)) {
+    if (!valid.has(id)) continue;
+    const text = typeof value === "string" ? value.trim() : "";
+    if (text) out[id] = text;
+  }
+  return out;
+}
+
+/**
+ * Suggests a list of likely job positions for the company based on its website.
+ * Returns an empty array on any failure.
+ */
+export async function suggestPositionsFromWebsite(
+  basics: BasicsInput,
+  websiteText: string,
+): Promise<string[]> {
+  if (!websiteText.trim()) return [];
+  const system = `You are an operations consultant. From a company's public website, infer the likely internal job positions/roles the business employs. Be realistic for a business of this size and industry. Do not use emojis.`;
+  const user = `${basicsContext(basics)}
+
+Website content (may be noisy/truncated):
+"""
+${websiteText}
+"""
+
+Return JSON with this exact shape:
+{ "positions": [ 3 to 7 short job titles likely employed at this company ] }
+Use plain role titles (e.g. "Service Advisor"). No numbering, no emojis.`;
+  try {
+    const parsed = await chatJson<{ positions?: unknown }>(system, user, 1024);
+    return asStringArray(parsed.positions).slice(0, 8);
+  } catch {
+    return [];
+  }
 }
 
 // ----- Content generation -----

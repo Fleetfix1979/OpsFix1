@@ -980,6 +980,10 @@ components:
         kind:
           type: string
           enum: [business, contingency]
+        options:
+          type: array
+          items:
+            type: string
     OnboardingPosition:
       type: object
       required:
@@ -998,6 +1002,7 @@ components:
         - industry
         - companyName
         - size
+        - website
         - questions
         - answers
         - positions
@@ -1013,6 +1018,8 @@ components:
         companyName:
           type: string
         size:
+          type: string
+        website:
           type: string
         questions:
           type: array
@@ -1047,6 +1054,8 @@ components:
         companyName:
           type: string
         size:
+          type: string
+        website:
           type: string
     OnboardingPositionsInput:
       type: object

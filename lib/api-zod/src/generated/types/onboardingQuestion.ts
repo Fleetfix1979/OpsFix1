@@ -11,4 +11,5 @@ export interface OnboardingQuestion {
   id: string;
   question: string;
   kind: OnboardingQuestionKind;
+  options?: string[];
 }

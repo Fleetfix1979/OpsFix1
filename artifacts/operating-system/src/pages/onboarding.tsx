@@ -74,6 +74,86 @@ function StepHeader({ step }: { step: number }) {
   );
 }
 
+function QuestionField({
+  question,
+  value,
+  onChange,
+}: {
+  question: OnboardingQuestion;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const options = question.options ?? [];
+  const hasOptions = options.length > 0;
+  const isOther = value !== "" && !options.includes(value);
+  // Track whether the "Other" free-text box is revealed. It stays open while a
+  // custom answer is present (e.g. an AI pre-fill that didn't match an option).
+  const [showOther, setShowOther] = useState(isOther);
+
+  if (!hasOptions) {
+    return (
+      <div className="space-y-2">
+        <label className="font-medium text-sm">{question.question}</label>
+        <Textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-24"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <label className="font-medium text-sm">{question.question}</label>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const selected = value === opt;
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => {
+                setShowOther(false);
+                onChange(opt);
+              }}
+              className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                selected
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background hover:bg-muted border-border"
+              }`}
+            >
+              {opt}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => {
+            setShowOther(true);
+            if (!isOther) onChange("");
+          }}
+          className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+            showOther || isOther
+              ? "bg-primary text-primary-foreground border-primary"
+              : "bg-background hover:bg-muted border-border"
+          }`}
+        >
+          Other
+        </button>
+      </div>
+      {(showOther || isOther) && (
+        <Input
+          autoFocus
+          value={isOther ? value : ""}
+          placeholder="Type your answer"
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
 function QuestionFields({
   questions,
   values,
@@ -86,14 +166,12 @@ function QuestionFields({
   return (
     <div className="space-y-5">
       {questions.map((q) => (
-        <div key={q.id} className="space-y-2">
-          <label className="font-medium text-sm">{q.question}</label>
-          <Textarea
-            value={values[q.id] ?? ""}
-            onChange={(e) => onChange(q.id, e.target.value)}
-            className="h-24"
-          />
-        </div>
+        <QuestionField
+          key={q.id}
+          question={q}
+          value={values[q.id] ?? ""}
+          onChange={(value) => onChange(q.id, value)}
+        />
       ))}
     </div>
   );
@@ -145,6 +223,7 @@ function Wizard({ initial }: { initial?: OnboardingState }) {
   const [industry, setIndustry] = useState(initial?.industry ?? "");
   const [companyName, setCompanyName] = useState(initial?.companyName ?? "");
   const [size, setSize] = useState(initial?.size ?? "");
+  const [website, setWebsite] = useState(initial?.website ?? "");
 
   const [questions, setQuestions] = useState<OnboardingQuestion[]>(
     initial?.questions ?? [],
@@ -187,10 +266,13 @@ function Wizard({ initial }: { initial?: OnboardingState }) {
     }
     try {
       const state = await basics.mutateAsync({
-        data: { industry, companyName, size },
+        data: { industry, companyName, size, website },
       });
       setQuestions(state.questions);
       setAnswers(state.answers ?? {});
+      if (state.positions?.length) {
+        setPositions(state.positions.map((p) => p.title));
+      }
       setStep(2);
     } catch {
       setError("Could not generate questions. Please try again.");
@@ -209,6 +291,7 @@ function Wizard({ initial }: { initial?: OnboardingState }) {
         data: { answers, positions: cleaned },
       });
       setRoleQuestions(state.roleQuestions ?? {});
+      setRoleAnswers(state.roleAnswers ?? {});
       setPositionTitles(
         (state.positions ?? []).reduce<Record<string, string>>((acc, p) => {
           acc[p.id] = p.title;
@@ -289,6 +372,23 @@ function Wizard({ initial }: { initial?: OnboardingState }) {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
               />
+            </div>
+            <div className="space-y-2">
+              <label className="font-medium text-sm">
+                Company website{" "}
+                <span className="text-muted-foreground font-normal">
+                  (optional)
+                </span>
+              </label>
+              <Input
+                placeholder="e.g. www.yourcompany.com"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                We will read your site to pre-fill the next steps. You can
+                review and change every answer.
+              </p>
             </div>
             <div className="space-y-2">
               <label className="font-medium text-sm">

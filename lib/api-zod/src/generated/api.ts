@@ -883,10 +883,12 @@ export const GetOnboardingResponse = zod.object({
   "industry": zod.string(),
   "companyName": zod.string(),
   "size": zod.string(),
+  "website": zod.string(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 })),
   "answers": zod.record(zod.string(), zod.string()),
   "positions": zod.array(zod.object({
@@ -896,7 +898,8 @@ export const GetOnboardingResponse = zod.object({
   "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 }))),
   "roleAnswers": zod.record(zod.string(), zod.string())
 })
@@ -911,7 +914,8 @@ export const GetOnboardingResponse = zod.object({
 export const SubmitOnboardingBasicsBody = zod.object({
   "industry": zod.string().min(1),
   "companyName": zod.string().optional(),
-  "size": zod.string().optional()
+  "size": zod.string().optional(),
+  "website": zod.string().optional()
 })
 
 export const SubmitOnboardingBasicsResponse = zod.object({
@@ -920,10 +924,12 @@ export const SubmitOnboardingBasicsResponse = zod.object({
   "industry": zod.string(),
   "companyName": zod.string(),
   "size": zod.string(),
+  "website": zod.string(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 })),
   "answers": zod.record(zod.string(), zod.string()),
   "positions": zod.array(zod.object({
@@ -933,7 +939,8 @@ export const SubmitOnboardingBasicsResponse = zod.object({
   "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 }))),
   "roleAnswers": zod.record(zod.string(), zod.string())
 })
@@ -953,10 +960,12 @@ export const SubmitOnboardingPositionsResponse = zod.object({
   "industry": zod.string(),
   "companyName": zod.string(),
   "size": zod.string(),
+  "website": zod.string(),
   "questions": zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 })),
   "answers": zod.record(zod.string(), zod.string()),
   "positions": zod.array(zod.object({
@@ -966,7 +975,8 @@ export const SubmitOnboardingPositionsResponse = zod.object({
   "roleQuestions": zod.record(zod.string(), zod.array(zod.object({
   "id": zod.string(),
   "question": zod.string(),
-  "kind": zod.enum(['business', 'contingency'])
+  "kind": zod.enum(['business', 'contingency']),
+  "options": zod.array(zod.string()).optional()
 }))),
   "roleAnswers": zod.record(zod.string(), zod.string())
 })
