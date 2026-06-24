@@ -7,6 +7,7 @@ import {
   NotebookPen,
   Route,
   ReceiptText,
+  PackageSearch,
 } from "lucide-react";
 
 export interface AppRole {
@@ -294,6 +295,39 @@ export const appDirectory: AppListing[] = [
       "accounts payable",
       "vendor receipts",
       "internal tool",
+    ],
+  },
+  {
+    id: "partsfix",
+    icon: PackageSearch,
+    name: "PartsFix",
+    tagline: "Find waste in your parts room inventory",
+    description:
+      "PartsFix surfaces waste hiding in your parts room inventory — overstock, dead and obsolete parts, duplicates, and slow movers tying up cash on the shelf — so shops can spot what to trim and keep the parts room lean.",
+    url: "https://partsfix.solutions/",
+    login: "PartsFix account",
+    roles: [
+      {
+        name: "Parts manager",
+        description: "Spot overstock, dead stock, and waste to clear",
+      },
+    ],
+    keywords: [
+      "partsfix",
+      "parts room",
+      "parts inventory",
+      "inventory waste",
+      "dead stock",
+      "obsolete parts",
+      "overstock",
+      "slow movers",
+      "inventory optimization",
+      "stock analysis",
+      "parts management",
+      "shrinkage",
+      "carrying cost",
+      "lean inventory",
+      "parts department",
     ],
   },
 ];
