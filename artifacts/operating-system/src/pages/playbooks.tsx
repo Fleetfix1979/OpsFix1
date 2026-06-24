@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Trash2, Edit, BookOpen, Video } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { VideoEmbed } from "@/components/VideoEmbed";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function Playbooks() {
@@ -139,9 +140,12 @@ export default function Playbooks() {
             <p className="text-muted-foreground">{selectedPlaybook?.description}</p>
             
             {selectedPlaybook?.videoUrl && (
-              <a href={selectedPlaybook.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
-                <Video className="h-4 w-4" /> Watch Video Guide
-              </a>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Video className="h-4 w-4" /> Video Guide
+                </div>
+                <VideoEmbed url={selectedPlaybook.videoUrl} title={selectedPlaybook.title} />
+              </div>
             )}
 
             <div className="space-y-3 mt-6">

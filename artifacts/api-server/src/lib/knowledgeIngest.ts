@@ -36,10 +36,20 @@ export function chunkBody(body: string): { heading: string; content: string }[] 
   return chunks;
 }
 
-// Renders a playbook's description + steps into a single article body.
-export function playbookBody(description: string, steps: string[]): string {
+// Renders a playbook's description + steps into a single article body. When a
+// video guide exists it is appended as a markdown link so the knowledge detail
+// view (and the assistant) can surface and embed it.
+export function playbookBody(
+  description: string,
+  steps: string[],
+  videoUrl?: string | null,
+): string {
   const numbered = steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
-  return `${description}\n\nSteps:\n${numbered}`.trim();
+  let body = `${description}\n\nSteps:\n${numbered}`.trim();
+  if (videoUrl && videoUrl.trim()) {
+    body += `\n\nVideo Guide: [Watch the video guide](${videoUrl.trim()})`;
+  }
+  return body;
 }
 
 // Inserts an article and its chunks, returning the new article id.
@@ -106,6 +116,7 @@ export interface PlaybookArticleInput {
   description: string;
   steps: string[];
   groupKey?: string | null;
+  videoUrl?: string | null;
 }
 
 // Ingests a playbook into the knowledge base as a citable article.
@@ -114,7 +125,11 @@ export async function ingestPlaybook(
   organizationId: number,
   playbook: PlaybookArticleInput,
 ): Promise<number | null> {
-  const body = playbookBody(playbook.description, playbook.steps);
+  const body = playbookBody(
+    playbook.description,
+    playbook.steps,
+    playbook.videoUrl,
+  );
   return ingestArticle(tx, organizationId, {
     title: playbook.title,
     source: "Playbook",

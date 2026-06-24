@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, FileText } from "lucide-react";
 import { getGroup } from "@/lib/roleGroups";
+import { VideoEmbed, isVideoUrl } from "@/components/VideoEmbed";
 
 export default function KnowledgeDetail() {
   const [, params] = useRoute("/knowledge/:id");
@@ -83,6 +84,13 @@ export default function KnowledgeDetail() {
             components={{
               a: ({ href, children, ...props }) => {
                 const raw = href ?? "";
+                // Embed any recognized video link inline so videos are seen
+                // directly on the page rather than as a click-away link.
+                if (raw && isVideoUrl(raw)) {
+                  const label =
+                    typeof children === "string" ? children : undefined;
+                  return <VideoEmbed url={raw} title={label} />;
+                }
                 const isExternal = /^(https?:)?\/\//.test(raw) || raw.startsWith("mailto:");
                 const resolved =
                   isExternal || raw.startsWith("/")

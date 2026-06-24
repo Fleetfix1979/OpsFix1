@@ -43,3 +43,19 @@ pointing at deleted articles. Re-link after the new articles are created.
 knowledge link set (e.g. one created through the app UI), which the app's
 re-ingest/cleanup-on-edit logic then trusts.
 
+## Playbook videos must ride inside the article body
+
+A playbook's `videoUrl` is a separate column; the assistant/knowledge view only
+ever sees `knowledge_articles.body`. So to make a cited source actually show its
+video, `playbookBody()` appends the video as a markdown link (`[Watch the video
+guide](url)`) and `ingestPlaybook` must be passed `videoUrl`. The knowledge
+detail page renders recognized video links (YouTube/Vimeo/direct file) as an
+embedded player via a shared `VideoEmbed` component (span-wrapped so it is valid
+inside a markdown `<p>`). Use embed/player URLs, never the raw watch URL.
+
+**Why:** the column alone is invisible to the assistant; older playbooks were
+mirrored before videos flowed into the body (or weren't mirrored at all). A
+guarded, idempotent boot updater re-ingests org playbooks whose article is
+missing or whose body lacks the video link — same pattern as the other
+`maybeApply*` updaters, since schema/data changes don't auto-reach prod.
+

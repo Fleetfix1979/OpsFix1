@@ -58,6 +58,7 @@ router.post("/playbooks", async (req, res) => {
       description: created!.description,
       steps: created!.steps,
       groupKey: created!.groupKey,
+      videoUrl: created!.videoUrl,
     });
     if (articleId !== null) {
       const [linked] = await tx
@@ -94,6 +95,7 @@ router.patch("/playbooks/:id", async (req, res) => {
       description: merged.description,
       steps: merged.steps,
       groupKey: merged.groupKey,
+      videoUrl: merged.videoUrl,
     });
     const [updated] = await tx
       .update(playbooksTable)
