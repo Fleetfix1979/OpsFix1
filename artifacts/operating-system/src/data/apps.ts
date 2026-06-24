@@ -8,6 +8,7 @@ import {
   Route,
   ReceiptText,
   PackageSearch,
+  Boxes,
 } from "lucide-react";
 
 export interface AppRole {
@@ -328,6 +329,43 @@ export const appDirectory: AppListing[] = [
       "carrying cost",
       "lean inventory",
       "parts department",
+    ],
+  },
+  {
+    id: "shopfind",
+    icon: Boxes,
+    name: "ShopFind",
+    tagline: "Find any part in seconds",
+    description:
+      "ShopFind gives your shop one place to track every part, every bin, and every stock level so techs stop hunting and start fixing. From the parts counter to the back office it covers fast 10-second part lookups, an admin portal with secure controls, and bulk import to load your catalog — and it works with any shop size.",
+    url: "https://my-parts-finder.replit.app/",
+    login: "ShopFind account",
+    roles: [
+      {
+        name: "Technician",
+        description: "Look up parts, bins, and stock levels in seconds",
+      },
+      {
+        name: "Admin",
+        description: "Manage inventory and bulk import via the admin portal",
+      },
+    ],
+    keywords: [
+      "shopfind",
+      "find any part",
+      "part lookup",
+      "parts finder",
+      "bin location",
+      "stock levels",
+      "parts tracking",
+      "inventory",
+      "parts counter",
+      "bulk import",
+      "admin portal",
+      "shop inventory",
+      "part search",
+      "parts catalog",
+      "stockroom",
     ],
   },
 ];
