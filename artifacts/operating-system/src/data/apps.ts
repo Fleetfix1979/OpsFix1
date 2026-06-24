@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Truck, GraduationCap } from "lucide-react";
+import { Truck, GraduationCap, Film } from "lucide-react";
 
 export interface AppRole {
   name: string;
@@ -12,7 +12,7 @@ export interface AppListing {
   tagline: string;
   description: string;
   url: string;
-  login: string;
+  login?: string;
   roles: AppRole[];
   keywords: string[];
   icon?: LucideIcon;
@@ -108,6 +108,39 @@ export const appDirectory: AppListing[] = [
       "technician certification",
       "learning management",
       "team training",
+    ],
+  },
+  {
+    id: "dual-video-merger",
+    icon: Film,
+    name: "Dual Video Merger",
+    tagline: "Stitch two clips into one video",
+    description:
+      "Dual Video Merger seamlessly stitches two clips together into a single video. For each of the two slots you can paste a link to a video, upload a video file, or add an image slide, then merge them into one finished clip — handy for combining before/after footage, intros and walkthroughs, or a title slide with a video.",
+    url: "https://trustvideo.replit.app/",
+    roles: [
+      {
+        name: "Anyone",
+        description:
+          "Paste links or upload two clips (or an image slide) and merge them into a single video",
+      },
+    ],
+    keywords: [
+      "trustvideo",
+      "dual video merger",
+      "video merger",
+      "merge videos",
+      "stitch clips",
+      "combine videos",
+      "join videos",
+      "video editing",
+      "clip merger",
+      "video upload",
+      "image slide",
+      "before and after video",
+      "concatenate video",
+      "video tool",
+      "content creation",
     ],
   },
 ];

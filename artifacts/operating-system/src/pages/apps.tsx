@@ -19,7 +19,7 @@ function matchesQuery(app: AppListing, q: string): boolean {
     app.name,
     app.tagline,
     app.description,
-    app.login,
+    app.login ?? "",
     ...app.roles.map((r) => `${r.name} ${r.description}`),
     ...app.keywords,
   ]
@@ -73,7 +73,7 @@ function AppCard({ app }: { app: AppListing }) {
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
             <KeyRound className="h-3.5 w-3.5 shrink-0" />
-            Sign-in via {app.login}
+            {app.login ? `Sign-in via ${app.login}` : "No sign-in required"}
           </div>
         </div>
 
