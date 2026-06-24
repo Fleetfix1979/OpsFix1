@@ -1,3 +1,6 @@
+import type { LucideIcon } from "lucide-react";
+import { Truck, GraduationCap } from "lucide-react";
+
 export interface AppRole {
   name: string;
   description: string;
@@ -12,11 +15,13 @@ export interface AppListing {
   login: string;
   roles: AppRole[];
   keywords: string[];
+  icon?: LucideIcon;
 }
 
 export const appDirectory: AppListing[] = [
   {
     id: "service-truck-inventory",
+    icon: Truck,
     name: "Service Truck Inventory",
     tagline: "Fleet & field-service inventory management",
     description:
@@ -59,6 +64,50 @@ export const appDirectory: AppListing[] = [
       "service fleet",
       "mobile workforce",
       "equipment tracking",
+    ],
+  },
+  {
+    id: "shopcoach",
+    icon: GraduationCap,
+    name: "ShopCoach",
+    tagline: "Technician training, apprentice to master",
+    description:
+      "ShopCoach fixes the training leak by automating each technician's path from apprentice to master. Team members work through gated daily lessons covering core values, safety, and their specialized track one step at a time, clearing safety prerequisites before advancing. Confidence-rated quizzes score points and surface blindspots — confident wrong answers get flagged so techs can sharpen weak spots fast — while a shop leaderboard and rewards keep the team motivated to keep climbing.",
+    url: "https://shopcoach.pro/",
+    login: "ShopCoach account",
+    roles: [
+      {
+        name: "Technician",
+        description:
+          "Work gated daily lessons, clear safety prerequisites, and take confidence-rated quizzes to climb the leaderboard",
+      },
+      {
+        name: "Shop Manager",
+        description:
+          "Track team certification progress and blindspots, and set shop rewards",
+      },
+    ],
+    keywords: [
+      "shopcoach",
+      "technician training",
+      "automotive training",
+      "apprentice to master",
+      "daily lessons",
+      "gated lessons",
+      "safety prerequisites",
+      "certified skills",
+      "confidence-rated quizzes",
+      "skill gaps",
+      "blindspots",
+      "shop leaderboard",
+      "rewards",
+      "training leak",
+      "onboarding",
+      "professional development",
+      "auto repair training",
+      "technician certification",
+      "learning management",
+      "team training",
     ],
   },
 ];

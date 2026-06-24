@@ -33,12 +33,13 @@ function matchesQuery(app: AppListing, q: string): boolean {
 }
 
 function AppCard({ app }: { app: AppListing }) {
+  const Icon = app.icon ?? Truck;
   return (
     <Card className="flex flex-col overflow-hidden">
       <CardHeader className="bg-muted/30 border-b">
         <div className="flex items-start gap-4">
           <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Truck className="h-6 w-6" />
+            <Icon className="h-6 w-6" />
           </div>
           <div className="min-w-0">
             <h2 className="font-serif font-bold text-xl tracking-tight truncate">
