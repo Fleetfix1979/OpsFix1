@@ -13,6 +13,7 @@ import { maybeApplyLunchTimeStandard } from "./restore/applyLunchTimeStandard";
 import { maybeApplyLaundryStandard } from "./restore/applyLaundryStandard";
 import { maybeApplyBottledWaterStandard } from "./restore/applyBottledWaterStandard";
 import { maybeApplyPrinterPaperStandard } from "./restore/applyPrinterPaperStandard";
+import { maybeApplyRelayTestStandard } from "./restore/applyRelayTestStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -80,6 +81,7 @@ await maybeApplyLunchTimeStandard();
 await maybeApplyLaundryStandard();
 await maybeApplyBottledWaterStandard();
 await maybeApplyPrinterPaperStandard();
+await maybeApplyRelayTestStandard();
 
 app.listen(port, (err) => {
   if (err) {
