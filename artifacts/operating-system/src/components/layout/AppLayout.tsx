@@ -15,6 +15,7 @@ import {
   CreditCard,
   LayoutGrid,
   LogOut,
+  Volume2,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
 import { useGetMe } from "@workspace/api-client-react";
@@ -81,12 +82,47 @@ function WelcomeBanner() {
   const firstName = fullName.trim().split(/\s+/)[0] ?? "";
   const custom = React.useMemo(() => personalGreeting(fullName), [fullName]);
   const message = custom ?? (firstName ? `Welcome back, ${firstName}!` : null);
+  const spokenRef = React.useRef(false);
+
+  const speak = React.useCallback((text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1;
+      utter.pitch = 1;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Speech synthesis can be unavailable or blocked; fail silently.
+    }
+  }, []);
+
+  // Speak the greeting once when the user lands on the page. Some browsers
+  // block speech until a user gesture; the speaker button is the fallback.
+  React.useEffect(() => {
+    if (!message || spokenRef.current) return;
+    spokenRef.current = true;
+    const t = setTimeout(() => speak(message), 400);
+    return () => clearTimeout(t);
+  }, [message, speak]);
+
   if (!message) return null;
 
   return (
     <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 flex items-center gap-3">
       <Sparkles className="h-5 w-5 text-primary shrink-0" />
-      <div className="text-lg font-semibold text-foreground">{message}</div>
+      <div className="text-lg font-semibold text-foreground flex-1">
+        {message}
+      </div>
+      <button
+        type="button"
+        onClick={() => speak(message)}
+        aria-label="Play greeting"
+        title="Play greeting"
+        className="shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-full text-primary hover:bg-primary/10 transition-colors"
+      >
+        <Volume2 className="h-5 w-5" />
+      </button>
     </div>
   );
 }
