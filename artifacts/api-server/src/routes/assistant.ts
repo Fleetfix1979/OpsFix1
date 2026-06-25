@@ -25,6 +25,26 @@ function tokenize(text: string): string[] {
   );
 }
 
+const GROUP_LABELS: Record<string, string> = {
+  leadership: "Leadership",
+  management: "the management team",
+  sales: "Sales",
+  technicians: "the technician team",
+};
+
+// Light-touch personalization: greet the signed-in person by name and frame
+// answers for their role. This is tone only and must never alter the facts,
+// the steps, or the citations.
+function personalizationFor(
+  firstName: string,
+  roleLabel: string | undefined,
+): string {
+  if (!firstName) return "";
+  return `\n\nYou are speaking directly with ${firstName}${
+    roleLabel ? `, who works in ${roleLabel}` : ""
+  }. Open with a brief, friendly greeting that uses their first name, and frame the steps for their role. This personalization affects tone only: never let it change the factual content, the steps, the systems named, or the citations, and never invent role-specific details that are not in the standards.`;
+}
+
 type ScoredChunk = {
   articleId: number;
   title: string;
@@ -77,9 +97,56 @@ router.post("/assistant/ask", async (req, res) => {
   scored.sort((a, b) => b.score - a.score);
   const top = scored.filter((c) => c.score > 0).slice(0, 14);
 
+  // Sanitize the profile name before placing it in any prompt: take the first
+  // token, keep only name characters, and cap length so a crafted display name
+  // cannot be used to inject instructions.
+  const firstName = ((name ?? "").trim().split(/\s+/)[0] ?? "")
+    .replace(/[^\p{L}'-]/gu, "")
+    .slice(0, 40);
+  const roleLabel = groupKey ? GROUP_LABELS[groupKey] : undefined;
+
   // Grounding gate: if nothing in the corpus lexically matches the question,
-  // do not feed arbitrary chunks to the model — return a deterministic answer.
+  // we don't have a documented standard. Rather than dead-end the user, fall
+  // back to general AI guidance — but clearly flagged as NOT an official
+  // standard, with no citations, so it can never be mistaken for company policy.
   if (top.length === 0) {
+    const fallbackSystem = `You are a helpful assistant for staff at O'Bryan, an automotive and fleet repair company. The team has asked a question that is NOT yet covered by the company's documented standards and playbooks.
+
+You do not have a company standard for this, so give helpful, sensible GENERAL guidance based on common automotive-shop and general best practices.
+
+Rules:
+- Be clear, practical, and concise. Use short numbered steps or bullets when it helps.
+- This is general guidance, not official company policy. Do NOT claim it is "our standard" or "our policy", and do NOT invent company-specific names, people, times, thresholds, or form numbers.
+- When the right answer truly depends on how this specific shop does things, tell them to confirm with their manager (Service Manager or Store Manager).
+- Never invent citations or reference documents. No emojis.${personalizationFor(firstName, roleLabel)}`;
+
+    const fallbackUser = `Question from a team member: "${question}"
+
+Give them helpful general guidance. Remember this is not a documented company standard.`;
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.4",
+        max_completion_tokens: 4096,
+        messages: [
+          { role: "system", content: fallbackSystem },
+          { role: "user", content: fallbackUser },
+        ],
+      });
+      const aiAnswer = completion.choices[0]?.message?.content?.trim();
+      if (aiAnswer) {
+        res.json({
+          answer: aiAnswer,
+          citations: [],
+          attachments: [],
+          aiAssisted: true,
+        });
+        return;
+      }
+    } catch (err) {
+      console.error("assistant fallback error", err);
+    }
+
     res.json({
       answer:
         "I couldn't find anything in our standards that covers that. Please ask your manager (Service Manager or Store Manager) so we can document the answer.",
@@ -95,27 +162,7 @@ router.post("/assistant/ask", async (req, res) => {
     return `[${i + 1}] (${c.source}) ${label}\n${c.content}`;
   });
 
-  // Light-touch personalization: greet the signed-in person by name and frame
-  // answers for their role. This is tone only and must never alter the facts,
-  // the steps, or the citations.
-  // Sanitize the profile name before placing it in the prompt: take the first
-  // token, keep only name characters, and cap length so a crafted display name
-  // cannot be used to inject instructions.
-  const firstName = ((name ?? "").trim().split(/\s+/)[0] ?? "")
-    .replace(/[^\p{L}'-]/gu, "")
-    .slice(0, 40);
-  const GROUP_LABELS: Record<string, string> = {
-    leadership: "Leadership",
-    management: "the management team",
-    sales: "Sales",
-    technicians: "the technician team",
-  };
-  const roleLabel = groupKey ? GROUP_LABELS[groupKey] : undefined;
-  const personalization = firstName
-    ? `\n\nYou are speaking directly with ${firstName}${
-        roleLabel ? `, who works in ${roleLabel}` : ""
-      }. Open with a brief, friendly greeting that uses their first name, and frame the steps for their role. This personalization affects tone only: never let it change the factual content, the steps, the systems named, or the citations, and never invent role-specific details that are not in the standards.`
-    : "";
+  const personalization = personalizationFor(firstName, roleLabel);
 
   const systemPrompt = `You are the O'Bryan Solutions Operations Assistant — an internal resource for shop staff (leadership, managers, sales advisors, and technicians) at an automotive and fleet repair company.
 

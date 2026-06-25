@@ -4,7 +4,7 @@ import { useAskAssistant } from "@workspace/api-client-react";
 import type { AssistantAnswer } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, FileText, Loader2, Download } from "lucide-react";
+import { Send, FileText, Loader2, Download, AlertTriangle } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
 const SUGGESTIONS = [
@@ -153,6 +153,19 @@ export function AskPlaybookContent({
 
       {result && (
         <div className="space-y-4">
+          {result.aiAssisted && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-semibold">General AI guidance</span> — we
+                  don't have a documented company standard for this yet, so this
+                  is general advice, not official O'Bryan policy. Please confirm
+                  with your manager before acting on it.
+                </div>
+              </div>
+            </div>
+          )}
           <div className="rounded-xl border bg-card p-5">
             <div className="whitespace-pre-wrap text-sm leading-relaxed">
               {result.answer}

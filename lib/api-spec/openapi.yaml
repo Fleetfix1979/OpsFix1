@@ -1401,6 +1401,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AssistantAttachment"
+        aiAssisted:
+          type: boolean
+          description: >-
+            True when the answer is general AI guidance because no company
+            standard covered the question. Such answers are not official
+            standards and have no citations.
     HealthStatus:
       type: object
       properties:

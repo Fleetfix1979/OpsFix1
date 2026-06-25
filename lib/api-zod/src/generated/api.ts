@@ -787,7 +787,8 @@ export const AskAssistantResponse = zod.object({
   "attachments": zod.array(zod.object({
   "name": zod.string(),
   "url": zod.string()
-}))
+})),
+  "aiAssisted": zod.boolean().optional().describe('True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations.')
 })
 
 

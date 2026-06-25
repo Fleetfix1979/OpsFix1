@@ -226,6 +226,8 @@ export interface AssistantAnswer {
   answer: string;
   citations: AssistantCitation[];
   attachments: AssistantAttachment[];
+  /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
+  aiAssisted?: boolean;
 }
 
 export interface HealthStatus {

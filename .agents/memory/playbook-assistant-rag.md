@@ -17,9 +17,16 @@ grounding system prompt.
 (single-shop playbooks), so lexical recall is good enough.
 
 **Grounding rules that must stay in place (trust + safety requirements):**
-- Grounding gate: if NO chunk has a positive lexical score, return a
-  deterministic "not covered, ask your manager" answer WITHOUT calling the model
-  — never feed arbitrary chunks.
+- Grounding gate: if NO chunk has a positive lexical score, the answer is NOT a
+  company standard. Two-stage behavior: first try a clearly-labeled general AI
+  fallback (system prompt forbids claiming it's "our policy" / inventing
+  company-specific names/times/forms, tells user to confirm with manager),
+  returning `aiAssisted: true` with empty citations; if that OpenAI call fails or
+  returns empty, fall back to the deterministic "ask your manager" message.
+  Never feed arbitrary (zero-score) chunks to the grounded prompt either way.
+- `aiAssisted` is an OPTIONAL field on AssistantAnswer (omitted on grounded
+  answers). Frontend renders an amber "general AI guidance, not official policy"
+  banner when it's true. Keep it optional so existing clients stay compatible.
 - Strict citations: parse `[n]` markers from the model's answer and only return
   citations the answer actually references. Never auto-fill/guess citations.
 - Prompt-injection defense: wrap retrieved doc text as untrusted DATA between
