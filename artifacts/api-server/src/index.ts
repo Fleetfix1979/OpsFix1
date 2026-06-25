@@ -9,6 +9,7 @@ import { maybeApplyPlaybookVideos } from "./restore/applyPlaybookVideos";
 import { maybeApplyRepairOrderStandard } from "./restore/applyRepairOrderStandard";
 import { maybeApplyDrugTestStandard } from "./restore/applyDrugTestStandard";
 import { maybeApplyMailingAddressStandard } from "./restore/applyMailingAddressStandard";
+import { maybeApplyLunchTimeStandard } from "./restore/applyLunchTimeStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -72,6 +73,7 @@ await maybeApplyPlaybookVideos();
 await maybeApplyRepairOrderStandard();
 await maybeApplyDrugTestStandard();
 await maybeApplyMailingAddressStandard();
+await maybeApplyLunchTimeStandard();
 
 app.listen(port, (err) => {
   if (err) {
