@@ -51,7 +51,10 @@ function TrialBanner() {
 // Personalized welcome greetings for specific people, keyed by name. These are
 // inside-shop nicknames the owner asked for. Matching is done on a normalized
 // name (lowercased, punctuation stripped) so apostrophes/casing don't matter.
-function personalGreeting(fullName: string): string | null {
+// Each has a pre-generated high-quality voice clip in /public/greetings.
+type Greeting = { text: string; audio: string };
+
+function personalGreeting(fullName: string): Greeting | null {
   const norm = fullName
     .toLowerCase()
     .replace(/[^a-z\s]/g, "")
@@ -62,17 +65,30 @@ function personalGreeting(fullName: string): string | null {
   const has = (...parts: string[]) => parts.every((p) => norm.includes(p));
 
   if (has("justin", "pfeiffer")) {
-    const opts = ["Hey Wendy!", "Yo Pigtails!"];
+    const opts: Greeting[] = [
+      { text: "Hey Wendy!", audio: "justin-wendy" },
+      { text: "Yo Pigtails!", audio: "justin-pigtails" },
+    ];
     return opts[Math.floor(Math.random() * opts.length)];
   }
-  if (has("ronnie", "ogle")) return "Yo Sylvester, ninja turtle!";
-  if (has("sarah", "spielbusch")) return "Good morning, Super Speed!";
+  if (has("ronnie", "ogle"))
+    return { text: "Yo Sylvester, ninja turtle!", audio: "ronnie" };
+  if (has("sarah", "spielbusch"))
+    return { text: "Good morning, Super Speed!", audio: "sarah" };
   if (first === "brittany")
-    return "Time to make some money — get in the field, girl!";
-  if (has("david", "silka")) return "God bless you, my son.";
-  if (has("jarrod", "robbins")) return "Good job!";
+    return {
+      text: "Time to make some money — get in the field, girl!",
+      audio: "brittany",
+    };
+  if (has("david", "silka"))
+    return { text: "God bless you, my son.", audio: "david" };
+  if (has("jarrod", "robbins"))
+    return { text: "Good job!", audio: "jarrod" };
   if (norm.includes("sean") && (norm.includes("obryan") || norm.includes("obrien")))
-    return "You're doing such an awesome job, Mr. O'Bryan. Keep up the good work!";
+    return {
+      text: "You're doing such an awesome job, Mr. O'Bryan. Keep up the good work!",
+      audio: "sean",
+    };
   return null;
 }
 
@@ -80,31 +96,49 @@ function WelcomeBanner() {
   const { user } = useUser();
   const fullName = user?.fullName ?? "";
   const firstName = fullName.trim().split(/\s+/)[0] ?? "";
-  const custom = React.useMemo(() => personalGreeting(fullName), [fullName]);
-  const message = custom ?? (firstName ? `Welcome back, ${firstName}!` : null);
+  const greeting = React.useMemo(() => personalGreeting(fullName), [fullName]);
+  const message =
+    greeting?.text ?? (firstName ? `Welcome back, ${firstName}!` : null);
+  const audioKey = greeting?.audio ?? null;
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const spokenRef = React.useRef(false);
 
-  const speak = React.useCallback((text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1;
-      utter.pitch = 1;
-      window.speechSynthesis.speak(utter);
-    } catch {
-      // Speech synthesis can be unavailable or blocked; fail silently.
+  // Play the greeting: prefer the high-quality generated voice clip for known
+  // people; for everyone else fall back to the browser's built-in speech.
+  const play = React.useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (audioKey) {
+      try {
+        if (!audioRef.current) {
+          audioRef.current = new Audio(
+            `${import.meta.env.BASE_URL}greetings/${audioKey}.mp3`,
+          );
+        }
+        audioRef.current.currentTime = 0;
+        void audioRef.current.play();
+        return;
+      } catch {
+        // Fall through to speech synthesis below.
+      }
     }
-  }, []);
+    if (message && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(message));
+      } catch {
+        // Audio unavailable or blocked; fail silently.
+      }
+    }
+  }, [audioKey, message]);
 
-  // Speak the greeting once when the user lands on the page. Some browsers
-  // block speech until a user gesture; the speaker button is the fallback.
+  // Play once when the user lands on the page. Some browsers block audio until
+  // a user gesture; the speaker button is the fallback.
   React.useEffect(() => {
     if (!message || spokenRef.current) return;
     spokenRef.current = true;
-    const t = setTimeout(() => speak(message), 400);
+    const t = setTimeout(play, 400);
     return () => clearTimeout(t);
-  }, [message, speak]);
+  }, [message, play]);
 
   if (!message) return null;
 
@@ -116,7 +150,7 @@ function WelcomeBanner() {
       </div>
       <button
         type="button"
-        onClick={() => speak(message)}
+        onClick={play}
         aria-label="Play greeting"
         title="Play greeting"
         className="shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-full text-primary hover:bg-primary/10 transition-colors"

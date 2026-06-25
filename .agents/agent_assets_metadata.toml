@@ -6,3 +6,45 @@ id = "VR5C1S7W-z9DZgPuh4I-g"
 uri = "file://OpsFix-Ask-the-Playbook-extension.zip"
 type = "unspecified"
 title = "OpsFix - Ask the Playbook (draggable button)"
+
+[[outputs]]
+id = "ZZN8F5jMOkrdeccHSfcIp"
+uri = "file://artifacts/operating-system/public/greetings/justin-pigtails.mp3"
+type = "audio"
+title = "justin-pigtails"
+
+[[outputs]]
+id = "dz5GGiag6hl-gxBr33jZv"
+uri = "file://artifacts/operating-system/public/greetings/ronnie.mp3"
+type = "audio"
+title = "ronnie"
+
+[[outputs]]
+id = "Z6kRWBHKmENqB7Dw-iiNx"
+uri = "file://artifacts/operating-system/public/greetings/sarah.mp3"
+type = "audio"
+title = "sarah"
+
+[[outputs]]
+id = "F5NMRX8d9bSvroPsUEuCZ"
+uri = "file://artifacts/operating-system/public/greetings/brittany.mp3"
+type = "audio"
+title = "brittany"
+
+[[outputs]]
+id = "Nzp8CDPyVRIt0wKcThnWJ"
+uri = "file://artifacts/operating-system/public/greetings/david.mp3"
+type = "audio"
+title = "david"
+
+[[outputs]]
+id = "lxP9bwMBmoBfiSjYUr3KF"
+uri = "file://artifacts/operating-system/public/greetings/jarrod.mp3"
+type = "audio"
+title = "jarrod"
+
+[[outputs]]
+id = "M-2VHnXjA8ZSYaUPkqyJT"
+uri = "file://artifacts/operating-system/public/greetings/sean.mp3"
+type = "audio"
+title = "sean"
