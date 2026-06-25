@@ -47,6 +47,50 @@ function TrialBanner() {
   );
 }
 
+// Personalized welcome greetings for specific people, keyed by name. These are
+// inside-shop nicknames the owner asked for. Matching is done on a normalized
+// name (lowercased, punctuation stripped) so apostrophes/casing don't matter.
+function personalGreeting(fullName: string): string | null {
+  const norm = fullName
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!norm) return null;
+  const first = norm.split(" ")[0];
+  const has = (...parts: string[]) => parts.every((p) => norm.includes(p));
+
+  if (has("justin", "pfeiffer")) {
+    const opts = ["Hey Wendy!", "Yo Pigtails!"];
+    return opts[Math.floor(Math.random() * opts.length)];
+  }
+  if (has("ronnie", "ogle")) return "Yo Sylvester, ninja turtle!";
+  if (has("sarah", "spielbusch")) return "Good morning, Super Speed!";
+  if (first === "brittany")
+    return "Time to make some money — get in the field, girl!";
+  if (has("david", "silka")) return "God bless you, my son.";
+  if (has("jarrod", "robbins")) return "Good job!";
+  if (norm.includes("sean") && (norm.includes("obryan") || norm.includes("obrien")))
+    return "You're doing such an awesome job, Mr. O'Bryan. Keep up the good work!";
+  return null;
+}
+
+function WelcomeBanner() {
+  const { user } = useUser();
+  const fullName = user?.fullName ?? "";
+  const firstName = fullName.trim().split(/\s+/)[0] ?? "";
+  const custom = React.useMemo(() => personalGreeting(fullName), [fullName]);
+  const message = custom ?? (firstName ? `Welcome back, ${firstName}!` : null);
+  if (!message) return null;
+
+  return (
+    <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 flex items-center gap-3">
+      <Sparkles className="h-5 w-5 text-primary shrink-0" />
+      <div className="text-lg font-semibold text-foreground">{message}</div>
+    </div>
+  );
+}
+
 function UserFooter() {
   const { user } = useUser();
   const { signOut } = useClerk();
@@ -164,6 +208,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
         <div className="flex-1 overflow-auto bg-background/50 p-6 md:p-10">
           <div className="max-w-6xl mx-auto w-full">
+            {location === "/" && <WelcomeBanner />}
             {children}
           </div>
         </div>
