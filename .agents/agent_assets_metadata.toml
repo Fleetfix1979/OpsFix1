@@ -54,3 +54,9 @@ id = "ERWlJhsagImb1t3tyTQNm"
 uri = "file://attached_assets/Autorewards_plus_flier_1782487217968.pdf"
 type = "pdf"
 title = "AutoRewards Plus Flier (print/email ready)"
+
+[[outputs]]
+id = "jvocoOOZCxbvhPQRv8_xK"
+uri = "file://attached_assets/image_1782487610174.png"
+type = "image"
+title = "AutoRewards Plus Terms & Conditions Flier (print/email ready)"
