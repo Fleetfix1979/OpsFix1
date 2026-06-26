@@ -13,7 +13,7 @@ const srcDir = path.join(repoRoot, "attached_assets");
 const outFile = path.join(__dirname, "../src/restore/shopFaqData.ts");
 
 const EMOJI =
-  "[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2B00}-\\u{2BFF}\\u{2190}-\\u{21FF}\\u{FE0F}\\u{200D}]";
+  "[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2300}-\\u{23FF}\\u{2B00}-\\u{2BFF}\\u{2190}-\\u{21FF}\\u{FE0F}\\u{200D}]";
 const emojiGlobal = new RegExp(EMOJI, "gu");
 const emojiStart = new RegExp("^" + EMOJI, "u");
 
@@ -107,6 +107,17 @@ for (const f of files) {
       if (/^#{1,2}\s/.test(t) && cleaned) section = cleaned;
     } else if (/^-{3,}$/.test(t)) {
       // Markdown horizontal rule separating blocks: just a boundary.
+      flush();
+      state = null;
+      pendingHeader = null;
+    } else if (/^[^\p{L}\p{N}]*Category\s+\d+\s*:/iu.test(t)) {
+      // Category header without a recognized leading emoji: still a section.
+      flush();
+      state = null;
+      pendingHeader = null;
+      section = cleanSection(t);
+    } else if (/^(The Core Baseline Tracker|Off-the-Wall Variations)$/i.test(t)) {
+      // OpsFix structural sub-labels (plain-text variant): boundary, not content.
       flush();
       state = null;
       pendingHeader = null;

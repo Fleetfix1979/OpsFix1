@@ -1,0 +1,131 @@
+Here is the front-of-house operational database for OpsFix. The language is entirely clean, positive, and professional, while firmly reinforcing personal responsibility, accountability, and clear shop protocols.
+
+🤒 Category 1: Unexpected Illness & Personal Emergencies
+The Core Baseline Tracker
+Question: I’m a female and have a migraine due to my menstrual cycle because it’s that time of the month and my medicine is not kicking in yet. Can I just take the day off?
+
+Answer: Your health is important, and you can absolutely take the day off if you are completely unable to perform your duties. To maintain full accountability, please note that this time cannot be pulled from standard vacation PTO on short notice. If you have accrued sick time available in our system, it will be applied. If you do not have sick time available, this will be logged as an unpaid day off.
+
+Off-the-Wall Variations
+Question: My stomach hurts a little bit because I ate spicy food last night, and my antacid hasn't started working. Can I stay home until after lunch and see how I feel?
+
+Answer: We depend on you to keep the front counter running smoothly. If you are facing a severe medical issue that completely prevents you from working, communicate with your manager. Otherwise, we expect you to arrive for your shift. If you choose to stay home, available sick time will be applied; if none is available, it will be categorized as an unpaid absence.
+
+Question: I have a mild headache, but I don't feel like driving in traffic right now. Can I just take a mental health day off without giving notice?
+
+Answer: Sudden unexcused absences disrupt the workflow for the entire team. If you are medically incapacitated, notify your manager immediately so we can apply your accrued sick time. If you do not have sick time, it will be an unpaid day off. Let's practice responsibility and support the team by being present whenever possible.
+
+⏰ Category 2: Attendance, Communication, and Running Late
+The Core Baseline Tracker
+Question: I’m going to be late. Should I just skip work entirely so I don’t get in trouble?
+
+Answer: Absolutely not. Skipping work to avoid a conversation is never the right path. Notify your manager immediately that you are running behind, provide an honest explanation, and give an exact arrival time. Open communication is key. Failing to call in and notify management will result in a no-call, no-show log, which puts your position with the company in immediate jeopardy.
+
+Off-the-Wall Variations
+Question: I overslept by an hour and I'm embarrassed. If I just turn my phone off and pretend I'm sick, will that save me from a write-up?
+
+Answer: Avoiding accountability will turn a minor lateness into an immediate separation from the company. Be honest, call your manager right now, and state exactly when your feet will hit the shop floor. A late arrival with clear communication can be managed; a no-call, no-show means you are choosing to leave your job.
+
+Question: I'm running 15 minutes late because I stopped to get a coffee. Since I'm already late, can I just take my time, run a few errands, and show up closer to mid-day?
+
+Answer: No. Every minute you are missing means another team member is carrying your workload. Notify your manager immediately with an exact ETA, skip the extra stops, and get to the shop as quickly and safely as possible.
+
+🌅 Category 3: The Morning Meeting Alignment (7:30 AM vs. 7:45 AM)
+The Core Baseline Tracker
+Question: My start time says 7:45 AM but I know the morning meeting starts at 7:30 AM. I know our policy is "Early is on time, on time is late, and late is unacceptable," but I’m not getting paid to be there at 7:30 AM. Should I still be there?
+
+Answer: Yes, you absolutely should be there. This is how you grow, build professional discipline, and show you are an aligned part of this team. Our company standard is firm: Early is on time, on time is late, and late is unacceptable. Arriving late to the morning huddle demonstrates a lack of commitment to the shop culture and your own professional advancement. True growth requires active, punctual participation with the team.
+
+Off-the-Wall Variations
+Question: Since my official computer log-in profile doesn't start tracking my hourly production metrics until 7:45 AM, can I sit in my car in the parking lot and watch the 7:30 AM team meeting through the window?
+
+Answer: No. Being part of this team means being physically and mentally present in the room. The 7:30 AM huddle sets the strategy for the day's workflow. Arriving exactly when the doors open or refusing to join the morning alignment shows you are not focused on growing with this company. Be inside, on your feet, and ready by 7:30 AM.
+
+Question: I don't really care about the daily shop sales goals or production updates discussed at 7:30 AM. Can I just skip the huddle and slide into my desk quietly at 7:44 AM?
+
+Answer: Skipping team huddles is not an option. Our policy dictates that early is on time and on time is late. Rolling in right before the phones turn on without participating in the morning alignment shows a corner-cutting mindset that does not fit our culture. Commitment to punctuality is required to stay on this team.
+
+📋 Category 4: Day Off Requests & Management Approval Tracks
+The Core Baseline Tracker
+Question: My manager hasn’t approved my day off yet. I put it in advance, but I don’t know if he knows that I put it in. What should I do?
+
+Answer: Take proactive responsibility for your schedule. Go directly to your manager, notify them that you submitted a request, and verify what steps are needed to secure approval. The manager will check that you have sufficient PTO accrued and verify that 100% of your operational duties, internal repair order notes, and outstanding tasks are completely handled. If any responsibilities are left unfinished before you leave, the approved time off will be logged as unpaid. Completing your tasks ahead of time ensures your hours are protected.
+
+Off-the-Wall Variations
+Question: I submitted a day off request in Connecteam last night for a trip tomorrow morning. Since nobody denied it yet, can I just assume it’s approved and leave?
+
+Answer: Never assume an unapproved request is a green light. Leaving the shop without explicit verbal and digital confirmation from your manager is considered an unexcused absence. Talk to your manager directly, ensure your desk responsibilities and Tekmetric notes are completely up to date, and secure formal approval before you pack your bags.
+
+Question: I want to take next Friday off, but I have three fleet accounts with open estimates that I haven't finished entering into Tekmetric. Can I just leave those for the other advisor to clean up while I'm gone?
+
+Answer: No. Leaving your uncompleted work for your coworkers will result in an immediate denial of your time off, or it will be logged as an unpaid absence. True accountability means leaving your position completely caught up with zero outstanding items before your scheduled time off begins.
+
+⏳ Category 5: Time Off with Zero Available PTO
+The Core Baseline Tracker
+Question: I don’t have any PTO available, but I need to take a day off. What do I do?
+
+Answer: Open communication prevents surprises. Submit the formal request through the Connecteam app immediately, then have a direct conversation with your manager explaining the situation. The manager will audit your current leave balance. If the absence is authorized, please note that your pay will be docked for the time missed, as we operate with the strict expectation that our team maintains consistent baseline schedule hours.
+
+Off-the-Wall Variations
+Question: I already used up all my vacation and sick hours, but my favorite band is playing on a Tuesday. Can I just call out and have the shop give me a "free" paid day off as a favor?
+
+Answer: We maintain 100% fairness and consistency across our payroll tracking. There are no unearned paid days off. If you choose to take an authorized day off with a zero PTO balance, your earnings will be deducted for those missed hours, and you will be expected to work with management to make up that operational time.
+
+💼 Category 6: Salary Time-Tracking & Hours Integrity
+The Core Baseline Tracker
+Question: I’m salary and I’m gonna take a day off. Will I still get paid my full salary?
+
+Answer: No. A salaried position is based on the fulfillment of your full weekly operational hours, not a license to take time off without an adjustment. If you have accrued PTO available and submitted the request well in advance, that time will be applied to protect your pay structure. If you lack available PTO or failed to give adequate notice, you will only be compensated for the true hours you worked. We are an 8:00 AM to 5:00 PM company; if you consistently arrive late or leave early, it is impossible to maintain the hours integrity required for full salary compensation.
+
+Off-the-Wall Variations
+Question: Since I'm on a salary pay structure, doesn't that mean I can leave at 3:00 PM every day to run personal errands and still get my full weekly check?
+
+Answer: Absolutely not. Salaried roles require a full commitment to our core operational hours. Arriving late or leaving before closing time without utilizing approved PTO will result in an immediate adjustment of your payroll data inside QuickBooks. Salary represents a commitment to full-time production, not free time.
+
+Question: I missed an entire shift yesterday because I wanted a long weekend, but I'm salary. Can I just type extra hours into my Connecteam log to keep my check flat?
+
+Answer: Falsifying time records is a serious compliance violation. Salary pay requires an equal balance of hours worked or approved advance PTO. If you miss a shift without PTO backup, your pay will be adjusted accordingly inside QuickBooks.
+
+🚗 Category 7: Employee Personal Vehicle Repairs & Shop Controls
+The Core Baseline Tracker
+Question: My car is having a lot of problems. Can I just have one of the technicians fix it on lunch break?
+
+Answer: Yes, you can arrange that, provided the work occurs entirely off shop property and outside our bays. However, if the repair requires the use of our lifts, bays, diagnostic software, or technician tools, an official service ticket must be created in Tekmetric. Every single part, fluid drop, or shop supply used must be documented explicitly on that ticket. We practice 100% inventory accountability. We must track every line item cleanly to ensure our data matches our QuickBooks audits.
+
+Off-the-Wall Variations
+Question: The shop is empty during lunch, so can a tech quickly swap my brake pads in Bay 1? We don't need to write down a single bottle of brake cleaner or a few shop rags, right?
+
+Answer: Every single item inside this building must be accounted for. Slipping a car into a bay without an active Tekmetric RO bypasses our inventory safety protocols. Create a formal internal employee ticket, log every fluid and shop supply used, and ensure complete data transparency. We leave nothing to chance.
+
+🌧️ Category 8: Commute Delays (Floods & Road Hazards)
+The Core Baseline Tracker
+Question: The road is flooded in front of my house and I cannot make it to work. What do I do?
+
+Answer: Your personal safety is highly important to us, and we completely understand that you cannot control natural weather events. We would never expect an employee to compromise their safety by driving through high water. Please audit your surrounding navigation maps immediately to look for an alternate route. If a secondary road is completely unavailable, notify your manager right away so we can adjust front-of-house coverage tracks.
+
+Off-the-Wall Variations
+Question: There is a big puddle at the end of my street after a heavy rainstorm. Can I just call out for the day and stay on the couch instead of driving around it?
+
+Answer: Resourcefulness is a core team attribute. If a road is completely impassable due to deep, dangerous floodwaters, notify us immediately. However, if the hazard can be safely detoured or driven around using an alternate street routing track, we expect you to take that route and arrive for your shift.
+
+🚧 Category 9: Highway Accidents & Detour Routing
+The Core Baseline Tracker
+Question: There’s an accident on my way into work, what should I do?
+
+Answer: If you are not directly involved in the incident, prioritize finding a solution. Immediately check your GPS mapping system for an alternate route to bypass the gridlock instead of sitting in stagnant traffic. If you are stuck on a section of highway with no available exits or detours, pull over safely, call your manager directly, explain the situation, and provide an updated, accurate arrival time.
+
+Off-the-Wall Variations
+Question: Traffic is backed up on the highway due to a minor fender bender a mile ahead. Should I just turn around, drive back home, and try coming to work tomorrow instead?
+
+Answer: No. Challenges require adaptive thinking, not giving up. Check your navigation app for the nearest exit, execute a detour route immediately, and communicate your updated ETA directly to your shop manager. We depend on your presence to run the front counter operations.
+
+❄️ Category 10: Inclement Winter Weather & Personal Preparedness
+The Core Baseline Tracker
+Question: It snowed and my car is stuck in the driveway. I need to wait for somebody to come dig it out. What should I do?
+
+Answer: Professional reliability means overcoming environmental obstacles. Put on your winter gear, grab a shovel or a sturdy piece of cardboard, and actively clear your vehicle out of the driveway. If you see a neighbor working on their driveway, proactively ask them for assistance. We operate as an essential service business, and our team is fully expected to show up and perform, regardless of the weather conditions.
+
+Off-the-Wall Variations
+Question: There is a layer of snow outside and my driveway looks cold. Can I just stay inside until the city plows my residential street sometime tomorrow afternoon?
+
+Answer: No. Waiting around for external solutions does not display a high-accountability mindset. Dress warmly, grab your snow shovel, and take personal responsibility for clearing a path for your vehicle. Plan ahead, leave early, and ensure you are at your front-of-house station ready to assist our fleet customers who are out driving in the exact same weather.
