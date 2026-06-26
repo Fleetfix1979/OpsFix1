@@ -728,6 +728,68 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "Engine Sourcing & Vendor Protocols",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about engine sourcing & vendor protocols for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I look up engines?",
+        "a": "Sourcing the right powerplant is critical to our repair cycle. Generally speaking, if the estimate calls for a used engine, call Parsons Auto Parts in Parsons, KS at 620-421-3110. If the job requires a new or remanufactured engine, look it up on the OEC or Jasper Engines portals. To access these platforms, take responsibility for your tools: log into the employee site and search your question there to pull up the master username and password document."
+      },
+      {
+        "q": "A fleet customer needs a replacement motor for an older truck. Can you just call around and find one for me while I handle the phones?",
+        "a": "Being part of a high-performance team means handling your own sourcing tracks. If it's a used engine, pick up the phone and dial Parsons Auto Parts at 620-421-3110. If it's new, open your browser to OEC or Jasper Engines. You have full capability to handle this estimate; check the employee site search bar to find the credentials document and lock the pricing down."
+      },
+      {
+        "q": "I am on the Jasper Engines website right now but I don't remember our shop's account login. Should I just create a brand-new personal account so I can get this quote done today?",
+        "a": "Absolutely not. We maintain unified vendor accounts to protect our shop volume discounts. Take a moment to practice self-reliance: go to the employee site, type your question into the search bar, and retrieve the master username and password document. Log into our official account so the order tracks cleanly under our business profile."
+      },
+      {
+        "q": "The client wants a cheap recycled motor but I can only find brand-new prices on OEC. What should I do, just guess a price?",
+        "a": "We never guess on high-value components. If you are looking for a recycled or used option, do not use OEC. Call Parsons Auto Parts directly at 620-421-3110 to get accurate availability and cost. Remember to build the estimate in Tekmetric with exact vendor numbers to maintain total inventory accountability."
+      },
+      {
+        "q": "Jasper says the remanufactured engine we need is on a three-week backorder. Should I just cancel the customer's appointment and delete the ticket in Tekmetric?",
+        "a": "Challenges require resourceful solutions, not giving up on the revenue track. Keep the ticket active. First, check your secondary new engine portal on OEC. If that doesn't yield a faster result, call Parsons Auto Parts at 620-421-3110 to see if a premium, low-mileage used engine is available to get the client back on the road sooner. Present the options professionally to the fleet manager."
+      },
+      {
+        "q": "I am new to the parts counter and I don't know how to navigate the OEC portal to find an engine block. Can someone just do this lookup for me?",
+        "a": "Professional growth starts with stepping up to the plate. You are fully capable of learning this system. Go to the employee site, find the login credentials for OEC, open the portal, and use the vehicle's VIN from Tekmetric to filter the parts tree. Taking the time to execute the lookup yourself is the only way you will master the front-of-house workflow."
+      }
+    ]
+  },
+  {
+    "title": "Transmission Sourcing & Drivetrain Protocols",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about transmission sourcing & drivetrain protocols for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I lookup transmissions?",
+        "a": "Securing high-quality drivetrain components ensures our repairs hold up and our warranties stay protected. If you need a transmission, call the Transmission Exchange Center in Broken Arrow, OK, or log in and look it up directly on the Jasper Engines and Transmissions portal. To access the Jasper portal, take personal responsibility for your workspace: head over to the employee site, type your question into the search bar, and open the master document containing all of our active shop usernames and passwords."
+      },
+      {
+        "q": "The Jasper website is loading slowly on my computer. Can I just guess a flat-rate price for this transmission estimate based on a different truck we did last month?",
+        "a": "Excellence means providing 100% accurate quotes every single time—we do not guess with our clients' budgets. If the website is slow, pick up the phone and call the Transmission Exchange Center in Broken Arrow, OK, to get immediate pricing and availability. Remember to build the estimate line items completely in Tekmetric so our margins remain balanced."
+      },
+      {
+        "q": "I am on the Jasper portal but a pop-up says our password was changed. Should I just call a random local transmission shop down the road to get a quick price instead?",
+        "a": "We protect our shop's quality standards by sticking strictly to our verified partners. Do not take shortcuts with outside vendors. Take a moment to demonstrate self-reliance: log into the employee site, search for your question, and pull up the master credentials document to find the updated login. If you need an alternative option, your approved backup track is to call the Transmission Exchange Center."
+      },
+      {
+        "q": "The fleet driver says he just wants us to order a cheap rebuild kit online so he can save money. Should I put that on the Tekmetric estimate?",
+        "a": "No. We stand behind our workmanship with firm warranty guarantees, which means we only install complete, verified units from our trusted suppliers. Explain our quality standards to the customer professionally, then look up the correct complete transmission through the Transmission Exchange Center or Jasper Engines and Transmissions."
+      },
+      {
+        "q": "I can't find the exact transmission identification tag on the side of the gearbox because it's covered in road grime. Can I just click a random transmission model on the Jasper tool that looks similar?",
+        "a": "Accuracy is our signature, and we leave nothing to chance. Grab some brake cleaner, wipe the casing clean, and locate the exact identification numbers or use the vehicle's verified VIN track from Tekmetric. Once you have the precise data, input it into Jasper or provide it directly to the team at the Transmission Exchange Center in Broken Arrow."
+      },
+      {
+        "q": "Sourcing a heavy-duty transmission seems really complicated. Can the shop leader just handle this lookup for me so I don't accidentally order the wrong unit?",
+        "a": "You are completely capable of mastering this workflow, and the only way to grow your skills is to execute the process yourself. Take responsibility for the ticket: log into the employee site to pull our Jasper credentials, or call the Transmission Exchange Center. Take your time, verify the specifications against the truck's VIN, and build the quote confidently in Tekmetric."
+      }
+    ]
+  },
+  {
     "title": "Technicians & Field Mechanics (The \"Hold My Beer\" Brigade)",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about technicians & field mechanics (the \"hold my beer\" brigade) for the shop floor and field crews.",

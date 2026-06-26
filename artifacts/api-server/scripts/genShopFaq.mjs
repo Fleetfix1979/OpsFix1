@@ -16,11 +16,15 @@ const EMOJI =
   "[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2300}-\\u{23FF}\\u{2B00}-\\u{2BFF}\\u{2190}-\\u{21FF}\\u{FE0F}\\u{200D}]";
 const emojiGlobal = new RegExp(EMOJI, "gu");
 const emojiStart = new RegExp("^" + EMOJI, "u");
+// OpsFix structural sub-labels: boundaries that split Q&A blocks but never name
+// a section (covers "Off-the-Wall Variations" and "Off-the-Wall & Lazy
+// Variations", with or without a leading emoji once cleaned).
+const SUBLABEL = /^(the core baseline tracker|off-the-wall.*variations?)$/i;
 
 function cleanSection(line) {
   let s = line.replace(emojiGlobal, "").trim();
   s = s.replace(/\s*\(\s*\d+\s*[–-]\s*\d+\s*\)\s*$/u, "").trim(); // drop (1–50)
-  s = s.replace(/^Category\s*\d+\s*:\s*/i, "").trim(); // drop "Category 1:"
+  s = s.replace(/^Category\s*\d*\s*:\s*/i, "").trim(); // drop "Category 1:" / "Category:"
   s = s.replace(/\s{2,}/g, " ").trim();
   return s;
 }
@@ -95,7 +99,8 @@ for (const f of files) {
       state = null;
       pendingHeader = null;
       const cleaned = cleanSection(t);
-      section = cleaned || section;
+      // Emoji-led structural sub-labels are boundaries, not section names.
+      if (cleaned && !SUBLABEL.test(cleaned)) section = cleaned;
     } else if (/^#{1,6}\s/.test(t)) {
       // Markdown header line: ends the current Q&A so structure text never leaks
       // into an answer. Level 1/2 headers can name a section (e.g. "## Category
@@ -110,13 +115,14 @@ for (const f of files) {
       flush();
       state = null;
       pendingHeader = null;
-    } else if (/^[^\p{L}\p{N}]*Category\s+\d+\s*:/iu.test(t)) {
-      // Category header without a recognized leading emoji: still a section.
+    } else if (/^[^\p{L}\p{N}]*Category\b\s*\d*\s*:/iu.test(t)) {
+      // Category header without a recognized leading emoji ("Category: Name" or
+      // "Category 2: Name"): still a section.
       flush();
       state = null;
       pendingHeader = null;
       section = cleanSection(t);
-    } else if (/^(The Core Baseline Tracker|Off-the-Wall Variations)$/i.test(t)) {
+    } else if (SUBLABEL.test(t)) {
       // OpsFix structural sub-labels (plain-text variant): boundary, not content.
       flush();
       state = null;
