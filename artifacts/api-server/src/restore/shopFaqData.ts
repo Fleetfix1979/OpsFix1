@@ -3032,6 +3032,10 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     "summary": "Quick, direct answers about parts counter anarchy & vendor control for the shop floor and field crews.",
     "qa": [
       {
+        "q": "When inventory is done with the sheets, what do I do with them?",
+        "a": "Turn the completed inventory sheets in to the parts manager. If the parts manager is not available, turn them in to the manager."
+      },
+      {
         "q": "The local dealership parts guy says he can’t deliver until tomorrow, but the tech needs it now. Do I tell the tech to wait?",
         "a": "No. Call an alternative supplier or dispatch our parts runner van to pick it up directly. Keep the bays moving."
       },

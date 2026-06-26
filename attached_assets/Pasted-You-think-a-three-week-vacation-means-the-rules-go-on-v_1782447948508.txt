@@ -204,6 +204,10 @@ Question: The Shop Leader told me to redo a brake job because it was squeaking, 
 Answer: Yes. The Shop Leader has final word on quality control while the boss is away. Fix it right.
 
 📦 Parts Counter Anarchy & Vendor Control (51–100)
+Question: When inventory is done with the sheets, what do I do with them?
+
+Answer: Turn the completed inventory sheets in to the parts manager. If the parts manager is not available, turn them in to the manager.
+
 Question: The local dealership parts guy says he can’t deliver until tomorrow, but the tech needs it now. Do I tell the tech to wait?
 
 Answer: No. Call an alternative supplier or dispatch our parts runner van to pick it up directly. Keep the bays moving.
