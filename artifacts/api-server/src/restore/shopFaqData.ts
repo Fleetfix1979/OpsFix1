@@ -2074,6 +2074,41 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "Heavy-Duty Engines, Transmissions & Specialized Parts",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about heavy-duty engines, transmissions & specialized parts for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I look up heavy-duty engines, transmissions, and other heavy parts?",
+        "a": "Efficiency in our parts room keeps our technicians billing hours and our fleet clients on the road. The rule is simple: You must call the dealer first unless you already have a verified, good part number. If you do have a verified part number, your responsibility is to check our in-house inventory in Tekmetric first. If we do not have it on the shelf, pick up the phone and call Midwest Wheel, Joplin Trailer Sales, or FleetPride to check availability and lock down our wholesale pricing."
+      },
+      {
+        "q": "I don’t have a part number for this commercial truck radiator, but FleetPride is right down the street. Can I just call them and try to describe what it looks like over the phone?",
+        "a": "Sourcing heavy-duty parts by \"description\" leads to incorrect orders and wasted bay downtime. Take ownership of the process: if you do not have a verified part number, pick up the phone and call the dealer with the vehicle's VIN. Once the dealer gives you the exact, verified OEM part number, check our inventory in Tekmetric, or call Midwest Wheel, FleetPride, or Joplin Trailer Sales."
+      },
+      {
+        "q": "I found a verified part number on the old invoice in Tekmetric for this trailer brake chamber. Can I skip checking our shelves and just call Midwest Wheel to hot-shot a new one out?",
+        "a": "We practice strict financial accountability. If you have a good part number, your very first step is to check our live inventory inside Tekmetric. We never spend shop cash on an outside vendor if we already own the part and have it sitting right on our shelves. Look it up in the system first, and if our inventory count is zero, then call Midwest Wheel, FleetPride, or Joplin Trailer Sales."
+      },
+      {
+        "q": "The dealership parts counter line is putting me on a 15-minute hold to look up a transmission sensor. Can I just call Joplin Trailer Sales instead to see if they can guess the part number for me?",
+        "a": "Diligence is what separates top-performing advisors from the rest. Trailer shops specialize in trailer components, not tractor transmission sensors. Stay on the line with the dealer to get the correct, VIN-verified OEM part number. Protecting our diagnostic accuracy is worth the wait. Once you have that solid number, look it up in Tekmetric or cross-reference it with FleetPride or Midwest Wheel."
+      },
+      {
+        "q": "I found a part number on a random truck forum that claims it will fit this Freightliner differential. Can I just order it through FleetPride since I have \"a number\"?",
+        "a": "Internet forums do not back up our shop warranty. An unverified number is the same as having no number at all. Call the dealer with the VIN to verify the exact, engineered part number for that specific truck. Once the dealer confirms the number is accurate, check Tekmetric or call Midwest Wheel, FleetPride, or Joplin Trailer Sales to source it."
+      },
+      {
+        "q": "I have a verified part number for a heavy-duty trailer axle spindle, but I'm not sure which of our vendors carries it. Should I just call the local automotive car dealership?",
+        "a": "Let's think critically about our vendor network. Car dealerships do not stock heavy commercial trailer components. Because you already have a good part number, check Tekmetric inventory first. If we don't have it, route the request to our specialized heavy-duty networks: call Joplin Trailer Sales for trailer components, or check with Midwest Wheel and FleetPride."
+      },
+      {
+        "q": "Sourcing this heavy-duty engine harness is taking too long. Can I just tell the technician to tape up the old wires so I can avoid calling the dealer?",
+        "a": "We stand behind our philosophy: we do things right the first time to ensure driver safety on the highway. We don't cut corners to save time. Take a deep breath, pick up the phone, and call the dealer to get the correct part number. Once you have it, verify our inventory in Tekmetric or call FleetPride or Midwest Wheel to see who can get it to us the fastest. Your diligence keeps our shop's reputation flawless."
+      }
+    ]
+  },
+  {
     "title": "Service Call Completion & Documentation",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about service call completion & documentation for the shop floor and field crews.",
