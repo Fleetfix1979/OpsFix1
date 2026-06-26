@@ -1,11 +1,73 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { useAskAssistant } from "@workspace/api-client-react";
 import type { AssistantAnswer } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, FileText, Loader2, Download, AlertTriangle } from "lucide-react";
+import {
+  Send,
+  FileText,
+  Loader2,
+  Download,
+  AlertTriangle,
+  ArrowRight,
+} from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
+
+// Distinct color treatments for the clickable source blocks. Kept as full
+// literal class strings so Tailwind doesn't purge them.
+const SOURCE_COLORS = [
+  { bg: "bg-blue-50 hover:bg-blue-100/70", border: "border-blue-200", icon: "text-blue-600", title: "text-blue-900" },
+  { bg: "bg-emerald-50 hover:bg-emerald-100/70", border: "border-emerald-200", icon: "text-emerald-600", title: "text-emerald-900" },
+  { bg: "bg-amber-50 hover:bg-amber-100/70", border: "border-amber-200", icon: "text-amber-600", title: "text-amber-900" },
+  { bg: "bg-violet-50 hover:bg-violet-100/70", border: "border-violet-200", icon: "text-violet-600", title: "text-violet-900" },
+  { bg: "bg-rose-50 hover:bg-rose-100/70", border: "border-rose-200", icon: "text-rose-600", title: "text-rose-900" },
+  { bg: "bg-cyan-50 hover:bg-cyan-100/70", border: "border-cyan-200", icon: "text-cyan-600", title: "text-cyan-900" },
+];
+
+// The model cites standards inline as [1], [2], [1, 2] etc. Those bracket
+// numbers are noise to a reader — strip them; the colored source blocks below
+// the answer provide the actual links to the full content. We only remove a
+// bracketed numeric token when it is NOT immediately followed by "(" so we
+// never break a real markdown link like "[1](https://...)".
+function stripCitationMarkers(text: string): string {
+  return text
+    .replace(/[ \t]?\[\d+(?:\s*[,;]\s*\d+)*\](?!\()/g, "")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+const MARKDOWN_COMPONENTS: Components = {
+  p: ({ node, ...props }) => (
+    <p className="mb-3 last:mb-0 leading-relaxed" {...props} />
+  ),
+  ul: ({ node, ...props }) => (
+    <ul className="mb-3 last:mb-0 space-y-1.5 pl-1" {...props} />
+  ),
+  ol: ({ node, ...props }) => (
+    <ol className="mb-3 last:mb-0 space-y-2 list-decimal pl-5 marker:font-semibold marker:text-primary" {...props} />
+  ),
+  li: ({ node, ...props }) => (
+    <li className="leading-relaxed" {...props} />
+  ),
+  strong: ({ node, ...props }) => (
+    <strong className="font-semibold text-foreground" {...props} />
+  ),
+  h1: ({ node, ...props }) => (
+    <h3 className="mb-2 mt-1 text-base font-semibold" {...props} />
+  ),
+  h2: ({ node, ...props }) => (
+    <h3 className="mb-2 mt-1 text-base font-semibold" {...props} />
+  ),
+  h3: ({ node, ...props }) => (
+    <h3 className="mb-2 mt-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground" {...props} />
+  ),
+  a: ({ node, ...props }) => (
+    <a className="text-primary underline underline-offset-2" target="_blank" rel="noreferrer" {...props} />
+  ),
+};
 
 const SUGGESTIONS = [
   "How do I request time off?",
@@ -54,6 +116,11 @@ export function AskPlaybookContent({
     setResult(null);
     ask.reset();
   };
+
+  const cleanAnswer = useMemo(
+    () => (result ? stripCitationMarkers(result.answer) : ""),
+    [result],
+  );
 
   return (
     <div className="space-y-4 overflow-y-auto pr-1">
@@ -167,8 +234,10 @@ export function AskPlaybookContent({
             </div>
           )}
           <div className="rounded-xl border bg-card p-5">
-            <div className="whitespace-pre-wrap text-sm leading-relaxed">
-              {result.answer}
+            <div className="text-sm text-foreground">
+              <ReactMarkdown components={MARKDOWN_COMPONENTS}>
+                {cleanAnswer}
+              </ReactMarkdown>
             </div>
           </div>
 
@@ -197,29 +266,43 @@ export function AskPlaybookContent({
           {result.citations.length > 0 && (
             <div className="space-y-2">
               <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Sources
+                Tap to read the full standard
               </div>
-              <div className="space-y-1.5">
-                {result.citations.map((c, i) => (
-                  <Link
-                    key={`${c.articleId}-${i}`}
-                    href={`/knowledge/${c.articleId}`}
-                    onClick={() => onCitationClick?.()}
-                  >
-                    <div className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors cursor-pointer">
-                      <FileText className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                      <div>
-                        <span className="font-medium">{c.source}</span>
-                        {c.heading ? (
-                          <span className="text-muted-foreground">
-                            {" "}
-                            — {c.heading}
-                          </span>
-                        ) : null}
+              <div className="grid sm:grid-cols-2 gap-2">
+                {result.citations.map((c, i) => {
+                  const color = SOURCE_COLORS[i % SOURCE_COLORS.length];
+                  return (
+                    <Link
+                      key={`${c.articleId}-${i}`}
+                      href={`/knowledge/${c.articleId}`}
+                      onClick={() => onCitationClick?.()}
+                      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 h-full"
+                    >
+                      <div
+                        className={`group flex items-center gap-3 rounded-xl border ${color.border} ${color.bg} px-4 py-3 transition-colors cursor-pointer h-full`}
+                      >
+                        <FileText
+                          className={`h-5 w-5 shrink-0 ${color.icon}`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={`text-sm font-semibold truncate ${color.title}`}
+                          >
+                            {c.source}
+                          </div>
+                          {c.heading ? (
+                            <div className="text-xs text-muted-foreground truncate">
+                              {c.heading}
+                            </div>
+                          ) : null}
+                        </div>
+                        <ArrowRight
+                          className={`h-4 w-4 shrink-0 ${color.icon} opacity-0 group-hover:opacity-100 transition-opacity`}
+                        />
                       </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}

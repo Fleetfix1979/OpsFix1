@@ -185,6 +185,14 @@ export class ObjectStorageService {
     }
 
     const objectFile = await this.getObjectEntityFile(normalizedPath);
+    // Ownership guard: never let one caller re-stamp the ACL of an object that
+    // is already owned by someone else (which would let them hijack/expose
+    // another tenant's upload). Only stamp when the object is unowned or the
+    // caller is already its owner.
+    const existing = await getObjectAclPolicy(objectFile);
+    if (existing?.owner && existing.owner !== aclPolicy.owner) {
+      throw new Error("Cannot change ACL of an object owned by another party");
+    }
     await setObjectAclPolicy(objectFile, aclPolicy);
     return normalizedPath;
   }
