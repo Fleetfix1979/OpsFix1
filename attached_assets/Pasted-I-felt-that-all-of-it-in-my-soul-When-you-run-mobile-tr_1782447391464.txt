@@ -1,0 +1,91 @@
+I felt that "all of it" in my soul. When you run mobile trucks, heavy equipment, hydraulics, and fleet contracts, you aren't just running a shop—you're managing a chaotic chess board while everyone is yelling at you.
+
+Here is the hammer to crack that operational bottleneck. Drop this massive block of questions and answers straight into OpsFix to handle mobile dispatching, tight fleet authorizations, and field workflow tracking without you needing to say a word.
+
+📡 Mobile Dispatch, Routing & Field Coordination
+Question: I’m at my first field job and it’s taking longer than scheduled. Should I just head to the next one whenever I finish?
+
+Answer: No. Open Connecteam, use the chat to alert the dispatcher immediately, and update your status so the next customer can be notified of the delay.
+
+Question: The field customer asked me to check a second machine that isn't on my work order. Can I do it?
+
+Answer: Stop right there. Tell them: "I’d love to look at that for you, but I need to call the shop to create a new RO in Tekmetric so your fleet manager can authorize the diagnostic fee first." Test, don't guess, and never work for free.
+
+Question: GPS routing says a bridge on my route has a 10-ton weight limit, but my service truck is heavier. What do I do?
+
+Answer: Do not cross it. Pull over safely, open your specialized heavy vehicle routing map, or call the shop dispatcher for an authorized commercial bypass route.
+
+Question: The field site is completely empty and I can't find the machine. Do I just drive back to the shop?
+
+Answer: No. Take a photo of the empty location via Tekmetric, upload it to the ticket, and call the service advisor so they can contact the fleet manager for exact GPS coordinates or drop-point details.
+
+Question: How do I know which mobile truck is assigned to an emergency highway breakdown?
+
+Answer: Check the Connecteam live map dashboard. The dispatcher assigns the job to the closest technician with the correct tooling and parts stock.
+
+Question: My mobile truck is low on diesel fuel while out in the field. Do I put it on my personal card?
+
+Answer: No. Use the designated fleet fuel card located in the truck's glovebox and log the exact mileage at the pump.
+
+Question: The construction site supervisor wants me to leave my tools on-site overnight so I can finish tomorrow. Is that okay?
+
+Answer: Absolutely not. All shop tools, diagnostic laptops, and high-value equipment must be locked securely inside your mobile service truck before you leave the site.
+
+📋 Fleet Authorizations & Work Audits (Pre-Work Controls)
+Question: The driver says "just fix whatever is broken." Can I start ordering parts?
+
+Answer: No. Drivers do not hold financial authority. We require a signed digital authorization via Tekmetric or an official PO from the fleet manager before a single part is ordered or installed.
+
+Question: I found three more leaking hydraulic hoses while doing an inspection. Can I just replace them while I have the machine torn down?
+
+Answer: No. Document the leaks with photos in the Tekmetric DVI, add them as a separate job line item, and wait for the service advisor to get fleet approval.
+
+Question: The fleet manager is not answering the phone, and the driver is screaming that he’s losing money sitting here. Can I just do the repair?
+
+Answer: No. Stand your ground. Explain to the driver that shop policy strictly prohibits un-authorized work. Text the fleet manager a direct approval link via Tekmetric to speed them up.
+
+Question: The fleet customer claims they never authorized the diagnostic fee on their invoice. How do we prove it?
+
+Answer: Pull up the RO history in Tekmetric. Every single digital signature, text approval, or time-stamped authorization log is permanently recorded there.
+
+Question: I can't find the VIN or serial number plate on this old tow-behind compressor. Can I leave that field blank in Tekmetric?
+
+Answer: No. Clean off the frame rail to look for a stamped number. If it is completely missing, take a clear photo of the entire unit and use the unit's internal hours or custom fleet number as the primary identifier.
+
+Question: The fleet manager wants to use their own internal PO system instead of our cbCharge link. Can we close the ticket?
+
+Answer: No. They must use the cbCharge link to secure the open account. Type their internal PO number into the reference field during the cbCharge checkout process.
+
+💳 Field Payments & Post-Job Lockouts
+Question: The mobile repair is complete, but the fleet manager’s cbCharge card is getting declined in our portal. Can I let the operator leave with the equipment?
+
+Answer: No. The equipment stays parked. Call the shop manager immediately. We do not release equipment until an alternative payment is processed via RoadSync or the cbCharge issue is resolved.
+
+Question: An on-site customer wants to hand me a stack of cash or a paper check to pay for a field service repair. Do I take it?
+
+Answer: No. Our field technicians do not carry cash or accept paper checks. Tell them they will receive a secure RoadSync text link to pay instantly with a credit card or E-check.
+
+Question: I finished the hydraulic hose repair on a bulldozer in the field, but nobody is around to sign the tablet. What do I do?
+
+Answer: Take a photo of the completed repair on the machine, text the Tekmetric digital invoice directly to the fleet manager, and call them for verbal confirmation before moving your truck.
+
+Question: The customer claims the custom hydraulic hose we built in the field leaked immediately after I left. Do I go back for free?
+
+Answer: Call the shop manager first. If it was a workmanship error on our crimp, we cover it under warranty. If they overloaded the system or blew a different line, it is a brand-new billable service call.
+
+🧰 Equipment, Hydraulics & Mobile Safety Controls
+Question: It’s pouring rain on the job site. Can I work on an open excavator hydraulic system anyway?
+
+Answer: No. Water contamination will completely destroy a high-pressure hydraulic system. Set up a service canopy tent or wait until the system can be shielded safely from the elements.
+
+Question: The high-pressure hydraulic flow meter is showing erratic readings during testing. Should I keep revving the engine?
+
+Answer: No. Stop immediately. Erratic readings or violent gauge bouncing can mean severe pump cavitation or system aeration. Continuing can cause catastrophic pump failure. Test, don't guess.
+
+Question: Can I use a standard shop rag to plug an open hydraulic line while I go get parts?
+
+Answer: No. Shop rags leave lint and fibers that can plug small hydraulic valve orifices. Use clean, approved plastic hydraulic caps or plugs.
+
+Question: The mobile truck's built-in air compressor is making a loud knocking sound. Can I finish the week before reporting it?
+
+Answer: No. Submit an "Equipment Malfunction" report in Connecteam right now. If that compressor dies in the field, our mobile service truck is completely paralyzed.

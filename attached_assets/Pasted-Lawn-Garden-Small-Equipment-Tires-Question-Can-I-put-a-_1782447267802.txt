@@ -1,0 +1,104 @@
+Lawn, Garden & Small Equipment Tires
+Question: Can I put a tube in a tubeless lawnmower tire if it keeps leaking from the bead?
+
+Answer: Yes. Clean the rust off the rim lip, install the correct size tube, and make sure it doesn't get pinched during mounting.
+
+Question: What is the normal tire pressure for a standard riding lawnmower?
+
+Answer: Typically between 10 to 14 PSI. Check the tire sidewall or the equipment frame sticker for exact specs.
+
+Question: How do I break the bead on a small 8-inch turf tire without a machine?
+
+Answer: Use the manual bench-top bead breaker or a slide hammer carefully so you don't bend the small rim.
+
+Question: An ATV tire has a puncture in the tread. Can we plug it?
+
+Answer: Yes. ATV tires are low-pressure off-road tires, so a standard tire plug or internal patch-plug combo works perfectly.
+
+Question: Why won't this new lawnmower tire take air and seal against the rim?
+
+Answer: The bead is squished from shipping. Wrap a ratcheting tie-down strap around the center of the tread, tighten it to push the beads out, then apply air.
+
+🏗️ Skid Steer & Industrial Tires
+Question: Can we patch a pneumatic skid steer tire that works in a scrapyard?
+
+Answer: No. If it's constantly puncturing, recommend switching the customer to solid rubber tires or a foam-fill service.
+
+Question: How do I know if a directional skid steer tire is mounted backward?
+
+Answer: The tread "V" arrows must point forward when looking at the tire from the top of the machine.
+
+Question: Can I mix a 10-16.5 tire and a 12-16.5 tire on the same skid steer side?
+
+Answer: No. They must be the exact same size on all four corners to prevent severe drivetrain and gearbox damage.
+
+Question: How do I safely deflate a foam-filled tire to replace it?
+
+Answer: You can't deflate it. Foam-filled tires are solid. You have to carefully cut the tire completely off the rim using a saw or specialized press.
+
+Question: What is the standard air pressure for a heavy-duty skid steer tire?
+
+Answer: Usually between 60 to 80 PSI. Check the maximum load rating stamped directly on the tire sidewall.
+
+🚜 Agricultural (AG) Tractor Tires
+Question: A tractor tire filled with liquid ballast is leaking. Can I just pump normal air into it?
+
+Answer: No. It contains calcium chloride or beet juice. Use the dedicated liquid-fill valve and pump system to service it.
+
+Question: How do I check the air pressure on a tractor tire that is filled with liquid ballast?
+
+Answer: Rotate the wheel until the valve stem is at the 12 o'clock position (highest point) before connecting your pressure gauge.
+
+Question: What safety gear do I wear when handling a tractor tire filled with calcium chloride?
+
+Answer: Wear safety glasses and heavy rubber gloves. Calcium chloride is highly corrosive to skin and shop equipment.
+
+Question: Can I patch a 3-inch tear in the sidewall of a large tractor tire?
+
+Answer: No. Large structural sidewall splits on AG tires cannot be safely patched in-shop. It must be sent out for a major vulcanized section repair.
+
+Question: Why are tractor rear tire pressures so low compared to truck tires?
+
+Answer: They operate between 12 to 20 PSI to maximize traction and prevent soil compaction in fields. Always check the OEM load table.
+
+🚧 Heavy Construction & OTR (Off-The-Road) Tires
+Question: Can I use a standard automotive tire machine for a large wheel loader tire?
+
+Answer: No. You must use heavy-duty OTR hydraulic ram bead breakers, specialized OTR tire bars, or our large OTR tire changer machine.
+
+Question: What is the purpose of the giant rubber O-ring on a 3-piece or 5-piece construction wheel?
+
+Answer: It seals the air gap between the rim base and the removable steel lock rings. Always install a brand-new O-ring.
+
+Question: Do I put grease on the O-ring of a multi-piece construction wheel?
+
+Answer: Yes. Apply a generous coat of approved tire mounting lubricant to stop it from twisting or pinching when inflating.
+
+Question: How do I safely inflate a massive 25-inch wheel loader tire after mounting it?
+
+Answer: Use a remote inflation cage or a clip-on air chuck with a 15-foot extension hose, and stand completely out of the trajectory path.
+
+Question: What do the codes "L-3" or "L-5" mean on a construction tire sidewall?
+
+Answer: They indicate tread depth and application. L-3 is standard rock tread; L-5 is extra-deep rock tread for severe, sharp rocky ground.
+
+Question: A multi-piece wheel lock ring is slightly bent. Can I hammer it flat and reuse it?
+
+Answer: Absolutely not. A bent lock ring will fail under pressure and can explode violently. Scrap it and order a new OEM ring.
+
+Question: How do I check for leaks on a massive OTR multi-piece wheel assembly?
+
+Answer: Spray soapy water heavily around the lock ring gutter area, the O-ring seat, and the valve stem base, then look for bubbles.
+
+🧰 Tire Safety, Torquing & Specialized Tools
+Question: Do I need to clean the rust off a construction wheel rim before mounting a new tire?
+
+Answer: Yes. Use a wire wheel brush to clean all scale and rust from the bead seating area and lock ring grooves to ensure a perfect seal.
+
+Question: Can I use standard automotive tire soap on massive construction equipment tires?
+
+Answer: No. Use heavy-duty, high-viscosity OTR tire mounting compound or paste so it doesn't dry out or run off during the mount.
+
+Question: How do I find the lug nut torque specification for a Caterpillar backhoe?
+
+Answer: Look up the machine model specifications inside the ProDemand Truck/Equipment Series database or check the machine manual on the shop computer.

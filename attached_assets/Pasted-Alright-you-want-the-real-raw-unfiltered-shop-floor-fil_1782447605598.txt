@@ -1,0 +1,609 @@
+Alright, you want the real, raw, unfiltered shop floor filter off. No more corporate manual language. Let’s talk about the actual harebrained, corner-cutting, logic-defying things that technicians, parts guys, and sales reps actually try to pull when they think nobody is looking.
+
+Here are 150 more completely unhinged, real-world questions and the exact, blunt answers OpsFix needs to give them to protect your sanity, your liability, and your bottom line.
+
+🔧 The Technicians (The MacGyvers & Chaos Elements)
+Question: I stripped the oil pan drain plug threads. Can I just wrap it in Teflon tape and slather it with Black RTV?
+
+Answer: Absolutely not. You replace the pan or install a proper oversized self-tapping plug if approved. If that RTV fails on the highway, you just bought a $15,000 engine.
+
+Question: The truck is slightly too heavy for the 12k lift, but if I pull the service body tools out, it’ll be fine, right?
+
+Answer: No. Do not play see-saw with a multi-ton vehicle. Move it to the heavy-duty truck bay or the drive-on lift immediately.
+
+Question: I lost a socket inside a Freightliner dashboard frame. Can I just leave it there?
+
+Answer: No. It will rattle, drive the customer insane, and potentially short out a wiring harness. Get the magnet tool and find it.
+
+Question: Can I use a forklift as a hydraulic press to force this seized wheel bearing out of the spindle?
+
+Answer: No, you lunatic. Use the actual shop hydraulic press with the correct adapter guards so parts don't explode across the bay.
+
+Question: I ran out of brake cleaner. Can I use starting fluid to wash grease off these brake rotors?
+
+Answer: No. Starting fluid is highly volatile and static electricity can ignite it instantly. Go to the parts room and get actual brake cleaner.
+
+Question: The customer left a half-empty bottle of whiskey in the cup holder. Can I move it to the glovebox?
+
+Answer: Do not touch it. Take a photo of it via the Tekmetric DVI to document it was there upon arrival so they don’t accuse us of stealing it.
+
+Question: The check engine light went off after I wiggled the connector. Do I still need to run the diagnostic tree?
+
+Answer: Yes. Test, don't guess. Wiggling a wire proves a loose connection or pin tension issue. Find the root cause or it will be back next week.
+
+Question: Can I weld a patch onto this customer’s rusted-out truck frame rail?
+
+Answer: No. Welding structural vehicle frames requires certified sectioning procedures per FMVSS/DOT standards. If we aren't certified for that specific weld, we don't touch it.
+
+Question: I accidentally cracked a plastic sensor clip while unplugging it. Can I just zip-tie it back together?
+
+Answer: No. Zip-ties degrade with engine heat. Order a replacement pigtail or connector housing through the parts room.
+
+Question: The manual says I need a special tool to align this clutch, but I can eyeball it with a screwdriver, right?
+
+Answer: No. If you eyeball it and it’s off by a millimeter, the transmission won't stab, and you’ll waste two hours pulling it back out. Use the tool.
+
+Question: Can I use universal green coolant in this newer Euro truck just to top it off?
+
+Answer: No. Mixing universal coolant with OEM spec fluids causes chemical gelling that plugs heater cores and radiator passages.
+
+Question: I don't feel like setting up the torch. Can I use my impact gun to force a completely rusted nut off until the stud snaps?
+
+Answer: No. Heating it takes two minutes. Drilling out a snapped hardened stud takes two hours. Use your brain.
+
+Question: The customer’s custom low-rider truck won't clear our shop floor jacks. Can I use some scrap wooden 2x4 blocks to get more lift?
+
+Answer: Absolutely not. Wood splits under concentrated weight. Use low-profile steel jacks and approved rubber lift pucks.
+
+Question: I accidentally sprayed brake fluid on the car's fender. If I wipe it off fast with a rag, is it fine?
+
+Answer: No! Brake fluid eats automotive paint instantly. Flush it immediately with massive amounts of water and soap, then tell the shop leader.
+
+Question: The new brake pads don't fit into the rusty caliper bracket slots. Can I just grind down the sides of the brake pad ears until they slide in?
+
+Answer: No. You grind and wire-wheel the rust off the bracket, not the pad.
+
+Question: I’m flat-rate. Can I clock into Connecteam on my phone while I’m still driving to work so my hours look better?
+
+Answer: That is time-theft. Connecteam tracks your GPS location at checkout. Do it again and you are fired.
+
+Question: Can I heat up a leaf spring with a torch to bend it back into shape?
+
+Answer: No. Heating spring steel destroys its heat treatment and tempering, making it brittle. It will snap on the road. Replace it.
+
+Question: The wheel hub cap is missing, can I just shove a rubber glove over it to keep the grease in?
+
+Answer: No. Order a proper hub cap from parts. A rubber glove will melt, tear, and dump grease onto the brakes.
+
+Question: I drop-shipped a heavy tool to my house but put it on the shop’s commercial account. Is that okay?
+
+Answer: No. That’s unauthorized company fraud. It will flag in QuickBooks and you will be billed or terminated.
+
+Question: The air impact gun is blowing oil out of the exhaust vent. Can I just run it dry?
+
+Answer: No. Put three drops of air tool oil in the inlet nipple right now or you will burn up the internal vanes today.
+
+Question: This hydraulic line is under pressure but I only need to loosen it a quarter turn to adjust the angle. Can I do it live?
+
+Answer: No! High-pressure hydraulic fluid injection can penetrate your skin and cause amputation or death. Relieve all system pressure first.
+
+Question: I think the computer module is dead. Can I just swap a good one from another customer's car in the lot to check?
+
+Answer: Absolutely not. You risk frying the good module, programming the wrong VIN permanently, and violating basic customer trust.
+
+Question: The test drive revealed a completely different noise in the back, but the RO was only for front brakes. Do I ignore it?
+
+Answer: No. Note it on your DVI, take a video, and give it to the Advisor to upsell. Protect the customer and build the ticket.
+
+Question: Can I use a regular digital multimeter to check a hybrid or EV high-voltage circuit?
+
+Answer: No! You must use a CAT III or CAT IV 1000V rated insulated meter and high-voltage gloves, or you will electrocute yourself.
+
+Question: The new guy asked to borrow my $1000 snap-on torque wrench. Do I have to give it to him?
+
+Answer: No. Techs provide their own precision tools. If he damages the calibration, you pay for it.
+
+Question: The tire is bead-seated but has a small pinhole leak in the sidewall. Can I inject tire slime instead of replacing it?
+
+Answer: No. We do not use liquid sealants on passenger or commercial road tires. Replace the tire.
+
+Question: Can I blow off my dusty clothes with the high-pressure shop air lines?
+
+Answer: No. High-pressure air can drive dirt or rust particles directly through your skin or eyes. Use a clothes brush.
+
+Question: I think the scan tool is broken because it won't read this 1998 truck. Can I throw it on the bench?
+
+Answer: No. The scan tool is fine; the truck's cigarette lighter fuse is blown, which cuts power to the OBD2 port. Test, don't guess.
+
+Question: Can I leave the battery charger hooked up at 60-amp fast charge while I go to lunch?
+
+Answer: No. Fast charging a battery unattended can cause it to overheat, boil acid, or explode. Set it to a safe automatic trickle rate.
+
+Question: The customer claims we scratched their rim during a tire mount, but it was already there. How do I prove it?
+
+Answer: If you took pre-inspection photos in Tekmetric before touching the vehicle, you are safe. If you didn't, the shop is paying for a new rim.
+
+Question: Can I use a floor jack under the oil pan to lift the front of this engine?
+
+Answer: No. You will crush the oil pan, damage the oil pickup tube, and cause starvation. Use an engine hoist or support bar.
+
+Question: I didn't write down the mileage before starting the job. Can I just guess it within 500 miles?
+
+Answer: No. Exact mileage is required for parts warranties and legal tracking in Tekmetric. Go back out and look at the odometer.
+
+Question: Can I use a lighter to shrink this heat-shrink tubing over a wire repair near the fuel tank?
+
+Answer: Absolutely not. Use the electronic heat gun. Never open a flame near fuel lines or fuel vapor sources.
+
+Question: The heavy truck wheel lock ring won't snap into place completely. Can I just hammer it while inflating the tire?
+
+Answer: No! If it slips while inflating, it will launch like a missile and kill you. Deflate fully, clean the groove, and reset it.
+
+Question: The alignment rack pins are stuck. Can I spray them with WD-40 and slam them with a sledgehammer?
+
+Answer: No. You will damage the calibration sensors. Use dry graphite lubricant and slide them gently.
+
+Question: Can I listen to my music through a loud boombox in my bay if the guy next to me hates it?
+
+Answer: No. Keep the volume at a level where you can still hear shop emergency announcements, horns, or someone calling for help.
+
+Question: I dropped a brand-new spark plug on the concrete floor. Can I still install it?
+
+Answer: No. Dropping a plug can fracture the internal porcelain insulator, causing an immediate engine misfire. Throw it away.
+
+Question: Can I skip putting shop seat covers on this dirty work truck because the interior is already disgusting?
+
+Answer: No. We maintain professionalism on every single vehicle, regardless of how the customer treats it.
+
+Question: The brake bleeder screw is completely seized. Can I just bleed the system from the brake line fitting instead?
+
+Answer: No. That doesn't remove air caught inside the top of the caliper chamber. Heat the bleeder screw properly or replace the caliper.
+
+Question: I’m done with my job but the advisor hasn't assigned me a new one. Can I sit in a customer's car and play on my phone?
+
+Answer: No. Clean your bay, wipe down your tools, or ask the Shop Leader for shop maintenance tasks.
+
+📦 The Parts Manager (The Hoarder & Scapegoat)
+Question: The local dealer sent the wrong alternator, but the mounting holes align perfectly. Can we just use it anyway?
+
+Answer: No. The amperage output or internal plug wiring could be completely different, frying the truck's main PCM. Send it back.
+
+Question: I found a box of old, unused brake pads from 3 years ago. Can I list them as "new inventory" in Tekmetric?
+
+Answer: Only if you manually verify the exact part numbers, check that the hardware is inside, and map them to active inventory bins.
+
+Question: The delivery driver left an extra tool kit by accident. Can we keep it for the shop floor?
+
+Answer: No. Call the vendor and report the overage. Integrity with our suppliers ensures they bail us out when we need fast parts deliveries.
+
+Question: I lost the return tracking slip for a $1,200 diesel core charge. Can I just wait and see if they credit us?
+
+Answer: No. QuickBooks will flag that missing credit immediately. Call the vendor right now to secure a duplicate receipt.
+
+Question: The tech says a part I ordered is defective out of the box, but I think he just broke it installing it. Do I submit a warranty claim anyway?
+
+Answer: Inspect the part. If it has pry marks or hammer dents, call him out on it. Don't let techs burn our vendor warranty status for bad installs.
+
+Question: Can I stack heavy truck rotors 6 feet high on this wooden shelf unit?
+
+Answer: No. That shelf will collapse and crush someone. Heavy iron components belong on the reinforced floor racks or low metal pallet racks.
+
+Question: A customer wants to buy a single hydraulic fitting cash-only directly from the parts backroom. Can I sell it to them?
+
+Answer: No backroom sales. Walk them to the front counter so the Service Advisor can generate an over-the-counter invoice in Tekmetric.
+
+Question: The supplier is offering a 50% discount if we buy a pallet of cheap universal oil filters. Can I do it?
+
+Answer: No. We use premium, application-specific filters to prevent engine failures. Don't hoard cheap junk we won't use.
+
+Question: I forgot to log an emergency parts run in Tekmetric, but the total matches my receipt. Can I just adjust the inventory total manually?
+
+Answer: No. Every single dollar must be tied to a specific RO or an active Purchase Order to keep QuickBooks balanced.
+
+Question: The core box is soaked in old oil and falling apart. Can I just drop the core in a trash bag and send it back?
+
+Answer: No. Vendors will refuse the core credit if it leaks or isn't packed in the original box with proper documentation. Clean it first.
+
+Question: A tech asked me to order a part under a customer's RO so he can get a discount for his personal car. Can I do it?
+
+Answer: Absolutely not. That is fraud and will lead to immediate termination for both you and the technician.
+
+Question: I’m too busy to unpack the parts shipment today. Can I leave it blocking the fire exit hallway until tomorrow?
+
+Answer: No. Fire exits must remain 100% clear at all times per OSHA regulations. Move the boxes to the processing zone now.
+
+Question: The vendor says a part is on backorder for 3 weeks, but the customer needs it tomorrow. Do I just wait?
+
+Answer: No. Start sourcing through secondary suppliers, local parts warehouses, or OEM alternative outlets. Find a solution.
+
+Question: Can I use a sharpie to write part numbers directly on our clean inventory bin plastic facings?
+
+Answer: No. Use the barcode label maker in Tekmetric so items can be easily scanned during monthly inventory audits.
+
+Question: I don't know what this mystery part goes to because the tag fell off. Can I just throw it in the scrap metal bin?
+
+Answer: No. Search the part number online or trace recent RO orders to find where it belongs before writing it off.
+
+Question: The tech returned a part box with missing installation hardware. Can I put it back on the shelf?
+
+Answer: No. The next tech will pull that box down and be paralyzed mid-job. Mark it as incomplete and return it to the vendor.
+
+Question: Can I accept a parts delivery without checking inside the boxes if the delivery guy is in a rush?
+
+Answer: Never. If a part is broken or missing inside, and you sign for it, we own that loss. Inspect everything before signing.
+
+Question: The local parts house offers reward points on a personal account for shop purchases. Can I sign up?
+
+Answer: No. All vendor rewards, rebates, and discounts belong to the shop entity, not your personal wallet.
+
+Question: A tech wants me to hold a tool for him until he gets paid next Friday. Can I hide it in the back?
+
+Answer: No shop tool hoarding. Tools stay in active shop rotation or available for immediate sale if they are retail stock.
+
+Question: Can I combine two different part returns onto one vendor shipment slip to save time?
+
+Answer: No. Vendors process credits by individual tracking numbers. Combining them will jam up our credits in QuickBooks.
+
+Question: The parts runner van has a grinding noise in the front brakes. Can I wait until the weekend to mention it?
+
+Answer: No. If the parts van crashes, our logistics stop. Report it through Connecteam forms immediately so the shop foreman can schedule it.
+
+Question: I ordered an expensive component via overnight air but the customer canceled the job. Do I pay the return shipping out of pocket?
+
+Answer: No. Pass the restocking and freight fees onto the customer's diagnostic invoice per our signed fleet agreement rules.
+
+Question: Can I store aerosol chemical cans right next to the shop breakroom microwave?
+
+Answer: Absolutely not. Heat and electrical sparks near pressurized flammable aerosols are an extreme fire hazard. Store them in the yellow flammables cabinet.
+
+Question: The vendor invoice is $10 higher than what Tekmetric calculated. Do I just ignore the difference?
+
+Answer: No. Correct the cost inside Tekmetric to match the true vendor invoice before hitting "Receive Parts" so our profit margins stay accurate.
+
+Question: Can I leave the parts counter unattended for 15 minutes to grab fast food down the street?
+
+Answer: No. Coordinate coverage with the Service Advisor or Shop Leader so the techs aren't standing around waiting for parts.
+
+🏪 The Store Manager (The Number-Cruncher & Panic Button)
+Question: An angry fleet customer owes us $8,000 in past-due bills but brought another truck in for a basic oil change. Do I release the truck after the service?
+
+Answer: No. Hold the keys. Call their accounts payable department and inform them that the truck will be released only when the entire outstanding balance is paid via RoadSync.
+
+Question: Our car count is low this week. Can I run a "Free Brake Inspection" coupon to drive volume?
+
+Answer: No. ShopFix Academy basics show that free offers attract low-quality, price-shopping customers. Stick to our high-value diagnostic fees and digital vehicle inspections.
+
+Question: A tech quit on the spot. Can I withhold his final paycheck until he returns his shop uniform?
+
+Answer: No. Federal and state labor laws strictly prohibit withholding earned wages. Process his payroll in QuickBooks, and bill him separately for unreturned uniforms.
+
+Question: Can I adjust a flat-rate tech's flagged hours down if the job took him way less time than the book suggested?
+
+Answer: No. If he is flat-rate and beats the book, he earned that money through efficiency. Cutting his hours will cause him to quit.
+
+Question: A customer left their vehicle on our lot for 45 days after the repair was finished. Can I sell it for scrap metal?
+
+Answer: No. You must follow the legal state mechanics lien process, file the paperwork, send certified letters, and secure the title first.
+
+Question: Can I add a 3% "credit card processing fee" to invoices without telling customers upfront?
+
+Answer: Check state laws first, and ensure it is clearly posted at the counter and on estimates before swipe to avoid legal trouble.
+
+Question: The shop's gross profit margin dropped to 50% this month. Do I immediately raise our shop labor rate?
+
+Answer: Look at parts margins and technician productivity in Tekmetric first. Raising rates won't fix a shop that is leaking hours due to poor efficiency.
+
+Question: A fleet manager wants me to alter the description on an invoice so his corporate office approves it under "maintenance" instead of "accident damage." Can I do it?
+
+Answer: Absolutely not. That is insurance/corporate fraud. What happens on the vehicle is exactly what gets written on the Tekmetric invoice.
+
+Question: Can I let a high-volume fleet customer slide without an active cbCharge application link on file?
+
+Answer: No exceptions. No application, no open account billing. They pay via RoadSync before pickup until cbCharge approves them.
+
+Question: The shop compressor broke and a replacement is $6,000. Can I put it on the corporate credit card without telling the owner?
+
+Answer: Call the owner immediately. Emergency capital expenses over $1,000 require direct ownership approval before charging.
+
+Question: Can I fire a technician because he refused to work on a vehicle he deemed structurally unsafe to lift?
+
+Answer: No. He is protected under OSHA safety regulations. Inspect the vehicle yourself; if it's unsafe, back him up and turn the job down.
+
+Question: A customer claims their vehicle was broken into while parked in our gated lot overnight. Are we legally responsible?
+
+Answer: Review our lot disclaimer signs and insurance policy. Call the police to file a report, and pull the shop security camera footage immediately.
+
+Question: Can I promise a fleet customer that we will prioritize their trucks over regular retail customers every single time?
+
+Answer: Do not over-promise. Offer them dedicated fleet scheduling tracks, but never completely paralyze your retail bay flow.
+
+Question: Our shop electricity bill doubled this month. Can I turn off the shop AC/heating units in the bays to save cash?
+
+Answer: No. Extreme temperatures drop tech productivity and cause safety mistakes. Keep the bays workspace humanely functional.
+
+Question: A customer is screaming and cursing at a Service Advisor in the lobby. Do I let them vent?
+
+Answer: Step in immediately. Intervene and say: "Sir/Ma'am, we want to resolve your issue, but we do not tolerate abusive language toward our staff. Step into my office so we can talk calmly."
+
+Question: Can I accept cash under the table for a quick job and skip entering it into Tekmetric?
+
+Answer: That is tax evasion and internal theft. Every single job must have an RO for sales tax tracking and liability protection.
+
+Question: A local competitor is undercutting our alignment prices by $50. Should we lower our prices to match?
+
+Answer: No. We don't compete on price; we compete on quality, warranties, and our digital inspection process. Know your worth.
+
+Question: Can I change the shop hours on Google Maps for a holiday weekend without checking with anyone?
+
+Answer: Update the digital listings but notify the team via Connecteam at least a week prior so staff and fleet customers are aligned.
+
+Question: I suspect an employee is showing up to work under the influence of drugs or alcohol. What is my first step?
+
+Answer: Pull them off the shop floor immediately. Safety is zero-tolerance. Follow the drug testing policy detailed in the Connecteam handbook folder.
+
+Question: Can I approve a tool truck salesman's request to pitch tools to techs directly inside the bays during working hours?
+
+Answer: No. Tool trucks stay outside, and techs can visit them during designated breaks or lunch hours only. Don't stop production.
+
+Question: A customer wants us to sponsor their kid’s local baseball team for $500. Can I pull it from the cash drawer?
+
+Answer: No. Submit all marketing or sponsorship requests to ownership for proper tracking and tax write-off documentation.
+
+Question: Can I use QuickBooks payroll to pay a technician as an independent contractor (1099) to save on payroll taxes?
+
+Answer: No. In-shop technicians using shop equipment do not legally qualify as independent contractors. Misclassification leads to massive IRS fines.
+
+Question: The service advisors are letting ROs sit in the "Estimate" phase for days. How do I stop this?
+
+Answer: Run the daily morning huddle. Review the Tekmetric dashboard board every single morning and force them to clean out stagnant tickets.
+
+Question: Can I give our shop landlord free oil changes in exchange for minor property repair help?
+
+Answer: No barter deals without ownership authorization. Enter it as a standard paid RO and track the building maintenance costs cleanly in QuickBooks.
+
+Question: The shop floor cleaning machine is broken. Can I just hire an outside service without getting quotes?
+
+Answer: Get at least two local quotes or check if our current equipment can be serviced under warranty first.
+
+🔍 The Quality Control Manager (The Nitpicker & Rule-Enforcer)
+Question: The tech says he didn't use a manual torque wrench on the wheels because his impact stick is "calibrated." Do I sign off?
+
+Answer: Absolutely not. Fail the inspection. Impact sticks are not legal torque verification devices per TIA standards. Force him to use the manual wrench.
+
+Question: There is a greasy thumbprint on the driver’s interior door handle, but the mechanical repair is perfect. Do I fail it?
+
+Answer: Yes. Fail it. A clean car is part of the service. Make the tech wipe it off before the vehicle moves to the pickup lot.
+
+Question: The technician's Tekmetric DVI has zero photos but states "brakes are metal-on-metal." Is that acceptable?
+
+Answer: Reject the inspection. Shop policy requires clear digital photos of the failure profile on every single recommendation. No pictures, no sale.
+
+Question: I found an old oil filter in the bed of a truck that just had an oil change. Did the tech forget to install the new one?
+
+Answer: Check the engine immediately. If the new filter is on, the tech was just lazy and left trash in the customer's vehicle. Correct him.
+
+Question: The heavy truck test drive feels fine, but the steering wheel is slightly off-center by 5 degrees. Does it pass?
+
+Answer: No. An off-center wheel can trigger modern stability control faults and shows a lazy alignment job. Send it back to the rack.
+
+Question: The technician told me he checked the spare tire pressure but it’s completely flat when I looked. What do I do?
+
+Answer: Call him out for pencil-whipping the inspection form. Falsifying safety inspections is a write-up offense.
+
+Question: A newly installed hydraulic hose is resting directly against a sharp metal frame bracket. Should I let it slide?
+
+Answer: No. Vibration will slice through that hose in a month, causing system pressure failure. Force the tech to reroute or sleeve it.
+
+Question: The engine oil level is a quarter-quart low on the dipstick after a full service. Is that close enough?
+
+Answer: No. It must be filled to the exact full line. Close enough doesn’t cut it at a high-end shop. Top it off.
+
+Question: The tech left the old parts inside a cardboard box on the passenger seat for the customer. Is this our policy?
+
+Answer: No. Old parts go in a clean plastic bag inside the trunk or truck bed, unless the customer specifically opted out of seeing them.
+
+Question: I found a loose zip-tie tail hanging off a freshly wrapped wiring harness. Do I need to cut it?
+
+Answer: Yes, and cut it flush. Sharp zip-tie tails cut technicians' hands during future repairs. Attention to detail matters.
+
+Question: The technician didn't install the valve stem caps after completing a tire balance. Do I pass it?
+
+Answer: No. Dirt entering the valve core will cause a slow leak over time. Put the caps on.
+
+Question: The customer's radio station was changed and the climate control was cranked to max during the test drive. Is this okay?
+
+Answer: No. Techs must return all radio, seat, and climate settings exactly how the customer had them before the test drive.
+
+Question: The paperwork says the truck received a tire rotation, but the front wheels still have the same deep scuff marks. What happened?
+
+Answer: The tech skipped the rotation but billed for it. Bring the vehicle back into the bay and make him execute the work order completely.
+
+Question: A newly installed gasket has a tiny smear of excess silicone sticking out of the seam side. Do I reject the whole repair?
+
+Answer: If it isn't leaking and it's just minor aesthetic squeeze-out, it's fine. If it's globbed on excessively, check for internal chunks that could clog oil galleries.
+
+Question: The tech says the check engine light is off, but the scan tool shows the internal OBD readiness monitors aren't set yet. Can we deliver it?
+
+Answer: No. As soon as the customer drives 20 miles, the light will pop back on. Drive the vehicle until the readiness monitors pass or find the pending code.
+
+Question: I noticed a small drop of coolant on the bottom of a new radiator drain petcock. Do I clean it and monitor or reject it?
+
+Answer: Wipe it clean, run the engine to operating temperature under pressure, and recheck. If it drops again, the seal is bad. Reject it.
+
+Question: The tech completed a custom hydraulic hose crimp, but the fitting collar looks slightly asymmetrical. Do I install it?
+
+Answer: Never install an asymmetrical or malformed crimp fitting. It will blow off under high pressure. Cut it off and rebuild the hose.
+
+Question: The DVI inspection says "suspension looks fine," but I can physically shake the tie rod with my hand. What do I do?
+
+Answer: Fail the tech’s audit. He completely missed a critical safety item. Pull him over and make him feel the play himself.
+
+Question: There are no protective floor mats inside a vehicle that just came out of a heavy engine tear-down bay. What do I do?
+
+Answer: Check the seats for grease immediately. Remind the entire bay crew that protective floor mats and seat covers are non-negotiable from roll-in to roll-out.
+
+Question: The customer brought their truck in clean, but now it has muddy tire tracks down the side panels from our lot. Can it be picked up?
+
+Answer: No. Run it through the wash bay or spray it down before the customer arrives. We return vehicles cleaner than they arrived.
+
+👨‍🔧 The Shop Leader / Shop Foreman (The Firefighter)
+Question: Two technicians are screaming at each other over who gets to use the heavy-duty scan tool laptop. How do I handle it?
+
+Answer: Separate them immediately. Check the Tekmetric board to see which job is closer to its promised completion time, assign the tool to that bay, and set a strict time limit.
+
+Question: A mobile service truck broke down on the side of the highway while running a service call. Who do I dispatch to fix it?
+
+Answer: Put a senior tech in the backup utility truck with a diagnostic scanner to jump the mobile rig, and update the shop manager so they can adjust the schedule field.
+
+Question: The main shop lift hydraulic pump is leaking fluid fast onto the shop floor. Can we finish the job on the lift?
+
+Answer: No. Lower the vehicle onto safety locks immediately, flip the breaker to lock out the lift, and submit an emergency repair ticket via Connecteam.
+
+Question: A tech accidentally drained a transmission instead of the oil pan and double-filled the engine with oil. What’s the protocol?
+
+Answer: Do not start the engine! Correct the fluid levels completely, flush as necessary, and use it as a coaching moment for the tech on why we check plug locations.
+
+Question: We have three emergency fleet breakdowns arrive at the same time but only two open bays. Where do I put them?
+
+Answer: Run quick diagnostics with JPRO/Insite in the staging lot to find the quickest fix. Put the fast turnaround jobs in the bays first to keep the line moving.
+
+Question: A tech tells me he doesn't know how to execute a complex electrical diagnostic on a newer diesel engine. Do I do it for him?
+
+Answer: No. Guide him through the ProDemand wiring schematics and Identifix tech trees. Teach him how to look up information so he grows his skillset.
+
+Question: The tool truck salesman claims a tech owes him $500 and is ducking him in our bays. Do I get involved?
+
+Answer: Tell the salesman personal financial disputes happen off shop property. Inform the tech to handle his private business outside of working hours.
+
+Question: A tech got a splash of battery acid directly in his eyes because he wasn't wearing safety glasses. What do I do?
+
+Answer: Lead him to the eyewash station immediately and flush his eyes continuously for 15 minutes. Call 911 if irritation or burning continues, and report it to the manager.
+
+Question: The parts department keeps sending our techs the wrong filters, slowing down production. How do I fix this?
+
+Answer: Sit down with the Parts Manager and establish a rule: Techs must write the exact VIN or engine model code on the parts requisition sheet every single time.
+
+Question: Can I let a flat-rate tech skip our shop clean-up duties because he isn't getting paid hourly?
+
+Answer: No. Shop cleanliness is a team requirement for safety. Everyone cleans their own bay area at the end of the shift, no exceptions.
+
+Question: A tech wants to use a torch to heat up a fuel tank bracket bolt. Is it safe?
+
+Answer: Only if the tank is completely shielded, there are zero active leaks, and a second technician is standing by with a fire extinguisher as a spotter.
+
+Question: The shop diagnostic laptop is missing its power cord again. Do I let the techs hunt around the shop for it?
+
+Answer: No. Designate a permanent docking station on the shop cart. If a tool isn't returned to its home spot at the end of a shift, the last tech who used it holds responsibility.
+
+Question: A tech refuses to do a digital vehicle inspection because he claims the vehicle "doesn't need anything." What do I say?
+
+Answer: "Every car gets a DVI. If it's perfect, document that it's perfect. That protects us from liability and proves to the customer we actually looked."
+
+Question: An apprentice technician keeps dropping tools and breaking things. Do I fire him?
+
+Answer: Assess his attitude. If he wants to learn, pair him with a senior mentor tech for oversight. If he is careless and lazy, document it for the manager to terminate.
+
+Question: Can we leave a heavy dump truck parked overnight on a lift without safety locks engaged?
+
+Answer: Absolutely not. Never leave any vehicle supported by hydraulic pressure alone. Always lower the lift plates directly onto the mechanical safety locks.
+
+Question: A tech is complaining that another tech is stealing all the "good paying" easy brake jobs. How do I balance it?
+
+Answer: Monitor assignments via Tekmetric. Distribute a fair balance of simple maintenance and complex diagnostics based on tech skill levels.
+
+Question: The shop floor drain is backing up with greasy sludge water. Can I pour commercial chemical drain cleaner down it?
+
+Answer: No. Industrial facilities must comply with EPA oil-water separator rules. Call our authorized environmental disposal vendor to pump out the system trap.
+
+Question: Can I let a technician work in flip-flops on a hot summer day if he stays inside his tool bay box area?
+
+Answer: Absolutely not. Steel-toed or heavy-duty leather work boots are mandatory safety apparel on the floor at all times.
+
+Question: A tech wants to take a shop scan tool home over the weekend to scan his neighbor's car for extra cash. Do I allow it?
+
+Answer: No. Shop equipment does not leave the building for personal side-hustles. If it gets damaged or stolen, the shop is out thousands of dollars.
+
+Question: The new hire tech claims he is ASE certified but is struggling with basic brake assembly. What do I do?
+
+Answer: Audit his performance directly on the next job. Verify his actual credentials with management, and downgrade his assigned tasks until he proves his capabilities.
+
+🤝 Outside Sales Reps (The "Yes-Men" Who Promise Anything)
+Question: I told a major fleet customer we can service all 12 of their dump trucks this Friday afternoon. We can squeeze them in, right?
+
+Answer: No! Never promise massive fleet turnarounds without verifying bay availability with the Shop Leader first. You will jam the entire shop production line.
+
+Question: To close a deal with a construction fleet, I promised we wouldn't charge them our standard mobile dispatch travel fee. Can we wave it?
+
+Answer: No. Travel fees cover truck fuel, maintenance, and the tech's hourly wage while driving. You cannot cut our profit margins to chase a sales quota.
+
+Question: Can I tell a fleet account that they can have 60-day payment terms instead of using our cbCharge link?
+
+Answer: Absolutely not. We do not carry internal credit risks. If they want open terms, send them the cbCharge link. No link, no terms.
+
+Question: A fleet customer wants a fixed, permanent price lock on custom hydraulic hoses for the next two years. Can I sign off?
+
+Answer: No. Bulk material and fitting costs fluctuate monthly. We only offer standardized menu pricing with a floating material cost clause.
+
+Question: I found a massive potential account, but they use a weird third-party electronic billing system. Can we adapt to it?
+
+Answer: Bring the system parameters to the Store Manager first. If it integrates smoothly with Tekmetric or QuickBooks, we can look into it; otherwise, they conform to our workflow.
+
+Question: Can I drop off a fleet's vehicle keys at their driver's house as a personal favor to close a deal?
+
+Answer: No. All keys and vehicle handoffs must occur at authorized company business lots or our shop facility to maintain insurance coverage.
+
+Question: I promised a client that our mobile field truck would arrive at exactly 8:00 AM sharp, but the tech is stuck in traffic. What do I tell them?
+
+Answer: Call them immediately. Give them an honest update with the live GPS ETA from Connecteam. Clear communication beats an angry client waiting on a site.
+
+Question: A fleet manager wants a kickback or personal gift card in exchange for moving their business to our shop. Can we do it?
+
+Answer: Absolutely not. We do not engage in bribery or unethical business practices. Win accounts based on our repair quality, fast turnarounds, and diagnostic integrity.
+
+Question: Can I look through Tekmetric to find cold-call numbers for old retail customers and try to upsell them fleet services?
+
+Answer: Check with the Store Manager. Target businesses with active commercial vehicles; do not cold-call residential retail clients for commercial tracks.
+
+Question: I told a customer we could custom manufacture a completely custom structural bracket for their heavy tractor. Can our welding shop handle it?
+
+Answer: Speak to the Shop Leader first. We do maintenance, repairs, and component swaps—we are not a structural engineering fabrication plant. Avoid liability issues.
+
+Question: A fleet wants us to perform quarterly DOT safety inspections but wants us to "pass" trucks with minor leaks to save them downtime. Can we accommodate them?
+
+Answer: Never. We do not pencil-whip federal safety forms for anyone. If it fails DOT criteria, it fails. Our shop name goes on that documentation.
+
+Question: Can I use my personal vehicle to tow a client's broken equipment trailer back to the shop to show great service?
+
+Answer: Absolutely not. Your personal auto insurance will not cover commercial towing liability. Call our authorized heavy towing vendor.
+
+Question: I promised a customer that our BG DPF service would completely fix a cracked ceramic filter element. Is that accurate?
+
+Answer: No. BG services clean soot and ash out of functional filters; they cannot fix physically cracked or melted internal substrates. Don't over-sell the chemistry.
+
+Question: A prospective client wants a comprehensive written quote for 50 different hypothetical repair scenarios before signing up. Do I build it?
+
+Answer: No. Provide them our standardized preventative maintenance sheet, regular hourly labor rates, and menu pricing for common services like tires and brakes.
+
+Question: Can I tell a construction account that our mobile technicians can service their excavators in the middle of a live public highway zone?
+
+Answer: No. We do not place our field technicians in high-risk, un-barricaded active traffic environments. The equipment must be moved to a safe staging zone.
+
+Question: I gave a customer a verbal quote for a engine swap based on memory, but the actual ProDemand book time is 5 hours higher. Can we force the shop to honor my guess?
+
+Answer: No. You do not guess quotes. Every estimate must be built inside Tekmetric using official labor guides before a price is communicated to a customer.
+
+Question: A fleet customer wants to store 10 of their spare tires in our back warehouse space. Can I tell them yes?
+
+Answer: No. We are a repair shop, not a free commercial logistics storage facility. Warehouse space is reserved for active shop parts and tire stock.
+
+Question: Can I offer a fleet discount on parts if they promise they will bring us more business later?
+
+Answer: No. Discounts are tier-structured based on actual historical volume recorded in Tekmetric, not empty promises of future work.
+
+Question: A client wants our mobile tech to use the client’s own hand tools while on-site to save wear-and-tear on our truck tools. Is that okay?
+
+Answer: No. Our techs use our tools for safety, calibration consistency, and workers' comp insurance tracking.
+
+Question: I told a new customer we could service their specialty aircraft ground support equipment. Do we service those?
+
+Answer: Check with the Shop Leader. If it runs on a standard Cummins, Detroit, or Cat diesel platform with conventional hydraulics, we can service it; if it requires aviation specialty certification, turn it down.

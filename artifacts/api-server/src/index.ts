@@ -18,6 +18,7 @@ import { maybeApplyUberPartsDeliveryStandard } from "./restore/applyUberPartsDel
 import { maybeApplyLocationSelfieStandard } from "./restore/applyLocationSelfieStandard";
 import { maybeApplyBaseSystemsChangeStandard } from "./restore/applyBaseSystemsChangeStandard";
 import { maybeApplyPrinterPaperSizeStandard } from "./restore/applyPrinterPaperSizeStandard";
+import { maybeApplyShopFaq } from "./restore/applyShopFaq";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -90,6 +91,7 @@ await maybeApplyUberPartsDeliveryStandard();
 await maybeApplyLocationSelfieStandard();
 await maybeApplyBaseSystemsChangeStandard();
 await maybeApplyPrinterPaperSizeStandard();
+await maybeApplyShopFaq();
 
 app.listen(port, (err) => {
   if (err) {

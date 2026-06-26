@@ -1,0 +1,77 @@
+JPRO by Noregon
+Question: JPRO isn't connecting to the truck. What's the first thing to check?
+Answer: Make sure the USB cable is plugged tightly into the laptop, the Noregon DLA+ box is secure, and the truck key is turned to "ON."
+
+Question: How do I run a forced DPF regeneration using JPRO?
+Answer: Click the Bi-Directional Test tab, select Aftertreatment, click DPF Service Regen, and follow the safety prompts.
+
+Question: How do I clear all the fault codes at the same time in JPRO?
+Answer: Click the Clear All Aftermarket Codes button at the top of the main fault screen.
+
+Question: Where do I see if a code is currently active or just an old history code?
+Answer: Look at the Status column on the fault screen. It will explicitly say "Active" or "Inactive."
+
+Question: JPRO is asking for a NextStep login. Where do I get that?
+Answer: Check the laminated password cheat sheet on the side of the shop diagnostic cart. Only one tech can use it at a time.
+
+Question: Can I use JPRO to change a customer’s maximum road speed limit?
+Answer: Yes. Go to the Parameters tab, find Road Speed Limit, type the new speed, and click Save to Vehicle.
+
+Question: What should the battery voltage look like on the JPRO dashboard before running a test?
+Answer: It must show at least 12.5 volts. If it's lower, hook up a battery charger before starting.
+
+Question: How do I print a vehicle health report for the customer?
+Answer: Click the Log/Print button at the top right of the screen and select Create Vehicle Health Report PDF.
+
+🦺 Cummins INSITE
+Question: INSITE won't talk to the engine ECM. What's wrong?
+Answer: Go to Tools > Options > Connections and make sure your INLINE adapter (INLINE 6 or 7) is selected as the active device.
+
+Question: How do I kill a single cylinder to check for a misfire in INSITE?
+Answer: Go to the Advanced ECM Data menu, select Diagnostic Tests, and run the Cylinder Cutout Test.
+
+Question: How do I check the actual diesel particulate filter (DPF) soot load level?
+Answer: Open the Data Monitor screen and search for Aftertreatment DPF Soot Load to see the percentage.
+
+Question: Can I update an engine calibration file on my own?
+Answer: No. ECM calibration updates require shop manager approval and a valid internet connection to the Cummins server.
+
+Question: Where do I find the actual total lifetime hours on a Cummins engine?
+Answer: Look at the top of the System ID & Dataplate screen inside INSITE.
+
+Question: INSITE says "Incompatible Software Version" when connecting. What do I do?
+Answer: Open the Cummins Update Manager on the laptop desktop and download the latest INSITE software patches.
+
+Question: How do I clear an inactive code that won't go away on a Cummins?
+Answer: Right-click the inactive fault code inside the Fault Codes screen and select Clear All Inactive Faults.
+
+Question: How do I reset the maintenance lamp after changing the oil on a Cummins truck?
+Answer: Go to Advanced ECM Data, click Maintenance Monitor, and hit the Reset button.
+
+⚙️ DiagnosticLink (Detroit Diesel / Freightliner)
+Question: DiagnosticLink says my SSO ID is locked or expired. How do I fix it?
+Answer: Text the Service Manager to request a password reset through the DTNA portal.
+
+Question: I just finished flashing a module and now it won't connect. What do I do?
+Answer: Unplug the tool, cycle the truck ignition key completely off for 30 seconds, repeat this 3 times, then reconnect.
+
+Question: How do I connect to only the main engine and transmission modules to save time?
+Answer: Go to Tools > Options > Connection, and make sure Select Defaults is turned on.
+
+Question: DiagnosticLink is showing a "Compatibility Error" with the telematics box. What do I do?
+Answer: Disconnect from the vehicle, go to your connection settings, and configure DiagnosticLink to connect to Default Modules Only.
+
+Question: How do I check the radar alignment status for Detroit Assurance safety systems?
+Answer: Go to the Radars/Chassis module tab and check the Assurance Radar Calibration Status readings.
+
+Question: Where do I look to see fuel economy and idle time history for a Detroit engine?
+Answer: Close live diagnostics and open the separate DDEC Reports application from the laptop desktop.
+
+Question: A Detroit engine won't crank. How do I verify if the ECM is getting the ignition signal?
+Answer: Open DiagnosticLink, go to the Instrumentation tab, and look for the Ignition Switch Status parameter (it should say On).
+
+Question: Can I change the idle shutdown timer using DiagnosticLink?
+Answer: Yes. Go to the Parameters tab, search for Idle Shutdown, change the minutes, and click Write to Vehicle.
+
+Question: Where do I check DEF pump pressure during a manual SCR system test?
+Answer: Go to the Actions tab, select SCR Aftertreatment Efficiency Test, and watch the DEF Pressure gauge on the screen.

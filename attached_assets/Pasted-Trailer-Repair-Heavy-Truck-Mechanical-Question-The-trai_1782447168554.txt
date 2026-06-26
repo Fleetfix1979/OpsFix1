@@ -1,0 +1,106 @@
+Trailer Repair & Heavy Truck Mechanical
+Question: The trailer clearance lights aren't working. Do I start replacing bulbs?
+Answer: No. Hook up the circuit tester to the 7-way plug first to see if the truck is even sending power. Test, don't guess.
+
+Question: A trailer brake drum is cracked. Can I weld it or grind it down?
+Answer: Absolutely not. Replace the drum immediately. Never repair structural brake components.
+
+Question: How do I check trailer wheel bearings for wear?
+Answer: Jack up the axle, check for lateral play, spin the wheel to listen for rumbling, and inspect the hub oil level or grease condition.
+
+Question: Where do I find the torque specs for heavy trailer bud wheels?
+Answer: Check the TIA commercial wall chart in the tool room. Standard heavy duty is typically 450–500 ft-lbs.
+
+Question: The trailer air brakes are completely locked up and won't release. What's the first step?
+Answer: Verify the gladhands are sealed tight and check the emergency (red) air line for blockages or leaks.
+
+Question: How do I check a trailer's slack adjusters?
+Answer: Chock the wheels, release the brakes, and pull the slack adjuster by hand. Play should not exceed 1 inch.
+
+Question: The customer wants a trailer axle alignment. Where do we find the alignment specs?
+Answer: Look up the axle manufacturer guidelines in the ProDemand Truck Series module.
+
+🔬 Testing, Analysis & Diagnostics ("Test, Don't Guess")
+Question: The truck has a crank-no-start. Should I drop the fuel tank and replace the pump?
+Answer: No. Hook up a mechanical fuel pressure gauge and a scan tool to verify rail pressure first. Test, don't guess.
+
+Question: The battery is dead. Can I just sell the customer a new one right away?
+Answer: No. Charge the battery, run it through our digital battery analyzer, and test the alternator output under load first.
+
+Question: I suspect a parasitic battery draw. Do I start pulling fuses randomly?
+Answer: No. Use an amp clamp on the battery cable or measure millivolt drop across the fuses. Test, don't guess.
+
+Question: The check engine light is on for a lean code. Should I swap the MAF sensor?
+Answer: No. Perform a smoke test on the intake and vacuum system to find the actual leak first.
+
+Question: The engine feels low on power. What is the first diagnostic step?
+Answer: Connect JPRO, Cummins INSITE, or DiagnosticLink to check active fault codes and monitor live data parameters under load.
+
+Question: How do I confirm if an injector is bad before replacing it?
+Answer: Run a relative compression test and a cylinder cutout test using the diagnostic software.
+
+Question: The truck has an intermittent electrical issue. Should I overlay a new wire?
+Answer: No. Do a voltage drop test across the circuit to pinpoint the exact spot of high resistance.
+
+💨 BG DPF Services & Aftertreatment
+Question: When do we recommend a specialized BG DPF service to a truck customer?
+Answer: When the soot load is constantly high, regens are happening too frequently, or during major milestone preventive maintenance.
+
+Question: Where is the BG DPF service machine and chemical kit stored?
+Answer: In the heavy-duty fluid bay next to the specialized BG product rack.
+
+Question: Do I need to wear specialized PPE for a BG DPF chemical flush?
+Answer: Yes. Heavy chemical-resistant gloves, safety glasses, and a respirator mask are mandatory.
+
+Question: Can I start the BG DPF service while the engine is cold?
+Answer: No. The engine and exhaust system must reach full operating temperature before introducing the BG chemicals.
+
+Question: What do I do immediately after completing a BG DPF cleaning service?
+Answer: Connect JPRO or Cummins INSITE, reset the DPF ash/soot accumulators, and trigger a forced service regeneration.
+
+Question: The BG DPF service didn't clear the restriction code. What do I do?
+Answer: Pull the DPF filter face and check for physical melting or cracked substrate. If it's cracked, it must be replaced.
+
+🚜 Mobile Field Operations (Tow-Behind to Construction Equipment)
+Question: I’m leaving the shop for an emergency field service call. What is my first administrative step?
+Answer: Clock into the "Mobile Field Operations" role inside the Connecteam app so your travel time is tracked accurately.
+
+Question: A tow-behind wood chipper has an electric brake failure in the field. How do I test it?
+Answer: Use your field multimeter to measure the DC voltage and resistance directly at the backing plate magnets.
+
+Question: I’m working on a skid steer engine out in the dirt. Can I just crack open the fuel lines?
+Answer: No. Clean and pressure wash the entire area first. Any dirt entering a common rail diesel system will destroy it.
+
+Question: My mobile service truck is running low on a specific oil in the field. Can I use whatever is at the gas station?
+Answer: No. Call the shop parts department immediately to have the correct OEM spec fluid delivered to your field location.
+
+Question: I finished the field repair on a piece of construction equipment. How do I get the customer's signature?
+Answer: Open the Tekmetric app on your field tablet or phone, present the invoice, and have them sign the screen.
+
+Question: The field customer wants to pay with a credit card right now on the job site. How do I process it?
+Answer: Use the RoadSync mobile link to text a secure payment screen directly to their phone.
+
+Question: What do I do if a mobile job takes longer than expected and runs past closing time?
+Answer: Call the Shop Manager immediately to update them so they can notify the customer and adjust the scheduling.
+
+💧 Hydraulic Testing, Repairs & Custom Hoses
+Question: A hydraulic hose is leaking. Can I wrap it with heavy-duty tape to let the operator finish the day?
+Answer: Absolutely not. High-pressure hydraulic fluid can easily cut through tape and penetrate human skin, causing fatal injuries. Replace it.
+
+Question: How do I know what size and thread type fittings to use for a new custom hydraulic hose?
+Answer: Use the shop thread pitch gauges, calipers, and the hydraulic fitting identification poster in the hose room.
+
+Question: The hydraulic system on an excavator is slow and weak. What do I test first?
+Answer: Hook up a high-pressure flow meter and pressure gauge at the pump outlet to see if it meets OEM specs. Test, don't guess.
+
+Question: How do I clean out a newly cut and crimped hydraulic hose before installing it?
+Answer: Use the pneumatic hose launcher to shoot a dedicated foam cleaning projectile completely through the hose.
+
+Question: Where do I log the bulk hose footage and fittings I used to build a custom hose?
+Answer: Scan the barcodes or manually enter the exact part numbers and quantities directly into the Tekmetric RO.
+
+Question: Can I reuse an old hydraulic fitting on a brand-new hose?
+Answer: No. Crimp fittings are single-use only. Re-crimping an old fitting compromises the structural integrity of the high-pressure hose.
+
+Question: What is the rule for routing a replacement hydraulic hose on a machine?
+Answer: Follow the exact original OEM path, use factory routing clamps, and ensure there are no sharp bends or rubbing points.
