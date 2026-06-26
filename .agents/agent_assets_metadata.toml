@@ -48,3 +48,9 @@ id = "M-2VHnXjA8ZSYaUPkqyJT"
 uri = "file://artifacts/operating-system/public/greetings/sean.mp3"
 type = "audio"
 title = "sean"
+
+[[outputs]]
+id = "ERWlJhsagImb1t3tyTQNm"
+uri = "file://attached_assets/Autorewards_plus_flier_1782487217968.pdf"
+type = "pdf"
+title = "AutoRewards Plus Flier (print/email ready)"
