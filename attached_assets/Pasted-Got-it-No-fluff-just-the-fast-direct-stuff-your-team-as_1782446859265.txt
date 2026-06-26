@@ -1,0 +1,305 @@
+Got it. No fluff, just the fast, direct stuff your team asks every single day. Here are exactly 100 simple, scannable questions and answers ready to go into OpsFix.
+
+💻 Tekmetric, RoadSync & Customer Service
+Question: Where do I find the customer's phone number?
+Answer: Look at the top left of the RO screen in Tekmetric.
+
+Question: How do I send a text message to a customer?
+Answer: Click the speech bubble icon next to their phone number in Tekmetric.
+
+Question: The customer wants to pay via text. How do I send it?
+Answer: Click the RoadSync integration button on the Tekmetric payment screen.
+
+Question: Where do I put the keys for an after-hours pickup?
+Answer: Lock them in the outside lockbox. The code automatically texts to them via RoadSync.
+
+Question: A customer claims they paid, but Tekmetric says "Unpaid." What do I do?
+Answer: Open the RoadSync portal dashboard to verify if the payment actually cleared.
+
+Question: Can I change a labor rate on an estimate by myself?
+Answer: No. Only the Service Manager can change or override labor rates.
+
+Question: How do I look up the service history for this vehicle?
+Answer: Click the "History" tab inside that specific vehicle's profile in Tekmetric.
+
+Question: The customer brought their own parts. Do we install them?
+Answer: No. Per ShopFix Academy rules, we do not install customer-supplied parts.
+
+Question: How do I assign a job to a specific technician?
+Answer: Drag and drop the job card to the tech’s name on the Tekmetric workflow board.
+
+Question: The customer wants a discount. Can I give them 10% off?
+Answer: No. Never discount jobs without direct approval from the shop manager.
+
+Question: How do I add a second vehicle to an existing customer's account?
+Answer: Open the customer's profile and click the "Add Vehicle" button.
+
+Question: Where do I upload inspection photos of a broken part?
+Answer: Take the photo directly inside the Tekmetric DVI section on your shop tablet.
+
+Question: Can I text a customer from my personal cell phone?
+Answer: No. Use the Tekmetric texting system so all conversations are tracked.
+
+Question: How do I know if the parts for my job have arrived at the shop?
+Answer: The parts status icon on your Tekmetric RO will turn bright green.
+
+Question: The customer hung up before giving their email. Do I really need it?
+Answer: Yes. We require an email for digital inspections. Get it when they drop off.
+
+Question: What do I do if a customer drops off a car without an appointment?
+Answer: Create a new "Walk-In" RO on the Tekmetric dashboard immediately.
+
+Question: Where do I see how many labor hours are billed on a specific job?
+Answer: Look at the "Labor" line item details inside the Tekmetric estimate block.
+
+Question: Can I print a paper copy of the RO for the technician?
+Answer: No. We are a paperless shop. The technician must view it on their tablet.
+
+Question: How do I delete a job that I added to the ticket by mistake?
+Answer: Click the three dots next to the job title and select "Delete Job."
+
+Question: A customer wants a price quote over the phone without bringing the car. What do I say?
+Answer: Tell them we must inspect the vehicle in person to provide an accurate price.
+
+Question: How do I mark an RO as completely finished and ready for the customer?
+Answer: Move the RO card into the "Ready for Pickup" column on the Tekmetric board.
+
+Question: Can I take a partial payment using RoadSync?
+Answer: Yes. Type the specific amount you want to charge into the RoadSync checkout screen.
+
+Question: Where do I find a commercial fleet account number?
+Answer: Look in the "Notes" or "Notes to Service Advisor" section of the Tekmetric customer profile.
+
+Question: The authorization text message failed to send. What do I do?
+Answer: Double-check that the customer's mobile number is correct and click "Resend."
+
+Question: How do I mark a part that needs to be sent back to the supplier?
+Answer: Click the "Return" option under the parts section inside the Tekmetric RO.
+
+🔧 Repair Specs, Manuals & Tech Issues
+Question: Where do I find the engine firing order for a Chevy 5.3L?
+Answer: Look up the vehicle VIN in ProDemand and click "Specifications."
+
+Question: Identifix and ProDemand show different labor times. Which one do I use?
+Answer: Always use ProDemand as our official shop billing guide.
+
+Question: Where do I find the exact engine oil capacity for a 2021 Ford F-150?
+Answer: Look at the "Quick Fluid Specs" page on the front dashboard of ProDemand.
+
+Question: How do I find common real-world fixes for a specific check engine code?
+Answer: Type the OBD code into Identifix and check the "Confirmed Fixes" section.
+
+Question: What is the exact torque spec and sequence for this cylinder head?
+Answer: Look up the engine mechanical specifications section inside ProDemand.
+
+Question: Where do I find the wiring diagram for an AC compressor clutch circuit?
+Answer: Search "AC Wiring Diagram" under the electrical section in ProDemand.
+
+Question: I can't find a heavy-duty truck VIN in standard ProDemand. Where do I go?
+Answer: Switch over to the ProDemand Truck Series module for medium and heavy-duty specs.
+
+Question: How do I know if a part we previously replaced is still under warranty?
+Answer: Search the vehicle's past invoice history inside Tekmetric to find the purchase date.
+
+Question: What specific type of coolant does a 2018 BMW require?
+Answer: Look up the exact fluid specifications in ProDemand. Do not mix universal coolant.
+
+Question: Where do I find the physical location of the crankshaft position sensor?
+Answer: Click the "Component Locations" tab in ProDemand or Identifix.
+
+Question: Can I use regular DOT 3 brake fluid instead of DOT 4 if we are out?
+Answer: No. Always use the exact fluid type specified in ProDemand.
+
+Question: Where do I find the fuse box layout diagram for this vehicle?
+Answer: Search "Fuse Panel Layout" or "Fuses" in the ProDemand search bar.
+
+Question: How do I reset the oil maintenance light on a newer Toyota?
+Answer: Look up "Reset Procedures" under the maintenance tab in ProDemand.
+
+Question: What is the correct spark plug gap specification for this engine?
+Answer: Look at the spark plug specifications table inside ProDemand.
+
+Question: How do I test an alternator properly per ASE standards?
+Answer: Perform a voltage drop test on the cables and check alternator output under a full load.
+
+Question: Where do I find the wheel alignment specs for a lifted truck?
+Answer: Use OEM specs in ProDemand as a baseline, then adjust based on the lift kit guide.
+
+Question: What do I do if Identifix doesn't show any confirmed fixes for an OBD code?
+Answer: Follow the official OEM factory diagnostic step-by-step tree inside ProDemand.
+
+Question: Where is the OBD2 diagnostic port located on this specific car?
+Answer: Check the component location index or search "OBD Location" in Identifix.
+
+Question: How do I check transmission fluid levels on a vehicle with no dipstick?
+Answer: Look up the specific "Fluid Check Procedure" for that transmission type in ProDemand.
+
+Question: What is the total AC refrigerant capacity for a 2019 Honda Civic?
+Answer: Look up the AC capacities table under specifications in ProDemand.
+
+Question: How do I officially test a vehicle for a blown head gasket?
+Answer: Run a chemical block test or perform a cylinder leak-down test.
+
+Question: Where do I find the minimum discard thickness for a brake rotor?
+Answer: Look up "Brake Specifications" under the mechanical specs tab in ProDemand.
+
+Question: Can I reuse a torque-to-yield head bolt?
+Answer: No. Torque-to-yield bolts stretch when tightened and must be replaced every time.
+
+Question: Where do I look up diesel DEF and SCR system troubleshooting steps?
+Answer: Go to the ProDemand Truck Series module and select "Exhaust Aftertreatment."
+
+Question: What computer software tool do I use to re-flash a vehicle control module?
+Answer: Use the shop pass-thru J2534 tool connected to the designated shop diagnostic laptop.
+
+🛞 Tires & Safety Standards (TIA Guidelines)
+Question: Where do I find the wheel lug nut torque specification?
+Answer: Check the TIA chart booklet hanging in the shop or look up the spec in Tekmetric.
+
+Question: Can I patch a tire puncture that is located on the sidewall?
+Answer: No. Sidewall tire repairs are strictly illegal per TIA safety guidelines.
+
+Question: How large can a tread puncture hole be to safely patch it?
+Answer: Maximum 1/4 inch for passenger cars, and 3/8 inch for medium/heavy duty trucks.
+
+Question: Do I have to use a patch-plug combo, or is a regular patch fine?
+Answer: TIA requires a proper patch-plug combination unit. A patch alone is not safe.
+
+Question: Can I use an impact gun to complete the final torque on wheels?
+Answer: No. You must use a calibrated manual torque wrench for the final pass.
+
+Question: Where do I find the recommended tire inflation pressure for a vehicle?
+Answer: Check the tire safety placard sticker located on the driver’s door jamb.
+
+Question: How old can a tire be before we refuse to service or mount it?
+Answer: We do not mount, balance, or service any tires that are older than 10 years.
+
+Question: A tire has exactly 2/32" of tread depth. Can I patch it?
+Answer: No. Tires at or below 2/32" are legally worn out and must be replaced entirely.
+
+Question: Do I really need to use the safety cage to inflate a commercial truck tire?
+Answer: Yes. All medium and heavy truck tires must be inflated inside a safety cage.
+
+Question: Can I repair a tire if it shows signs of being run flat?
+Answer: No. If the inner liner has rubber dust or wrinkling, the tire must be scrapped.
+
+Question: Do we charge the customer for programming a new TPMS sensor?
+Answer: Yes. Make sure the TPMS programming labor fee is added to the Tekmetric estimate.
+
+Question: Can I mix a radial tire and a bias-ply tire on the same truck?
+Answer: No. Never mix different tire construction types on the same axle.
+
+Question: structurally, how many patches can be put into a single passenger tire?
+Answer: A maximum of two repairs total, and they must be spaced at least 90 degrees apart.
+
+Question: What is the legal minimum tread depth for a steer tire on a commercial truck?
+Answer: Minimum 4/32 inch of tread depth per Department of Transportation regulations.
+
+Question: What is the legal minimum tread depth for a drive tire on a commercial truck?
+Answer: Minimum 2/32 inch of tread depth.
+
+Question: Can I patch a tire puncture if the damage overlaps an old patch?
+Answer: No. Tire repairs are never allowed to overlap an existing repair.
+
+Question: Do I need to replace the valve stem when installing a new tire?
+Answer: Yes. Always install a new rubber valve stem or a TPMS rebuild kit.
+
+Question: Where do I place the automotive lift arms on a unibody vehicle?
+Answer: Place them directly on the OEM designated pinch welds under the rocker panels.
+
+Question: How do I check if a wheel rim has a slow bead leak?
+Answer: Spray soapy water around the rim lip edge and check for bubbles forming.
+
+Question: Can I patch a puncture that enters through the tire tread at a sharp angle?
+Answer: Yes, but only if the angle is less than 15 degrees using a standard plug-patch combo.
+
+Question: Why do I need to buff the inner liner of the tire before patching it?
+Answer: To clean off mold lubricants and roughen the surface so the patch cement bonds.
+
+Question: What happens if I over-torque a wheel lug nut with an impact gun?
+Answer: You can stretch and snap the stud, distort the brake rotor, or crack the wheel.
+
+Question: Do we check the air pressure in the spare tire during a vehicle inspection?
+Answer: Yes. Checking and adjusting the spare tire pressure is mandatory on every full inspection.
+
+Question: Can I weld a small hairline crack on an aluminum wheel rim?
+Answer: No. Shop safety guidelines strictly prohibit welding or repairing cracked wheels.
+
+Question: Where do I look to find the official DOT production date code on a tire?
+Answer: Look for the 4-digit number stamped at the end of the DOT code string on the sidewall.
+
+📋 Timeclocks, Pay & HR Rules (Connecteam & QuickBooks)
+Question: Where do I log in and out for my work shift?
+Answer: Open the Connecteam app on your mobile phone and tap the "Start Shift" button.
+
+Question: How do I submit a request for a day off next month?
+Answer: Go to the "Time Off" module inside the Connecteam app and submit your dates.
+
+Question: I forgot my login password for Connecteam. How do I fix it?
+Answer: Click "Forgot Password" on the login screen to get a reset link texted to you.
+
+Question: Where can I view my digital pay stubs?
+Answer: Log into your personal QuickBooks Workforce mobile app or online portal.
+
+Question: What specific day of the week do we get paid?
+Answer: We are paid bi-weekly on alternating Fridays.
+
+Question: How do I view the weekly shop schedule to see my hours?
+Answer: Open the Connecteam app and check the "Schedule" module feature.
+
+Question: I accidentally clocked into the wrong job role. How do I fix it?
+Answer: Add a note to that shift in Connecteam and request a shift edit from the manager.
+
+Question: Where is the official company employee handbook stored?
+Answer: It is located in the "Knowledge Base" document folder inside the Connecteam app.
+
+Question: How do I report a broken shop tool or equipment failure?
+Answer: Open Connecteam, go to forms, and submit an "Equipment Maintenance Issue" ticket.
+
+Question: Who do I talk to if I think my paycheck calculation is wrong?
+Answer: Speak to the Shop Manager with your logged Connecteam hours open on your screen.
+
+Question: What is our shop policy if I am running late for work?
+Answer: Call or text the shop manager directly at least 30 minutes before your shift starts.
+
+Question: Can I stay late and work overtime without letting anyone know?
+Answer: No. All overtime hours must be approved by the shop manager ahead of time.
+
+Question: Where do I track my flat-rate flag hours to make sure they match?
+Answer: Write them on your physical daily log sheet and verify them inside Tekmetric daily.
+
+Question: How do I submit a receipt to get reimbursed from my tool allowance?
+Answer: Fill out the "Tool Allowance Reimbursement" form and upload a photo of the receipt in Connecteam.
+
+Question: Am I allowed to wear shorts while working in the shop bays?
+Answer: Yes, but they must be professional, heavy-duty work shorts. No gym shorts allowed.
+
+Question: Where do I find the Safety Data Sheets (SDS) for shop chemicals?
+Answer: Look in the physical yellow binder by the parts room or the Safety folder in Connecteam.
+
+Question: What do I do if I suffer a minor injury while working in a bay?
+Answer: Notify the manager immediately and complete the digital incident report inside Connecteam.
+
+Question: Can I use the shop vehicle lifts to fix my personal car after hours?
+Answer: Only with direct manager approval and after signing our employee liability waiver.
+
+Question: How do I change my federal tax withholding (W-4 form) information?
+Answer: Log into your QuickBooks Workforce profile and update your tax settings.
+
+Question: Where are the clean shop rags stored?
+Answer: They are located in the large red storage bin next to the main roll-up garage door.
+
+Question: What do I do with greasy, dirty shop rags?
+Answer: Drop them into the designated red, fire-safe self-closing metal disposal bins.
+
+Question: How long do I have to finish my mandatory onboarding training modules?
+Answer: All new hire onboarding tracks in Connecteam must be finished within your first 7 days.
+
+Question: Can I wear wireless earbuds to listen to music while working?
+Answer: No. Earbuds are a safety hazard. Use a Bluetooth speaker at your toolbox instead.
+
+Question: Where do I find the Wi-Fi password for the shop floor network?
+Answer: It is posted on the bulletin board in the breakroom and in the Connecteam info tab.
+
+Question: Who is responsible for sweeping and cleaning the shop floor at closing time?
+Answer: Everyone. Every technician must sweep and clean their own assigned bay before clocking out.

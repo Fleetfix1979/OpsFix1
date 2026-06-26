@@ -1,0 +1,49 @@
+🛠️ Category 1: Shop Workflow & Customer Service
+Focusing on ShopFix Academy basics, Tekmetric, and RoadSync.
+
+Question: A customer wants to pay over the phone because they can't make it before closing. Can I just take their credit card numbers?
+Answer: No, we do not take credit card numbers over the phone for security and fraud reasons. Open their RO in Tekmetric, click the RoadSync integration button, and send a text-to-pay link directly to their phone. Remind them that the keys will be locked in the lockbox and the code will text to them only after RoadSync marks the invoice as "Paid."
+
+Question: The customer is complaining about our $175 diagnostic fee. What do I tell them?
+Answer: Use our ShopFix Academy "Test, Don't Guess" script: "Mr./Mrs. Customer, that fee covers our ASE-certified technician's time and our $50,000 diagnostic equipment to pinpoint the exact failure. This ensures we replace only what is broken, saving you time and money. We don't guess with your wallet."
+
+Question: I finished the job, but the parts department sent an extra seal we didn't use. What do I do with it?
+Answer: Do not leave it on your toolbox. Give it to the Service Advisor immediately. They need to update the RO in Tekmetric to remove the part, move the RO to the "Parts Return" bucket, and put the seal in the designated return bin so we get our credit.
+
+🔧 Category 2: Technical & Repair Specs
+Focusing on ASE A1-8, Truck Series, ProDemand, and Identifix.
+
+Question: I’m tracing an intermittent electrical short on a 2019 Freightliner Cascadia, but the OEM wiring diagram in ProDemand is confusing. Where else can I look?
+Answer: Log into Identifix and search the "Direct-Hit" archives for that specific VIN or code. Look for confirmed community fixes; heavy-duty trucks often have common harness rub-through spots (like near the firewall or brackets) that other techs have already documented and mapped out.
+
+Question: I’m doing a cylinder contribution test on a Duramax diesel. What is our threshold for a failing injector?
+Answer: Pull up the specific engine specs in ProDemand. As a rule of thumb per ASE L2/Truck standards, any cylinder showing a variance greater than +/- 5% from the average contribution requires further mechanical inspection (compression/leak-down) or injector replacement.
+
+Question: What are the steps for reprogramming a replacement Body Control Module (BCM) on a Chevy Silverado?
+Answer: Go to ProDemand under "BCM Replacement" to check if it requires a standard pass-thru J2534 flash or a specific key-relearn sequence. Do not hook up the scan tool until you have a battery maintainer connected to ensure stable voltage.
+
+🛞 Category 3: Tires & Safety Standards
+Focusing on TIA (Tire Industry Association) guidelines.
+
+Question: Do I really need to use a manual torque wrench on this Honda Civic? I used a torque stick with my impact gun.
+Answer: Yes, every single time. TIA standards and shop policy dictate that impact sticks are only for snugging. You must lower the vehicle until the tires touch the ground and use a calibrated manual torque wrench to the exact OEM spec listed in Tekmetric. Write the final torque spec on the RO.
+
+Question: Can we patch a commercial truck tire if the puncture is right on the edge of the tread shoulder?
+Answer: Absolutely not. Per TIA commercial guidelines, any puncture in the shoulder or sidewall area is a non-repairable injury. The puncture must be within the crown area (center 75% of the tread) and under 3/8 inch in diameter for heavy trucks. Quote the customer a replacement tire.
+
+Question: A customer wants us to mount a new tire on a wheel that has a tiny hairline crack on the inner lip. Is it okay if they sign a waiver?
+Answer: No. We do not risk lives or liability. A cracked wheel fails TIA safety criteria and cannot be serviced. Inform the customer we can source a reconditioned wheel or a new OEM replacement, but we cannot mount a tire to a compromised wheel.
+
+📋 Category 4: HR, Timeclock & Admin
+Focusing on Connecteam and QuickBooks.
+
+Question: I forgot to clock out when I left for lunch yesterday. How do I get my hours fixed?
+Answer: Open your Connecteam app, go to the Time Clock module, find yesterday's shift, and click "Request Edit." Enter your correct clock-out and clock-in times. I review these every Monday before approving the final batch for QuickBooks payroll.
+
+Question: Where can I find the shop manual on how to properly perform and document a Digital Vehicle Inspection (DVI)?
+Answer: It’s in your Connecteam app. Go to the "Knowledge Base" tab and click on the "Shop Workflows & DVI Training" folder. There is a step-by-step video and a checklist showing exactly how many photos and videos you need to attach to every Tekmetric ticket.
+
+Question: When do we get paid for the bonus flags on our flat-rate hours?
+Answer: Flat-rate bonuses are calculated on the final day of the month based on closed ROs in Tekmetric. They are processed through QuickBooks and appear on the first Friday paycheck of the following month.
+
+OpsFix is going to be an absolute game-changer for your shop's efficiency.
