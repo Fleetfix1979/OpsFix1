@@ -2614,6 +2614,29 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "AutoRewards Plus Membership Program",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about autorewards plus membership program for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is AutoRewards Plus and how much does it cost to start?",
+        "a": "AutoRewards Plus is the O'Bryan AutoRepair & Tires car care savings club. The starting cost is $229.97 plus tax and fee. Members earn 5% back in rewards to use toward any future services and save 10% on labor for repairs, up to a $150.00 value."
+      },
+      {
+        "q": "What free and complimentary services are included with an AutoRewards Plus membership?",
+        "a": "AutoRewards Plus includes 4 free oil changes and tire rotations, each including up to 7 quarts of synthetic oil, a brand new filter, and lube, with each visit valued at $102.00. It also includes a free A/C performance test to make sure the air conditioning is blowing ice-cold, a $79.95 value."
+      },
+      {
+        "q": "What discount coupons come with the AutoRewards Plus membership?",
+        "a": "Members receive $50.00 off factory maintenance valid for 30k, 60k, and 90k mile scheduled services (a $150.00 value), $50.00 off any brake repair (a $100.00 value), $25.00 off fuel system cleaning service (a $25.00 value), and $25.00 off any cooling system maintenance (a $25.00 value)."
+      },
+      {
+        "q": "How do customers sign up for AutoRewards Plus and where is the shop located?",
+        "a": "Sign up is exclusive to AutoRewards Plus members at O'Bryan AutoRepair & Tires, located at 2501 N Broadway, Pittsburg, KS 66762. To join or learn more, call 620-670-2270."
+      }
+    ]
+  },
+  {
     "title": "Trailer Repair & Heavy Truck Mechanical",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about trailer repair & heavy truck mechanical for the shop floor and field crews.",
