@@ -46,6 +46,7 @@ for (const f of files) {
 
   let norm = raw
     .replace(/\r/g, "")
+    .replace(/\*\*/g, "") // strip markdown bold so **Question:** / **Answer:** parse cleanly
     .replace(/Question:/g, "\nQuestion:")
     .replace(/Answer:/g, "\nAnswer:")
     .replace(new RegExp("(" + EMOJI + ")", "gu"), "\n$1");
@@ -95,6 +96,20 @@ for (const f of files) {
       pendingHeader = null;
       const cleaned = cleanSection(t);
       section = cleaned || section;
+    } else if (/^#{1,6}\s/.test(t)) {
+      // Markdown header line: ends the current Q&A so structure text never leaks
+      // into an answer. Level 1/2 headers can name a section (e.g. "## Category
+      // 2: ..."); deeper headers (### "Off-the-Wall Variations") are sub-labels.
+      flush();
+      state = null;
+      pendingHeader = null;
+      const cleaned = cleanSection(t.replace(/^#{1,6}\s*/, ""));
+      if (/^#{1,2}\s/.test(t) && cleaned) section = cleaned;
+    } else if (/^-{3,}$/.test(t)) {
+      // Markdown horizontal rule separating blocks: just a boundary.
+      flush();
+      state = null;
+      pendingHeader = null;
     } else if (state === "q") {
       curQ += " " + t;
     } else if (state === "a") {

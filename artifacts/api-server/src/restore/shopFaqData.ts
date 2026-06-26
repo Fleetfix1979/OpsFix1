@@ -1842,6 +1842,240 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "Service Call Completion & Documentation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about service call completion & documentation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I’m all done with my service call. Can I just go home now?",
+        "a": "Excellence means finishing the job completely. Have we gotten paid yet? Have you gotten all of your pictures of the repairs before and after? Have you gotten the mileage, the VIN number, the license plate picture, and have you put that all in Tekmetric? Once those accountability steps are done, you are good to go!"
+      },
+      {
+        "q": "The customer is a really nice guy and promised to text the mileage to the boss later. Can I head home?",
+        "a": "We practice extreme ownership on every job. Have we secured payment? Do you have the before and after repair pictures? Did you take a physical photo of the mileage, VIN, and license plate and upload them to Tekmetric? We don't leave our documentation to guesswork; verify it is all in the system before you leave."
+      },
+      {
+        "q": "It’s pitch black and raining out here. Can I just skip the after pictures of the trailer brake line and log out?",
+        "a": "Quality control requires visual proof regardless of the weather. Have we gotten paid yet? Have you taken your before and after pictures using your work lights? Are the mileage, VIN, and license plate logged in Tekmetric? Let's protect our workmanship and finish the ticket properly."
+      },
+      {
+        "q": "The truck belongs to a huge national fleet, so payment is automatic. Can I skip the checklist and head straight back to my house?",
+        "a": "No exceptions. Have we officially verified the payment track or locked down the PO? Have you uploaded all before and after pictures? Have you captured the mileage, VIN, and license plate pictures inside Tekmetric? Complete the system requirements first."
+      }
+    ]
+  },
+  {
+    "title": "Express Codes & Fleet Payment Cards (Comcheck / EFS)",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about express codes & fleet payment cards (comcheck / efs) for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "They gave me an express code or payment code. Where do I put that?",
+        "a": "Protecting our shop's revenue is a team effort. First, was it a Comcheck express code or an EFS code? If it is an EFS code, did you put that on an EFS check and call it in to get it authorized? You must do that first when you get that number to verify it’s a valid number. Some companies will try to give you an unverified number or a code that doesn't match the exact dollar amount of the service call."
+      },
+      {
+        "q": "The driver gave me an EFS code but says his company dispatcher is asleep so I can't call it in. Can I just type it in the labor notes and let him roll?",
+        "a": "Accountability means verifying funds before equipment is released. Identify if it is a Comcheck or EFS code. If it is EFS, put it on an EFS check from your truck stock and call it in for authorization immediately. We must verify it is a valid, funded number matching our exact invoice total before that vehicle leaves your site."
+      },
+      {
+        "q": "I have an express code number but the automated authorization phone line is busy. Can I just trust the driver's company and head out?",
+        "a": "We verify rather than guess. First, note if it's Comcheck or EFS. Keep trying the verification line until you get it authorized to ensure it is a valid number. We must protect our shop transactions against under-funded or incorrect numbers before completing the call."
+      }
+    ]
+  },
+  {
+    "title": "Remote Credit Card Processing",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about remote credit card processing for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "The driver just wants to give you a credit card over the phone. Is that OK?",
+        "a": "To ensure the absolute highest level of data security and protect our clients' financial information, we do not accept credit cards over the phone. We will send them a secure electronic link directly to their device to process their payment or deposit safely."
+      },
+      {
+        "q": "The fleet manager says he is driving and can't click a link, so he wants to dictate the card numbers to me. Can I write them down?",
+        "a": "To maintain strict security compliance, we do not take credit card data over the phone. Let him know that as soon as he can safely pull over, he can tap the secure link we sent to process the payment or deposit on his own device."
+      },
+      {
+        "q": "Can I just call the front counter and have the service advisor manually type the customer's credit card numbers in from a phone call?",
+        "a": "No. Our safety protocols apply to the entire team. We do not process credit cards over the phone. Send the customer the automated payment link so they can complete the secure transaction directly."
+      }
+    ]
+  },
+  {
+    "title": "Credit Card Surcharge Transparencies",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about credit card surcharge transparencies for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "The company or customer wants to know why you are charging me a fee to run the credit card?",
+        "a": "We believe in complete transparency. Anytime we process a remote payment, our processing costs go up. We can either raise our hourly repair rates for everyone across the board and charge no fee, or we can apply the fee directly to the transaction. We find it simplest and fairest to just add the fee on versus raising all of our base rates to compensate for the difference."
+      },
+      {
+        "q": "A big fleet dispatcher is upset about the processing fee on their electronic receipt. How do I explain it positively?",
+        "a": "Give them a clear, professional explanation: Remote payment processing incurs extra backend costs. To keep our baseline hourly service rates as low and competitive as possible for our regular fleet partners, we apply a direct fee to those transactions instead of raising our overall shop rates."
+      },
+      {
+        "q": "The customer claims that charging a remote transaction fee is unfair. What is the shop script?",
+        "a": "It’s about keeping our everyday rates fair for everyone. Anytime we handle a remote payment, our administrative costs go up. We choose to add a simple processing fee to those specific transactions rather than forcing a general rate increase on all of our mechanical and field services."
+      }
+    ]
+  },
+  {
+    "title": "Field Documentation & Technical Logs",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about field documentation & technical logs for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I wasn’t able to put my notes in the Tekmetric on the laptop. What should I do?",
+        "a": "Thorough documentation protects your workmanship. You can input your final, detailed repair notes as soon as you get back to the shop or back to your homebase where you have stable internet access."
+      },
+      {
+        "q": "My field laptop battery died right as I finished the engine repair. Do I have to sit in my truck on site until it charges just to type my story?",
+        "a": "No need to delay your transit. Pack up your tools safely. You can put your final repair notes in when you get back to the shop or back to your homebase where you have full power and network access."
+      }
+    ]
+  },
+  {
+    "title": "Field Network Connectivity Issues",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about field network connectivity issues for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I can’t get internet in the field where I’m at what do I do?",
+        "a": "Professional resourcefulness keeps us moving forward. If you’re unable to connect to a standard mobile hotspot, check the internet or Wi-Fi section of your device for the T-Mobile satellite feature. If you still cannot secure a connection, open a local Notes tab on your phone or laptop. Save all your before/after pictures and detailed repair notes directly there, and then follow the driver to an area where you do have cell signal to take care of the payment or estimate building."
+      },
+      {
+        "q": "I am working inside a deep steel structure with zero cellular bars. Can I just skip taking DVI pictures since they won't sync anyway?",
+        "a": "Documentation is non-negotiable. Check for the T-Mobile satellite network feature in your Wi-Fi settings first. If the signal is blocked, open a Notes tab on your device, save your inspection pictures and service logs locally to that file, and then move with the vehicle to an area with active cell reception to finalize the estimate or payment."
+      }
+    ]
+  },
+  {
+    "title": "Non-Inventory Field Estimates",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about non-inventory field estimates for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I don’t see the part in inventory and I’m supposed to be making my own estimate what do I do?",
+        "a": "You are fully equipped to build this out. In Tekmetric under \"Add a Part,\" you can add a part not in inventory by putting in the brand, description, part number, quantity, and cost. Leave the retail check marked so it calculates automatically off of our standard shop pricing model. Once the repairs are officially approved by the client, we can execute a manual phone order for the part."
+      },
+      {
+        "q": "I am sourcing an uncommon hydraulic valve from a local supplier and it isn't listed in our dropdown menu. Should I leave it off the estimate?",
+        "a": "Every component must be recorded to ensure accurate billing. In Tekmetric under \"Add a Part,\" utilize the \"part not in inventory\" track. Fill in the brand, description, part number, quantity, and cost, leaving retail checked so our pricing model handles the markup. We will place the manual phone order as soon as it is approved."
+      }
+    ]
+  },
+  {
+    "title": "Mid-Job Parts Sourcing & Hot-Shot Courier Rules",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about mid-job parts sourcing & hot-shot courier rules for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I’m on a job now and need PARTS to be able to complete the repair. What do I do?",
+        "a": "We are committed to complete, high-quality repairs. If it’s a minor part like clevis pins or cotter keys, your responsibility is to find the nearest hardware store to match up the hardware and get something as close as possible. Never send a unit out partially repaired. When you return to the shop, get with the parts department to get your truck stock replenished correctly. If it is a large part or something we would build to the customer outside of normal shop supplies, add it to the estimate with the vendor details and get it approved. Once authorized, we can send a courier. Keep our logistics private: we do not tell the customer we are using Uber; we tell them we are using a \"courier.\" Once approved with the corresponding courier fee—ranging from a minimum of $275 out of Joplin up to $1,275 if it’s coming from Kansas City or Tulsa—we will get the part couriered out and installed immediately."
+      },
+      {
+        "q": "I am short one simple hitch pin for a tow-behind asset. Can I just wrap some wire through it to get the driver down the road and fix it later?",
+        "a": "Safety and professional integrity come first. Never send a unit out partially repaired. Locate the nearest local hardware store right now to match up the proper pin and finish the job correctly. Coordinate with the parts department when you return to get your miscellaneous truck supplies restocked."
+      },
+      {
+        "q": "Can I let the equipment operator know that a ride-share driver is bringing his replacement diesel starter from the Tulsa warehouse?",
+        "a": "No, keep our professional logistics private. We do not tell the customer we are using Uber; we inform them that we are utilizing a dedicated \"courier.\" Ensure the component is logged in Tekmetric with the vendor info and that the customer has approved the lines along with the required courier fee ($275 from Joplin up to $1,275 from Tulsa/KC) before we dispatch the delivery."
+      }
+    ]
+  },
+  {
+    "title": "Managing Courier Fee Concerns",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about managing courier fee concerns for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "The customer isn’t happy about how much the courier fee is, what do I tell them?",
+        "a": "The choice rests with the client. The answer is simple: We can possibly get the parts shipped to us via standard transit in 3 to 5 business days, or we can secure them tonight for the emergency courier fee. It simply depends on how fast they want to get their equipment moving."
+      },
+      {
+        "q": "The fleet dispatcher is complaining heavily about a $1,275 courier charge on his breakdown ticket. How do I handle his objection?",
+        "a": "Provide a clear, professional option: Present the reality plainly. Let them know we can absolutely have the parts shipped to us in 3 to 5 days using standard freight, or we can get it in your truck tonight via our emergency courier service for the delivery fee. It depends entirely on how fast they need to get back on the road."
+      }
+    ]
+  },
+  {
+    "title": "Personal Preparedness & Field Lunch Breaks",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about personal preparedness & field lunch breaks for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I’m really hungry and I didn't bring any food with me and I’m on a eight or 10 hour job in the field where there’s no food for 20 miles. What do I do?",
+        "a": "Professional readiness includes planning for your personal fuel, water, and environment. If you find yourself in this situation, call into the shop and request to take a standard lunch break track. Take a fast, focused break to drive to the nearest available location, secure your food and water, and return to the job site ready to perform safely."
+      },
+      {
+        "q": "I forgot to pack a lunch today and my field repair is running way past my normal shift. Can I leave the machine disassembled and drive off without telling anyone?",
+        "a": "Communication and safety tracks are mandatory. Call into the service desk immediately and request an authorized lunch break block. Take a fast break to drive and get your food or water, and ensure the job site remains safely marked while you are refueling."
+      }
+    ]
+  },
+  {
+    "title": "Service Truck Technical Breakdowns",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about service truck technical breakdowns for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "My truck is making some weird noises and the check engine light came on. What do I do?",
+        "a": "Safety and procedural compliance are our highest priorities. Pull over safely, shut the truck off immediately, activate your emergency flashers, and set up your emergency cones or triangles: place one right at the bumper of the truck on the fog line, the next one 100 feet back slightly at an angle, and the third one another 100 feet back slightly at an angle. Perform a thorough walk-around visual inspection on your service truck and verify there are no active fluid leaks or broken components hanging from the chassis. Next, notify your service advisor that your unit has broken down, you are actively inspecting it and pulling codes to determine the solution, and you will update them as soon as you have an answer. Then scan it with your heavy-duty truck scanner, find the active fault codes, research them, and provide a solution to get it repaired by you right there in the field. If it cannot be repaired in the field, towing arrangements will have to be made or parts delivered."
+      },
+      {
+        "q": "My utility truck just dropped into low-power limp mode on the highway. Can I try to finish driving to my field call before checking it out?",
+        "a": "Absolutely not. Protect our shop assets and your safety. Pull over immediately, shut down the engine, turn your hazards on, and deploy your emergency cones or triangles exactly as specified: one at the bumper on the fog line, one 100 feet back at an angle, and one 200 feet back at an angle. Do your visual walk-around inspection for leaks or loose components. Alert your service advisor that you are down, hook up your heavy-duty scanner, pull the codes, and research a field solution. If it's a major failure, we will coordinate a parts delivery or a tow line."
+      }
+    ]
+  },
+  {
+    "title": "Service Truck Roadside Flat Tires",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about service truck roadside flat tires for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I have a flat tire on my Service truck. What do I do?",
+        "a": "We are fully capable of resolving roadside challenges. Set up your emergency cones: place one at the bumper of the truck on the fog line, another 100 feet back, and the third 100 feet back from there with your emergency lights turned on. Jack up the unit safely and install your onboard spare tire. When you get back to the shop floor, get with the parts manager immediately to get a new tire allocated for your truck or get the flat tire properly repaired."
+      },
+      {
+        "q": "I just got a blowout on my rear dual tire while driving down the interstate. Can I just keep driving on the single tire until I finish my shift?",
+        "a": "No. Running full weight on a single dually tire will overload it and cause a dangerous second blowout. Pull over safely, turn on your emergency flashers, and set out your safety cones (at the bumper on the fog line, 100 feet back, and 200 feet back). Jack up the vehicle, mount your spare tire, and see the parts manager as soon as you return to the shop to get a replacement or repair scheduled."
+      }
+    ]
+  },
+  {
+    "title": "Service Truck Electrical / No-Start Failures",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about service truck electrical / no-start failures for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "My service truck won’t start, it was fine last night, but it won’t start this morning. What do I do?",
+        "a": "Proactive problem-solving defines our field team. If you have a way to charge your own batteries with a trickle charger or battery charger, connect it immediately, then notify your service advisor or manager that the truck will not start and you’re charging the batteries. If you don’t have a way to charge the batteries on site, request that they dispatch a vehicle to jumpstart you—and while you are waiting for assistance to arrive, maximize your time productively. Do not waste time doing nothing; figure out exactly why the batteries went dead. Did you leave a tool charger on? Did a cab door get left ajar overnight, etc.? Isolate the cause."
+      },
+      {
+        "q": "My mobile rig won't turn over this morning and I don't have a charger at my house. Can I just relax inside until the jump truck arrives?",
+        "a": "No, your shift has started. Call the shop to request a jumpstart vehicle line, but use your wait time productively. Investigate the electrical system immediately to determine *why* the voltage dropped. Check if an interior dome light was left on, a tool vault door was unlatched, or a power accessory was left drawing current overnight. Find the root cause before backup arrives."
+      }
+    ]
+  },
+  {
+    "title": "Secured Vehicle Lockouts",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about secured vehicle lockouts for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I locked my keys in the service truck and cannot find my spare key. What do I do?",
+        "a": "True accountability means taking responsibility for our mistakes. In your tool compartment that is always kept unlocked, there is a professional unlock kit complete with air wedges and nylon wedges. Scan the QR code on the kit to watch a quick instructional video on exactly how to unlock your truck cab safely. If for some reason that tool vault got locked as well, you are responsible for resolving the situation. Call a local tow truck or locksmith provider to come out and open your service vehicle, and clear the invoice directly out of pocket since it is your equipment control responsibility. If you don’t have the immediate cash on hand, call into the front office and state: \"I have locked my keys inside my truck, please pay the lockout service provider and authorize an official $65 payroll deduction out of my upcoming check\" or whatever the exact invoice fee charges us to complete it."
+      },
+      {
+        "q": "I shut my service truck door with the engine running and realized the keys are locked inside. Can I use a crowbar from the site to pry the window down?",
+        "a": "Absolutely not; do not cause structural or paint damage to our shop vehicles. Go into your unlocked tool vault, retrieve the air and nylon wedge lockout kit, scan the QR code to watch the step-by-step video, and pop the lock cleanly. If you made the mistake of locking your tools up too, you must take financial responsibility. Call a professional tow truck to handle the lockout and pay the driver out of pocket. If your balance is short, call the office to request that we cover the lockout fee and execute an official payroll deduction on your upcoming check."
+      }
+    ]
+  },
+  {
     "title": "Mobile Dispatch, Routing & Field Coordination",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about mobile dispatch, routing & field coordination for the shop floor and field crews.",
