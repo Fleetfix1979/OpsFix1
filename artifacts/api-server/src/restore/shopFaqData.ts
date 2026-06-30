@@ -2711,6 +2711,180 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan Auto Repair - Mission and Vision",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - mission and vision for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is the O'Bryan Auto Repair mission?",
+        "a": "To provide \"Certainty in Motion\" by diagnosing the root cause, not just the symptom, through an uncompromising Inspection and Analysis process. We don't \"guess\" at repairs; we use digital health checks to identify safety and reliability concerns before they become roadside disasters. We exist to ensure our neighbors never have to wonder if their vehicle is safe."
+      },
+      {
+        "q": "What is the O'Bryan Auto Repair vision?",
+        "a": "To be the premier \"Vehicle Health Hub\" where customers trade \"Repair Anxiety\" for \"Maintenance Mastery\" through a transparent, tech-forward experience. We envision a shop where every bay is a high-efficiency production line, and every customer relationship is built on a \"Digital Paper Trail\" of their vehicle's history."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Operating System (The O'Bryan Service System)",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - operating system (the o'bryan service system) for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What are the financial guardrails of the O'Bryan Service System (the 50/50 Rule)?",
+        "a": "Shop health depends on maintaining a 60% Gross Profit Margin across all departments (Service and Tires). Inventory Control (Parts/Tires): we leverage Tier-1 local vendors for \"Just-In-Time\" delivery to keep on-shelf inventory light and cash flow heavy. Labor Efficiency (the 15% Goal): we aim for 100% Technician Productivity, so if a tech is on the clock, they are billing. We eliminate \"Shop Drift\" by having the next job staged before the current one is off the lift."
+      },
+      {
+        "q": "What is the O'Bryan sales strategy in the operating system (the \"Pro-Check\" Conversion)?",
+        "a": "We move customers from \"Price Shoppers\" to \"Value Buyers.\" The Lead-In: we lead every visit with a billed Inspection and Analysis (The Pro-Check); we do not do \"Free Estimates,\" because the fee covers the technician's time and the digital report provided to the customer. The \"Steak Dinner\" Package: we present the \"Total Solution\" of Parts, Labor, and Warranty as a single Maintenance Package; we don't line-item the nuts and bolts, we sell the \"Restored Safety\" of the vehicle. The \"Now or Now\" Pivot: Service Advisors offer two immediate options for service, solving the problem today so the customer doesn't have to worry tomorrow."
+      },
+      {
+        "q": "What is the O'Bryan service protocol (the Digital Health Check)?",
+        "a": "Digital Vehicle Inspection (DVI): every car gets a photo and video backed health report; we show the customer the worn brake pad or the leaking strut, because Seeing is Believing and Believing is Buying. The \"No-Wrench\" Strategy: we perform the full Inspection and Analysis before any wrench touches a bolt for repair, preventing \"Discovery Creep\" and ensuring the quote is 100% accurate the first time. Cleanliness and Care: every vehicle is returned cleaner than it arrived, because we are professionals and the vehicle's interior reflects our shop's standard."
+      },
+      {
+        "q": "What is the O'Bryan talent engine (O'Bryan University)?",
+        "a": "Recruiting: we hire \"Diagnostic Athletes,\" techs who are as comfortable with a tablet as they are with a torque wrench. Onboarding (Connecteam): new Service Advisors go through the Basics Mastery Course, where they learn the \"Parts Store\" rebuttal (defending our margin against cheap online parts) and the \"Steak Dinner\" presentation. Sales Roleplay: we drill the \"Drop-off\" call, where the Advisor calls the customer to present the $1,200 \"Pro-Check\" findings with confidence and clarity."
+      },
+      {
+        "q": "What are the O'Bryan management rhythms (the \"Profit-Center\" Sync)?",
+        "a": "The Morning Huddle (7:30 AM): 10 minutes to review the \"Car Count\" for the day, identify \"Big Ticket\" opportunities, and check for any parts-delay bottlenecks. The Weekly \"Margin Audit\": we review the Close Ratio on Inspection and Analysis fees, and if we aren't closing 50% of our recommended \"Yellow/Red\" items, we head back to the Roleplay Gauntlet. The GMB Growth Loop: we target a 4.8-star average, and every \"Service Hero\" (Tech or Advisor) is incentivized to capture a 5-star review that mentions their name."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Sales Strategy",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - sales strategy for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is O'Bryan's sales strategy?",
+        "a": "We do not compete on price or over-the-phone \"guesstimates.\" We compete on Access. The \"Now or Now\" Commitment: we don't ask if they want to come in; we assume they are coming in now, and we offer two immediate windows, such as \"I can get you in right now, or I have a spot at 2:00 PM. Which works better?\" The \"No Wrench\" Entry: every new lead \"buys\" the Free 15-Minute No Wrench Analysis first, which lowers the barrier to entry and gets the keys out of their hands and into ours. The Strategy of \"The Hero\": for the Stranded Customer, our strategy is an immediate rescue; we don't tell them to call a tow truck, we dispatch one, so by the time they think about calling another shop, our truck is already moving."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Sales Leads",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - sales leads for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How does O'Bryan handle sales leads?",
+        "a": "Leads are perishable, so our plan is built to close the gap between the \"Ring\" and the \"Arrival.\" Speed to Lead: for Key-Throwers and Drop-Offs, the lead-gen plan is the Phone Path; we call them back within 2 hours of arrival to sell the repair, because if we wait until the end of the day, the lead goes cold. The \"Waiting\" Lead: for customers with Trust Issues, we use the In-Person Path; we don't let them sit in the lobby wondering, we get them into a Show n' Sell within 10 minutes. Pipeline Logic: a lead is not \"real\" until the car is on the lot, so every script we use is designed to terminate the phone call and initiate the drive to the shop."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Sales Roles",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - sales roles for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What are the sales roles and KPIs at O'Bryan?",
+        "a": "We run a high-accountability model where the Front and Back of the shop are codependent. The Service Advisor (The Closer): KPI Key Capture means 100% of callers are pushed to \"Now or Now\"; KPI Close Ratio means 50% of the Technician's total quote, so if the Tech finds it, the Advisor must close at least half of it to maintain the shop's ARO and profitability. The Technician (The Expert and Producer): The Gatekeeper performs the No-Wrench Analysis (scanning for codes) and the No-Wrench Inspection (visual checks); Revenue Generation means the Tech is responsible for identifying the \"Why\" and moving the vehicle from \"Free\" to \"Paid Testing\" or \"Sold Repair\"; The Producer executes the Sold Repairs to exact manufacturer specifications once the sale is closed. Quality Control (The Enforcer): KPI Repair Standards upholds the \"O'Bryan Standard,\" verifying that every sold repair is completed correctly before the vehicle is cleared for delivery, and if it doesn't pass QC, it doesn't leave the bay."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Sales Compensation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - sales compensation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How are Service Advisors compensated at O'Bryan?",
+        "a": "Pay for Performance While Protecting Profit. Our compensation model ensures the Advisor is a partner in the shop's profitability. 100% Commission on Gross Profit (GP): Advisors are paid only on the GP dollars they sell. Package Pricing Protection: because we use Package Pricing (all-in parts, labor, and taxes), the Advisor has a clear \"Gross Profit\" number to work with, and they are incentivized to sell the \"Full Dinner\" (Testing, Alignments, Brakes) because that is where the GP lives."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Parts Strategy",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - parts strategy for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is O'Bryan's parts strategy?",
+        "a": "The Parts Department serves the Service Advisor and the Technician by ensuring the \"Steak Dinner\" is complete and profitable. The \"Steak Dinner\" Availability: we don't sell individual parts, we sell the result of the repair, so when an Advisor quotes a \"Package\" (Brakes, Alignment, Suspension), the specific \"ingredients\" are physically available or arriving as soon as possible to maintain momentum. Quality Benchmarking: we serve the customer by refusing to use inferior parts, only procuring OE-quality or better, which upholds the O'Bryan Standard and prevents the \"mess\" of frequent comebacks."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Parts Leads",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - parts leads for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How does the Parts Department handle leads at O'Bryan?",
+        "a": "In Parts, a \"lead\" is a Technician's recommendation coming out of a No-Wrench Inspection. Rapid Procurement: the lead-gen plan for Parts is speed, so as soon as the Tech identifies a need, the Parts Manager verifies availability and pricing so the Advisor can hit their 50% Close Ratio while the keys are still in our hands. The Phone Safety Valve: to fill the pipeline, the Parts Manager fills in on the phones using the Basics Mastery Scripting, which ensures every \"Now or Now\" arrival opportunity is captured even when the Advisor is busy closing a sale."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Parts Roles",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - parts roles for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is the Parts Manager's role at O'Bryan?",
+        "a": "The Parts Manager (The Logistical Engine) sits in the middle of the shop to remove friction and maintain the \"O'Bryan Standard.\" Seat Responsibility - The Hunter: negotiating better pricing for the same quality parts; they don't just accept the first price, they protect the Gross Profit (GP). Seat Responsibility - Operations: ordering parts, managing inventory, and handling all returns and cores immediately, because \"Dead parts\" on the shelf are stolen Net Profit. Seat Responsibility - Quality Control: acting as the final inspector, verifying the repair standards are upheld before the vehicle is cleared, ensuring the \"Package\" the customer bought is exactly what they received."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Parts Compensation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - parts compensation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How is the Parts Manager compensated at O'Bryan?",
+        "a": "Pay for Performance While Protecting Profit. We align the Parts Manager's income directly with the shop's efficiency and bottom line. Base + Performance: hourly plus $100 for each 1% gain in Net Profit dollars. The 25% Rule: we target a parts cost of 25% of the total sales for the month. The Math of Success: every 1% the Parts Manager reduces the cost (for example, from 25% to 24%) through better negotiation or sourcing raises the Net Profit, which rewards the Parts Manager for \"Hunting\" for better deals without sacrificing the quality of the \"Steak Dinner.\""
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Service Strategy",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - service strategy for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is O'Bryan's service strategy?",
+        "a": "The Service Department serves the shop's commitment to Speed of Service. The \"Now or Now\" Arrival: service begins the moment the keys are captured, and the Technician's strategy is not to \"fix the car\" immediately, but to \"find the path\" immediately. The Product: the Technician produces the Free 15-Minute No-Wrench Analysis, which is the most important product they \"sell\" to the Advisor because it contains the data needed to move to a paid \"Steak Dinner\" package."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Service Leads",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - service leads for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How does the service bay generate leads at O'Bryan?",
+        "a": "In the service bay, \"Lead-Gen\" means generating actionable estimates from a dead car. Waiters (The 10-Minute Sprint): for customers waiting in the lobby, the goal is a Show n' Sell item within 10 minutes, so the Technician must identify a visual \"Why\" (a leak, a worn belt, a torn boot) that can be shown to the customer to bridge the trust gap immediately and turn them into a drop off. Drop-Offs (The 2-Hour Clock): for vehicles left at the shop, the Technician must provide Next Steps or a Full Estimate within 2 hours, which allows the Advisor to call the customer while the \"Pain\" of being without their vehicle is still fresh."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Service Roles",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - service roles for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is the Technician's role at O'Bryan?",
+        "a": "The Technician's role is defined by their ability to validate the sale through expert inspection. The Gatekeeper: they perform the No-Wrench Analysis (scanning for codes) and the No-Wrench Inspection (visual check), and they don't just find what's broken, they find everything needed for a complete \"Steak Dinner\" repair. The Communicator: they provide the Advisor with the \"Why\" (the data) and the \"What\" (the estimate), because without a clear, documented inspection, the Advisor cannot hit their 50% Close Ratio. The Producer: once the \"Package\" is sold, the Tech executes the repair to manufacturer specifications, ensuring the \"O'Bryan Standard\" is met."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Auto Repair - Service Compensation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan auto repair - service compensation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How are Technicians compensated at O'Bryan?",
+        "a": "Pay for Performance (The Flat Rate Model). We do not pay for attendance; we pay for Output and Accuracy. 100% Commission Flat Rate: Technicians are paid based on Hours Sold and Completed. The Logic: if the Tech finds $2,000 in work and the Advisor closes $1,000 (meeting the 50% KPI), the Tech is paid for the flat-rate hours assigned to that $1,000 \"Package.\" Bonus Incentives: Technicians are eligible for monthly bonuses tied to specific shop goals (for example, ARO targets, zero comebacks, or shop cleanliness). Package Pricing Protection: because we use Steak Dinner packaging, the labor hours are bundled into the total price, ensuring the Technician's flat-rate pay is protected from \"line-item\" haggling by the customer."
+      }
+    ]
+  },
+  {
     "title": "AutoRewards Plus Membership Program",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about autorewards plus membership program for the shop floor and field crews.",

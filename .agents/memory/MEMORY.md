@@ -9,4 +9,5 @@
 - [E2E org gating setup](e2e-org-gating-setup.md) — self-serve orgs have domain=NULL; pre-insert a domain-keyed gated org so a fresh sign-in joins it; confirm trial_ends_at<now() before blaming frontend.
 - [tenant isolation audit](tenant-isolation-audit.md) — cross-tenant leaks hide in non-CRUD paths: RAG/assistant join queries and unscoped seed/ingest deletes; scope by org explicitly.
 - [api-server dev restart](api-server-dev-restart.md) — api-server dev builds once (no watcher); restart its workflow after backend edits or you test stale code. Vite web hot-reloads.
+- [Per-company knowledge files](per-company-knowledge-files.md) — each company gets its own Pasted-*.txt; prefix every section title with the company name (prune-by-title needs unique titles).
 - [Shop-floor FAQ bulk ingestion](shop-faq-bulk-ingestion.md) — big pasted Q&A dumps: generator parses attached_assets .txt → committed data module → idempotent boot updater (chunk per Q&A, heading=question). Don't hand-transcribe.
