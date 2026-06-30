@@ -30,3 +30,6 @@ Answer: Let's think critically about our vendor network. Car dealerships do not 
 Question: Sourcing this heavy-duty engine harness is taking too long. Can I just tell the technician to tape up the old wires so I can avoid calling the dealer?
 
 Answer: We stand behind our philosophy: we do things right the first time to ensure driver safety on the highway. We don't cut corners to save time. Take a deep breath, pick up the phone, and call the dealer to get the correct part number. Once you have it, verify our inventory in Tekmetric or call FleetPride or Midwest Wheel to see who can get it to us the fastest. Your diligence keeps our shop's reputation flawless.
+Question: Can I order Premier Truck Group parts through our Tulsa parts connection?
+
+Answer: No. Our Tulsa parts connection does not handle Premier Truck Group parts. That connection sources car dealership parts, mostly out of Tulsa. For Premier Truck Group or other heavy-duty truck components, route the request through our heavy-duty vendor network instead: verify the OEM part number with the dealer, check our Tekmetric inventory first, then call Midwest Wheel, FleetPride, or Joplin Trailer Sales.
