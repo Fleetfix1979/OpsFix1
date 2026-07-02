@@ -7,6 +7,7 @@
  */
 import type { AssistantAttachment } from './assistantAttachment';
 import type { AssistantCitation } from './assistantCitation';
+import type { AssistantWebSource } from './assistantWebSource';
 
 export interface AssistantAnswer {
   answer: string;
@@ -14,4 +15,6 @@ export interface AssistantAnswer {
   attachments: AssistantAttachment[];
   /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
   aiAssisted?: boolean;
+  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
+  webSources?: AssistantWebSource[];
 }

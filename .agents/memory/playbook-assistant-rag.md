@@ -17,13 +17,24 @@ grounding system prompt.
 (single-shop playbooks), so lexical recall is good enough.
 
 **Grounding rules that must stay in place (trust + safety requirements):**
-- Grounding gate: if NO chunk has a positive lexical score, the answer is NOT a
-  company standard. Two-stage behavior: first try a clearly-labeled general AI
-  fallback (system prompt forbids claiming it's "our policy" / inventing
-  company-specific names/times/forms, tells user to confirm with manager),
-  returning `aiAssisted: true` with empty citations; if that OpenAI call fails or
-  returns empty, fall back to the deterministic "ask your manager" message.
-  Never feed arbitrary (zero-score) chunks to the grounded prompt either way.
+- Grounding gate is based on `termScore` (genuine heading/content term overlap),
+  NOT the ranking `score` — role/company-wide boosts add to `score` for ranking
+  but must never make an unmatched question look "found". `hasRealMatch =
+  some(termScore > 0)`.
+- Not-found (no real match) = three-stage fallback, all clearly labeled NOT
+  company policy (`aiAssisted: true`, empty company citations): (1) web-augmented
+  answer via OpenAI **Responses API + `web_search` tool** — the Replit-managed
+  proxy DOES support `web_search`; it returns `web_search_call` + `message`
+  items, and cited pages come from `message.content[].annotations[]` of type
+  `url_citation` ({url, title}). Surface those deduped as optional
+  `webSources[]`. Related company chunks may be passed as background but must be
+  wrapped as untrusted DATA between delimiters. (2) if web call fails/empty →
+  plain general-AI chat answer (no web, no webSources). (3) if that fails →
+  deterministic "ask your manager" message.
+- System prompts forbid claiming it's "our policy" / inventing company-specific
+  names/times/forms, and tell the user to confirm with their manager.
+- Frontend banner text is conditional on `webSources` presence ("outside web
+  sources" only when web was actually used).
 - `aiAssisted` is an OPTIONAL field on AssistantAnswer (omitted on grounded
   answers). Frontend renders an amber "general AI guidance, not official policy"
   banner when it's true. Keep it optional so existing clients stay compatible.

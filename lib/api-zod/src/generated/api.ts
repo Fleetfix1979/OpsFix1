@@ -788,7 +788,11 @@ export const AskAssistantResponse = zod.object({
   "name": zod.string(),
   "url": zod.string()
 })),
-  "aiAssisted": zod.boolean().optional().describe('True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations.')
+  "aiAssisted": zod.boolean().optional().describe('True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations.'),
+  "webSources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string()
+})).optional().describe('Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search.')
 })
 
 

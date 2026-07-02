@@ -1407,6 +1407,24 @@ components:
             True when the answer is general AI guidance because no company
             standard covered the question. Such answers are not official
             standards and have no citations.
+        webSources:
+          type: array
+          description: >-
+            Web pages the AI-assisted answer drew on when no company standard
+            covered the question. Present only on aiAssisted answers that used
+            web search.
+          items:
+            $ref: "#/components/schemas/AssistantWebSource"
+    AssistantWebSource:
+      type: object
+      required:
+        - title
+        - url
+      properties:
+        title:
+          type: string
+        url:
+          type: string
     HealthStatus:
       type: object
       properties:

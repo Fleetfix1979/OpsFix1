@@ -10,6 +10,7 @@ export * from './assistantAnswer';
 export * from './assistantAskInput';
 export * from './assistantAttachment';
 export * from './assistantCitation';
+export * from './assistantWebSource';
 export * from './billingPlan';
 export * from './billingRedirect';
 export * from './billingRedirectInput';

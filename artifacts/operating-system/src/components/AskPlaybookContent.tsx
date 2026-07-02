@@ -12,6 +12,7 @@ import {
   Download,
   AlertTriangle,
   ArrowRight,
+  Globe,
 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
@@ -227,8 +228,12 @@ export function AskPlaybookContent({
                 <div>
                   <span className="font-semibold">General AI guidance</span> — we
                   don't have a documented company standard for this yet, so this
-                  is general advice, not official O'Bryan policy. Please confirm
-                  with your manager before acting on it.
+                  is an educated answer drawn from general best practices
+                  {result.webSources && result.webSources.length > 0
+                    ? " and outside web sources"
+                    : ""}
+                  , not official O'Bryan policy. Please confirm with your manager
+                  before acting on it.
                 </div>
               </div>
             </div>
@@ -303,6 +308,35 @@ export function AskPlaybookContent({
                     </Link>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {result.webSources && result.webSources.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Web sources
+              </div>
+              <div className="space-y-1.5">
+                {result.webSources.map((s, i) => (
+                  <a
+                    key={`${s.url}-${i}`}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
+                  >
+                    <Globe className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="font-medium block truncate">
+                        {s.title}
+                      </span>
+                      <span className="text-xs text-muted-foreground block truncate">
+                        {s.url}
+                      </span>
+                    </span>
+                  </a>
+                ))}
               </div>
             </div>
           )}

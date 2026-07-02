@@ -222,12 +222,19 @@ export interface AssistantAttachment {
   url: string;
 }
 
+export interface AssistantWebSource {
+  title: string;
+  url: string;
+}
+
 export interface AssistantAnswer {
   answer: string;
   citations: AssistantCitation[];
   attachments: AssistantAttachment[];
   /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
   aiAssisted?: boolean;
+  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
+  webSources?: AssistantWebSource[];
 }
 
 export interface HealthStatus {
