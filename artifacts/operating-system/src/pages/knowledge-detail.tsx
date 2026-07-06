@@ -107,6 +107,25 @@ export default function KnowledgeDetail() {
                   </a>
                 );
               },
+              img: ({ src, alt, ...props }) => {
+                const raw = typeof src === "string" ? src : "";
+                // Relative image paths point at the web app's public dir and
+                // must be prefixed with the base path so they resolve from any
+                // route (e.g. /knowledge/12).
+                const resolved =
+                  /^(https?:)?\/\//.test(raw) || raw.startsWith("/")
+                    ? raw
+                    : `${import.meta.env.BASE_URL}${raw}`;
+                return (
+                  <img
+                    src={resolved}
+                    alt={alt ?? ""}
+                    loading="lazy"
+                    className="rounded-lg border"
+                    {...props}
+                  />
+                );
+              },
             }}
           >
             {article.body}

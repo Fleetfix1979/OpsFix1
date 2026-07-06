@@ -340,9 +340,11 @@ Give them the path to follow per our standards, citing the numbered standards yo
       heading: c.heading,
     }));
 
-    // Surface downloadable forms attached to the cited articles. Attachments are
-    // authored as markdown PDF links in the article body; we parse them so the
-    // assistant can pull up the actual files alongside the answer.
+    // Surface files attached to the cited articles. Attachments are authored
+    // as markdown links (forms as [name](x.pdf), diagrams as ![alt](x.png))
+    // in the article body; we parse them so the assistant can pull up the
+    // actual files alongside the answer. The frontend renders image
+    // attachments inline and PDFs as downloads.
     const citedArticleIds = Array.from(
       new Set(citationSource.map((c) => c.articleId)),
     );
@@ -361,7 +363,7 @@ Give them the path to follow per our standards, citing the numbered standards yo
           ),
         );
       const seen = new Set<string>();
-      const linkPattern = /\[([^\]]+)\]\((\S+?\.pdf)\)/g;
+      const linkPattern = /\[([^\]]+)\]\((\S+?\.(?:pdf|png|jpe?g|webp|gif))\)/gi;
       for (const a of articleRows) {
         for (const m of a.body.matchAll(linkPattern)) {
           const name = m[1]!.trim();

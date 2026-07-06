@@ -45,6 +45,13 @@ grounding system prompt.
 - `aiAssisted` is an OPTIONAL field on AssistantAnswer (omitted on grounded
   answers). Frontend renders an amber "general AI guidance, not official policy"
   banner when it's true. Keep it optional so existing clients stay compatible.
+- Attachments (deterministic, not model-generated): parsed from CITED article
+  bodies via markdown links — PDFs (`[name](x.pdf)`) render as downloads,
+  images (`![alt](x.png)` etc.) render inline as figures. Files live in the web
+  app's `public/` dir (forms/, diagrams/) and the frontend prefixes
+  `BASE_URL`; keep paths relative in article bodies. This is how the assistant
+  "supplies an image" with an answer — put the image in the article body, never
+  rely on the model to emit it.
 - Strict citations: parse `[n]` markers from the model's answer and only return
   citations the answer actually references. Never auto-fill/guess citations.
 - Prompt-injection defense: wrap retrieved doc text as untrusted DATA between

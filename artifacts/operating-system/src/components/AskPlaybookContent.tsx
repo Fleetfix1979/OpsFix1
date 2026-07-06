@@ -16,6 +16,12 @@ import {
 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 
+// Image attachments (diagrams) are rendered inline; other files (PDF forms)
+// are listed as downloads.
+function isImageUrl(url: string): boolean {
+  return /\.(png|jpe?g|webp|gif)$/i.test(url);
+}
+
 // Distinct color treatments for the clickable source blocks. Kept as full
 // literal class strings so Tailwind doesn't purge them.
 const SOURCE_COLORS = [
@@ -44,6 +50,22 @@ const MARKDOWN_COMPONENTS: Components = {
   p: ({ node, ...props }) => (
     <p className="mb-3 last:mb-0 leading-relaxed" {...props} />
   ),
+  img: ({ node, src, alt, ...props }) => {
+    const raw = typeof src === "string" ? src : "";
+    const resolved =
+      /^(https?:)?\/\//.test(raw) || raw.startsWith("/")
+        ? raw
+        : `${import.meta.env.BASE_URL}${raw}`;
+    return (
+      <img
+        src={resolved}
+        alt={alt ?? ""}
+        loading="lazy"
+        className="rounded-lg border my-2 max-w-full"
+        {...props}
+      />
+    );
+  },
   ul: ({ node, ...props }) => (
     <ul className="mb-3 last:mb-0 space-y-1.5 pl-1" {...props} />
   ),
@@ -246,24 +268,56 @@ export function AskPlaybookContent({
             </div>
           </div>
 
-          {result.attachments.length > 0 && (
+          {result.attachments.filter((a) => isImageUrl(a.url)).length > 0 && (
+            <div className="space-y-3">
+              {result.attachments
+                .filter((a) => isImageUrl(a.url))
+                .map((a, i) => (
+                  <figure
+                    key={`${a.url}-${i}`}
+                    className="rounded-xl border bg-card overflow-hidden"
+                  >
+                    <a
+                      href={`${import.meta.env.BASE_URL}${a.url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open full size"
+                    >
+                      <img
+                        src={`${import.meta.env.BASE_URL}${a.url}`}
+                        alt={a.name}
+                        loading="lazy"
+                        className="w-full h-auto"
+                      />
+                    </a>
+                    <figcaption className="px-4 py-2 text-xs text-muted-foreground border-t">
+                      {a.name}
+                    </figcaption>
+                  </figure>
+                ))}
+            </div>
+          )}
+
+          {result.attachments.filter((a) => !isImageUrl(a.url)).length > 0 && (
             <div className="space-y-2">
               <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Forms
               </div>
               <div className="space-y-1.5">
-                {result.attachments.map((a, i) => (
-                  <a
-                    key={`${a.url}-${i}`}
-                    href={`${import.meta.env.BASE_URL}${a.url}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
-                  >
-                    <Download className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <span className="font-medium">{a.name}</span>
-                  </a>
-                ))}
+                {result.attachments
+                  .filter((a) => !isImageUrl(a.url))
+                  .map((a, i) => (
+                    <a
+                      key={`${a.url}-${i}`}
+                      href={`${import.meta.env.BASE_URL}${a.url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
+                    >
+                      <Download className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                      <span className="font-medium">{a.name}</span>
+                    </a>
+                  ))}
               </div>
             </div>
           )}

@@ -19,6 +19,7 @@ import { maybeApplyLocationSelfieStandard } from "./restore/applyLocationSelfieS
 import { maybeApplyBaseSystemsChangeStandard } from "./restore/applyBaseSystemsChangeStandard";
 import { maybeApplyPrinterPaperSizeStandard } from "./restore/applyPrinterPaperSizeStandard";
 import { maybeApplyShopFaq } from "./restore/applyShopFaq";
+import { maybeApplySteerAxleJackingStandard } from "./restore/applySteerAxleJackingStandard";
 import { maybeApplyHandbook } from "./restore/applyHandbook";
 
 /**
@@ -93,6 +94,7 @@ await maybeApplyLocationSelfieStandard();
 await maybeApplyBaseSystemsChangeStandard();
 await maybeApplyPrinterPaperSizeStandard();
 await maybeApplyShopFaq();
+await maybeApplySteerAxleJackingStandard();
 await maybeApplyHandbook();
 
 app.listen(port, (err) => {
