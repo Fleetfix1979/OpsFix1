@@ -3,8 +3,9 @@ import {
   db,
   knowledgeArticlesTable,
   knowledgeChunksTable,
+  assistantQueriesTable,
 } from "@workspace/db";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, desc } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
@@ -58,8 +59,27 @@ type ScoredChunk = {
 };
 
 router.post("/assistant/ask", async (req, res) => {
-  const { organizationId, name } = getOrg(req);
+  const { organizationId, name, userId } = getOrg(req);
   const { question, groupKey } = AskAssistantBody.parse(req.body);
+
+  // Usage logging for the owner report. Fire-and-forget: a logging failure
+  // (e.g. the table missing in an un-migrated environment) must never break
+  // the assistant itself.
+  const logOutcome = (outcome: string) => {
+    void (async () => {
+      try {
+        await db.insert(assistantQueriesTable).values({
+          organizationId,
+          userId,
+          userName: name ?? "",
+          question: question.slice(0, 500),
+          outcome,
+        });
+      } catch (err) {
+        console.error("assistant usage log failed", err);
+      }
+    })();
+  };
 
   const rows = await db
     .select({
@@ -151,6 +171,7 @@ Give them an educated, practical answer, using web search for accurate facts whe
 
     // Deterministic last-resort message if every AI path fails.
     const deadEnd = () => {
+      logOutcome("dead_end");
       res.json({
         answer:
           "I couldn't find anything in our standards that covers that. Please ask your manager (Service Manager or Store Manager) so we can document the answer.",
@@ -200,6 +221,7 @@ Give them an educated, practical answer, using web search for accurate facts whe
             }
           }
         }
+        logOutcome("web");
         res.json({
           answer: aiAnswer,
           citations: [],
@@ -239,6 +261,7 @@ Give them helpful general guidance. Remember this is not a documented company st
       });
       const aiAnswer = completion.choices[0]?.message?.content?.trim();
       if (aiAnswer) {
+        logOutcome("general_ai");
         res.json({
           answer: aiAnswer,
           citations: [],
@@ -376,13 +399,129 @@ Give them the path to follow per our standards, citing the numbered standards yo
       }
     }
 
+    logOutcome("grounded");
     res.json({ answer, citations, attachments });
   } catch (err) {
     console.error("assistant error", err);
+    logOutcome("error");
     res
       .status(502)
       .json({ error: "The assistant is temporarily unavailable. Try again." });
   }
+});
+
+// Which report bucket an outcome belongs to. "grounded" answers came from
+// documented standards; "aiAssisted" answers were produced by AI (with or
+// without web search) because no standard covered the question; "unanswered"
+// means the person got no usable answer at all.
+function bucketOf(outcome: string): "grounded" | "aiAssisted" | "unanswered" {
+  if (outcome === "grounded") return "grounded";
+  if (outcome === "web" || outcome === "general_ai") return "aiAssisted";
+  return "unanswered";
+}
+
+// Owner-only usage report: who is asking, what they ask most, and where the
+// playbook failed to answer (documentation gaps).
+router.get("/assistant/usage", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can view the usage report" });
+    return;
+  }
+
+  const rows = await db
+    .select()
+    .from(assistantQueriesTable)
+    .where(eq(assistantQueriesTable.organizationId, ctx.organizationId))
+    .orderBy(desc(assistantQueriesTable.createdAt))
+    .limit(5000);
+
+  const totals = { total: rows.length, grounded: 0, aiAssisted: 0, unanswered: 0 };
+  for (const r of rows) totals[bucketOf(r.outcome)] += 1;
+
+  // Most common questions, grouped on a normalized form so trivial
+  // punctuation/casing differences count as the same question.
+  const qMap = new Map<
+    string,
+    { question: string; count: number; lastAsked: Date; lastOutcome: string }
+  >();
+  for (const r of rows) {
+    const key = r.question.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+    const existing = qMap.get(key);
+    if (existing) {
+      existing.count += 1;
+      if (r.createdAt > existing.lastAsked) {
+        existing.lastAsked = r.createdAt;
+        existing.question = r.question;
+        existing.lastOutcome = r.outcome;
+      }
+    } else {
+      qMap.set(key, {
+        question: r.question,
+        count: 1,
+        lastAsked: r.createdAt,
+        lastOutcome: r.outcome,
+      });
+    }
+  }
+  const topQuestions = Array.from(qMap.values())
+    .sort((a, b) => b.count - a.count || b.lastAsked.getTime() - a.lastAsked.getTime())
+    .slice(0, 15)
+    .map((q) => ({
+      question: q.question,
+      count: q.count,
+      lastAsked: q.lastAsked.toISOString(),
+      lastOutcome: q.lastOutcome,
+    }));
+
+  // Most common search terms across all questions (stopwords removed).
+  const termCounts = new Map<string, number>();
+  for (const r of rows) {
+    for (const t of new Set(tokenize(r.question))) {
+      termCounts.set(t, (termCounts.get(t) ?? 0) + 1);
+    }
+  }
+  const topTerms = Array.from(termCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15)
+    .map(([term, count]) => ({ term, count }));
+
+  // Per-person usage. Group by stable user id (not display name) so two
+  // people who happen to share a name are never merged into one row.
+  const userMap = new Map<
+    string,
+    { name: string; count: number; grounded: number; aiAssisted: number; unanswered: number; lastAsked: Date }
+  >();
+  for (const r of rows) {
+    const key = r.userId != null ? `id:${r.userId}` : `name:${r.userName || "Unknown"}`;
+    const entry =
+      userMap.get(key) ??
+      { name: r.userName || "Unknown", count: 0, grounded: 0, aiAssisted: 0, unanswered: 0, lastAsked: r.createdAt };
+    entry.count += 1;
+    entry[bucketOf(r.outcome)] += 1;
+    if (r.createdAt > entry.lastAsked) {
+      entry.lastAsked = r.createdAt;
+      if (r.userName) entry.name = r.userName;
+    }
+    userMap.set(key, entry);
+  }
+  const perUser = Array.from(userMap.values())
+    .sort((a, b) => b.count - a.count)
+    .map((u) => ({ ...u, lastAsked: u.lastAsked.toISOString() }));
+
+  // Recent questions the playbook could not answer from documented standards —
+  // these are the documentation gaps worth writing up next.
+  const recent = rows
+    .filter((r) => bucketOf(r.outcome) !== "grounded")
+    .slice(0, 25)
+    .map((r) => ({
+      question: r.question,
+      userName: r.userName || "Unknown",
+      outcome: r.outcome,
+      createdAt: r.createdAt.toISOString(),
+    }));
+
+  res.json({ totals, topQuestions, topTerms, perUser, recent });
 });
 
 export default router;

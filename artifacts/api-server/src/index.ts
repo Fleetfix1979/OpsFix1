@@ -63,6 +63,20 @@ async function initStripe() {
   }
 }
 
+// A single bad background promise (e.g. an SDK's fire-and-forget task
+// rejecting) must not take down the whole server and every in-flight request
+// with it. Log with full stack so the root cause is visible, and keep serving.
+process.on("unhandledRejection", (reason) => {
+  logger.error({ err: reason }, "Unhandled promise rejection");
+});
+// Uncaught synchronous exceptions leave the process in an undefined state:
+// log with full stack, then fail fast so the workflow supervisor restarts us
+// cleanly instead of continuing on corrupted state.
+process.on("uncaughtException", (err) => {
+  logger.fatal({ err }, "Uncaught exception; shutting down");
+  process.exit(1);
+});
+
 const rawPort = process.env["PORT"];
 
 if (!rawPort) {

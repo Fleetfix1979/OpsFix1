@@ -797,6 +797,43 @@ export const AskAssistantResponse = zod.object({
 
 
 /**
+ * @summary Assistant usage report (owners only)
+ */
+export const GetAssistantUsageResponse = zod.object({
+  "totals": zod.object({
+  "total": zod.number(),
+  "grounded": zod.number().describe('Answered from documented company standards with citations'),
+  "aiAssisted": zod.number().describe('Answered with general AI guidance (web-augmented or not)'),
+  "unanswered": zod.number().describe('No answer could be produced (dead end or error)')
+}),
+  "topQuestions": zod.array(zod.object({
+  "question": zod.string(),
+  "count": zod.number(),
+  "lastAsked": zod.string(),
+  "lastOutcome": zod.string()
+})),
+  "topTerms": zod.array(zod.object({
+  "term": zod.string(),
+  "count": zod.number()
+})),
+  "perUser": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.number(),
+  "grounded": zod.number(),
+  "aiAssisted": zod.number(),
+  "unanswered": zod.number(),
+  "lastAsked": zod.string()
+})),
+  "recent": zod.array(zod.object({
+  "question": zod.string(),
+  "userName": zod.string(),
+  "outcome": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
  * @summary Get the current user and their organization
  */
 export const GetMeResponse = zod.object({

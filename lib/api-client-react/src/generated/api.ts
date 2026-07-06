@@ -22,6 +22,7 @@ import type {
 import type {
   AssistantAnswer,
   AssistantAskInput,
+  AssistantUsage,
   BillingRedirect,
   BillingRedirectInput,
   BillingStatus,
@@ -3238,6 +3239,83 @@ export const useAskAssistant = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getAskAssistantMutationOptions(options));
     }
+
+export const getGetAssistantUsageUrl = () => {
+
+
+
+
+  return `/api/assistant/usage`
+}
+
+/**
+ * @summary Assistant usage report (owners only)
+ */
+export const getAssistantUsage = async ( options?: RequestInit): Promise<AssistantUsage> => {
+
+  return customFetch<AssistantUsage>(getGetAssistantUsageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAssistantUsageQueryKey = () => {
+    return [
+    `/api/assistant/usage`
+    ] as const;
+    }
+
+
+export const getGetAssistantUsageQueryOptions = <TData = Awaited<ReturnType<typeof getAssistantUsage>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAssistantUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAssistantUsageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAssistantUsage>>> = ({ signal }) => getAssistantUsage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantUsage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAssistantUsageQueryResult = NonNullable<Awaited<ReturnType<typeof getAssistantUsage>>>
+export type GetAssistantUsageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Assistant usage report (owners only)
+ */
+
+export function useGetAssistantUsage<TData = Awaited<ReturnType<typeof getAssistantUsage>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAssistantUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAssistantUsageQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetMeUrl = () => {
 

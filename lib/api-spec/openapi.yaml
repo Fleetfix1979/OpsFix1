@@ -732,6 +732,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AssistantAnswer"
+  /assistant/usage:
+    get:
+      operationId: getAssistantUsage
+      tags: [assistant]
+      summary: Assistant usage report (owners only)
+      responses:
+        "200":
+          description: Aggregated assistant usage for the organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantUsage"
+        "403":
+          description: Only owners can view the usage report
 
   /me:
     get:
@@ -1347,6 +1361,91 @@ components:
         body:
           type: string
         updatedAt:
+          type: string
+    AssistantUsage:
+      type: object
+      required: [totals, topQuestions, topTerms, perUser, recent]
+      properties:
+        totals:
+          $ref: "#/components/schemas/AssistantUsageTotals"
+        topQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageQuestion"
+        topTerms:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageTerm"
+        perUser:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageUser"
+        recent:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageEntry"
+    AssistantUsageTotals:
+      type: object
+      required: [total, grounded, aiAssisted, unanswered]
+      properties:
+        total:
+          type: integer
+        grounded:
+          type: integer
+          description: Answered from documented company standards with citations
+        aiAssisted:
+          type: integer
+          description: Answered with general AI guidance (web-augmented or not)
+        unanswered:
+          type: integer
+          description: No answer could be produced (dead end or error)
+    AssistantUsageQuestion:
+      type: object
+      required: [question, count, lastAsked, lastOutcome]
+      properties:
+        question:
+          type: string
+        count:
+          type: integer
+        lastAsked:
+          type: string
+        lastOutcome:
+          type: string
+    AssistantUsageTerm:
+      type: object
+      required: [term, count]
+      properties:
+        term:
+          type: string
+        count:
+          type: integer
+    AssistantUsageUser:
+      type: object
+      required: [name, count, grounded, aiAssisted, unanswered, lastAsked]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        grounded:
+          type: integer
+        aiAssisted:
+          type: integer
+        unanswered:
+          type: integer
+        lastAsked:
+          type: string
+    AssistantUsageEntry:
+      type: object
+      required: [question, userName, outcome, createdAt]
+      properties:
+        question:
+          type: string
+        userName:
+          type: string
+        outcome:
+          type: string
+        createdAt:
           type: string
     AssistantAskInput:
       type: object

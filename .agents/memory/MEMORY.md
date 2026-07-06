@@ -1,9 +1,9 @@
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
 - [Public object serving needs ACL gating](public-object-serving-acl.md) — unauth `/storage/objects/*` must gate reads by public ACL stamped at commit time; mounting before auth alone leaks the private bucket.
-- [Schema changes don't auto-reach prod](schema-changes-to-prod.md) — drizzle-kit push only, no migrate-on-boot; prefer data-layer fixes + idempotent boot updaters over new columns for the live org.
+- [Schema changes & prod](schema-changes-to-prod.md) — prod schema is applied by the Publish flow diff (never migrate prod yourself); push dev, ship schema+code via one republish.
 - [Improvement wheel entry points](improvement-wheel-entry-points.md) — wheel dialog is dual-mode (group + role) with role drill-in; every pillar/row must link into its module, the wheel is a launcher.
-- [e2e onboarding gate](e2e-onboarding-gate.md) — fresh Clerk test users hit AI onboarding with no data; verify data-dependent UI via mockup-sandbox isolated render, not full e2e.
+- [e2e onboarding gate](e2e-onboarding-gate.md) — bypass with a [DB] step setting onboarding_status='complete' + future trial_ends_at; fresh test user is owner of their own org.
 - [Production data restore](prod-data-restore.md) — prod DB is SEPARATE from dev & write-locked to tools; seed prod via JSON snapshot bundled in api-server + guarded transactional startup restore behind a prod-only env flag; convert the bootstrap org, don't create one.
 - [Playbook→assistant ingestion](playbook-knowledge-ingestion.md) — assistant grounds only on knowledge_chunks; playbook CRUD + onboarding must mirror playbooks into knowledge_articles/chunks (linked via playbooks.knowledge_article_id), org-scoped.
 - [E2E org gating setup](e2e-org-gating-setup.md) — self-serve orgs have domain=NULL; pre-insert a domain-keyed gated org so a fresh sign-in joins it; confirm trial_ends_at<now() before blaming frontend.

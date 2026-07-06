@@ -203,6 +203,52 @@ export interface KnowledgeArticle {
   updatedAt: string;
 }
 
+export interface AssistantUsageTotals {
+  total: number;
+  /** Answered from documented company standards with citations */
+  grounded: number;
+  /** Answered with general AI guidance (web-augmented or not) */
+  aiAssisted: number;
+  /** No answer could be produced (dead end or error) */
+  unanswered: number;
+}
+
+export interface AssistantUsageQuestion {
+  question: string;
+  count: number;
+  lastAsked: string;
+  lastOutcome: string;
+}
+
+export interface AssistantUsageTerm {
+  term: string;
+  count: number;
+}
+
+export interface AssistantUsageUser {
+  name: string;
+  count: number;
+  grounded: number;
+  aiAssisted: number;
+  unanswered: number;
+  lastAsked: string;
+}
+
+export interface AssistantUsageEntry {
+  question: string;
+  userName: string;
+  outcome: string;
+  createdAt: string;
+}
+
+export interface AssistantUsage {
+  totals: AssistantUsageTotals;
+  topQuestions: AssistantUsageQuestion[];
+  topTerms: AssistantUsageTerm[];
+  perUser: AssistantUsageUser[];
+  recent: AssistantUsageEntry[];
+}
+
 export interface AssistantAskInput {
   /** @minLength 1 */
   question: string;

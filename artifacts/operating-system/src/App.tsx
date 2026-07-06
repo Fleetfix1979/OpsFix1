@@ -32,6 +32,7 @@ import KnowledgeDetail from "@/pages/knowledge-detail";
 import Accountability from "@/pages/accountability";
 import Members from "@/pages/members";
 import Apps from "@/pages/apps";
+import Usage from "@/pages/usage";
 import AskEmbed from "@/pages/ask-embed";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
@@ -146,6 +147,7 @@ function AppShell() {
         <Route path="/" component={Dashboard} />
         <Route path="/apps" component={Apps} />
         <Route path="/members" component={Members} />
+        <Route path="/usage" component={Usage} />
         <Route path="/team/:group" component={Team} />
         <Route path="/knowledge" component={Knowledge} />
         <Route path="/knowledge/:id" component={KnowledgeDetail} />

@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   LogOut,
   Volume2,
+  BarChart3,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
 import { useGetMe } from "@workspace/api-client-react";
@@ -227,6 +228,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Projects", href: "/projects", icon: FolderKanban },
     { name: "Apps", href: "/apps", icon: LayoutGrid },
     { name: "Team", href: "/members", icon: UserPlus },
+    ...(me?.role === "owner"
+      ? [{ name: "Usage", href: "/usage", icon: BarChart3 }]
+      : []),
     ...(showBilling
       ? [{ name: "Billing", href: "/billing", icon: CreditCard }]
       : []),
