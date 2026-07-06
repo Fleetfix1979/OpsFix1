@@ -111,13 +111,17 @@ router.post("/assistant/ask", async (req, res) => {
     .slice(0, 40);
   const roleLabel = groupKey ? GROUP_LABELS[groupKey] : undefined;
 
-  // Grounding gate: if nothing in the corpus genuinely (lexically) matches the
-  // question, we don't have a documented standard. Rather than dead-end the
-  // user, produce a web-augmented AI answer: draw on any related company
-  // background we have PLUS live web search for accurate general/industry facts.
-  // It is always clearly flagged as NOT official policy, with no company
-  // citations, so it can never be mistaken for a documented standard.
-  if (!hasRealMatch) {
+  // Web-augmented "not covered" answer path. Used when (a) nothing in the
+  // corpus genuinely (lexically) matches the question, or (b) the grounded
+  // model reviewed the matched standards and cited none of them (incidental
+  // word overlap, e.g. "email" appearing somewhere, is not real coverage).
+  // Rather than dead-end the user, produce a web-augmented AI answer: draw on
+  // any related company background we have PLUS live web search for accurate
+  // general/industry facts. It is always clearly flagged as NOT official
+  // policy, with no company citations, so it can never be mistaken for a
+  // documented standard.
+  const respondUnanswered = async (reason: string) => {
+    console.log(`assistant: web fallback (${reason}) q=${JSON.stringify(question.slice(0, 120))}`);
     // Any relevant-ish company context (role/company-wide docs) to give the
     // model company awareness. It may not directly answer the question, and is
     // treated as untrusted reference data.
@@ -248,6 +252,10 @@ Give them helpful general guidance. Remember this is not a documented company st
     }
 
     deadEnd();
+  };
+
+  if (!hasRealMatch) {
+    await respondUnanswered("no_real_match");
     return;
   }
 
@@ -269,7 +277,7 @@ Rules:
 - Lead with the concrete steps / the path to follow, in order. Be specific: name the exact system (Tekmetric, Connecteam, ShopCoach, ProDemand, JPRO, etc.), the exact time, threshold, form number, or person named in the standards.
 - Explain the "why" briefly only when it helps them act correctly.
 - Every concrete claim or step must be backed by a citation marker like [1] or [2] referencing the numbered standard it came from. Do not state facts that are not supported by a provided standard.
-- If the provided standards do not actually cover the question, say so plainly and tell them who to ask (their manager / Service Manager / Store Manager) rather than inventing an answer. In that case do not invent citations.
+- FIRST decide coverage: if the provided standards do not actually answer THIS question (they merely mention related words, or only cover adjacent topics), reply with exactly the single token NOT_COVERED and nothing else. Do not explain, apologize, cite, or answer. A standard must genuinely address the question to count as coverage.
 - Keep it tight and actionable. Use short numbered steps or bullets. No emojis.${personalization}`;
 
   const userPrompt = `Question from a team member: "${question}"
@@ -293,12 +301,30 @@ Give them the path to follow per our standards, citing the numbered standards yo
       completion.choices[0]?.message?.content?.trim() ||
       "I couldn't generate an answer. Please ask your manager.";
 
+    // Coverage sentinel: the grounded model replies NOT_COVERED when the
+    // matched standards only overlap incidentally (e.g. the word "email"
+    // appearing in an unrelated doc) and don't actually answer the question.
+    // Anchored to the start of the reply (allowing markdown wrappers) so a
+    // legitimate answer that merely mentions the token elsewhere can't trigger.
+    if (/^[\s*_`"'#-]*NOT_COVERED\b/.test(answer)) {
+      await respondUnanswered("sentinel");
+      return;
+    }
+
     // Strict citations: only surface standards the answer explicitly cites.
-    // If the model cited nothing, return no citations rather than guessing.
     const referenced = new Set<number>();
     for (const m of answer.matchAll(/\[(\d+)\]/g)) {
       const n = Number(m[1]);
       if (n >= 1 && n <= used.length) referenced.add(n);
+    }
+
+    // If the model reviewed the matched standards and cited NONE of them, the
+    // lexical overlap was incidental (e.g. the word "email" appearing in an
+    // unrelated doc) and the standards don't actually cover the question.
+    // Fall through to the web-augmented answer instead of dead-ending.
+    if (referenced.size === 0) {
+      await respondUnanswered("zero_citations");
+      return;
     }
     const citationSource = Array.from(referenced).map((n) => used[n - 1]!);
 

@@ -21,6 +21,13 @@ grounding system prompt.
   NOT the ranking `score` — role/company-wide boosts add to `score` for ranking
   but must never make an unmatched question look "found". `hasRealMatch =
   some(termScore > 0)`.
+- Lexical overlap alone is NOT coverage: common words ("email", "send") appear
+  in many unrelated chunks, so the grounded model itself is the second gate —
+  it must reply with a NOT_COVERED sentinel (checked anchored at reply start)
+  when the matched standards don't genuinely answer the question, which routes
+  to the web fallback. Zero-[n]-citation grounded answers also fall through as
+  a backup. Fallback reason is logged (no_real_match / sentinel /
+  zero_citations).
 - Not-found (no real match) = three-stage fallback, all clearly labeled NOT
   company policy (`aiAssisted: true`, empty company citations): (1) web-augmented
   answer via OpenAI **Responses API + `web_search` tool** — the Replit-managed
