@@ -20,6 +20,7 @@ import { maybeApplyBaseSystemsChangeStandard } from "./restore/applyBaseSystemsC
 import { maybeApplyPrinterPaperSizeStandard } from "./restore/applyPrinterPaperSizeStandard";
 import { maybeApplyShopFaq } from "./restore/applyShopFaq";
 import { maybeApplySteerAxleJackingStandard } from "./restore/applySteerAxleJackingStandard";
+import { maybeApplyTrailerAxleJackingStandard } from "./restore/applyTrailerAxleJackingStandard";
 import { maybeApplyHandbook } from "./restore/applyHandbook";
 
 /**
@@ -95,6 +96,7 @@ await maybeApplyBaseSystemsChangeStandard();
 await maybeApplyPrinterPaperSizeStandard();
 await maybeApplyShopFaq();
 await maybeApplySteerAxleJackingStandard();
+await maybeApplyTrailerAxleJackingStandard();
 await maybeApplyHandbook();
 
 app.listen(port, (err) => {
