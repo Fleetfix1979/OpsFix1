@@ -2924,6 +2924,135 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan Repair Solutions — General Company Information & Footprint",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — general company information & footprint for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How long has O'Bryan Repair Solutions been in business, and what is its corporate structure?",
+        "a": "O'Bryan Repair Solutions was founded in 2007 and has over 17 years of heavy equipment and fleet industry experience. We are a proud family-owned and operated business built on the core philosophy of \"Consider it Done\"."
+      },
+      {
+        "q": "What geographical areas do our mobile and shop teams service?",
+        "a": "We operate a robust 4-state service area that covers Kansas, Missouri, Oklahoma, and Arkansas."
+      },
+      {
+        "q": "What is our official company mission statement?",
+        "a": "Our mission is to be the most trusted mobile repair partner for heavy equipment and fleet operators across the region. We exist to keep our clients' equipment rolling and their businesses profitable through reliable, expert service delivered exactly where and when they need it."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — The Three Divisions & Core Capabilities",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — the three divisions & core capabilities for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "Can you break down our three internal divisions and what each specializes in?",
+        "a": "Yes, we operate a unified \"One Call. Three Divisions. Complete Solutions\" model: * O'Bryan Fleet Repair & Tires: Focuses on heavy truck and trailer repair, engine/transmission/brake work, fleet maintenance programs, tire sales/service, and DOT compliance. * Crimp Fix Solutions: Focuses on mobile hydraulic hose building, pump and cylinder repairs, thermal imaging diagnostics, and scheduled preventative maintenance. * WetCreek Diesel Repair & Fleet: Focuses on diesel engine diagnostics, fleet PM programs, engine-driven mobile support equipment (generators, air compressors), and specialized BG Products DPF cleaning."
+      },
+      {
+        "q": "An employee wants to know how the three divisions interact from a customer experience standpoint. How do they work together?",
+        "a": "When a client establishes a relationship with O'Bryan Repair Solutions, they gain synchronized access to all three operations. A single fleet manager can coordinate truck mechanical repairs, hydraulic service, and automated DPF cleaning through one trusted partner instead of juggling multiple vendors."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — Heavy Truck, Trailer, & Fleet Mechanical Services",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — heavy truck, trailer, & fleet mechanical services for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What specific engine makes and systems are our technicians certified to diagnose and service?",
+        "a": "Our factory-trained and certified technicians handle computerized scanning, fault codes, live data monitoring, overhauls, and emissions systems for Cummins, Detroit, PACCAR, and Volvo engines."
+      },
+      {
+        "q": "What are our capabilities regarding transmissions, clutches, and drivetrains?",
+        "a": "We are certified specialists for Allison, Eaton, and Dana transmissions. Our services include computerized diagnostics, component repairs, complete clutch replacement/adjustments, differential gear repairs, and full in-house transmission rebuilds that are dyno tested for quality assurance."
+      },
+      {
+        "q": "Do we offer specialized support for terminal tractors / yard dogs?",
+        "a": "Yes. We are specialized experts for Kalmar and Ottawa terminal tractors. We provide complete yard dog engine, transmission, hydraulic, and fifth-wheel services, backed by 24/7 support to keep distribution yards moving."
+      },
+      {
+        "q": "What does our commercial tire program entail?",
+        "a": "We bring a mobile tire shop directly to the client's fleet yard or roadside location. We provide commercial tire sales, professional mounting, computer balancing, puncture repairs, and volume discount programs. Crucially, we support Michelin and Goodyear National Accounts, providing local on-site service at corporate national pricing."
+      },
+      {
+        "q": "What is our scope of service for heavy-duty brake systems and wheel ends?",
+        "a": "We provide mobile brake and wheel end care, including full air brake valve/compressor service, hydraulic brake caliper/master cylinder rebuilds, computerized ABS diagnostic scanning, and pre-trip or annual DOT brake certifications. We also execute complete hub, bearing, and precision wheel seal replacements for drive axles and trailer axles."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — Crimp Fix Hydraulics & Weatherhead Solutions",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — crimp fix hydraulics & weatherhead solutions for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How does our mobile hydraulic hose building service operate?",
+        "a": "Instead of a client removing a hose and driving it to a shop, our fully equipped mobile workshops travel directly to their location or job site to custom fabricate and build replacement hydraulic hoses of all sizes and pressures on-demand."
+      },
+      {
+        "q": "What are our standard preventative hydraulic offerings?",
+        "a": "We utilize thermal imaging diagnostics to perform non-invasive system assessments, identifying internal friction and hot spots before an expensive mechanical breakdown occurs. We offer scheduled quarterly or annual preventative inspection programs tailored to a client's operation."
+      },
+      {
+        "q": "What premium hydraulic inventory do we carry?",
+        "a": "We stock industry-leading premium Weatherhead by Danfoss hydraulic products. Our field kits include: * Hose Series: H180 (General Purpose/White Band), H280 (2-Wire/Green Band), H881 (4-Spiral Wire/Green Band), H430 (4/6-Spiral Heavy Duty/Yellow Band), and H471 (6-Spiral Super Heavy Duty/Red Band). * Fitting Standards: Full selections across NPTF Pipe, JIC 37° Flare, SAE 45° Flare, O-Ring Style, SAE Inverted Flare, Seal-Lok, DIN (Light & Heavy), BSP, Metric, and French Gaz standards."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — WetCreek Mobile Equipment & BG DPF Cleaning",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — wetcreek mobile equipment & bg dpf cleaning for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What types of non-vehicle mobile support equipment can we repair?",
+        "a": "Through our WetCreek division, we service construction site engine-driven equipment, backup power generators, industrial air compressors, and various portable support systems to ensure a client's core operation never halts."
+      },
+      {
+        "q": "How does our BG Mobile DPF Cleaning work, and why is it a major selling point?",
+        "a": "Traditional DPF service requires removing the filters, resulting in days of downtime. Our process connects specialized BG VIA equipment directly to the truck to inject advanced cleaning fluids and trigger a controlled regeneration cycle completely on the vehicle. It cleans the DPF, DOC, and SCR systems and returns the truck to work the same day."
+      },
+      {
+        "q": "What are the financial advantages of our DPF cleaning service for a fleet manager?",
+        "a": "New Diesel Particulate Filters (DPFs) commonly cost anywhere from $3,000 to $8,000+ to replace. Our on-the-truck mobile cleaning restores fuel economy, power, and emissions compliance for a fraction of that cost, saving them thousands per vehicle."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — Accounts, Billing, & The cbCharge Program",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — accounts, billing, & the cbcharge program for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is cbCharge, and how does an employee explain its benefits to a customer?",
+        "a": "`cbCharge` is our free corporate billing platform designed to simplify accounts payable for commercial fleets. Key customer benefits include: * It is completely FREE to open with no setup fees, no annual fees, and no long-term contracts. * It provides 30-day payment terms with 0% interest and zero late fees or hidden costs. * It consolidates billing into one single monthly statement that covers all parts and labor across all three O'Bryan divisions (tires, hydraulics, engine repair, etc.). * It gives clients access to higher credit limits and a 24/7 online customer portal."
+      },
+      {
+        "q": "How does a customer apply for a cbCharge account with us?",
+        "a": "They can complete a quick application online at www.corpbill.com or apply over the phone by calling 877-584-3600. Once approved, they simply tell our team to \"Put it on my cbCharge account\" when scheduling repairs."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan Repair Solutions — Internal Operations, Dispatch, & Escalation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan repair solutions — internal operations, dispatch, & escalation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "If an employee or customer needs to route a request internally, what are our primary contact channels?",
+        "a": "Use the following standardized contact database: * Main Operations Office Line: 620-670-2270 * Corporate Website: www.obryandieselrepair.com * General Operations Email: info@obryandieselrepair.com * Central Shop Location: 2501 N Broadway, Pittsburg, KS 66762"
+      },
+      {
+        "q": "What is our internal emergency escalation matrix for routing workflow?",
+        "a": "For prompt support, match the service need to the designated channel: 1. Standard Service Requests: Route directly to standard Dispatch. 2. After-Hours / Roadside Breakdown Emergencies: Route immediately to our 24/7 hot line at 620-670-2270. 3. Complex Hydraulic Layouts or Fabrication Inquiries: Route directly to a Crimp Fix Solutions specialist. 4. Mobile Equipment / Diesel Engine DPF Scheduling: Route to the WetCreek operations team. 5. Tire Brand Purchases or Corporate Account Questions: Route to the Fleet Repair team lead."
+      }
+    ]
+  },
+  {
     "title": "Parts Catalog - Tire Valve Stems - Overview (Rubber, Aluminum, Brass)",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about parts catalog - tire valve stems - overview (rubber, aluminum, brass) for the shop floor and field crews.",
