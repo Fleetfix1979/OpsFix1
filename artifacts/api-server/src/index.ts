@@ -23,6 +23,7 @@ import { maybeApplySteerAxleJackingStandard } from "./restore/applySteerAxleJack
 import { maybeApplyTrailerAxleJackingStandard } from "./restore/applyTrailerAxleJackingStandard";
 import { maybeApplyDriveAxleJackingStandard } from "./restore/applyDriveAxleJackingStandard";
 import { maybeApplyHandbook } from "./restore/applyHandbook";
+import { maybeApplyShopLightsStandard } from "./restore/applyShopLightsStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -114,6 +115,7 @@ await maybeApplySteerAxleJackingStandard();
 await maybeApplyTrailerAxleJackingStandard();
 await maybeApplyDriveAxleJackingStandard();
 await maybeApplyHandbook();
+await maybeApplyShopLightsStandard();
 
 app.listen(port, (err) => {
   if (err) {
