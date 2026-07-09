@@ -2715,6 +2715,320 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "Leadership (Simon Sinek) — Start With Why & Purpose",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — start with why & purpose for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I explain to my team why we do things a certain way instead of just giving orders?",
+        "a": "Use Simon Sinek's Golden Circle: start with WHY, then HOW, then WHAT. Instead of \"clean your bay before you leave,\" say \"we keep customers for life because they trust us — a clean bay is how we show that pride, so sweep and wash down before you clock out.\" People don't buy what you do, they buy why you do it, and employees are no different."
+      },
+      {
+        "q": "My team seems checked out and just going through the motions. What do I do?",
+        "a": "Reconnect the daily work to the purpose. Sinek teaches that people are inspired by a cause, not a task list. In the morning meeting, tie one job on the schedule to a real customer outcome — \"this farmer's truck has to haul cattle Friday\" — so the team sees who they are helping, not just what they are wrenching on."
+      },
+      {
+        "q": "How do I set goals that actually motivate people?",
+        "a": "Frame goals around the mission, not just the metric. Sinek calls this playing the Infinite Game: the number is a scoreboard, not the purpose. Say \"our goal is every customer leaves trusting us enough to come back — hitting our weekly car count is how we know we're earning that,\" rather than leading with the number alone."
+      },
+      {
+        "q": "A new hire asked me what our company actually stands for. What should I say?",
+        "a": "Tell them the WHY first: we exist to keep our customers' vehicles and businesses rolling because people depend on them for their livelihood. Then show HOW we do it — test don't guess, fix it right, tell the truth about what's needed. The WHAT (repairs, tires, hydraulics) is just the proof of the belief."
+      },
+      {
+        "q": "How do I make decisions when there's no policy that covers the situation?",
+        "a": "Decide from the WHY. Sinek says values are useless as nouns on a wall — they must be verbs you can act on. Ask \"does this choice build long-term trust with the customer and the team, or just win today?\" If a decision protects trust, it is almost always the right call, even if it costs money in the moment."
+      },
+      {
+        "q": "Should I share bad news about the business with the team or protect them from it?",
+        "a": "Share it honestly. Sinek teaches that leaders who tell the truth, especially when it is hard, build the trust that gets teams through hard times. Hiding problems creates rumors and fear; naming the problem and the plan creates a team that leans in. Say \"here's where we are, here's why, and here's what we're doing about it.\""
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Circle of Safety & Trust",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — circle of safety & trust for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What is the Circle of Safety and how do I build one in the shop?",
+        "a": "In \"Leaders Eat Last,\" Sinek explains that great teams feel safe from internal threats — humiliation, blame, politics — so they spend their energy on the work and each other. Build it by never shaming anyone publicly, defending your people to outsiders, and making it clear that honest mistakes and bad news are safe to bring forward."
+      },
+      {
+        "q": "A tech is afraid to admit he doesn't know how to do a repair. How do I fix that culture?",
+        "a": "Make \"I don't know\" a safe sentence. Sinek says when people feel safe, they ask for help before problems grow; when they feel threatened, they hide weakness until it becomes a comeback. Praise the tech who asks for help in front of the team, pair him with a mentor, and never mock a question — the alternative is a botched job on a customer's truck."
+      },
+      {
+        "q": "My best performer treats everyone else badly. Do I keep him because of his numbers?",
+        "a": "No. Sinek is blunt about this: a high performer with low trust is toxic to the team, and teams led by trust outperform teams led by stars. Coach him clearly on the behavior with deadlines and specifics. If he will not change, let him go — the rest of the team will get better the day the threat inside the circle is gone."
+      },
+      {
+        "q": "How do I get the team to stop throwing each other under the bus?",
+        "a": "Start with yourself: when something goes wrong, take responsibility publicly before assigning any blame. Sinek teaches that leadership sets the weather — if blame flows downhill, people protect themselves instead of the customer. Replace \"who did this\" with \"what happened and how do we stop it from happening again.\""
+      },
+      {
+        "q": "How do I rebuild trust after I lost my temper with the crew?",
+        "a": "Own it fast, specifically, and in front of the same people who saw it. Say \"I was out of line yesterday, that's not the leader I want to be, and here's what I'll do differently.\" Sinek notes that leaders are not perfect — they are accountable. An honest apology builds more trust than pretending it didn't happen ever could."
+      },
+      {
+        "q": "Should leaders take the perks first — best parking, first lunch, newest equipment?",
+        "a": "The opposite. \"Leaders eat last\" means leaders put the team's needs before their own comfort: the crew gets the new impact gun first, eats first at the shop cookout, gets the schedule preference when possible. The cost of leadership is self-interest — and the return is a team that would run through a wall for you."
+      },
+      {
+        "q": "How do I handle a team member going through personal problems that affect their work?",
+        "a": "Lead with humanity before policy. Sinek reminds us that a team is not a group of people who work together — it is a group of people who trust each other. Ask privately how they are doing, adjust what you reasonably can, and set clear short-term expectations. People remember forever how you treated them at their lowest."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Feedback & Difficult Conversations",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — feedback & difficult conversations for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I give tough feedback without crushing the person?",
+        "a": "Be candid because you care. Sinek says the leader's job is not to be nice or be brutal — it is to tell the truth in a way that helps someone grow. Do it privately, describe the specific behavior and its effect (\"when the DOT inspection sheet is incomplete, we risk the customer's operating authority\"), and end with your belief that they can fix it."
+      },
+      {
+        "q": "An employee got defensive when I corrected him. What now?",
+        "a": "Slow down and get curious instead of escalating. Ask questions before verdicts: \"walk me through what happened from your side.\" Sinek teaches that people defend themselves when they feel attacked and open up when they feel heard. Once he feels understood, restate the standard and agree on what happens next time."
+      },
+      {
+        "q": "How do I confront someone I suspect is lying to me?",
+        "a": "Confront the gap, not the person's character. Lay out the facts calmly — \"the RO says the road test was done, but the mileage didn't change\" — and let them explain. Sinek's principle is that trust is the currency of a team: make clear that a mistake is recoverable but dishonesty breaks the circle, and follow through consistently."
+      },
+      {
+        "q": "Two of my guys are in a feud and it's splitting the shop. What do I do?",
+        "a": "Bring them together, not separately, once you've heard both sides. Set the frame Sinek would: \"we're on the same team, the enemy is out there — breakdowns, competitors, downtime — not in here.\" Have each state what they need from the other, agree on working rules, and make clear that continuing the feud is a choice against the team."
+      },
+      {
+        "q": "How often should I give feedback — save it for reviews or give it constantly?",
+        "a": "Constantly and in small doses. Sinek compares leadership to brushing your teeth — it is a daily practice, not an annual event. Catch people doing things right in the moment, correct small drifts the day you see them, and the formal review becomes a summary with no surprises instead of an ambush."
+      },
+      {
+        "q": "How do I tell a long-time employee that his performance has slipped?",
+        "a": "With respect for the history and honesty about the present. Start with the truth of his value, then the specific gap, then the belief: \"you set the standard here for years; the last month the comebacks are up and I need the old standard back — what's going on and how do I help?\" Sinek teaches that loyalty is built by how you treat people in hard conversations, not easy ones."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Coaching & Developing People",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — coaching & developing people for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I turn my senior techs into mentors instead of lone wolves?",
+        "a": "Redefine what winning means for them. Sinek says great leaders create more leaders, not more followers. Tell your senior techs their next level is measured by how good the people around them get, put an apprentice at their elbow, and publicly credit the mentor when the apprentice nails a job."
+      },
+      {
+        "q": "A young tech keeps making mistakes. When do I give up on him?",
+        "a": "Distinguish effort problems from ability problems. Sinek's view: if someone cares and struggles, coach them harder — that loyalty repays for years; if someone doesn't care, no amount of coaching fixes it. Set a clear development plan with specific skills and dates. Give up on a lack of character, never quickly on a lack of skill."
+      },
+      {
+        "q": "How do I delegate without everything falling apart?",
+        "a": "Delegate outcomes, not methods, and accept that short-term dips are the tuition for long-term strength. Sinek notes that leaders who can't let go build teams that can't act without them. Say what done looks like, agree on check-in points, and resist grabbing the wrench back at the first wobble."
+      },
+      {
+        "q": "My shop foreman is technically great but rough with people. How do I develop him as a leader?",
+        "a": "Teach him that leadership is a skill like diagnostics — learnable and practiced daily. Give him one behavior at a time to work on (\"this week: ask before you tell\"), model it yourself, and debrief real situations. Sinek's line fits here: leadership is not about being in charge, it is about taking care of the people in your charge."
+      },
+      {
+        "q": "Should I promote my best technician to shop leader?",
+        "a": "Only if he wants to take care of people, not just fix trucks. Sinek warns that we keep promoting the best doers into leadership and wondering why teams struggle — doing and leading are different jobs. Test it first: give him an apprentice, a project, a morning meeting to run. Promote the one people already follow."
+      },
+      {
+        "q": "How do I get people to take ownership instead of waiting to be told?",
+        "a": "Give them the WHY and the boundaries, then let them own the HOW. People take care of what they help build — invite the crew to set the bay standards, the comeback process, the tool policy. Sinek teaches that when people feel trusted with real responsibility, they act like owners; when they're micromanaged, they act like renters."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Accountability & Mistakes",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — accountability & mistakes for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "A tech made an expensive mistake on a customer's truck. How do I respond?",
+        "a": "First question: \"are you okay, and is the customer taken care of?\" Second: \"what happened?\" — not \"who's at fault?\" Sinek teaches that how a leader responds to a mistake determines whether the next mistake gets reported or hidden. Fix the customer, find the process gap, and make the lesson public without making the person the villain."
+      },
+      {
+        "q": "What's the difference between holding people accountable and blaming them?",
+        "a": "Accountability is about the standard and the future; blame is about the person and the past. Hold the line on WHAT must be true — torque specs verified, ROs documented, appointments kept — while staying on the person's side about getting there. Sinek's circle of safety doesn't mean no standards; it means high standards enforced without humiliation."
+      },
+      {
+        "q": "The same mistake keeps happening no matter how many times I address it. Now what?",
+        "a": "Stop treating a system problem as a people problem. Sinek points out that when many good people fail the same way, the environment is the cause. Walk the process where the mistake happens, ask the crew what makes the right way hard, and change the system — a checklist, a torque-verify step, a parts staging shelf — instead of giving speech number five."
+      },
+      {
+        "q": "How do I admit my own mistake to the team without losing authority?",
+        "a": "Directly and without excuses — it builds authority rather than costing it. Sinek says trust is built on vulnerability: a leader who says \"I called that one wrong, here's what I learned\" gives everyone else permission to be honest. Teams don't follow perfect leaders; they follow honest ones."
+      },
+      {
+        "q": "An employee broke a real rule — safety violation, not a judgment call. What's the leadership move?",
+        "a": "Enforce it immediately and consistently, because the circle of safety is literal in a shop. Explain the consequence through the WHY: \"the lift lock rule exists so you go home with all ten fingers — I will never negotiate on that.\" Sinek's care for people includes protecting them from shortcuts, even their own."
+      },
+      {
+        "q": "How do I handle it when the team misses a goal we committed to?",
+        "a": "Own your share first, then debrief without spin: what did we plan, what happened, what do we change? Sinek's infinite-game view matters here — a missed month is data, not a verdict. Punishing effort kills honesty; studying the miss together builds a team that hits the next one."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Communication & Meetings",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — communication & meetings for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I run a morning meeting people actually care about?",
+        "a": "Start with WHY today matters, not just what's on the board. Thirty seconds of purpose — the customer counting on us, the win from yesterday, the person who went above and beyond — then the plan. Sinek teaches that people show up differently when they feel part of a cause instead of a schedule."
+      },
+      {
+        "q": "How do I communicate a change nobody is going to like?",
+        "a": "Give the WHY before the WHAT, and be honest about the cost. Sinek says people don't resist change as much as they resist being changed without explanation. Say \"here's the problem we have to solve, here's why this is the answer, here's what it costs us short-term, and here's what I need from you.\" Then take questions until they run out."
+      },
+      {
+        "q": "My team says I only talk to them when something's wrong. How do I fix that?",
+        "a": "Build a habit of noticing what's right. Sinek's daily-practice principle applies: one genuine, specific piece of recognition per day — \"the way you handled that upset customer kept a fleet account\" — changes the weather in a shop. If your voice only shows up with problems, people flinch when they hear it."
+      },
+      {
+        "q": "Should I have an open-door policy or set boundaries on my time?",
+        "a": "Be genuinely available and honestly structured. Sinek's point is that listening is the leader's job, but availability without attention is fake listening. Better a real fifteen minutes where the phone is face down than an open door where you're half-reading emails. Tell the team when you're truly reachable and protect that time."
+      },
+      {
+        "q": "How do I talk to the team about a competitor undercutting our prices?",
+        "a": "Use Sinek's worthy-rival mindset from the Infinite Game: competitors reveal our weaknesses; they aren't the enemy to obsess over. Tell the team \"anyone can be cheaper; nobody outworks us on trust — we test don't guess, we stand behind the work, we answer the phone at 2 a.m.\" Then keep playing your own game instead of theirs."
+      },
+      {
+        "q": "How much should I explain to the team about why decisions are made above their pay grade?",
+        "a": "More than feels necessary. Sinek teaches that people can handle hard truths but not being treated like they can't. When people understand the reasoning, they execute with judgment; when they only get orders, they execute with compliance. Share the why every time you reasonably can."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Motivation & Recognition",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — motivation & recognition for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I motivate someone who's only here for the paycheck?",
+        "a": "Start by learning what they actually care about — family, mastery, respect, stability — because Sinek teaches that people are inspired when work connects to something they value. Connect their role to it: \"getting your master certs makes you the guy this county calls.\" Some people join for pay and stay for purpose; your job is to show them one."
+      },
+      {
+        "q": "What kind of recognition actually works — bonuses or praise?",
+        "a": "Both matter, but Sinek is clear that money rents effort while meaning earns devotion. Bonuses reward outcomes; specific public praise builds identity — \"watch how Dave documents a diag, that's the standard.\" Recognize the behavior you want repeated, name it specifically, and do it consistently rather than grandly."
+      },
+      {
+        "q": "How do I keep morale up during a slow season?",
+        "a": "Tell the truth, protect the circle, and put the slack time to work on the team. Sinek says trust is built in the hard times leaders don't waste. Explain the numbers honestly, use slow days for training and shop improvements, and show the team you're cutting your own comforts before you touch theirs."
+      },
+      {
+        "q": "One of my guys says he's burned out. What's the right response?",
+        "a": "Take it seriously the first time it's said. Sinek's teaching: a team member telling you they're struggling is trust — repay it, don't punish it. Look at his workload and on-call rotation honestly, get him a real break, and fix the cause, not just the symptom. Burned-out techs make mistakes that cost far more than the schedule adjustment."
+      },
+      {
+        "q": "How do I celebrate wins without the team getting complacent?",
+        "a": "Celebrate the behavior, not just the result, and tie it to the infinite game. \"We hit the number because every RO was documented and every customer got a callback — that's who we are now\" keeps the focus on the standard that produced the win. Sinek's view: the goal is not to win once, it is to stay worthy of winning."
+      },
+      {
+        "q": "Does fear ever work as a motivator?",
+        "a": "It works exactly once per person, then it costs you everything after. Sinek shows that fear produces compliance and hiding, never commitment — people managed by fear give the minimum and save the truth for the exit interview. If you need urgency, use honesty about the stakes instead of threats about the consequences."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Leading Through Change & Hard Times",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — leading through change & hard times for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "We're going through big changes and people are anxious. How do I lead through it?",
+        "a": "Over-communicate, be honest about what you don't know, and hold the WHY steady while the WHAT changes. Sinek teaches that people can march through uncertainty behind a leader they trust, but not behind silence. Weekly updates, even when the update is \"no news yet,\" beat a vacuum that fear will fill."
+      },
+      {
+        "q": "How do I handle layoffs or cutting hours if it ever comes to that?",
+        "a": "As the last resort, handled face to face, with the dignity you'd want. Sinek's research shows that how you treat the people who leave tells the people who stay everything about you. Cut owner comforts first, explain the math honestly, help departing people land somewhere, and never do it by text or surprise."
+      },
+      {
+        "q": "A key employee just quit at the worst possible time. How do I respond?",
+        "a": "Thank them genuinely, learn honestly, and keep the circle steady. Sinek would ask: did we build an environment worth staying in? Do a real exit conversation, tell the team the truth without bitterness, and treat the departure as data. How you speak about someone leaving teaches everyone still there how they'll be spoken of."
+      },
+      {
+        "q": "The team is overwhelmed and we're short-staffed. What's the leadership move?",
+        "a": "Get visibly in it with them, triage honestly, and protect them from the impossible. Prioritize out loud — \"these three trucks matter most this week, the rest we reschedule with a phone call\" — and take flak from customers yourself. Sinek's principle: leaders absorb pressure downward, they don't pass it down."
+      },
+      {
+        "q": "How do I keep my own head right when everything is on fire?",
+        "a": "Remember you're playing an infinite game — this week is a chapter, not the book. Sinek also teaches that leaders need their own circle: a peer, a mentor, a spouse who hears the unfiltered version. Take care of your sleep and your perspective, because the team catches whatever you're carrying, calm or panic."
+      },
+      {
+        "q": "When should I stick to a decision versus admit it's not working?",
+        "a": "Stay stubborn on the vision, flexible on the path. Sinek's infinite-game rule: quitting a failing method is not quitting the mission — it's what keeps the mission alive. Set a checkpoint when you decide (\"we try this for sixty days, here's what success looks like\"), then honor the evidence over your ego."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — Customers & Integrity",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — customers & integrity for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "A customer wants us to cut a corner to save money. What's the leadership answer?",
+        "a": "Hold the standard and explain it through the WHY. \"We don't do half-repairs on brakes because you'll be hauling at 70 mph trusting our work\" loses a ticket sometimes and wins a decade of trust. Sinek teaches that integrity is doing the same thing when it costs you — and that customers can feel the difference."
+      },
+      {
+        "q": "An employee wants to hide a mistake from a customer. How do I handle it?",
+        "a": "Coach the fear, then require the truth. Thank him for telling you first, then model it: call the customer together, own the mistake, and make it right at our expense. Sinek's principle is that trust — with customers and inside the team — is built precisely at the moments it's expensive. The tech will remember that call forever."
+      },
+      {
+        "q": "How do I teach my service advisors to sell without being pushy?",
+        "a": "Reframe selling as advising from the WHY. Sinek says people don't buy what you do, they buy why you do it — so teach advisors to lead with the customer's outcome: \"here's what's urgent for safety, here's what can wait, here's how I'd prioritize it if it were my truck.\" Trust closes more work over a year than pressure closes in a week."
+      },
+      {
+        "q": "A big account is being abusive to my staff. Do I protect the revenue or my people?",
+        "a": "Your people — every time, and calmly. Sinek is unambiguous: a leader who trades their team's dignity for revenue teaches the team exactly what they're worth. Address it directly with the account: \"we want your business and we'll earn it, but we don't accept our people being treated that way.\" Most customers respect the line; the ones who don't will cost more than they pay."
+      },
+      {
+        "q": "Should we ever fire a customer?",
+        "a": "Yes — the ones who repeatedly abuse trust, refuse to pay fairly, or endanger safety standards. The infinite game means protecting the culture and the customers who make the mission sustainable. Do it respectfully and without drama. Keeping a toxic customer tells your best people the circle of safety has a price tag."
+      },
+      {
+        "q": "How do I build a shop culture where the customer's trust comes first?",
+        "a": "Ritualize the WHY until it's reflex. Tell customer-trust stories in meetings, praise the tech who flagged the unnecessary repair, put \"would you sign your name to it?\" on the wall and mean it. Sinek teaches that culture is not what you write, it's what you repeatedly celebrate and refuse to tolerate."
+      }
+    ]
+  },
+  {
+    "title": "Leadership (Simon Sinek) — The Infinite Game & Long-Term Thinking",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about leadership (simon sinek) — the infinite game & long-term thinking for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What does playing the \"Infinite Game\" mean for a repair shop?",
+        "a": "In finite games you play to win; in the infinite game you play to keep playing — to still be the shop this region trusts in twenty years. Practically: never sacrifice long-term trust for a short-term ticket, invest in people even when they might leave, and measure yourself against your own standard, not just this month's numbers."
+      },
+      {
+        "q": "How do I balance this month's numbers against long-term goals?",
+        "a": "Use the numbers as instruments, not idols. Sinek warns that companies who chase the metric eventually cheat the mission. Hit the daily disciplines that build the future — documentation, callbacks, training hours, honest estimates — and treat a bad month as a signal to study, not a reason to squeeze the crew or the customers."
+      },
+      {
+        "q": "Why should I train employees who might leave for a competitor?",
+        "a": "Sinek's answer: the only thing worse than training people who leave is not training the ones who stay. A shop known for developing great techs attracts great techs — that's the infinite game. Some will leave; your reputation, your standards, and the loyalty of the ones who stay compound for decades."
+      },
+      {
+        "q": "How do I think about competitors without obsessing over them?",
+        "a": "Treat them as worthy rivals, in Sinek's words — study what they do better as a mirror for your weaknesses, then return to your own game. Obsessing over a rival makes you reactive; obsessing over your cause makes you better. The question isn't \"how do we beat them,\" it's \"how do we stay worthy of our customers' trust.\""
+      },
+      {
+        "q": "What legacy should a shop leader actually be building?",
+        "a": "People and trust — everything else depreciates. Sinek measures leaders by what happens when they're not in the room and after they're gone: leaders who create more leaders, customers who stay through generations, standards that outlive the person who set them. The trucks get fixed either way; the question is what kind of people and reputation you built doing it."
+      },
+      {
+        "q": "How do I know if I'm actually becoming a better leader?",
+        "a": "Watch the team's behavior when you're not there. Do people admit mistakes early, help each other unasked, hold standards without being policed, tell you hard truths to your face? Sinek's test is trust: leadership is not a rank you hold, it's the safety and purpose people feel around you — and it's earned in small, daily, repeated acts."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan Auto Repair - Mission and Vision",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan auto repair - mission and vision for the shop floor and field crews.",
