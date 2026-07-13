@@ -29,6 +29,7 @@ import { maybeApplyShopClosingStandard } from "./restore/applyShopClosingStandar
 import { maybeApplyUBoltTorqueStandard } from "./restore/applyUBoltTorqueStandard";
 import { maybeApplyBoltTorqueChartStandard } from "./restore/applyBoltTorqueChartStandard";
 import { maybeApplyFivePartInspectionStandard } from "./restore/applyFivePartInspectionStandard";
+import { maybeApplyTrailerDoorLatchStandard } from "./restore/applyTrailerDoorLatchStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -126,6 +127,7 @@ await maybeApplyShopClosingStandard();
 await maybeApplyUBoltTorqueStandard();
 await maybeApplyBoltTorqueChartStandard();
 await maybeApplyFivePartInspectionStandard();
+await maybeApplyTrailerDoorLatchStandard();
 
 app.listen(port, (err) => {
   if (err) {
