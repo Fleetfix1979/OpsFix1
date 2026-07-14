@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { useAskAssistant } from "@workspace/api-client-react";
+import { useAskAssistant, ApiError } from "@workspace/api-client-react";
 import type { AssistantAnswer } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -235,11 +235,26 @@ export function AskPlaybookContent({
         </div>
       )}
 
-      {ask.isError && (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          Something went wrong reaching the assistant. Please try again.
-        </div>
-      )}
+      {ask.isError &&
+        (ask.error instanceof ApiError && ask.error.status === 402 ? (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Your free trial has ended, so Ask the Playbook is paused for your
+            organization. An owner can reactivate it from the{" "}
+            <a
+              href={`${import.meta.env.BASE_URL}billing`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              Billing page
+            </a>
+            .
+          </div>
+        ) : (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            Something went wrong reaching the assistant. Please try again.
+          </div>
+        ))}
 
       {result && (
         <div className="space-y-4">
