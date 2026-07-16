@@ -65,3 +65,9 @@ id = "jvocoOOZCxbvhPQRv8_xK"
 uri = "file://attached_assets/image_1782487610174.png"
 type = "image"
 title = "AutoRewards Plus Terms & Conditions Flier (print/email ready)"
+
+[[outputs]]
+id = "heKoc96EPpOdoShAzSuTv"
+uri = "file://artifacts/operating-system/public/photos/packout-air-brake-fittings.png"
+type = "image"
+title = "Milwaukee Packout with air brake fitting assortments"
