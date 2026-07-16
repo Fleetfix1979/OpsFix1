@@ -32,6 +32,7 @@ import { maybeApplyFivePartInspectionStandard } from "./restore/applyFivePartIns
 import { maybeApplyTrailerDoorLatchStandard } from "./restore/applyTrailerDoorLatchStandard";
 import { maybeApplyValvolineDexosNotice } from "./restore/applyValvolineDexosNotice";
 import { maybeApplyHeavyDutyDrivelineStandards } from "./restore/applyHeavyDutyDrivelineStandards";
+import { maybeApplyAirBrakeLineStandard } from "./restore/applyAirBrakeLineStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -132,6 +133,7 @@ await maybeApplyFivePartInspectionStandard();
 await maybeApplyTrailerDoorLatchStandard();
 await maybeApplyValvolineDexosNotice();
 await maybeApplyHeavyDutyDrivelineStandards();
+await maybeApplyAirBrakeLineStandard();
 
 app.listen(port, (err) => {
   if (err) {
