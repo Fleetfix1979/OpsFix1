@@ -37,7 +37,7 @@ const ARTICLE = {
   category: "Technical",
   groupKey: null as string | null,
   summary:
-    "How we build DOT air brake lines in the shop. Rubber air brake hose (SAE J1402) gets the large reusable compression-style fittings, with the fitting end chosen based on what it screws into. Nylon air brake tubing (SAE J844) gets DOT-approved push-to-connect fittings. Only DOT-marked hose, tubing, and fittings are allowed on brake circuits, and every finished line gets a tug test and leak check before the truck leaves.",
+    "How we build DOT air brake lines in the shop. Rubber air brake hose (SAE J1402) gets the large reusable compression-style fittings, with the fitting end chosen based on what it screws into. Nylon air brake tubing (SAE J844) gets DOT-approved push-to-connect fittings. Only DOT-marked hose, tubing, and fittings are allowed on brake circuits, and every finished line gets a tug test and leak check before the truck leaves. Fitting assortments ride on each service truck in Milwaukee Packout boxes, and every fitting used gets added to the invoice.",
   body: `## What we use and when: rubber hose vs nylon tubing
 
 We build DOT air brake lines two ways, and the hose material decides the fitting style:
@@ -84,7 +84,22 @@ Note: exact assembly details (thread direction onto the hose, lube, torque) vary
 - Route and secure lines away from heat, moving parts, and pinch points. Check full suspension travel and, on tractors, cab tilt.
 - Write the line size, fitting types, and leak-check result in the 3Cs on the repair order.
 
-If you are unsure which fitting a port takes, stop and ask a lead before building the line. A brake line failure is a wreck, not a comeback.`,
+If you are unsure which fitting a port takes, stop and ask a lead before building the line. A brake line failure is a wreck, not a comeback.
+
+## Fitting stock on the service trucks: Milwaukee Packouts
+
+Every service truck carries the air brake fitting assortments in Milwaukee Packout boxes:
+
+- One assortment of rubber air brake hose fittings (the large reusable compression-style hose ends and thread adapters).
+- One assortment of nylon push-to-connect fittings (DOT push-in fittings in the common tube sizes and thread ends).
+
+![Milwaukee Packout with air brake fitting assortments on a service truck](photos/packout-air-brake-fittings.png)
+
+Rules for the Packout stock:
+
+1. Every fitting you use out of the Packout goes on the invoice. When you pull parts for a job, add them to the repair order right then so the customer gets invoiced for them. Fittings that leave the box without hitting an invoice are lost money.
+2. Note what you used and restock it. If you use the last of a size, tell parts or your lead so the assortment gets refilled before the next call.
+3. Keep the assortments organized by size and type so the next tech (or you, on the side of the road at night) can find the right fitting fast.`,
 };
 
 // Idempotent: upserts the DOT air brake line standard and its chunks for the
