@@ -37,7 +37,7 @@ const ARTICLE = {
   category: "Technical",
   groupKey: null as string | null,
   summary:
-    "How we build DOT air brake lines in the shop. Rubber air brake hose (SAE J1402) gets the large reusable compression-style fittings, with the fitting end chosen based on what it screws into. Nylon air brake tubing (SAE J844) gets DOT-approved push-to-connect fittings. Only DOT-marked hose, tubing, and fittings are allowed on brake circuits, and every finished line gets a tug test and leak check before the truck leaves. Fitting assortments ride on each service truck in Milwaukee Packout boxes, and every fitting used gets added to the invoice.",
+    "How we build DOT air brake lines in the shop. Rubber air brake hose (SAE J1402) gets the large reusable compression-style fittings, with the fitting end chosen based on what it screws into. Nylon air brake tubing (SAE J844) gets DOT-approved push-to-connect fittings. Only DOT-marked hose, tubing, and fittings are allowed on brake circuits, and every finished line gets a tug test and leak check before the truck leaves. Fitting assortments ride on each service truck in Milwaukee Packout boxes, and every fitting used gets added to the invoice. Lines that have been laying on hot exhaust get replaced end to end unless they can be cut back to unaffected material.",
   body: `## What we use and when: rubber hose vs nylon tubing
 
 We build DOT air brake lines two ways, and the hose material decides the fitting style:
@@ -85,6 +85,17 @@ Note: exact assembly details (thread direction onto the hose, lube, torque) vary
 - Write the line size, fitting types, and leak-check result in the 3Cs on the repair order.
 
 If you are unsure which fitting a port takes, stop and ask a lead before building the line. A brake line failure is a wreck, not a comeback.
+
+## Heat-damaged lines: hoses or tubing that have been laying on hot exhaust
+
+If air brake hoses or nylon lines have been laying on or against hot exhaust, treat them as damaged even if they are still holding air. Heat cooks rubber hose and melts or weakens nylon tubing, and a heat-damaged line can fail under pressure without warning.
+
+The rule: replace every affected line in full, from where it begins to where it ends. The only exception is if you can cut the line back to an area that is completely unaffected by the heat - then you may cut back to good material and rebuild the end with the correct fitting (compression-style end on rubber hose, push-to-connect with insert on nylon).
+
+- Inspect the entire run of every line that was near the exhaust, not just the spot that was touching. Heat travels, and damage can extend well past the visible contact point.
+- If there is any doubt about where the damage ends, replace the whole line. Do not gamble on a brake line.
+- When you rebuild or replace, reroute and secure the new line away from the exhaust so it cannot end up back on the hot side. Use heat shielding or rubber hose where routing near heat is unavoidable.
+- Every repaired or replaced line gets the standard tug test and soapy-water leak check under full pressure, and gets written up in the 3Cs on the repair order.
 
 ## Fitting stock on the service trucks: Milwaukee Packouts
 
