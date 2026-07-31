@@ -33,6 +33,7 @@ import { maybeApplyTrailerDoorLatchStandard } from "./restore/applyTrailerDoorLa
 import { maybeApplyValvolineDexosNotice } from "./restore/applyValvolineDexosNotice";
 import { maybeApplyHeavyDutyDrivelineStandards } from "./restore/applyHeavyDutyDrivelineStandards";
 import { maybeApplyAirBrakeLineStandard } from "./restore/applyAirBrakeLineStandard";
+import { maybeApplyProvidedMealsStandard } from "./restore/applyProvidedMealsStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -134,6 +135,7 @@ await maybeApplyTrailerDoorLatchStandard();
 await maybeApplyValvolineDexosNotice();
 await maybeApplyHeavyDutyDrivelineStandards();
 await maybeApplyAirBrakeLineStandard();
+await maybeApplyProvidedMealsStandard();
 
 app.listen(port, (err) => {
   if (err) {
