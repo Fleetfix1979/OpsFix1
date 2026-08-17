@@ -31,7 +31,14 @@ extension for everyone. Nobody ever reinstalls it by hand again.
    - When approved, you get a store link like
      `https://chromewebstore.google.com/detail/<extension-id>`.
 
-5. **Roll the team over**
+5. **Put the install link in the app**
+   - Set the `VITE_EXTENSION_STORE_URL` environment variable to your store
+     link (e.g. `https://chromewebstore.google.com/detail/<extension-id>`)
+     and republish the app. The "Get the browser extension" card on the Ask
+     the Playbook page then shows an **Add to Chrome** link, so every new
+     hire finds it themselves. Until it's set, the card shows a placeholder.
+
+6. **Roll the team over**
    - Send everyone the store link. They click **Add to Chrome**, then remove
      the old hand-installed copy: `chrome://extensions` → find the old
      "OpsFix - Ask the Playbook" entry with a "Load unpacked"/CRX badge →

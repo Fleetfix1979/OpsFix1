@@ -15,6 +15,7 @@ import {
   Globe,
 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
+import { ExtensionInstallCard } from "./ExtensionInstallCard";
 
 // Image attachments (diagrams) are rendered inline; other files (PDF forms)
 // are listed as downloads.
@@ -225,6 +226,7 @@ export function AskPlaybookContent({
               </button>
             ))}
           </div>
+          <ExtensionInstallCard />
         </div>
       )}
 
