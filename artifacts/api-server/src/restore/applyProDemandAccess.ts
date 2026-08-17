@@ -65,7 +65,7 @@ const ARTICLES: ArticleDef[] = [
   {
     title: "TruckSeries Login, Account Number & Training (Managers & Shop Leads)",
     source: "Standard",
-    category: "Operations",
+    category: "Shop Tools & Logins",
     groupKey: "management",
     summary:
       "TruckSeries (Mitchell 1) login credentials, account number, training resources, and the Mitchell 1 support line for store managers and shop leads. Covers labor times, diagnosis, and repair for Class 4-8 trucks.",
@@ -81,7 +81,7 @@ ${TRUCK_TRAINING}`,
   {
     title: "TruckSeries Login & Training (Technicians)",
     source: "Standard",
-    category: "Operations",
+    category: "Shop Tools & Logins",
     groupKey: "technicians",
     summary:
       "TruckSeries (Mitchell 1) login credentials and training resources for technicians — labor times, diagnosis, and repair info for Class 4-8 trucks. See a manager for anything requiring the account number.",
@@ -96,7 +96,7 @@ ${TRUCK_TRAINING}`,
   {
     title: "ProDemand Login, Account Number & Training (Managers & Shop Leads)",
     source: "Standard",
-    category: "Operations",
+    category: "Shop Tools & Logins",
     groupKey: "management",
     summary:
       "ProDemand (Mitchell 1) login credentials, account number, training resources, and the Mitchell 1 support line for store managers and shop leads.",
@@ -112,7 +112,7 @@ ${TRAINING}`,
   {
     title: "ProDemand Login & Training (Technicians)",
     source: "Standard",
-    category: "Operations",
+    category: "Shop Tools & Logins",
     groupKey: "technicians",
     summary:
       "ProDemand (Mitchell 1) login credentials and training resources for technicians, plus the Mitchell 1 support line. See a manager for anything requiring the account number.",

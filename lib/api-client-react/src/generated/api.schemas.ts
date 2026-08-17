@@ -203,6 +203,19 @@ export interface KnowledgeArticle {
   updatedAt: string;
 }
 
+export interface KnowledgeArticleInput {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  category: string;
+  /** @nullable */
+  groupKey?: string | null;
+  /** @minLength 1 */
+  summary: string;
+  /** @minLength 1 */
+  body: string;
+}
+
 export interface AssistantUsageTotals {
   total: number;
   /** Answered from documented company standards with citations */

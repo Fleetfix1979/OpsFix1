@@ -698,6 +698,25 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/KnowledgeArticleSummary"
+    post:
+      operationId: createKnowledge
+      tags: [knowledge]
+      summary: Create a knowledge article (owners only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "403":
+          description: Only owners can add knowledge articles
   /knowledge/{id}:
     get:
       operationId: getKnowledge
@@ -1362,6 +1381,28 @@ components:
           type: string
         updatedAt:
           type: string
+    KnowledgeArticleInput:
+      type: object
+      required:
+        - title
+        - category
+        - summary
+        - body
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
     AssistantUsage:
       type: object
       required: [totals, topQuestions, topTerms, perUser, recent]

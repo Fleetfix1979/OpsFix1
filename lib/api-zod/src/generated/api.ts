@@ -747,6 +747,24 @@ export const ListKnowledgeResponse = zod.array(ListKnowledgeResponseItem)
 
 
 /**
+ * @summary Create a knowledge article (owners only)
+ */
+
+
+
+
+
+
+export const CreateKnowledgeBody = zod.object({
+  "title": zod.string().min(1),
+  "category": zod.string().min(1),
+  "groupKey": zod.string().nullish(),
+  "summary": zod.string().min(1),
+  "body": zod.string().min(1)
+})
+
+
+/**
  * @summary Get a knowledge article
  */
 export const GetKnowledgeParams = zod.object({

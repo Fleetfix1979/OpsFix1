@@ -5,7 +5,9 @@ import {
   type KnowledgeArticle,
 } from "@workspace/db";
 import { eq, and, asc } from "drizzle-orm";
+import { CreateKnowledgeBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
+import { ingestArticle } from "../lib/knowledgeIngest";
 
 const router: IRouter = Router();
 
@@ -33,6 +35,40 @@ router.get("/knowledge", async (req, res) => {
     .where(eq(knowledgeArticlesTable.organizationId, organizationId))
     .orderBy(asc(knowledgeArticlesTable.title));
   res.json(rows.map(serializeSummary));
+});
+
+router.post("/knowledge", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can add knowledge articles" });
+    return;
+  }
+  const body = CreateKnowledgeBody.parse(req.body);
+  const groupKey = body.groupKey?.trim() ? body.groupKey.trim() : null;
+  const articleId = await db.transaction(async (tx) =>
+    ingestArticle(tx, ctx.organizationId, {
+      title: body.title.trim(),
+      source: "Standard",
+      category: body.category.trim(),
+      groupKey,
+      summary: body.summary.trim(),
+      body: body.body,
+    }),
+  );
+  if (!articleId) {
+    res.status(500).json({ error: "Failed to create knowledge article" });
+    return;
+  }
+  const [row] = await db
+    .select()
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.id, articleId),
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+      ),
+    );
+  res.status(201).json(serializeFull(row!));
 });
 
 router.get("/knowledge/:id", async (req, res) => {

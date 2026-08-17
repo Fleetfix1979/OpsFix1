@@ -39,6 +39,7 @@ import type {
   Invitation,
   InvitationInput,
   KnowledgeArticle,
+  KnowledgeArticleInput,
   KnowledgeArticleSummary,
   Me,
   Meeting,
@@ -3091,6 +3092,77 @@ export function useListKnowledge<TData = Awaited<ReturnType<typeof listKnowledge
 
 
 
+
+export const getCreateKnowledgeUrl = () => {
+
+
+
+
+  return `/api/knowledge`
+}
+
+/**
+ * @summary Create a knowledge article (owners only)
+ */
+export const createKnowledge = async (knowledgeArticleInput: KnowledgeArticleInput, options?: RequestInit): Promise<KnowledgeArticle> => {
+
+  return customFetch<KnowledgeArticle>(getCreateKnowledgeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      knowledgeArticleInput,)
+  }
+);}
+
+
+
+
+export const getCreateKnowledgeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createKnowledge>>, TError,{data: BodyType<KnowledgeArticleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createKnowledge>>, TError,{data: BodyType<KnowledgeArticleInput>}, TContext> => {
+
+const mutationKey = ['createKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createKnowledge>>, {data: BodyType<KnowledgeArticleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createKnowledge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof createKnowledge>>>
+    export type CreateKnowledgeMutationBody = BodyType<KnowledgeArticleInput>
+    export type CreateKnowledgeMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a knowledge article (owners only)
+ */
+export const useCreateKnowledge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createKnowledge>>, TError,{data: BodyType<KnowledgeArticleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createKnowledge>>,
+        TError,
+        {data: BodyType<KnowledgeArticleInput>},
+        TContext
+      > => {
+      return useMutation(getCreateKnowledgeMutationOptions(options));
+    }
 
 export const getGetKnowledgeUrl = (id: number,) => {
 
