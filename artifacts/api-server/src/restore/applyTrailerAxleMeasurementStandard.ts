@@ -21,6 +21,9 @@ const ARTICLE = {
 
 Use these measurements and specifications when identifying or ordering a replacement leaf-spring trailer axle.
 
+## Measuring demonstration
+[Watch the trailer axle measurement video on Facebook](https://www.facebook.com/share/r/14vZKagQ4Cr/?mibextid=wwXIfr).
+
 ## The two critical width measurements
 1. **Hub Face Dimension:** Measure straight across the axle from the wheel-mounting face of one hub to the wheel-mounting face of the opposite hub. Do not measure tire-to-tire, outside of drum-to-outside of drum, or overall axle length.
 2. **Spring Center Dimension:** Measure from the centerline of one spring seat/perch to the centerline of the opposite spring seat/perch. Measure center-to-center, not inside-to-inside or outside-to-outside.
