@@ -733,6 +733,42 @@ paths:
                 $ref: "#/components/schemas/KnowledgeArticle"
         "404":
           $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateKnowledge
+      tags: [knowledge]
+      summary: Update a knowledge article (owners only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeArticleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeArticle"
+        "403":
+          description: Only owners can edit knowledge articles
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteKnowledge
+      tags: [knowledge]
+      summary: Delete a knowledge article (owners only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Only owners can delete knowledge articles
+        "404":
+          $ref: "#/components/responses/NotFound"
   /assistant/ask:
     post:
       operationId: askAssistant
@@ -1388,6 +1424,23 @@ components:
         - category
         - summary
         - body
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    KnowledgeArticleUpdate:
+      type: object
       properties:
         title:
           type: string

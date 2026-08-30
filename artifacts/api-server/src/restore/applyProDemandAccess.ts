@@ -126,9 +126,10 @@ ${TRAINING}`,
   },
 ];
 
-// Idempotent: upserts both ProDemand access articles and their chunks for the
-// O'Bryan org. Runs on every boot but only writes when content differs, so
-// article ids stay stable (citations reference them).
+// Idempotent: inserts any MISSING ProDemand/TruckSeries access articles (and
+// their chunks) for the O'Bryan org. Existing articles are never overwritten —
+// owners can now edit these in-app (e.g. when a password rotates) and the boot
+// updater must not clobber those edits on the next deploy.
 export async function maybeApplyProDemandAccess(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -154,54 +155,25 @@ export async function maybeApplyProDemandAccess(): Promise<void> {
 
     for (const article of ARTICLES) {
       const existing = existingRows.find((r) => r.title === article.title);
-      const upToDate =
-        existing &&
-        existing.body === article.body &&
-        existing.summary === article.summary &&
-        existing.source === article.source &&
-        existing.category === article.category &&
-        (existing.groupKey ?? null) === article.groupKey;
-      if (upToDate) continue;
+      // Never overwrite an existing article: it may have been edited in-app
+      // (e.g. a rotated password) and those edits must win.
+      if (existing) continue;
 
       await db.transaction(async (tx) => {
-        let articleId: number;
-        if (existing) {
-          await tx
-            .update(knowledgeArticlesTable)
-            .set({
-              source: article.source,
-              category: article.category,
-              groupKey: article.groupKey,
-              summary: article.summary,
-              body: article.body,
-              updatedAt: new Date(),
-            })
-            .where(eq(knowledgeArticlesTable.id, existing.id));
-          articleId = existing.id;
-          await tx
-            .delete(knowledgeChunksTable)
-            .where(
-              and(
-                eq(knowledgeChunksTable.organizationId, orgId),
-                eq(knowledgeChunksTable.articleId, articleId),
-              ),
-            );
-        } else {
-          const [created] = await tx
-            .insert(knowledgeArticlesTable)
-            .values({
-              organizationId: orgId,
-              title: article.title,
-              source: article.source,
-              category: article.category,
-              groupKey: article.groupKey,
-              summary: article.summary,
-              body: article.body,
-            })
-            .returning();
-          if (!created) return;
-          articleId = created.id;
-        }
+        const [created] = await tx
+          .insert(knowledgeArticlesTable)
+          .values({
+            organizationId: orgId,
+            title: article.title,
+            source: article.source,
+            category: article.category,
+            groupKey: article.groupKey,
+            summary: article.summary,
+            body: article.body,
+          })
+          .returning();
+        if (!created) return;
+        const articleId = created.id;
 
         const chunks = chunkBody(article.body);
         if (chunks.length) {

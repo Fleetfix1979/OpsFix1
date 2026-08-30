@@ -39,6 +39,7 @@ export * from './invitationInputRole';
 export * from './knowledgeArticle';
 export * from './knowledgeArticleInput';
 export * from './knowledgeArticleSummary';
+export * from './knowledgeArticleUpdate';
 export * from './kpi';
 export * from './me';
 export * from './meeting';

@@ -41,6 +41,7 @@ import type {
   KnowledgeArticle,
   KnowledgeArticleInput,
   KnowledgeArticleSummary,
+  KnowledgeArticleUpdate,
   Me,
   Meeting,
   MeetingInput,
@@ -3240,6 +3241,148 @@ export function useGetKnowledge<TData = Awaited<ReturnType<typeof getKnowledge>>
 
 
 
+
+export const getUpdateKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/knowledge/${id}`
+}
+
+/**
+ * @summary Update a knowledge article (owners only)
+ */
+export const updateKnowledge = async (id: number,
+    knowledgeArticleUpdate: KnowledgeArticleUpdate, options?: RequestInit): Promise<KnowledgeArticle> => {
+
+  return customFetch<KnowledgeArticle>(getUpdateKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      knowledgeArticleUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateKnowledgeMutationOptions = <TError = ErrorType<void | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateKnowledge>>, TError,{id: number;data: BodyType<KnowledgeArticleUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateKnowledge>>, TError,{id: number;data: BodyType<KnowledgeArticleUpdate>}, TContext> => {
+
+const mutationKey = ['updateKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateKnowledge>>, {id: number;data: BodyType<KnowledgeArticleUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateKnowledge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof updateKnowledge>>>
+    export type UpdateKnowledgeMutationBody = BodyType<KnowledgeArticleUpdate>
+    export type UpdateKnowledgeMutationError = ErrorType<void | NotFoundResponse>
+
+    /**
+ * @summary Update a knowledge article (owners only)
+ */
+export const useUpdateKnowledge = <TError = ErrorType<void | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateKnowledge>>, TError,{id: number;data: BodyType<KnowledgeArticleUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateKnowledge>>,
+        TError,
+        {id: number;data: BodyType<KnowledgeArticleUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateKnowledgeMutationOptions(options));
+    }
+
+export const getDeleteKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/knowledge/${id}`
+}
+
+/**
+ * @summary Delete a knowledge article (owners only)
+ */
+export const deleteKnowledge = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteKnowledgeMutationOptions = <TError = ErrorType<void | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteKnowledge>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteKnowledge>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteKnowledge>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteKnowledge(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteKnowledge>>>
+
+    export type DeleteKnowledgeMutationError = ErrorType<void | NotFoundResponse>
+
+    /**
+ * @summary Delete a knowledge article (owners only)
+ */
+export const useDeleteKnowledge = <TError = ErrorType<void | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteKnowledge>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteKnowledge>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteKnowledgeMutationOptions(options));
+    }
 
 export const getAskAssistantUrl = () => {
 

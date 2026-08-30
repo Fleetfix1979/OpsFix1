@@ -784,6 +784,47 @@ export const GetKnowledgeResponse = zod.object({
 
 
 /**
+ * @summary Update a knowledge article (owners only)
+ */
+export const UpdateKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+
+export const UpdateKnowledgeBody = zod.object({
+  "title": zod.string().min(1).optional(),
+  "category": zod.string().min(1).optional(),
+  "groupKey": zod.string().nullish(),
+  "summary": zod.string().min(1).optional(),
+  "body": zod.string().min(1).optional()
+})
+
+export const UpdateKnowledgeResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "category": zod.string(),
+  "groupKey": zod.string().nullable(),
+  "summary": zod.string(),
+  "body": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a knowledge article (owners only)
+ */
+export const DeleteKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Ask the playbook assistant a question
  */
 

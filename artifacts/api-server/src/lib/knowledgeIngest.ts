@@ -86,6 +86,54 @@ export async function ingestArticle(
   return created.id;
 }
 
+// Updates an article's fields and re-chunks the body so the assistant's
+// knowledge_chunks stay in sync with what readers see.
+export async function updateArticle(
+  tx: Tx,
+  organizationId: number,
+  articleId: number,
+  updates: Partial<Omit<ArticleInput, "source">>,
+): Promise<void> {
+  await tx
+    .update(knowledgeArticlesTable)
+    .set({
+      ...(updates.title !== undefined ? { title: updates.title } : {}),
+      ...(updates.category !== undefined ? { category: updates.category } : {}),
+      ...(updates.groupKey !== undefined ? { groupKey: updates.groupKey } : {}),
+      ...(updates.summary !== undefined ? { summary: updates.summary } : {}),
+      ...(updates.body !== undefined ? { body: updates.body } : {}),
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(knowledgeArticlesTable.organizationId, organizationId),
+        eq(knowledgeArticlesTable.id, articleId),
+      ),
+    );
+  if (updates.body !== undefined) {
+    await tx
+      .delete(knowledgeChunksTable)
+      .where(
+        and(
+          eq(knowledgeChunksTable.organizationId, organizationId),
+          eq(knowledgeChunksTable.articleId, articleId),
+        ),
+      );
+    const chunks = chunkBody(updates.body);
+    if (chunks.length) {
+      await tx.insert(knowledgeChunksTable).values(
+        chunks.map((c, i) => ({
+          organizationId,
+          articleId,
+          heading: c.heading,
+          content: c.content,
+          ordinal: i,
+        })),
+      );
+    }
+  }
+}
+
 // Removes an article and its chunks for an organization.
 export async function removeArticle(
   tx: Tx,

@@ -5,9 +5,13 @@ import {
   type KnowledgeArticle,
 } from "@workspace/db";
 import { eq, and, asc } from "drizzle-orm";
-import { CreateKnowledgeBody } from "@workspace/api-zod";
+import { CreateKnowledgeBody, UpdateKnowledgeBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
-import { ingestArticle } from "../lib/knowledgeIngest";
+import {
+  ingestArticle,
+  removeArticle,
+  updateArticle,
+} from "../lib/knowledgeIngest";
 
 const router: IRouter = Router();
 
@@ -92,6 +96,84 @@ router.get("/knowledge/:id", async (req, res) => {
     return;
   }
   res.json(serializeFull(row));
+});
+
+router.patch("/knowledge/:id", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can edit knowledge articles" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid id parameter" });
+    return;
+  }
+  const body = UpdateKnowledgeBody.parse(req.body);
+  const [existing] = await db
+    .select()
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.id, id),
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+      ),
+    );
+  if (!existing) {
+    res.status(404).json({ error: "Knowledge article not found" });
+    return;
+  }
+  await db.transaction(async (tx) =>
+    updateArticle(tx, ctx.organizationId, id, {
+      ...(body.title !== undefined ? { title: body.title.trim() } : {}),
+      ...(body.category !== undefined ? { category: body.category.trim() } : {}),
+      ...(body.groupKey !== undefined
+        ? { groupKey: body.groupKey?.trim() ? body.groupKey.trim() : null }
+        : {}),
+      ...(body.summary !== undefined ? { summary: body.summary.trim() } : {}),
+      ...(body.body !== undefined ? { body: body.body } : {}),
+    }),
+  );
+  const [row] = await db
+    .select()
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.id, id),
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+      ),
+    );
+  res.json(serializeFull(row!));
+});
+
+router.delete("/knowledge/:id", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can delete knowledge articles" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid id parameter" });
+    return;
+  }
+  const [existing] = await db
+    .select()
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.id, id),
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+      ),
+    );
+  if (!existing) {
+    res.status(404).json({ error: "Knowledge article not found" });
+    return;
+  }
+  await db.transaction(async (tx) =>
+    removeArticle(tx, ctx.organizationId, id),
+  );
+  res.status(204).end();
 });
 
 export default router;
