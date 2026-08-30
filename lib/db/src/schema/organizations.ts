@@ -46,6 +46,9 @@ export const membershipsTable = pgTable(
       .references(() => organizationsTable.id, { onDelete: "cascade" }),
     // "owner" | "member"
     role: text("role").notNull().default("member"),
+    // Optional role group: "leadership" | "management" | "sales" | "technicians".
+    // Null means no group (sees only company-wide content unless owner).
+    groupKey: text("group_key"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [unique().on(table.userId, table.organizationId)],

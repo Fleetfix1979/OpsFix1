@@ -45,6 +45,8 @@ export * from './me';
 export * from './meeting';
 export * from './meetingInput';
 export * from './meetingUpdate';
+export * from './memberGroupInput';
+export * from './memberGroupInputGroupKey';
 export * from './memberRoleInput';
 export * from './memberRoleInputRole';
 export * from './memo';

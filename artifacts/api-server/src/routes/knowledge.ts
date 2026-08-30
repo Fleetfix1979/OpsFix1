@@ -4,9 +4,9 @@ import {
   knowledgeArticlesTable,
   type KnowledgeArticle,
 } from "@workspace/db";
-import { eq, and, asc } from "drizzle-orm";
+import { eq, and, asc, or, isNull, type SQL } from "drizzle-orm";
 import { CreateKnowledgeBody, UpdateKnowledgeBody } from "@workspace/api-zod";
-import { getOrg } from "../middlewares/tenancy";
+import { getOrg, type OrgContext } from "../middlewares/tenancy";
 import {
   ingestArticle,
   removeArticle,
@@ -14,6 +14,25 @@ import {
 } from "../lib/knowledgeIngest";
 
 const router: IRouter = Router();
+
+/**
+ * Server-side role-group scoping. Owners see everything; everyone else sees
+ * company-wide articles (groupKey null) plus articles scoped to their own
+ * group. Returns undefined when no extra filter is needed.
+ */
+export function knowledgeScopeFilter(ctx: {
+  role: string;
+  groupKey: string | null;
+}): SQL | undefined {
+  if (ctx.role === "owner") return undefined;
+  if (ctx.groupKey) {
+    return or(
+      isNull(knowledgeArticlesTable.groupKey),
+      eq(knowledgeArticlesTable.groupKey, ctx.groupKey),
+    );
+  }
+  return isNull(knowledgeArticlesTable.groupKey);
+}
 
 function serializeSummary(a: KnowledgeArticle) {
   return {
@@ -32,11 +51,16 @@ function serializeFull(a: KnowledgeArticle) {
 }
 
 router.get("/knowledge", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx: OrgContext = getOrg(req);
   const rows = await db
     .select()
     .from(knowledgeArticlesTable)
-    .where(eq(knowledgeArticlesTable.organizationId, organizationId))
+    .where(
+      and(
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+        knowledgeScopeFilter(ctx),
+      ),
+    )
     .orderBy(asc(knowledgeArticlesTable.title));
   res.json(rows.map(serializeSummary));
 });
@@ -76,7 +100,7 @@ router.post("/knowledge", async (req, res) => {
 });
 
 router.get("/knowledge/:id", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx: OrgContext = getOrg(req);
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) {
     res.status(400).json({ error: "Invalid id parameter" });
@@ -88,7 +112,8 @@ router.get("/knowledge/:id", async (req, res) => {
     .where(
       and(
         eq(knowledgeArticlesTable.id, id),
-        eq(knowledgeArticlesTable.organizationId, organizationId),
+        eq(knowledgeArticlesTable.organizationId, ctx.organizationId),
+        knowledgeScopeFilter(ctx),
       ),
     );
   if (!row) {

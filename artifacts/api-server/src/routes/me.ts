@@ -22,6 +22,7 @@ router.get("/me", async (req, res) => {
         : null,
     },
     role: ctx.role,
+    groupKey: ctx.groupKey,
   });
 });
 

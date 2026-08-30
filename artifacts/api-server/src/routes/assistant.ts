@@ -9,6 +9,7 @@ import { eq, and, inArray, desc } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
+import { knowledgeScopeFilter } from "./knowledge";
 
 const router: IRouter = Router();
 
@@ -59,7 +60,8 @@ type ScoredChunk = {
 };
 
 router.post("/assistant/ask", async (req, res) => {
-  const { organizationId, name, userId } = getOrg(req);
+  const ctx = getOrg(req);
+  const { organizationId, name, userId } = ctx;
   const { question, groupKey } = AskAssistantBody.parse(req.body);
 
   // Usage logging for the owner report. Fire-and-forget: a logging failure
@@ -97,6 +99,10 @@ router.post("/assistant/ask", async (req, res) => {
       and(
         eq(knowledgeChunksTable.articleId, knowledgeArticlesTable.id),
         eq(knowledgeArticlesTable.organizationId, organizationId),
+        // Role-group scoping: non-owners must never retrieve chunks from
+        // articles scoped to a group they don't belong to. Same rule as the
+        // knowledge list/detail endpoints.
+        knowledgeScopeFilter(ctx),
       ),
     )
     .where(eq(knowledgeChunksTable.organizationId, organizationId));

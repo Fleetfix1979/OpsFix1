@@ -7,7 +7,7 @@
 - [Production data restore](prod-data-restore.md) — prod DB is SEPARATE from dev & write-locked to tools; seed prod via JSON snapshot bundled in api-server + guarded transactional startup restore behind a prod-only env flag; convert the bootstrap org, don't create one.
 - [Playbook→assistant ingestion](playbook-knowledge-ingestion.md) — assistant grounds only on knowledge_chunks; playbook CRUD + onboarding must mirror playbooks into knowledge_articles/chunks (linked via playbooks.knowledge_article_id), org-scoped.
 - [E2E org gating setup](e2e-org-gating-setup.md) — self-serve orgs have domain=NULL; pre-insert a domain-keyed gated org so a fresh sign-in joins it; confirm trial_ends_at<now() before blaming frontend.
-- [tenant isolation audit](tenant-isolation-audit.md) — cross-tenant leaks hide in non-CRUD paths: RAG/assistant join queries and unscoped seed/ingest deletes; scope by org explicitly.
+- [tenant isolation audit](tenant-isolation-audit.md) — cross-tenant leaks hide in non-CRUD paths: RAG/assistant joins, unscoped seed deletes; scope by org, and knowledge reads by role group via the shared filter.
 - [api-server dev restart](api-server-dev-restart.md) — api-server dev builds once (no watcher); restart its workflow after backend edits or you test stale code. Vite web hot-reloads.
 - [Per-company knowledge files](per-company-knowledge-files.md) — each company gets its own Pasted-*.txt; prefix every section title with the company name (prune-by-title needs unique titles).
 - [Shop-floor FAQ bulk ingestion](shop-faq-bulk-ingestion.md) — big pasted Q&A dumps: generator parses attached_assets .txt → committed data module → idempotent boot updater (chunk per Q&A, heading=question). Don't hand-transcribe.

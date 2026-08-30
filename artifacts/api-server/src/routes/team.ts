@@ -6,7 +6,11 @@ import {
   invitationsTable,
 } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
-import { CreateInvitationBody, UpdateMemberRoleBody } from "@workspace/api-zod";
+import {
+  CreateInvitationBody,
+  UpdateMemberRoleBody,
+  UpdateMemberGroupBody,
+} from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
 
 const router: IRouter = Router();
@@ -20,6 +24,7 @@ router.get("/team/members", async (req, res) => {
       email: usersTable.email,
       name: usersTable.name,
       role: membershipsTable.role,
+      groupKey: membershipsTable.groupKey,
     })
     .from(membershipsTable)
     .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
@@ -32,9 +37,66 @@ router.get("/team/members", async (req, res) => {
       email: r.email,
       name: r.name,
       role: r.role,
+      groupKey: r.groupKey ?? null,
       isSelf: r.userId === ctx.userId,
     })),
   );
+});
+
+router.patch("/team/members/:userId/group", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can change role groups" });
+    return;
+  }
+  const userId = Number(req.params.userId);
+  if (!Number.isInteger(userId)) {
+    res.status(400).json({ error: "Invalid userId parameter" });
+    return;
+  }
+  const body = UpdateMemberGroupBody.parse(req.body);
+
+  const [target] = await db
+    .select({ id: membershipsTable.id })
+    .from(membershipsTable)
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.organizationId, ctx.organizationId),
+      ),
+    );
+  if (!target) {
+    res.status(404).json({ error: "Member not found" });
+    return;
+  }
+
+  await db
+    .update(membershipsTable)
+    .set({ groupKey: body.groupKey ?? null })
+    .where(eq(membershipsTable.id, target.id));
+
+  const [updated] = await db
+    .select({
+      membershipId: membershipsTable.id,
+      userId: usersTable.id,
+      email: usersTable.email,
+      name: usersTable.name,
+      role: membershipsTable.role,
+      groupKey: membershipsTable.groupKey,
+    })
+    .from(membershipsTable)
+    .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+    .where(eq(membershipsTable.id, target.id));
+
+  res.json({
+    id: updated!.membershipId,
+    userId: updated!.userId,
+    email: updated!.email,
+    name: updated!.name,
+    role: updated!.role,
+    groupKey: updated!.groupKey ?? null,
+    isSelf: updated!.userId === ctx.userId,
+  });
 });
 
 router.get("/team/invitations", async (req, res) => {
@@ -212,6 +274,7 @@ router.patch("/team/members/:userId/role", async (req, res) => {
         email: usersTable.email,
         name: usersTable.name,
         role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
       })
       .from(membershipsTable)
       .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
@@ -236,6 +299,7 @@ router.patch("/team/members/:userId/role", async (req, res) => {
     email: updated.email,
     name: updated.name,
     role: updated.role,
+    groupKey: updated.groupKey ?? null,
     isSelf: updated.userId === ctx.userId,
   });
 });

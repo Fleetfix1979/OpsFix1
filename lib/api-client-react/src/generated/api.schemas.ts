@@ -101,6 +101,8 @@ export interface Me {
   user: MeUser;
   organization: MeOrganization;
   role: string;
+  /** @nullable */
+  groupKey: string | null;
 }
 
 export interface BillingPlan {
@@ -144,6 +146,8 @@ export interface TeamMember {
   email: string;
   name: string;
   role: string;
+  /** @nullable */
+  groupKey: string | null;
   isSelf: boolean;
 }
 
@@ -180,6 +184,10 @@ export interface MemberRoleInput {
   role: MemberRoleInputRole;
 }
 
+/**
+ * @nullable
+ */
+export type MemberGroupInputGroupKey = typeof MemberGroupInputGroupKey[keyof typeof MemberGroupInputGroupKey] | null;
 export interface KnowledgeArticleSummary {
   id: number;
   title: string;
@@ -627,3 +635,15 @@ export interface TaskUpdate {
  */
 export type NotFoundResponse = Error;
 
+
+export interface MemberGroupInput {
+  /** @nullable */
+  groupKey: MemberGroupInputGroupKey;
+}
+
+export const MemberGroupInputGroupKey = {
+  leadership: 'leadership',
+  management: 'management',
+  sales: 'sales',
+  technicians: 'technicians',
+} as const;

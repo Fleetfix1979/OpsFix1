@@ -20,6 +20,8 @@ export interface OrgContext {
   name: string;
   organizationId: number;
   role: string;
+  // "leadership" | "management" | "sales" | "technicians" | null
+  groupKey: string | null;
   organization: Organization;
 }
 
@@ -226,6 +228,7 @@ export async function requireAuthAndOrg(
       name: user.name,
       organizationId: organization.id,
       role: membership.role,
+      groupKey: membership.groupKey ?? null,
       organization,
     };
     next();

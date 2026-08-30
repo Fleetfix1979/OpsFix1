@@ -77,7 +77,6 @@ export const GetCompanyProfileResponse = zod.object({
  */
 
 
-
 export const UpdateCompanyProfileBody = zod.object({
   "name": zod.string().min(1),
   "mission": zod.string(),
@@ -116,7 +115,6 @@ export const ListMemosResponse = zod.array(ListMemosResponseItem)
  */
 
 
-
 export const CreateMemoBody = zod.object({
   "title": zod.string().min(1),
   "body": zod.string(),
@@ -150,8 +148,6 @@ export const GetMemoResponse = zod.object({
 export const UpdateMemoParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateMemoBody = zod.object({
@@ -203,7 +199,6 @@ export const ListPlaybooksResponse = zod.array(ListPlaybooksResponseItem)
  */
 
 
-
 export const CreatePlaybookBody = zod.object({
   "title": zod.string().min(1),
   "category": zod.string(),
@@ -241,8 +236,6 @@ export const GetPlaybookResponse = zod.object({
 export const UpdatePlaybookParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdatePlaybookBody = zod.object({
@@ -300,7 +293,6 @@ export const ListRolesResponse = zod.array(ListRolesResponseItem)
  */
 
 
-
 export const CreateRoleBody = zod.object({
   "title": zod.string().min(1),
   "holder": zod.string(),
@@ -343,8 +335,6 @@ export const GetRoleResponse = zod.object({
 export const UpdateRoleParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateRoleBody = zod.object({
@@ -399,7 +389,6 @@ export const ListValuesResponse = zod.array(ListValuesResponseItem)
  */
 
 
-
 export const CreateValueBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string()
@@ -412,8 +401,6 @@ export const CreateValueBody = zod.object({
 export const UpdateValueParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateValueBody = zod.object({
@@ -455,7 +442,6 @@ export const ListGoalsResponse = zod.array(ListGoalsResponseItem)
  */
 
 
-
 export const CreateGoalBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string(),
@@ -471,8 +457,6 @@ export const CreateGoalBody = zod.object({
 export const UpdateGoalParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateGoalBody = zod.object({
@@ -521,7 +505,6 @@ export const ListMeetingsResponse = zod.array(ListMeetingsResponseItem)
  */
 
 
-
 export const CreateMeetingBody = zod.object({
   "title": zod.string().min(1),
   "cadence": zod.string(),
@@ -556,8 +539,6 @@ export const GetMeetingResponse = zod.object({
 export const UpdateMeetingParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateMeetingBody = zod.object({
@@ -609,7 +590,6 @@ export const ListProjectsResponse = zod.array(ListProjectsResponseItem)
  */
 
 
-
 export const CreateProjectBody = zod.object({
   "name": zod.string().min(1),
   "description": zod.string(),
@@ -651,8 +631,6 @@ export const UpdateProjectParams = zod.object({
 })
 
 
-
-
 export const UpdateProjectBody = zod.object({
   "name": zod.string().min(1).optional(),
   "description": zod.string().optional(),
@@ -689,8 +667,6 @@ export const CreateTaskParams = zod.object({
 })
 
 
-
-
 export const CreateTaskBody = zod.object({
   "title": zod.string().min(1),
   "done": zod.boolean().optional(),
@@ -704,8 +680,6 @@ export const CreateTaskBody = zod.object({
 export const UpdateTaskParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateTaskBody = zod.object({
@@ -751,10 +725,6 @@ export const ListKnowledgeResponse = zod.array(ListKnowledgeResponseItem)
  */
 
 
-
-
-
-
 export const CreateKnowledgeBody = zod.object({
   "title": zod.string().min(1),
   "category": zod.string().min(1),
@@ -791,11 +761,6 @@ export const UpdateKnowledgeParams = zod.object({
 })
 
 
-
-
-
-
-
 export const UpdateKnowledgeBody = zod.object({
   "title": zod.string().min(1).optional(),
   "category": zod.string().min(1).optional(),
@@ -827,7 +792,6 @@ export const DeleteKnowledgeParams = zod.object({
 /**
  * @summary Ask the playbook assistant a question
  */
-
 
 
 export const AskAssistantBody = zod.object({
@@ -909,7 +873,8 @@ export const GetMeResponse = zod.object({
   "onboardingStatus": zod.string(),
   "trialEndsAt": zod.string().nullable()
 }),
-  "role": zod.string()
+  "role": zod.string(),
+  "groupKey": zod.string().nullable()
 })
 
 
@@ -922,6 +887,7 @@ export const ListTeamMembersResponseItem = zod.object({
   "email": zod.string(),
   "name": zod.string(),
   "role": zod.string(),
+  "groupKey": zod.string().nullable(),
   "isSelf": zod.boolean()
 })
 export const ListTeamMembersResponse = zod.array(ListTeamMembersResponseItem)
@@ -974,10 +940,16 @@ export const UpdateMemberRoleResponse = zod.object({
   "email": zod.string(),
   "name": zod.string(),
   "role": zod.string(),
+  "groupKey": zod.string().nullable(),
   "isSelf": zod.boolean()
 })
 
-
+/**
+ * @summary Change a member's role group (owners only)
+ */
+export const UpdateMemberGroupParams = zod.object({
+  "userId": zod.coerce.number()
+})
 /**
  * @summary Get the current organization's onboarding state
  */
@@ -1013,7 +985,6 @@ export const GetOnboardingResponse = zod.object({
 /**
  * @summary Submit industry and basics; generate the tailored questionnaire
  */
-
 
 
 export const SubmitOnboardingBasicsBody = zod.object({
@@ -1164,3 +1135,16 @@ export const RequestUploadUrlResponse = zod.object({
 })
 
 
+export const UpdateMemberGroupBody = zod.object({
+  "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable()
+})
+
+export const UpdateMemberGroupResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "groupKey": zod.string().nullable(),
+  "isSelf": zod.boolean()
+})

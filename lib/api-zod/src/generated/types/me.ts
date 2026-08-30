@@ -12,4 +12,6 @@ export interface Me {
   user: MeUser;
   organization: MeOrganization;
   role: string;
+  /** @nullable */
+  groupKey: string | null;
 }

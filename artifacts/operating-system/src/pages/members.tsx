@@ -6,11 +6,13 @@ import {
   useCreateInvitation,
   useDeleteInvitation,
   useUpdateMemberRole,
+  useUpdateMemberGroup,
   getListInvitationsQueryKey,
   getListTeamMembersQueryKey,
   InvitationInputRole,
   MemberRoleInputRole,
 } from "@workspace/api-client-react";
+import { getGroup, ROLE_GROUPS } from "@/lib/roleGroups";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -100,6 +102,24 @@ export default function Members() {
           description: isLastOwner
             ? "An organization must always have at least one owner."
             : "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
+
+  const updateMemberGroup = useUpdateMemberGroup({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: getListTeamMembersQueryKey(),
+        });
+        toast({ title: "Team group updated" });
+      },
+      onError: () => {
+        toast({
+          title: "Could not update team group",
+          description: "Something went wrong. Please try again.",
           variant: "destructive",
         });
       },
@@ -213,6 +233,44 @@ export default function Members() {
                       {m.email}
                     </div>
                   </div>
+                  {isOwner ? (
+                    <Select
+                      value={m.groupKey ?? "none"}
+                      onValueChange={(v) =>
+                        updateMemberGroup.mutate({
+                          userId: m.userId,
+                          data: {
+                            groupKey:
+                              v === "none"
+                                ? null
+                                : (v as "leadership" | "management" | "sales" | "technicians"),
+                          },
+                        })
+                      }
+                      disabled={updateMemberGroup.isPending}
+                    >
+                      <SelectTrigger className="w-36 shrink-0">
+                        <SelectValue placeholder="No team group" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">No team group</SelectItem>
+                        {ROLE_GROUPS.map((g) => (
+                          <SelectItem key={g.key} value={g.key}>
+                            {g.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : m.groupKey ? (
+                    <Badge
+                      className="text-white border-transparent shrink-0"
+                      style={{
+                        backgroundColor: getGroup(m.groupKey)?.color,
+                      }}
+                    >
+                      {getGroup(m.groupKey)?.label ?? m.groupKey}
+                    </Badge>
+                  ) : null}
                   {isOwner ? (
                     <Select
                       value={m.role}

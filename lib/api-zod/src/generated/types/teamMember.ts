@@ -12,5 +12,7 @@ export interface TeamMember {
   email: string;
   name: string;
   role: string;
+  /** @nullable */
+  groupKey: string | null;
   isSelf: boolean;
 }

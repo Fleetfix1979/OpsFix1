@@ -14,3 +14,8 @@ Every tenant table carries a notNull `organizationId` FK (cascade). Standard CRU
 **Why:** an architect review caught all three — the assistant let any tenant ground answers on another tenant's corpus, ingest's unscoped deletes could wipe every org's knowledge, and a public object-serve route streamed any tenant's illustration by path.
 
 **How to apply:** when adding any new query that crosses the knowledge tables or any maintenance/seed script, scope by org explicitly. Don't assume `requireAuthAndOrg` mounting is enough — the middleware sets context but the query must still use it.
+
+## Role-group scoping (knowledge visibility)
+Rule: knowledge visibility is scoped server-side by the shared `knowledgeScopeFilter` helper (routes/knowledge.ts) — owners see all; members see company-wide + their membership `group_key`. It must be applied to BOTH knowledge list/detail AND the assistant RAG chunk join.
+**Why:** groupKey badges alone were presentational; any new query that reads knowledge_articles without the filter re-leaks management-only logins to technicians.
+**How to apply:** any new endpoint or retrieval query over knowledge articles/chunks must AND in `knowledgeScopeFilter(ctx)`.
