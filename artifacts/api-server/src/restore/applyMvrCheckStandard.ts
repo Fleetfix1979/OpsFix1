@@ -35,7 +35,9 @@ Lenexa Automotive Management LLC, including WetCreek Diesel and O'Bryan Automoti
 3. Have them enter their full legal name, date of birth, driver's-license number, license state, and expiration date.
 4. Have the applicant or employee sign and date the form. Do not request the MVR until the authorization is completed and signed.
 5. Check that every required field is readable and complete before sending the request to the company's designated background-check agency or representative.
-6. Keep the completed form secure. It contains sensitive identity information and should only be handled by authorized management or Human Resources personnel.
+6. Go to the [Kansas.gov MVR Limited Search](https://www.kansas.gov/ssrv-mvr-ltd/search/records?execution=e1s1) to request a Kansas driving record.
+7. Complete the requester's contact and organization information, then select the eligibility code that truthfully matches the request. When relying on the employee's signed written consent, the Kansas site lists **B — written consent from the individual**. For an employer requesting information about a commercial driver's license holder, review the site's **K** eligibility option and use it only when it accurately applies.
+8. Keep the signed authorization and completed MVR secure. They contain sensitive identity and driving-record information and should only be handled by authorized management or Human Resources personnel.
 
 ## What the signature authorizes
 The signed form authorizes Lenexa Automotive Management LLC, WetCreek Diesel, O'Bryan Automotive Repair 2 LLC, and their designated background-check agencies or representatives to request, obtain, and review the person's MVR from a state driver-licensing agency.
