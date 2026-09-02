@@ -38,6 +38,7 @@ import { maybeApplyProDemandAccess } from "./restore/applyProDemandAccess";
 import { maybeApplyTrailerAxleMeasurementStandard } from "./restore/applyTrailerAxleMeasurementStandard";
 import { maybeApplyCanBusVoltageTraining } from "./restore/applyCanBusVoltageTraining";
 import { maybeApplySolenoidValveTraining } from "./restore/applySolenoidValveTraining";
+import { maybeApplyMvrCheckStandard } from "./restore/applyMvrCheckStandard";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -144,6 +145,7 @@ await maybeApplyProDemandAccess();
 await maybeApplyTrailerAxleMeasurementStandard();
 await maybeApplyCanBusVoltageTraining();
 await maybeApplySolenoidValveTraining();
+await maybeApplyMvrCheckStandard();
 
 app.listen(port, (err) => {
   if (err) {
