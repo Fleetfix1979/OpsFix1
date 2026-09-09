@@ -75,6 +75,7 @@ ${TRUCK_CREDS_COMMON}
 
 ## Account number
 - Account Number: 1079008 (managers and shop leads only — do not share with technicians)
+- Account Number: 1079009 (managers and shop leads only — do not share with technicians)
 
 ${TRUCK_TRAINING}`,
   },
@@ -106,6 +107,7 @@ ${CREDS_COMMON}
 
 ## Account number
 - Account Number: 1079008 (managers and shop leads only — do not share with technicians)
+- Account Number: 1079009 (managers and shop leads only — do not share with technicians)
 
 ${TRAINING}`,
   },
