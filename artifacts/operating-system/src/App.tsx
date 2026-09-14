@@ -168,9 +168,32 @@ function AppShell() {
   );
 }
 
+function AccessRemoved() {
+  const { signOut } = useClerk();
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-sm">
+        <h1 className="font-serif text-2xl font-bold">Access removed</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          An organization owner removed your access. Your identity and
+          historical records are preserved, but this workspace is no longer
+          available to you.
+        </p>
+        <button
+          type="button"
+          onClick={() => signOut({ redirectUrl: basePath || "/" })}
+          className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Decides whether a signed-in user sees the onboarding wizard or the full app.
 function AppOrOnboarding() {
-  const { data, isLoading } = useGetMe();
+  const { data, error, isLoading } = useGetMe();
 
   if (isLoading) {
     return (
@@ -178,6 +201,12 @@ function AppOrOnboarding() {
         <Spinner className="h-8 w-8 text-primary" />
       </div>
     );
+  }
+
+  // A revoked member keeps their Clerk identity/session but must not remain
+  // inside the app shell after the next authenticated request.
+  if ((error as { status?: number } | null)?.status === 403) {
+    return <AccessRemoved />;
   }
 
   // Check access gating BEFORE onboarding: a trial-expired / unpaid org must

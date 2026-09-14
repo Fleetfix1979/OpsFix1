@@ -2,16 +2,24 @@ import { Router, type IRouter } from "express";
 import {
   db,
   usersTable,
+  organizationsTable,
   membershipsTable,
   invitationsTable,
+  membershipRemovalsTable,
 } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, inArray, or } from "drizzle-orm";
 import {
   CreateInvitationBody,
+  RemoveMemberParams,
   UpdateMemberRoleBody,
   UpdateMemberGroupBody,
+  UpdateMemberGroupParams,
 } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
+import {
+  canRemoveMember,
+  normalizeMemberEmail,
+} from "../lib/membershipAccess";
 
 const router: IRouter = Router();
 
@@ -49,11 +57,12 @@ router.patch("/team/members/:userId/group", async (req, res) => {
     res.status(403).json({ error: "Only owners can change role groups" });
     return;
   }
-  const userId = Number(req.params.userId);
-  if (!Number.isInteger(userId)) {
+  const params = UpdateMemberGroupParams.safeParse(req.params);
+  if (!params.success) {
     res.status(400).json({ error: "Invalid userId parameter" });
     return;
   }
+  const userId = params.data.userId;
   const body = UpdateMemberGroupBody.parse(req.body);
 
   const [target] = await db
@@ -129,57 +138,84 @@ router.post("/team/invitations", async (req, res) => {
     return;
   }
   const body = CreateInvitationBody.parse(req.body);
-  const email = body.email.toLowerCase();
+  const email = normalizeMemberEmail(body.email);
   const role = body.role ?? "member";
 
-  // Already a member?
-  const [existingMember] = await db
-    .select({ id: membershipsTable.id })
-    .from(membershipsTable)
-    .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
-    .where(
-      and(
-        eq(membershipsTable.organizationId, ctx.organizationId),
-        eq(usersTable.email, email),
-      ),
-    );
-  if (existingMember) {
+  // Serialize explicit re-invites with removals and role/removal changes on
+  // the organization row. Clearing the tombstone here is the only way a
+  // removed identity can regain access.
+  const result = await db.transaction(async (tx) => {
+    await tx
+      .select({ id: organizationsTable.id })
+      .from(organizationsTable)
+      .where(eq(organizationsTable.id, ctx.organizationId))
+      .for("update");
+
+    const targetUsers = await tx
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+    const removalMatch =
+      targetUsers.length > 0
+        ? or(
+            eq(membershipRemovalsTable.email, email),
+            inArray(
+              membershipRemovalsTable.userId,
+              targetUsers.map((user) => user.id),
+            ),
+          )
+        : eq(membershipRemovalsTable.email, email);
+    await tx
+      .delete(membershipRemovalsTable)
+      .where(
+        and(
+          eq(membershipRemovalsTable.organizationId, ctx.organizationId),
+          removalMatch,
+        ),
+      );
+
+    const [existingMember] = await tx
+      .select({ id: membershipsTable.id })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(
+        and(
+          eq(membershipsTable.organizationId, ctx.organizationId),
+          eq(usersTable.email, email),
+        ),
+      );
+    if (existingMember) return { kind: "member" as const };
+
+    const [existingInvite] = await tx
+      .select()
+      .from(invitationsTable)
+      .where(
+        and(
+          eq(invitationsTable.organizationId, ctx.organizationId),
+          eq(invitationsTable.email, email),
+          eq(invitationsTable.status, "pending"),
+        ),
+      );
+    if (existingInvite) return { kind: "invite" as const, row: existingInvite };
+
+    const [row] = await tx
+      .insert(invitationsTable)
+      .values({
+        organizationId: ctx.organizationId,
+        email,
+        role,
+        status: "pending",
+        invitedByUserId: ctx.userId,
+      })
+      .returning();
+    return { kind: "invite" as const, row: row! };
+  });
+
+  if (result.kind === "member") {
     res.status(409).json({ error: "That person is already a member" });
     return;
   }
-
-  // Existing pending invitation?
-  const [existingInvite] = await db
-    .select()
-    .from(invitationsTable)
-    .where(
-      and(
-        eq(invitationsTable.organizationId, ctx.organizationId),
-        eq(invitationsTable.email, email),
-        eq(invitationsTable.status, "pending"),
-      ),
-    );
-  if (existingInvite) {
-    res.status(201).json({
-      id: existingInvite.id,
-      email: existingInvite.email,
-      role: existingInvite.role,
-      status: existingInvite.status,
-      createdAt: existingInvite.createdAt.toISOString(),
-    });
-    return;
-  }
-
-  const [row] = await db
-    .insert(invitationsTable)
-    .values({
-      organizationId: ctx.organizationId,
-      email,
-      role,
-      status: "pending",
-      invitedByUserId: ctx.userId,
-    })
-    .returning();
+  const row = result.row;
   res.status(201).json({
     id: row!.id,
     email: row!.email,
@@ -216,6 +252,124 @@ router.delete("/team/invitations/:id", async (req, res) => {
   res.status(204).end();
 });
 
+router.delete("/team/members/:userId", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can remove teammates" });
+    return;
+  }
+
+  const params = RemoveMemberParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid userId parameter" });
+    return;
+  }
+  const userId = params.data.userId;
+  if (userId === ctx.userId) {
+    res.status(400).json({ error: "You cannot remove yourself" });
+    return;
+  }
+
+  // Lock the organization before reading the target and owner count. Role
+  // changes and explicit re-invites take the same lock, so concurrent owner
+  // operations cannot bypass the last-owner invariant or clear a removal
+  // tombstone after it has been committed.
+  const result = await db.transaction(async (tx) => {
+    await tx
+      .select({ id: organizationsTable.id })
+      .from(organizationsTable)
+      .where(eq(organizationsTable.id, ctx.organizationId))
+      .for("update");
+
+    const [target] = await tx
+      .select({
+        id: membershipsTable.id,
+        userId: membershipsTable.userId,
+        role: membershipsTable.role,
+      })
+      .from(membershipsTable)
+      .where(
+        and(
+          eq(membershipsTable.userId, userId),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      )
+      .for("update");
+    if (!target) return { error: "not_found" as const };
+
+    const [targetUser] = await tx
+      .select({ email: usersTable.email })
+      .from(usersTable)
+      .where(eq(usersTable.id, target.userId));
+    if (!targetUser) return { error: "not_found" as const };
+
+    const owners = await tx
+      .select({ id: membershipsTable.id })
+      .from(membershipsTable)
+      .where(
+        and(
+          eq(membershipsTable.organizationId, ctx.organizationId),
+          eq(membershipsTable.role, "owner"),
+        ),
+      )
+      .for("update");
+    const decision = canRemoveMember({
+      requesterUserId: ctx.userId,
+      targetUserId: target.userId,
+      targetRole: target.role,
+      ownerCount: owners.length,
+    });
+    if (!decision.allowed) return { error: decision.reason };
+
+    const email = normalizeMemberEmail(targetUser.email);
+    await tx
+      .insert(membershipRemovalsTable)
+      .values({
+        organizationId: ctx.organizationId,
+        userId: target.userId,
+        email,
+        removedByUserId: ctx.userId,
+      })
+      .onConflictDoUpdate({
+        target: [
+          membershipRemovalsTable.organizationId,
+          membershipRemovalsTable.userId,
+        ],
+        set: {
+          email,
+          removedByUserId: ctx.userId,
+          removedAt: new Date(),
+        },
+      });
+
+    // A pending invite must not survive removal and become an implicit
+    // re-entry path. Owners can send a fresh invite later.
+    await tx
+      .delete(invitationsTable)
+      .where(
+        and(
+          eq(invitationsTable.organizationId, ctx.organizationId),
+          eq(invitationsTable.email, email),
+          eq(invitationsTable.status, "pending"),
+        ),
+      );
+    await tx
+      .delete(membershipsTable)
+      .where(eq(membershipsTable.id, target.id));
+    return { error: null };
+  });
+
+  if (result.error === "not_found") {
+    res.status(404).json({ error: "Member not found" });
+    return;
+  }
+  if (result.error === "last_owner") {
+    res.status(409).json({ error: "There must be at least one owner" });
+    return;
+  }
+  res.status(204).end();
+});
+
 router.patch("/team/members/:userId/role", async (req, res) => {
   const ctx = getOrg(req);
   if (ctx.role !== "owner") {
@@ -233,6 +387,13 @@ router.patch("/team/members/:userId/role", async (req, res) => {
   // leave the organization with zero owners. Lock the org's owner rows for
   // the duration of the transaction.
   const result = await db.transaction(async (tx) => {
+    // Use the organization row as the shared lock with remove and re-invite.
+    await tx
+      .select({ id: organizationsTable.id })
+      .from(organizationsTable)
+      .where(eq(organizationsTable.id, ctx.organizationId))
+      .for("update");
+
     const [target] = await tx
       .select({ id: membershipsTable.id, role: membershipsTable.role })
       .from(membershipsTable)

@@ -6,10 +6,15 @@ import {
   organizationsTable,
   membershipsTable,
   invitationsTable,
+  membershipRemovalsTable,
   type Organization,
 } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, or } from "drizzle-orm";
 import { reconcileOrgAccess } from "../lib/billing";
+import {
+  normalizeMemberEmail,
+  shouldBlockSelfServeProvision,
+} from "../lib/membershipAccess";
 
 const TRIAL_DAYS = 10;
 
@@ -100,15 +105,66 @@ async function ensureUser(clerkUserId: string) {
 /**
  * Resolves (and creates if necessary) the organization for a user that has
  * no membership yet. Order of precedence:
- *   1. An organization whose `domain` matches the user's email domain.
- *   2. A pending invitation addressed to the user's email.
+ *   1. A pending invitation addressed to the user's email.
+ *   2. An organization whose `domain` matches the user's email domain,
+ *      unless a removal tombstone exists for that organization.
  *   3. A brand-new self-serve organization with a trial.
  */
 async function resolveOrganization(
   userId: number,
   email: string,
-): Promise<{ organization: Organization; role: string }> {
-  const domain = emailDomain(email);
+): Promise<
+  | { organization: Organization; role: string }
+  | { blocked: true }
+> {
+  const normalizedEmail = normalizeMemberEmail(email);
+
+  // Invitations are checked before domain enrollment so an explicit owner
+  // re-invite can restore the requested role instead of silently taking the
+  // domain's default member role. A tombstone is never consumed by this path.
+  const invites = await db
+    .select()
+    .from(invitationsTable)
+    .where(
+      and(
+        eq(invitationsTable.email, normalizedEmail),
+        eq(invitationsTable.status, "pending"),
+      ),
+    );
+  for (const invite of invites) {
+    const [inviteOrg] = await db
+      .select()
+      .from(organizationsTable)
+      .where(eq(organizationsTable.id, invite.organizationId));
+    if (!inviteOrg) continue;
+
+    const [removal] = await db
+      .select({ id: membershipRemovalsTable.id })
+      .from(membershipRemovalsTable)
+      .where(
+        and(
+          eq(membershipRemovalsTable.organizationId, invite.organizationId),
+          or(
+            eq(membershipRemovalsTable.userId, userId),
+            eq(membershipRemovalsTable.email, normalizedEmail),
+          ),
+        ),
+      );
+    if (removal) continue;
+
+    await db
+      .update(invitationsTable)
+      .set({ status: "accepted" })
+      .where(
+        and(
+          eq(invitationsTable.id, invite.id),
+          eq(invitationsTable.status, "pending"),
+        ),
+      );
+    return { organization: inviteOrg, role: invite.role };
+  }
+
+  const domain = emailDomain(normalizedEmail);
 
   // 1. Domain-based organization (e.g. obryanautorepair.com -> O'Bryan).
   if (domain) {
@@ -117,35 +173,41 @@ async function resolveOrganization(
       .from(organizationsTable)
       .where(eq(organizationsTable.domain, domain));
     if (domainOrg) {
+      const [removal] = await db
+        .select({ id: membershipRemovalsTable.id })
+        .from(membershipRemovalsTable)
+        .where(
+          and(
+            eq(membershipRemovalsTable.organizationId, domainOrg.id),
+            or(
+              eq(membershipRemovalsTable.userId, userId),
+              eq(membershipRemovalsTable.email, normalizedEmail),
+            ),
+          ),
+        );
+      if (removal) return { blocked: true };
       return { organization: domainOrg, role: "member" };
     }
   }
 
-  // 2. Pending invitation.
-  const [invite] = await db
-    .select()
-    .from(invitationsTable)
+  // A null-domain organization has no domain branch to stop a removed user
+  // from falling through to the self-serve bootstrap below. If any removal
+  // tombstone exists and there is no legitimate invite/membership, deny the
+  // request instead of creating a new organization and onboarding session.
+  const [anyRemoval] = await db
+    .select({ id: membershipRemovalsTable.id })
+    .from(membershipRemovalsTable)
     .where(
-      and(
-        eq(invitationsTable.email, email.toLowerCase()),
-        eq(invitationsTable.status, "pending"),
+      or(
+        eq(membershipRemovalsTable.userId, userId),
+        eq(membershipRemovalsTable.email, normalizedEmail),
       ),
     );
-  if (invite) {
-    const [inviteOrg] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.id, invite.organizationId));
-    if (inviteOrg) {
-      await db
-        .update(invitationsTable)
-        .set({ status: "accepted" })
-        .where(eq(invitationsTable.id, invite.id));
-      return { organization: inviteOrg, role: invite.role };
-    }
+  if (shouldBlockSelfServeProvision(Boolean(anyRemoval))) {
+    return { blocked: true };
   }
 
-  // 3. New self-serve organization with a trial.
+  // 2. New self-serve organization with a trial.
   const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
   const [organization] = await db
     .insert(organizationsTable)
@@ -191,6 +253,10 @@ export async function requireAuthAndOrg(
         .where(eq(organizationsTable.id, membership.organizationId));
     } else {
       const resolved = await resolveOrganization(user.id, user.email);
+      if ("blocked" in resolved) {
+        res.status(403).json({ error: "Access to this organization was removed" });
+        return;
+      }
       organization = resolved.organization;
       await db
         .insert(membershipsTable)

@@ -1,3 +1,4 @@
+- [Membership removal](member-removal.md) — block self-serve fallback for removed identities, not only domain auto-joining; preserve legitimate other-org access.
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
 - [Public object serving needs ACL gating](public-object-serving-acl.md) — unauth `/storage/objects/*` must gate reads by public ACL stamped at commit time; mounting before auth alone leaks the private bucket.

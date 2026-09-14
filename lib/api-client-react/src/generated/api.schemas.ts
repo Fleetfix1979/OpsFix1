@@ -188,6 +188,20 @@ export interface MemberRoleInput {
  * @nullable
  */
 export type MemberGroupInputGroupKey = typeof MemberGroupInputGroupKey[keyof typeof MemberGroupInputGroupKey] | null;
+
+
+export const MemberGroupInputGroupKey = {
+  leadership: 'leadership',
+  management: 'management',
+  sales: 'sales',
+  technicians: 'technicians',
+} as const;
+
+export interface MemberGroupInput {
+  /** @nullable */
+  groupKey: MemberGroupInputGroupKey;
+}
+
 export interface KnowledgeArticleSummary {
   id: number;
   title: string;
@@ -634,16 +648,3 @@ export interface TaskUpdate {
  * Not found
  */
 export type NotFoundResponse = Error;
-
-
-export interface MemberGroupInput {
-  /** @nullable */
-  groupKey: MemberGroupInputGroupKey;
-}
-
-export const MemberGroupInputGroupKey = {
-  leadership: 'leadership',
-  management: 'management',
-  sales: 'sales',
-  technicians: 'technicians',
-} as const;

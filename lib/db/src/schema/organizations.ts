@@ -71,6 +71,32 @@ export const invitationsTable = pgTable("invitations", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+/**
+ * A removed membership is deliberately retained as a tombstone instead of
+ * deleting the identity or organization.  Tenancy uses this table to prevent
+ * a domain rule or stale invitation from silently restoring access.  An owner
+ * invitation explicitly clears the tombstone before access is restored.
+ */
+export const membershipRemovalsTable = pgTable(
+  "membership_removals",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    removedByUserId: integer("removed_by_user_id").references(
+      () => usersTable.id,
+      { onDelete: "set null" },
+    ),
+    removedAt: timestamp("removed_at").notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.organizationId, table.userId)],
+);
+
 export const insertOrganizationSchema = createInsertSchema(
   organizationsTable,
 ).omit({ id: true, createdAt: true });
@@ -80,3 +106,4 @@ export type Organization = typeof organizationsTable.$inferSelect;
 export type User = typeof usersTable.$inferSelect;
 export type Membership = typeof membershipsTable.$inferSelect;
 export type Invitation = typeof invitationsTable.$inferSelect;
+export type MembershipRemoval = typeof membershipRemovalsTable.$inferSelect;

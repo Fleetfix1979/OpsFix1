@@ -7,6 +7,7 @@ import {
   useDeleteInvitation,
   useUpdateMemberRole,
   useUpdateMemberGroup,
+  useRemoveMember,
   getListInvitationsQueryKey,
   getListTeamMembersQueryKey,
   InvitationInputRole,
@@ -27,6 +28,16 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Trash2, UserPlus, Users } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function initials(name: string, email: string) {
   const base = (name || email || "?").trim();
@@ -55,6 +66,9 @@ export default function Members() {
   const [role, setRole] = React.useState<InvitationInputRole>(
     InvitationInputRole.member,
   );
+  const [memberToRemove, setMemberToRemove] = React.useState<
+    NonNullable<typeof membersQuery.data>[number] | null
+  >(null);
 
   const invalidateInvitations = () =>
     queryClient.invalidateQueries({ queryKey: getListInvitationsQueryKey() });
@@ -120,6 +134,32 @@ export default function Members() {
         toast({
           title: "Could not update team group",
           description: "Something went wrong. Please try again.",
+          variant: "destructive",
+        });
+      },
+    },
+  });
+
+  const removeMember = useRemoveMember({
+    mutation: {
+      onSuccess: () => {
+        setMemberToRemove(null);
+        queryClient.invalidateQueries({
+          queryKey: getListTeamMembersQueryKey(),
+        });
+        invalidateInvitations();
+        toast({ title: "Access removed" });
+      },
+      onError: (error) => {
+        const status = (error as { status?: number })?.status;
+        toast({
+          title: "Could not remove access",
+          description:
+            status === 409
+              ? "An organization must always have at least one owner."
+              : status === 400
+                ? "You cannot remove yourself."
+                : "Something went wrong. Please try again.",
           variant: "destructive",
         });
       },
@@ -212,9 +252,9 @@ export default function Members() {
           ) : (
             <ul className="divide-y">
               {members.map((m) => (
-                <li
+                  <li
                   key={m.id}
-                  className="flex items-center gap-4 px-6 py-4"
+                    className="flex flex-wrap items-center gap-4 px-6 py-4"
                 >
                   <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
                     {initials(m.name, m.email)}
@@ -301,6 +341,17 @@ export default function Members() {
                       {roleLabel(m.role)}
                     </Badge>
                   )}
+                  {isOwner && !m.isSelf && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:text-destructive shrink-0"
+                      disabled={removeMember.isPending}
+                      onClick={() => setMemberToRemove(m)}
+                    >
+                      Remove access
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -345,6 +396,40 @@ export default function Members() {
           </CardContent>
         </Card>
       )}
+
+      <AlertDialog
+        open={memberToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open && !removeMember.isPending) setMemberToRemove(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove access?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {memberToRemove
+                ? `${memberToRemove.name || memberToRemove.email} will lose access to this organization immediately. Their historical records and identity will be kept.`
+                : "This person will lose access to the organization immediately."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removeMember.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={removeMember.isPending || memberToRemove === null}
+              onClick={() => {
+                if (memberToRemove) {
+                  removeMember.mutate({ userId: memberToRemove.userId });
+                }
+              }}
+            >
+              {removeMember.isPending ? "Removing..." : "Remove access"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

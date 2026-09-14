@@ -898,6 +898,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/TeamMember"
 
+  /team/members/{userId}:
+    delete:
+      operationId: removeMember
+      tags: [team]
+      summary: Remove a member's access (owners only)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Member access removed
+        "400":
+          description: Cannot remove yourself
+        "403":
+          description: Only owners can remove members
+        "404":
+          description: Member not found
+        "409":
+          description: Cannot remove the last owner
+
   /team/members/{userId}/group:
     patch:
       operationId: updateMemberGroup
