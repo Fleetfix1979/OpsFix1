@@ -56,6 +56,8 @@ function TrialBanner() {
 type Greeting = { text: string; audio?: string };
 
 function personalGreeting(fullName: string, email: string): Greeting | null {
+  if (email.trim().toLowerCase() === "davids@obryanautorepair.com")
+    return { text: "bring it preacher man" };
   if (email.trim().toLowerCase() === "jp@obryanautorepair.com")
     return { text: "COME ON WENDY THEM BRAIDS AINT CUTTING IT" };
   if (email.trim().toLowerCase() === "fireinjune717@obryanautorepair.com")
@@ -80,8 +82,6 @@ function personalGreeting(fullName: string, email: string): Greeting | null {
       text: "Time to make some money — get in the field, girl!",
       audio: "brittany",
     };
-  if (has("david", "silka"))
-    return { text: "God bless you, my son.", audio: "david" };
   if (has("jarrod", "robbins"))
     return { text: "Good job!", audio: "jarrod" };
   if (norm.includes("sean") && (norm.includes("obryan") || norm.includes("obrien")))
