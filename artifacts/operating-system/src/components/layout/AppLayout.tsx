@@ -55,7 +55,11 @@ function TrialBanner() {
 // Greetings without a pre-generated clip use the browser's built-in speech.
 type Greeting = { text: string; audio?: string };
 
-function personalGreeting(fullName: string): Greeting | null {
+function personalGreeting(fullName: string, email: string): Greeting | null {
+  if (email.trim().toLowerCase() === "jesse@obryanautorepair.com")
+    return { text: "GET IT MAN GET IT!" };
+  if (email.trim().toLowerCase() === "pittparts@obryanautorepair.com")
+    return { text: "ITS NOT slow speed sugar, it suuuupppperrrr speeeed" };
   const norm = fullName
     .toLowerCase()
     .replace(/[^a-z\s]/g, "")
@@ -65,8 +69,6 @@ function personalGreeting(fullName: string): Greeting | null {
   const first = norm.split(" ")[0];
   const has = (...parts: string[]) => parts.every((p) => norm.includes(p));
 
-  if (first === "jesse" && norm.split(" ").at(-1) === "nally")
-    return { text: "GET IT MAN GET IT!" };
   if (first === "ryan" && norm.split(" ").at(-1) === "brown")
     return { text: "Whaaaaat" };
   if (has("justin", "pfeiffer")) {
@@ -74,8 +76,6 @@ function personalGreeting(fullName: string): Greeting | null {
   }
   if (has("ronnie", "ogle"))
     return { text: "Yo Sylvester, ninja turtle!", audio: "ronnie" };
-  if (has("sarah", "spielbusch"))
-    return { text: "ITS NOT slow speed sugar, it suuuupppperrrr speeeed" };
   if (first === "brittany")
     return {
       text: "Time to make some money — get in the field, girl!",
@@ -97,7 +97,11 @@ function WelcomeBanner() {
   const { user } = useUser();
   const fullName = user?.fullName ?? "";
   const firstName = fullName.trim().split(/\s+/)[0] ?? "";
-  const greeting = React.useMemo(() => personalGreeting(fullName), [fullName]);
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const greeting = React.useMemo(
+    () => personalGreeting(fullName, email),
+    [fullName, email],
+  );
   const message =
     greeting?.text ?? (firstName ? `Welcome back, ${firstName}!` : null);
   const audioKey = greeting?.audio ?? null;
