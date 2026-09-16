@@ -73,7 +73,7 @@ function personalGreeting(fullName: string): Greeting | null {
   if (has("ronnie", "ogle"))
     return { text: "Yo Sylvester, ninja turtle!", audio: "ronnie" };
   if (has("sarah", "spielbusch"))
-    return { text: "Good morning, Super Speed!", audio: "sarah" };
+    return { text: "ITS NOT slow speed sugar, it suuuupppperrrr speeeed" };
   if (first === "brittany")
     return {
       text: "Time to make some money — get in the field, girl!",
