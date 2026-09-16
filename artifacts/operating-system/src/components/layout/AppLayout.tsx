@@ -56,6 +56,10 @@ function TrialBanner() {
 type Greeting = { text: string; audio?: string };
 
 function personalGreeting(fullName: string, email: string): Greeting | null {
+  if (email.trim().toLowerCase() === "jp@obryanautorepair.com")
+    return { text: "COME ON WENDY THEM BRAIDS AINT CUTTING IT" };
+  if (email.trim().toLowerCase() === "fireinjune717@obryanautorepair.com")
+    return { text: "Whaaaaat" };
   if (email.trim().toLowerCase() === "jesse@obryanautorepair.com")
     return { text: "GET IT MAN GET IT!" };
   if (email.trim().toLowerCase() === "pittparts@obryanautorepair.com")
@@ -69,11 +73,6 @@ function personalGreeting(fullName: string, email: string): Greeting | null {
   const first = norm.split(" ")[0];
   const has = (...parts: string[]) => parts.every((p) => norm.includes(p));
 
-  if (first === "ryan" && norm.split(" ").at(-1) === "brown")
-    return { text: "Whaaaaat" };
-  if (has("justin", "pfeiffer")) {
-    return { text: "COME ON WENDY THEM BRAIDS AINT CUTTING IT" };
-  }
   if (has("ronnie", "ogle"))
     return { text: "Yo Sylvester, ninja turtle!", audio: "ronnie" };
   if (first === "brittany")
