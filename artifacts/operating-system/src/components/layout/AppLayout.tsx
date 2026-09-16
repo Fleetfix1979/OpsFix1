@@ -52,8 +52,8 @@ function TrialBanner() {
 // Personalized welcome greetings for specific people, keyed by name. These are
 // inside-shop nicknames the owner asked for. Matching is done on a normalized
 // name (lowercased, punctuation stripped) so apostrophes/casing don't matter.
-// Each has a pre-generated high-quality voice clip in /public/greetings.
-type Greeting = { text: string; audio: string };
+// Greetings without a pre-generated clip use the browser's built-in speech.
+type Greeting = { text: string; audio?: string };
 
 function personalGreeting(fullName: string): Greeting | null {
   const norm = fullName
@@ -65,12 +65,10 @@ function personalGreeting(fullName: string): Greeting | null {
   const first = norm.split(" ")[0];
   const has = (...parts: string[]) => parts.every((p) => norm.includes(p));
 
+  if (first === "jesse" && norm.split(" ").at(-1) === "nally")
+    return { text: "GET IT MAN GET IT!" };
   if (has("justin", "pfeiffer")) {
-    const opts: Greeting[] = [
-      { text: "Hey Wendy!", audio: "justin-wendy" },
-      { text: "Yo Pigtails!", audio: "justin-pigtails" },
-    ];
-    return opts[Math.floor(Math.random() * opts.length)];
+    return { text: "COME ON WENDY THEM BRAIDS AINT CUTTING IT" };
   }
   if (has("ronnie", "ogle"))
     return { text: "Yo Sylvester, ninja turtle!", audio: "ronnie" };
