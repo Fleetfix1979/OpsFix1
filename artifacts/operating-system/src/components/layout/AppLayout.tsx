@@ -67,6 +67,8 @@ function personalGreeting(fullName: string): Greeting | null {
 
   if (first === "jesse" && norm.split(" ").at(-1) === "nally")
     return { text: "GET IT MAN GET IT!" };
+  if (first === "ryan" && norm.split(" ").at(-1) === "brown")
+    return { text: "Whaaaaat" };
   if (has("justin", "pfeiffer")) {
     return { text: "COME ON WENDY THEM BRAIDS AINT CUTTING IT" };
   }
