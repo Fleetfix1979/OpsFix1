@@ -53,3 +53,46 @@ export function shouldBlockSelfServeProvision(
 ): boolean {
   return hasRemovalTombstone;
 }
+
+export type AutomaticAssignmentDecision =
+  | "apply"
+  | "wait_for_membership"
+  | "consume"
+  | "revoke"
+  | "ignore";
+
+export function matchesAutomaticAssignmentTarget(input: {
+  assignmentOrganizationId: number;
+  targetOrganizationId: number;
+  assignmentEmail: string;
+  targetEmail: string;
+}): boolean {
+  return (
+    input.assignmentOrganizationId === input.targetOrganizationId &&
+    normalizeMemberEmail(input.assignmentEmail) ===
+      normalizeMemberEmail(input.targetEmail)
+  );
+}
+
+/**
+ * Decide the only safe transition for the one-time onboarding grant.  The
+ * caller still performs the database writes inside its organization-scoped
+ * transaction; keeping this guard pure makes the security invariants easy to
+ * regression-test.
+ */
+export function decideAutomaticAssignment(input: {
+  assignmentStatus: "pending" | "consumed" | "revoked";
+  hasRemovalTombstone: boolean;
+  membershipRole: string | null;
+  membershipGroupKey: string | null;
+}): AutomaticAssignmentDecision {
+  if (input.assignmentStatus !== "pending") return "ignore";
+  if (input.hasRemovalTombstone) return "revoke";
+  if (input.membershipRole === null) return "wait_for_membership";
+  // An owner must never be changed by a member onboarding grant.  A
+  // pre-existing group assignment is also an owner edit and must win.
+  if (input.membershipRole === "owner" || input.membershipGroupKey !== null) {
+    return "consume";
+  }
+  return "apply";
+}

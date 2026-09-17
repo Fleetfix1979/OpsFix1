@@ -7,11 +7,13 @@ import {
   membershipsTable,
   invitationsTable,
   membershipRemovalsTable,
+  onboardingAssignmentsTable,
   type Organization,
 } from "@workspace/db";
 import { eq, and, or } from "drizzle-orm";
 import { reconcileOrgAccess } from "../lib/billing";
 import {
+  decideAutomaticAssignment,
   normalizeMemberEmail,
   shouldBlockSelfServeProvision,
 } from "../lib/membershipAccess";
@@ -283,6 +285,86 @@ export async function requireAuthAndOrg(
       res.status(500).json({ error: "Failed to resolve organization" });
       return;
     }
+
+    // Consume the narrowly-scoped, one-time Justin onboarding grant only
+    // after Clerk authentication and exact organization membership have both
+    // been established. This also handles a first login after the updater
+    // queued the grant before the user existed locally.
+    const resolvedGroupKey = await db.transaction(async (tx) => {
+      // Keep the lock order shared with removal and the startup updater:
+      // organization -> membership -> onboarding assignment.
+      await tx
+        .select({ id: organizationsTable.id })
+        .from(organizationsTable)
+        .where(eq(organizationsTable.id, organization!.id))
+        .for("update");
+
+      const [currentMembership] = await tx
+        .select({
+          id: membershipsTable.id,
+          role: membershipsTable.role,
+          groupKey: membershipsTable.groupKey,
+        })
+        .from(membershipsTable)
+        .where(
+          and(
+            eq(membershipsTable.organizationId, organization!.id),
+            eq(membershipsTable.userId, user.id),
+          ),
+        )
+        .for("update");
+      if (!currentMembership) return null;
+
+      const [assignment] = await tx
+        .select()
+        .from(onboardingAssignmentsTable)
+        .where(
+          and(
+            eq(onboardingAssignmentsTable.organizationId, organization!.id),
+            eq(
+              onboardingAssignmentsTable.email,
+              normalizeMemberEmail(user.email),
+            ),
+          ),
+        )
+        .for("update");
+      if (!assignment) return currentMembership.groupKey ?? null;
+
+      const decision = decideAutomaticAssignment({
+        assignmentStatus: assignment.status as
+          | "pending"
+          | "consumed"
+          | "revoked",
+        hasRemovalTombstone: false,
+        membershipRole: currentMembership.role,
+        membershipGroupKey: currentMembership.groupKey ?? null,
+      });
+      if (decision === "apply") {
+        await tx
+          .update(membershipsTable)
+          .set({ groupKey: assignment.groupKey })
+          .where(
+            and(
+              eq(membershipsTable.id, currentMembership.id),
+              eq(membershipsTable.organizationId, organization!.id),
+              eq(membershipsTable.userId, user.id),
+              eq(membershipsTable.role, "member"),
+            ),
+          );
+        await tx
+          .update(onboardingAssignmentsTable)
+          .set({ status: "consumed", consumedAt: new Date() })
+          .where(eq(onboardingAssignmentsTable.id, assignment.id));
+        return assignment.groupKey ?? currentMembership.groupKey ?? null;
+      } else if (decision === "consume") {
+        await tx
+          .update(onboardingAssignmentsTable)
+          .set({ status: "consumed", consumedAt: new Date() })
+          .where(eq(onboardingAssignmentsTable.id, assignment.id));
+      }
+      return currentMembership.groupKey ?? null;
+    });
+    membership = { ...membership, groupKey: resolvedGroupKey };
 
     // Keep the cached access status in sync with the latest Stripe subscription.
     organization = await reconcileOrgAccess(organization);

@@ -97,6 +97,31 @@ export const membershipRemovalsTable = pgTable(
   (table) => [unique().on(table.organizationId, table.userId)],
 );
 
+/**
+ * A narrowly-scoped, one-time assignment queued by a trusted onboarding
+ * updater.  This is intentionally separate from invitations: it does not
+ * send mail, and it is consumed only after the matching Clerk identity has
+ * authenticated and has a membership in this exact organization.
+ */
+export const onboardingAssignmentsTable = pgTable(
+  "onboarding_assignments",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    // "member" only for the current supported assignment path.
+    role: text("role").notNull().default("member"),
+    groupKey: text("group_key"),
+    // "pending" | "consumed" | "revoked"
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    consumedAt: timestamp("consumed_at"),
+  },
+  (table) => [unique().on(table.organizationId, table.email)],
+);
+
 export const insertOrganizationSchema = createInsertSchema(
   organizationsTable,
 ).omit({ id: true, createdAt: true });
@@ -107,3 +132,4 @@ export type User = typeof usersTable.$inferSelect;
 export type Membership = typeof membershipsTable.$inferSelect;
 export type Invitation = typeof invitationsTable.$inferSelect;
 export type MembershipRemoval = typeof membershipRemovalsTable.$inferSelect;
+export type OnboardingAssignment = typeof onboardingAssignmentsTable.$inferSelect;

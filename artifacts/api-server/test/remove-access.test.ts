@@ -5,6 +5,8 @@ import {
   matchesMembershipRemoval,
   normalizeMemberEmail,
   shouldBlockSelfServeProvision,
+  decideAutomaticAssignment,
+  matchesAutomaticAssignmentTarget,
 } from "../src/lib/membershipAccess.ts";
 
 test("removal tombstones are scoped to organization and identity", () => {
@@ -77,4 +79,106 @@ test("member email normalization is stable for explicit re-invites", () => {
 test("a removed identity cannot fall through to a fresh self-serve organization", () => {
   assert.equal(shouldBlockSelfServeProvision(true), true);
   assert.equal(shouldBlockSelfServeProvision(false), false);
+});
+
+test("automatic onboarding waits for first login, then applies only to the exact member", () => {
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "pending",
+      hasRemovalTombstone: false,
+      membershipRole: null,
+      membershipGroupKey: null,
+    }),
+    "wait_for_membership",
+  );
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "pending",
+      hasRemovalTombstone: false,
+      membershipRole: "member",
+      membershipGroupKey: null,
+    }),
+    "apply",
+  );
+});
+
+test("automatic onboarding is idempotent and never overwrites owner edits", () => {
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "consumed",
+      hasRemovalTombstone: false,
+      membershipRole: "member",
+      membershipGroupKey: null,
+    }),
+    "ignore",
+  );
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "pending",
+      hasRemovalTombstone: false,
+      membershipRole: "member",
+      membershipGroupKey: "sales",
+    }),
+    "consume",
+  );
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "pending",
+      hasRemovalTombstone: false,
+      membershipRole: "owner",
+      membershipGroupKey: null,
+    }),
+    "consume",
+  );
+});
+
+test("automatic onboarding cannot cross an email or organization boundary", () => {
+  assert.equal(
+    matchesAutomaticAssignmentTarget({
+      assignmentOrganizationId: 7,
+      targetOrganizationId: 7,
+      assignmentEmail: "JUSTING@OBRYANAUTOREPAIR.COM",
+      targetEmail: "justing@obryanautorepair.com",
+    }),
+    true,
+  );
+  assert.equal(
+    matchesAutomaticAssignmentTarget({
+      assignmentOrganizationId: 8,
+      targetOrganizationId: 7,
+      assignmentEmail: "justing@obryanautorepair.com",
+      targetEmail: "justing@obryanautorepair.com",
+    }),
+    false,
+  );
+  assert.equal(
+    matchesAutomaticAssignmentTarget({
+      assignmentOrganizationId: 7,
+      targetOrganizationId: 7,
+      assignmentEmail: "someone-else@obryanautorepair.com",
+      targetEmail: "justing@obryanautorepair.com",
+    }),
+    false,
+  );
+});
+
+test("removal and revoked grants can never be reapplied", () => {
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "revoked",
+      hasRemovalTombstone: true,
+      membershipRole: "member",
+      membershipGroupKey: null,
+    }),
+    "ignore",
+  );
+  assert.equal(
+    decideAutomaticAssignment({
+      assignmentStatus: "pending",
+      hasRemovalTombstone: true,
+      membershipRole: "member",
+      membershipGroupKey: null,
+    }),
+    "revoke",
+  );
 });

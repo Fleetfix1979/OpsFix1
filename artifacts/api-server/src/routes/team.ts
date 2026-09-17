@@ -6,6 +6,7 @@ import {
   membershipsTable,
   invitationsTable,
   membershipRemovalsTable,
+  onboardingAssignmentsTable,
 } from "@workspace/db";
 import { eq, and, desc, inArray, or } from "drizzle-orm";
 import {
@@ -65,37 +66,50 @@ router.patch("/team/members/:userId/group", async (req, res) => {
   const userId = params.data.userId;
   const body = UpdateMemberGroupBody.parse(req.body);
 
-  const [target] = await db
-    .select({ id: membershipsTable.id })
-    .from(membershipsTable)
-    .where(
-      and(
-        eq(membershipsTable.userId, userId),
-        eq(membershipsTable.organizationId, ctx.organizationId),
-      ),
-    );
-  if (!target) {
+  const updated = await db.transaction(async (tx) => {
+    // Share the organization -> membership lock order with removal,
+    // startup assignment, and first-login assignment consumption.
+    await tx
+      .select({ id: organizationsTable.id })
+      .from(organizationsTable)
+      .where(eq(organizationsTable.id, ctx.organizationId))
+      .for("update");
+
+    const [target] = await tx
+      .select({ id: membershipsTable.id })
+      .from(membershipsTable)
+      .where(
+        and(
+          eq(membershipsTable.userId, userId),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      )
+      .for("update");
+    if (!target) return null;
+
+    await tx
+      .update(membershipsTable)
+      .set({ groupKey: body.groupKey ?? null })
+      .where(eq(membershipsTable.id, target.id));
+
+    const [updated] = await tx
+      .select({
+        membershipId: membershipsTable.id,
+        userId: usersTable.id,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(eq(membershipsTable.id, target.id));
+    return updated ?? null;
+  });
+  if (!updated) {
     res.status(404).json({ error: "Member not found" });
     return;
   }
-
-  await db
-    .update(membershipsTable)
-    .set({ groupKey: body.groupKey ?? null })
-    .where(eq(membershipsTable.id, target.id));
-
-  const [updated] = await db
-    .select({
-      membershipId: membershipsTable.id,
-      userId: usersTable.id,
-      email: usersTable.email,
-      name: usersTable.name,
-      role: membershipsTable.role,
-      groupKey: membershipsTable.groupKey,
-    })
-    .from(membershipsTable)
-    .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
-    .where(eq(membershipsTable.id, target.id));
 
   res.json({
     id: updated!.membershipId,
@@ -249,6 +263,19 @@ router.delete("/team/invitations/:id", async (req, res) => {
     res.status(404).json({ error: "Invitation not found" });
     return;
   }
+  // Revoking a pending invite for the explicitly onboarded address also
+  // revokes its queued one-time grant. Do not let a later first login turn a
+  // deliberate owner revocation into an automatic group assignment.
+  await db
+    .update(onboardingAssignmentsTable)
+    .set({ status: "revoked" })
+    .where(
+      and(
+        eq(onboardingAssignmentsTable.organizationId, ctx.organizationId),
+        eq(onboardingAssignmentsTable.email, row.email),
+        eq(onboardingAssignmentsTable.status, "pending"),
+      ),
+    );
   res.status(204).end();
 });
 
@@ -356,6 +383,19 @@ router.delete("/team/members/:userId", async (req, res) => {
     await tx
       .delete(membershipsTable)
       .where(eq(membershipsTable.id, target.id));
+    // A consumed grant is already durable and cannot re-add access. Mark a
+    // pending one revoked as well so a later startup/login never restores a
+    // membership that an owner intentionally removed.
+    await tx
+      .update(onboardingAssignmentsTable)
+      .set({ status: "revoked" })
+      .where(
+        and(
+          eq(onboardingAssignmentsTable.organizationId, ctx.organizationId),
+          eq(onboardingAssignmentsTable.email, email),
+          eq(onboardingAssignmentsTable.status, "pending"),
+        ),
+      );
     return { error: null };
   });
 

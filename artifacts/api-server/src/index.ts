@@ -43,6 +43,7 @@ import { maybeApplyMvrCheckStandard } from "./restore/applyMvrCheckStandard";
 import { maybeApplyPoNumberStandard } from "./restore/applyPoNumberStandard";
 import { maybeApplyProDemandSupportContact } from "./restore/applyProDemandSupportContact";
 import { maybeApplyMitchellAdditionalAccountNumber } from "./restore/applyMitchellAdditionalAccountNumber";
+import { maybeApplyJustinOnboarding } from "./restore/applyJustinOnboarding";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -154,6 +155,7 @@ await maybeApplyMvrCheckStandard();
 await maybeApplyPoNumberStandard();
 await maybeApplyProDemandSupportContact();
 await maybeApplyMitchellAdditionalAccountNumber();
+await maybeApplyJustinOnboarding();
 
 app.listen(port, (err) => {
   if (err) {
