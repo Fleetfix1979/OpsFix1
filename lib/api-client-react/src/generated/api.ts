@@ -32,6 +32,7 @@ import type {
   CoreValueInput,
   CoreValueUpdate,
   DashboardSummary,
+  EmailOnboardingState,
   Goal,
   GoalInput,
   GoalUpdate,
@@ -67,10 +68,12 @@ import type {
   Role,
   RoleInput,
   RoleUpdate,
+  SuccessResponse,
   Task,
   TaskInput,
   TaskUpdate,
   TeamMember,
+  UnsubscribeInput,
   UploadUrlResponse
 } from './api.schemas';
 
@@ -3835,6 +3838,294 @@ export const useCreateInvitation = <TError = ErrorType<unknown>,
       return useMutation(getCreateInvitationMutationOptions(options));
     }
 
+export const getGetEmailOnboardingUrl = () => {
+
+
+
+
+  return `/api/team/email-onboarding`
+}
+
+/**
+ * @summary Get automatic OpsFix email onboarding (owners only)
+ */
+export const getEmailOnboarding = async ( options?: RequestInit): Promise<EmailOnboardingState> => {
+
+  return customFetch<EmailOnboardingState>(getGetEmailOnboardingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEmailOnboardingQueryKey = () => {
+    return [
+    `/api/team/email-onboarding`
+    ] as const;
+    }
+
+
+export const getGetEmailOnboardingQueryOptions = <TData = Awaited<ReturnType<typeof getEmailOnboarding>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboarding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEmailOnboardingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailOnboarding>>> = ({ signal }) => getEmailOnboarding({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboarding>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEmailOnboardingQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailOnboarding>>>
+export type GetEmailOnboardingQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get automatic OpsFix email onboarding (owners only)
+ */
+
+export function useGetEmailOnboarding<TData = Awaited<ReturnType<typeof getEmailOnboarding>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboarding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEmailOnboardingQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getStopEmailOnboardingUrl = (id: number,) => {
+
+
+
+
+  return `/api/team/email-onboarding/${id}/stop`
+}
+
+/**
+ * @summary Stop an OpsFix email onboarding enrollment (owners only)
+ */
+export const stopEmailOnboarding = async (id: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getStopEmailOnboardingUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStopEmailOnboardingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopEmailOnboarding>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stopEmailOnboarding>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['stopEmailOnboarding'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stopEmailOnboarding>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  stopEmailOnboarding(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StopEmailOnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof stopEmailOnboarding>>>
+
+    export type StopEmailOnboardingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Stop an OpsFix email onboarding enrollment (owners only)
+ */
+export const useStopEmailOnboarding = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stopEmailOnboarding>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof stopEmailOnboarding>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getStopEmailOnboardingMutationOptions(options));
+    }
+
+export const getRetryEmailOnboardingUrl = (id: number,) => {
+
+
+
+
+  return `/api/team/email-onboarding/${id}/retry`
+}
+
+/**
+ * @summary Retry eligible failed OpsFix onboarding messages (owners only)
+ */
+export const retryEmailOnboarding = async (id: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getRetryEmailOnboardingUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getRetryEmailOnboardingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryEmailOnboarding>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryEmailOnboarding>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['retryEmailOnboarding'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryEmailOnboarding>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  retryEmailOnboarding(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryEmailOnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof retryEmailOnboarding>>>
+
+    export type RetryEmailOnboardingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Retry eligible failed OpsFix onboarding messages (owners only)
+ */
+export const useRetryEmailOnboarding = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryEmailOnboarding>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retryEmailOnboarding>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getRetryEmailOnboardingMutationOptions(options));
+    }
+
+export const getUnsubscribeEmailOnboardingUrl = () => {
+
+
+
+
+  return `/api/email-onboarding/unsubscribe`
+}
+
+/**
+ * @summary Confirm an OpsFix onboarding email unsubscribe
+ */
+export const unsubscribeEmailOnboarding = async (unsubscribeInput: UnsubscribeInput, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getUnsubscribeEmailOnboardingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      unsubscribeInput,)
+  }
+);}
+
+
+
+
+export const getUnsubscribeEmailOnboardingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>, TError,{data: BodyType<UnsubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>, TError,{data: BodyType<UnsubscribeInput>}, TContext> => {
+
+const mutationKey = ['unsubscribeEmailOnboarding'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>, {data: BodyType<UnsubscribeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  unsubscribeEmailOnboarding(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnsubscribeEmailOnboardingMutationResult = NonNullable<Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>>
+    export type UnsubscribeEmailOnboardingMutationBody = BodyType<UnsubscribeInput>
+    export type UnsubscribeEmailOnboardingMutationError = ErrorType<void>
+
+    /**
+ * @summary Confirm an OpsFix onboarding email unsubscribe
+ */
+export const useUnsubscribeEmailOnboarding = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>, TError,{data: BodyType<UnsubscribeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unsubscribeEmailOnboarding>>,
+        TError,
+        {data: BodyType<UnsubscribeInput>},
+        TContext
+      > => {
+      return useMutation(getUnsubscribeEmailOnboardingMutationOptions(options));
+    }
+
 export const getDeleteInvitationUrl = (id: number,) => {
 
 
@@ -4697,3 +4988,4 @@ export const useRequestUploadUrl = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getRequestUploadUrlMutationOptions(options));
     }
+

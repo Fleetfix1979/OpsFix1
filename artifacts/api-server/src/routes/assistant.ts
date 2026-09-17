@@ -13,7 +13,7 @@ import { knowledgeScopeFilter } from "./knowledge";
 
 const router: IRouter = Router();
 
-const STOPWORDS = new Set([
+const STOPWORDS: Set<string> = new Set([
   "the","a","an","and","or","but","if","then","of","to","in","on","for","with",
   "is","are","was","were","be","been","do","does","did","how","what","when",
   "where","who","why","can","i","we","you","my","our","your","this","that",

@@ -12,4 +12,8 @@ export interface Invitation {
   role: string;
   status: string;
   createdAt: string;
+  /** queued, scheduled, delivered, simulated, cancelled, or not_eligible */
+  emailStatus: string;
+  /** @nullable */
+  emailEnrollmentId: number | null;
 }

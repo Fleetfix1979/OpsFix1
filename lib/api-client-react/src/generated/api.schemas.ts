@@ -157,6 +157,56 @@ export interface Invitation {
   role: string;
   status: string;
   createdAt: string;
+  /** queued, scheduled, delivered, simulated, cancelled, or not_eligible */
+  emailStatus: string;
+  /** @nullable */
+  emailEnrollmentId: number | null;
+}
+
+export type EmailOnboardingMessageStep = typeof EmailOnboardingMessageStep[keyof typeof EmailOnboardingMessageStep];
+
+
+export const EmailOnboardingMessageStep = {
+  welcome: 'welcome',
+  day2: 'day2',
+  day7: 'day7',
+  day14: 'day14',
+  day30: 'day30',
+} as const;
+
+export interface EmailOnboardingMessage {
+  id: number;
+  step: EmailOnboardingMessageStep;
+  /** Durable queue/provider state; queued or scheduled is not delivered. */
+  status: string;
+  scheduledAt: string;
+  /** @nullable */
+  sentAt: string | null;
+  /** @nullable */
+  error: string | null;
+}
+
+export interface EmailOnboardingEnrollment {
+  id: number;
+  email: string;
+  status: string;
+  startedAt: string;
+  messages: EmailOnboardingMessage[];
+}
+
+export interface EmailOnboardingState {
+  enabled: boolean;
+  reason?: string;
+  enrollments: EmailOnboardingEnrollment[];
+}
+
+export interface SuccessResponse {
+  success: boolean;
+}
+
+export interface UnsubscribeInput {
+  /** @minLength 32 */
+  token: string;
 }
 
 export type InvitationInputRole = typeof InvitationInputRole[keyof typeof InvitationInputRole];
@@ -648,3 +698,4 @@ export interface TaskUpdate {
  * Not found
  */
 export type NotFoundResponse = Error;
+

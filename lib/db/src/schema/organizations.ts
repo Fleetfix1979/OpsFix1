@@ -49,6 +49,9 @@ export const membershipsTable = pgTable(
     // Optional role group: "leadership" | "management" | "sales" | "technicians".
     // Null means no group (sees only company-wide content unless owner).
     groupKey: text("group_key"),
+    // Durable marker for a newly-created membership whose email onboarding
+    // outbox still needs to be created. Null for pre-feature memberships.
+    onboardingSourceEventKey: text("onboarding_source_event_key"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [unique().on(table.userId, table.organizationId)],
@@ -122,6 +125,70 @@ export const onboardingAssignmentsTable = pgTable(
   (table) => [unique().on(table.organizationId, table.email)],
 );
 
+/**
+ * Durable email onboarding state. An enrollment is created only by an
+ * explicit invitation event or a newly observed domain signup event. The
+ * source event key is the idempotency boundary, so old members are never
+ * backfilled.
+ */
+export const emailOnboardingEnrollmentsTable = pgTable(
+  "email_onboarding_enrollments",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => usersTable.id, {
+      onDelete: "set null",
+    }),
+    email: text("email").notNull(),
+    source: text("source").notNull(), // "invite" | "signup"
+    sourceEventKey: text("source_event_key").notNull(),
+    status: text("status").notNull().default("active"), // active|stopped|completed|opted_out
+    startedAt: timestamp("started_at").notNull().defaultNow(),
+    firstSignedInAt: timestamp("first_signed_in_at"),
+    stoppedAt: timestamp("stopped_at"),
+    optOutAt: timestamp("opt_out_at"),
+    unsubscribeTokenHash: text("unsubscribe_token_hash").notNull().unique(),
+    unsubscribeTokenIssuedAt: timestamp("unsubscribe_token_issued_at")
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    unique().on(table.organizationId, table.sourceEventKey),
+  ],
+);
+
+export const emailOnboardingMessagesTable = pgTable(
+  "email_onboarding_messages",
+  {
+    id: serial("id").primaryKey(),
+    enrollmentId: integer("enrollment_id")
+      .notNull()
+      .references(() => emailOnboardingEnrollmentsTable.id, {
+        onDelete: "cascade",
+      }),
+    step: text("step").notNull(), // welcome|day2|day7|day14|day30
+    status: text("status").notNull().default("queued"),
+    scheduledAt: timestamp("scheduled_at").notNull(),
+    subject: text("subject").notNull(),
+    html: text("html").notNull(),
+    text: text("text").notNull(),
+    sentAt: timestamp("sent_at"),
+    providerMessageId: text("provider_message_id"),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    error: text("error"),
+    attempts: integer("attempts").notNull().default(0),
+    firstAttemptAt: timestamp("first_attempt_at"),
+    leaseAcquiredAt: timestamp("lease_acquired_at"),
+    nextAttemptAt: timestamp("next_attempt_at"),
+    lastCheckedAt: timestamp("last_checked_at"),
+    cancellationRequestedAt: timestamp("cancellation_requested_at"),
+    cancelledAt: timestamp("cancelled_at"),
+  },
+  (table) => [unique().on(table.enrollmentId, table.step)],
+);
+
 export const insertOrganizationSchema = createInsertSchema(
   organizationsTable,
 ).omit({ id: true, createdAt: true });
@@ -133,3 +200,6 @@ export type Membership = typeof membershipsTable.$inferSelect;
 export type Invitation = typeof invitationsTable.$inferSelect;
 export type MembershipRemoval = typeof membershipRemovalsTable.$inferSelect;
 export type OnboardingAssignment = typeof onboardingAssignmentsTable.$inferSelect;
+export type EmailOnboardingEnrollment =
+  typeof emailOnboardingEnrollmentsTable.$inferSelect;
+export type EmailOnboardingMessage = typeof emailOnboardingMessagesTable.$inferSelect;

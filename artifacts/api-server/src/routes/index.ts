@@ -17,6 +17,7 @@ import meRouter from "./me";
 import onboardingRouter from "./onboarding";
 import billingRouter from "./billing";
 import storageRouter, { storagePublicRouter } from "./storage";
+import emailOnboardingRouter from "./emailOnboarding";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
 import { enforceAccess } from "../middlewares/enforceAccess";
 
@@ -27,6 +28,7 @@ router.use(healthRouter);
 // Public object serving (logos, etc.) must be reachable by browser <img> tags
 // without auth, so it is mounted before requireAuthAndOrg.
 router.use(storagePublicRouter);
+router.use(emailOnboardingRouter);
 
 // Everything below requires an authenticated user with a resolved organization.
 router.use(requireAuthAndOrg);

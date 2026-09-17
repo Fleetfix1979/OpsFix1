@@ -21,6 +21,17 @@ import {
   canRemoveMember,
   normalizeMemberEmail,
 } from "../lib/membershipAccess";
+import {
+  createEmailOnboardingEnrollmentInTransaction,
+  emailStatusForInvitation,
+  maintainEmailOnboarding,
+  stopEmailOnboardingForRecipient,
+  stopEmailOnboardingForRecipientInTransaction,
+  stopEmailOnboardingForSourceInTransaction,
+  stopEmailOnboarding,
+  listEmailOnboarding,
+  retryEmailOnboarding,
+} from "../lib/emailOnboarding";
 
 const router: IRouter = Router();
 
@@ -135,13 +146,20 @@ router.get("/team/invitations", async (req, res) => {
     )
     .orderBy(desc(invitationsTable.createdAt));
   res.json(
-    rows.map((r) => ({
-      id: r.id,
-      email: r.email,
-      role: r.role,
-      status: r.status,
-      createdAt: r.createdAt.toISOString(),
-    })),
+    await Promise.all(
+      rows.map(async (r) => {
+        const email = await emailStatusForInvitation(ctx.organizationId, r.id);
+        return {
+          id: r.id,
+          email: r.email,
+          role: r.role,
+          status: r.status,
+          createdAt: r.createdAt.toISOString(),
+          emailStatus: email.status,
+          emailEnrollmentId: email.enrollmentId,
+        };
+      }),
+    ),
   );
 });
 
@@ -210,7 +228,8 @@ router.post("/team/invitations", async (req, res) => {
           eq(invitationsTable.status, "pending"),
         ),
       );
-    if (existingInvite) return { kind: "invite" as const, row: existingInvite };
+    if (existingInvite)
+      return { kind: "invite" as const, row: existingInvite, created: false };
 
     const [row] = await tx
       .insert(invitationsTable)
@@ -222,7 +241,18 @@ router.post("/team/invitations", async (req, res) => {
         invitedByUserId: ctx.userId,
       })
       .returning();
-    return { kind: "invite" as const, row: row! };
+    const onboarding = await createEmailOnboardingEnrollmentInTransaction(tx, {
+      organization: ctx.organization,
+      email: row!.email,
+      source: "invite",
+      sourceEventKey: `invite:${row!.id}`,
+    });
+    return {
+      kind: "invite" as const,
+      row: row!,
+      created: true,
+      onboardingCreated: onboarding.created,
+    };
   });
 
   if (result.kind === "member") {
@@ -230,12 +260,21 @@ router.post("/team/invitations", async (req, res) => {
     return;
   }
   const row = result.row;
+  if (result.created && result.onboardingCreated) {
+    void maintainEmailOnboarding().catch(() => undefined);
+  }
+  const emailStatus = await emailStatusForInvitation(
+    ctx.organizationId,
+    row!.id,
+  );
   res.status(201).json({
     id: row!.id,
     email: row!.email,
     role: row!.role,
     status: row!.status,
     createdAt: row!.createdAt.toISOString(),
+    emailStatus: emailStatus.status,
+    emailEnrollmentId: emailStatus.enrollmentId,
   });
 });
 
@@ -250,32 +289,43 @@ router.delete("/team/invitations/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid id parameter" });
     return;
   }
-  const [row] = await db
-    .delete(invitationsTable)
-    .where(
-      and(
-        eq(invitationsTable.id, id),
-        eq(invitationsTable.organizationId, ctx.organizationId),
-      ),
-    )
-    .returning();
+  const row = await db.transaction(async (tx) => {
+    const [invitation] = await tx
+      .select()
+      .from(invitationsTable)
+      .where(
+        and(
+          eq(invitationsTable.id, id),
+          eq(invitationsTable.organizationId, ctx.organizationId),
+        ),
+      )
+      .for("update");
+    if (!invitation) return null;
+    await tx
+      .delete(invitationsTable)
+      .where(eq(invitationsTable.id, invitation.id));
+    await tx
+      .update(onboardingAssignmentsTable)
+      .set({ status: "revoked" })
+      .where(
+        and(
+          eq(onboardingAssignmentsTable.organizationId, ctx.organizationId),
+          eq(onboardingAssignmentsTable.email, invitation.email),
+          eq(onboardingAssignmentsTable.status, "pending"),
+        ),
+      );
+    await stopEmailOnboardingForSourceInTransaction(
+      tx,
+      ctx.organizationId,
+      `invite:${invitation.id}`,
+    );
+    return invitation;
+  });
   if (!row) {
     res.status(404).json({ error: "Invitation not found" });
     return;
   }
-  // Revoking a pending invite for the explicitly onboarded address also
-  // revokes its queued one-time grant. Do not let a later first login turn a
-  // deliberate owner revocation into an automatic group assignment.
-  await db
-    .update(onboardingAssignmentsTable)
-    .set({ status: "revoked" })
-    .where(
-      and(
-        eq(onboardingAssignmentsTable.organizationId, ctx.organizationId),
-        eq(onboardingAssignmentsTable.email, row.email),
-        eq(onboardingAssignmentsTable.status, "pending"),
-      ),
-    );
+  await maintainEmailOnboarding().catch(() => undefined);
   res.status(204).end();
 });
 
@@ -349,6 +399,11 @@ router.delete("/team/members/:userId", async (req, res) => {
     if (!decision.allowed) return { error: decision.reason };
 
     const email = normalizeMemberEmail(targetUser.email);
+    await stopEmailOnboardingForRecipientInTransaction(
+      tx,
+      ctx.organizationId,
+      email,
+    );
     await tx
       .insert(membershipRemovalsTable)
       .values({
@@ -396,6 +451,8 @@ router.delete("/team/members/:userId", async (req, res) => {
           eq(onboardingAssignmentsTable.status, "pending"),
         ),
       );
+    // Email cancellation happens after the membership transaction commits so
+    // the provider call cannot hold the organization lock.
     return { error: null };
   });
 
@@ -407,7 +464,64 @@ router.delete("/team/members/:userId", async (req, res) => {
     res.status(409).json({ error: "There must be at least one owner" });
     return;
   }
+  const [removedUser] = await db
+    .select({ email: usersTable.email })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId));
+  if (removedUser) {
+    await stopEmailOnboardingForRecipient(ctx.organizationId, removedUser.email);
+  }
+  await maintainEmailOnboarding().catch(() => undefined);
   res.status(204).end();
+});
+
+router.get("/team/email-onboarding", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can view email onboarding" });
+    return;
+  }
+  const enabled =
+    ctx.organization.domain?.trim().toLowerCase() === "obryanautorepair.com";
+  res.json({
+    enabled,
+    ...(enabled
+      ? {}
+      : { reason: "Email onboarding is only enabled for obryanautorepair.com" }),
+    enrollments: enabled
+      ? await listEmailOnboarding(ctx.organizationId)
+      : [],
+  });
+});
+
+router.post("/team/email-onboarding/:id/stop", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can manage email onboarding" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid enrollment id" });
+    return;
+  }
+  await stopEmailOnboarding(ctx.organizationId, id);
+  res.json({ success: true });
+});
+
+router.post("/team/email-onboarding/:id/retry", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can manage email onboarding" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid enrollment id" });
+    return;
+  }
+  await retryEmailOnboarding(ctx.organizationId, id);
+  res.json({ success: true });
 });
 
 router.patch("/team/members/:userId/role", async (req, res) => {

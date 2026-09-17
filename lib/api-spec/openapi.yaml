@@ -862,6 +862,72 @@ paths:
               schema:
                 $ref: "#/components/schemas/Invitation"
 
+  /team/email-onboarding:
+    get:
+      operationId: getEmailOnboarding
+      tags: [team]
+      summary: Get automatic OpsFix email onboarding (owners only)
+      responses:
+        "200":
+          description: Email onboarding state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingState"
+        "403":
+          description: Only owners can view email onboarding
+
+  /team/email-onboarding/{id}/stop:
+    post:
+      operationId: stopEmailOnboarding
+      tags: [team]
+      summary: Stop an OpsFix email onboarding enrollment (owners only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Stop accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /team/email-onboarding/{id}/retry:
+    post:
+      operationId: retryEmailOnboarding
+      tags: [team]
+      summary: Retry eligible failed OpsFix onboarding messages (owners only)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: Retry accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /email-onboarding/unsubscribe:
+    post:
+      operationId: unsubscribeEmailOnboarding
+      tags: [team]
+      summary: Confirm an OpsFix onboarding email unsubscribe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnsubscribeInput"
+      responses:
+        "200":
+          description: Stable unsubscribe confirmation response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Confirmation token missing or malformed
+
   /team/invitations/{id}:
     delete:
       operationId: deleteInvitation
@@ -1388,6 +1454,8 @@ components:
         - role
         - status
         - createdAt
+        - emailStatus
+        - emailEnrollmentId
       properties:
         id:
           type: integer
@@ -1399,6 +1467,70 @@ components:
           type: string
         createdAt:
           type: string
+        emailStatus:
+          type: string
+          description: "queued, scheduled, delivered, simulated, cancelled, or not_eligible"
+        emailEnrollmentId:
+          type: ["integer", "null"]
+    EmailOnboardingMessage:
+      type: object
+      required: [id, step, status, scheduledAt, sentAt, error]
+      properties:
+        id:
+          type: integer
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        status:
+          type: string
+          description: "Durable queue/provider state; queued or scheduled is not delivered."
+        scheduledAt:
+          type: string
+        sentAt:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+    EmailOnboardingEnrollment:
+      type: object
+      required: [id, email, status, startedAt, messages]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        status:
+          type: string
+        startedAt:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingMessage"
+    EmailOnboardingState:
+      type: object
+      required: [enabled, enrollments]
+      properties:
+        enabled:
+          type: boolean
+        reason:
+          type: string
+        enrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingEnrollment"
+    SuccessResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+    UnsubscribeInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 32
     InvitationInput:
       type: object
       required:

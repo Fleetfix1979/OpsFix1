@@ -44,6 +44,7 @@ import { maybeApplyPoNumberStandard } from "./restore/applyPoNumberStandard";
 import { maybeApplyProDemandSupportContact } from "./restore/applyProDemandSupportContact";
 import { maybeApplyMitchellAdditionalAccountNumber } from "./restore/applyMitchellAdditionalAccountNumber";
 import { maybeApplyJustinOnboarding } from "./restore/applyJustinOnboarding";
+import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -156,6 +157,10 @@ await maybeApplyPoNumberStandard();
 await maybeApplyProDemandSupportContact();
 await maybeApplyMitchellAdditionalAccountNumber();
 await maybeApplyJustinOnboarding();
+// Future messages are scheduled with Resend so autoscale sleep is harmless.
+// This timer only retries durable queued work created by a real event; there
+// is intentionally no existing-user backfill.
+startEmailOnboardingMaintenance();
 
 app.listen(port, (err) => {
   if (err) {

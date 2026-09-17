@@ -17,6 +17,11 @@ import {
   normalizeMemberEmail,
   shouldBlockSelfServeProvision,
 } from "../lib/membershipAccess";
+import {
+  attachEmailOnboardingUser,
+  createEmailOnboardingEnrollment,
+  markFirstSignIn,
+} from "../lib/emailOnboarding";
 
 const TRIAL_DAYS = 10;
 
@@ -116,7 +121,13 @@ async function resolveOrganization(
   userId: number,
   email: string,
 ): Promise<
-  | { organization: Organization; role: string }
+  | {
+      organization: Organization;
+      role: string;
+      onboardingSource:
+        | { source: "invite"; sourceEventKey: string }
+        | { source: "signup"; sourceEventKey: string };
+    }
   | { blocked: true }
 > {
   const normalizedEmail = normalizeMemberEmail(email);
@@ -163,7 +174,14 @@ async function resolveOrganization(
           eq(invitationsTable.status, "pending"),
         ),
       );
-    return { organization: inviteOrg, role: invite.role };
+    return {
+      organization: inviteOrg,
+      role: invite.role,
+      onboardingSource: {
+        source: "invite",
+        sourceEventKey: `invite:${invite.id}`,
+      },
+    };
   }
 
   const domain = emailDomain(normalizedEmail);
@@ -188,7 +206,14 @@ async function resolveOrganization(
           ),
         );
       if (removal) return { blocked: true };
-      return { organization: domainOrg, role: "member" };
+      return {
+        organization: domainOrg,
+        role: "member",
+        onboardingSource: {
+          source: "signup",
+          sourceEventKey: `signup:${domainOrg.id}:${userId}`,
+        },
+      };
     }
   }
 
@@ -220,7 +245,14 @@ async function resolveOrganization(
       trialEndsAt,
     })
     .returning();
-  return { organization: organization!, role: "owner" };
+  return {
+    organization: organization!,
+    role: "owner",
+    onboardingSource: {
+      source: "signup",
+      sourceEventKey: `signup:${organization!.id}:${userId}`,
+    },
+  };
 }
 
 /**
@@ -248,6 +280,10 @@ export async function requireAuthAndOrg(
       .where(eq(membershipsTable.userId, user.id));
 
     let organization: Organization | undefined;
+    let onboardingSource:
+      | { source: "invite"; sourceEventKey: string }
+      | { source: "signup"; sourceEventKey: string }
+      | null = null;
     if (membership) {
       [organization] = await db
         .select()
@@ -260,12 +296,14 @@ export async function requireAuthAndOrg(
         return;
       }
       organization = resolved.organization;
+      onboardingSource = resolved.onboardingSource;
       await db
         .insert(membershipsTable)
         .values({
           userId: user.id,
           organizationId: organization.id,
           role: resolved.role,
+          onboardingSourceEventKey: resolved.onboardingSource.sourceEventKey,
         })
         .onConflictDoNothing({
           target: [membershipsTable.userId, membershipsTable.organizationId],
@@ -279,6 +317,63 @@ export async function requireAuthAndOrg(
         .select()
         .from(organizationsTable)
         .where(eq(organizationsTable.id, membership!.organizationId));
+      if (onboardingSource) {
+        await createEmailOnboardingEnrollment({
+          organization: organization!,
+          email: user.email,
+          userId: user.id,
+          source: onboardingSource.source,
+          sourceEventKey: onboardingSource.sourceEventKey,
+        });
+        if (onboardingSource.source === "invite") {
+          await attachEmailOnboardingUser(
+            organization!.id,
+            onboardingSource.sourceEventKey,
+            user.id,
+          );
+        }
+        await db
+          .update(membershipsTable)
+          .set({ onboardingSourceEventKey: null })
+          .where(
+            and(
+              eq(membershipsTable.id, membership!.id),
+              eq(
+                membershipsTable.onboardingSourceEventKey,
+                onboardingSource.sourceEventKey,
+              ),
+            ),
+          );
+      }
+    }
+
+    // Membership creation and this marker are committed together. If the
+    // request died before the email outbox transaction completed, a later
+    // authenticated request retries only this explicit new-event marker.
+    if (!onboardingSource && membership?.onboardingSourceEventKey && organization) {
+      const sourceEventKey = membership.onboardingSourceEventKey;
+      const source = sourceEventKey.startsWith("invite:")
+        ? ("invite" as const)
+        : ("signup" as const);
+      await createEmailOnboardingEnrollment({
+        organization,
+        email: user.email,
+        userId: user.id,
+        source,
+        sourceEventKey,
+      });
+      if (source === "invite") {
+        await attachEmailOnboardingUser(organization.id, sourceEventKey, user.id);
+      }
+      await db
+        .update(membershipsTable)
+        .set({ onboardingSourceEventKey: null })
+        .where(
+          and(
+            eq(membershipsTable.id, membership.id),
+            eq(membershipsTable.onboardingSourceEventKey, sourceEventKey),
+          ),
+        );
     }
 
     if (!membership || !organization) {
@@ -365,6 +460,8 @@ export async function requireAuthAndOrg(
       return currentMembership.groupKey ?? null;
     });
     membership = { ...membership, groupKey: resolvedGroupKey };
+    // Idempotent: only the first authenticated session cancels Day2.
+    await markFirstSignIn(organization.id, user.id, user.email);
 
     // Keep the cached access status in sync with the latest Stripe subscription.
     organization = await reconcileOrgAccess(organization);

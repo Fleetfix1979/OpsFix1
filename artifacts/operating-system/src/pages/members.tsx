@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Trash2, UserPlus, Users } from "lucide-react";
+import EmailOnboardingPanel from "@/components/EmailOnboardingPanel";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,11 +76,21 @@ export default function Members() {
 
   const createInvitation = useCreateInvitation({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (invitation) => {
         setEmail("");
         setRole(InvitationInputRole.member);
         invalidateInvitations();
-        toast({ title: "Invitation sent" });
+        const emailStatus = invitation.emailStatus.toLowerCase();
+        const statusDescription =
+          emailStatus === "simulated"
+            ? "Development mode: this email was simulated and not sent."
+            : emailStatus === "not_eligible"
+              ? "Email onboarding is not enabled for this organization or address."
+              : `Email status: ${invitation.emailStatus}. Delivery is not implied; monitor Email onboarding for updates.`;
+        toast({
+          title: "Invitation created",
+          description: statusDescription,
+        });
       },
       onError: () => {
         toast({
@@ -396,6 +407,8 @@ export default function Members() {
           </CardContent>
         </Card>
       )}
+
+      {isOwner && <EmailOnboardingPanel isOwner={isOwner} />}
 
       <AlertDialog
         open={memberToRemove !== null}

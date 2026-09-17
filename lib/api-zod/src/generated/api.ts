@@ -937,7 +937,9 @@ export const ListInvitationsResponseItem = zod.object({
   "email": zod.string(),
   "role": zod.string(),
   "status": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "emailStatus": zod.string().describe('queued, scheduled, delivered, simulated, cancelled, or not_eligible'),
+  "emailEnrollmentId": zod.number().nullable()
 })
 export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
 
@@ -948,6 +950,69 @@ export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
 export const CreateInvitationBody = zod.object({
   "email": zod.string().email(),
   "role": zod.enum(['member', 'owner']).optional()
+})
+
+
+/**
+ * @summary Get automatic OpsFix email onboarding (owners only)
+ */
+export const GetEmailOnboardingResponse = zod.object({
+  "enabled": zod.boolean(),
+  "reason": zod.string().optional(),
+  "enrollments": zod.array(zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "status": zod.string(),
+  "startedAt": zod.string(),
+  "messages": zod.array(zod.object({
+  "id": zod.number(),
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "status": zod.string().describe('Durable queue\/provider state; queued or scheduled is not delivered.'),
+  "scheduledAt": zod.string(),
+  "sentAt": zod.string().nullable(),
+  "error": zod.string().nullable()
+}))
+}))
+})
+
+
+/**
+ * @summary Stop an OpsFix email onboarding enrollment (owners only)
+ */
+export const StopEmailOnboardingParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const StopEmailOnboardingResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Retry eligible failed OpsFix onboarding messages (owners only)
+ */
+export const RetryEmailOnboardingParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RetryEmailOnboardingResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Confirm an OpsFix onboarding email unsubscribe
+ */
+export const unsubscribeEmailOnboardingBodyTokenMin = 32;
+
+
+
+export const UnsubscribeEmailOnboardingBody = zod.object({
+  "token": zod.string().min(unsubscribeEmailOnboardingBodyTokenMin)
+})
+
+export const UnsubscribeEmailOnboardingResponse = zod.object({
+  "success": zod.boolean()
 })
 
 
@@ -1195,3 +1260,5 @@ export const RequestUploadUrlResponse = zod.object({
   "uploadUrl": zod.string().describe('Presigned PUT URL to upload the file bytes to.'),
   "objectPath": zod.string().describe('App path used to serve the uploaded object (e.g. \/storage\/objects\/...).')
 })
+
+

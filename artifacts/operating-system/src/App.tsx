@@ -37,6 +37,8 @@ import AskEmbed from "@/pages/ask-embed";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
+import GettingStarted from "@/pages/getting-started";
+import EmailPreferences from "@/pages/email-preferences";
 import { useGetMe } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
@@ -329,6 +331,8 @@ function ClerkProviderWithRoutes() {
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             <Route path="/ask" component={AskEmbedRoute} />
+            <Route path="/getting-started" component={GettingStarted} />
+            <Route path="/email-preferences" component={EmailPreferences} />
             <Route component={ProtectedRoutes} />
           </Switch>
           <Toaster />
