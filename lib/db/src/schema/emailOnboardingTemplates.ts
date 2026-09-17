@@ -1,0 +1,44 @@
+import {
+  pgTable,
+  serial,
+  integer,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+import { organizationsTable } from "./organizations";
+
+/**
+ * Organization-owned overrides for the immutable OpsFix onboarding template
+ * steps. A missing row means that the built-in default is active.
+ */
+export const emailOnboardingTemplatesTable = pgTable(
+  "email_onboarding_templates",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    step: text("step").notNull(), // welcome|day2|day7|day14|day30
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [unique().on(table.organizationId, table.step)],
+);
+
+export const insertEmailOnboardingTemplateSchema = createInsertSchema(
+  emailOnboardingTemplatesTable,
+).omit({ id: true, createdAt: true, updatedAt: true });
+
+export type InsertEmailOnboardingTemplate = z.infer<
+  typeof insertEmailOnboardingTemplateSchema
+>;
+export type EmailOnboardingTemplate =
+  typeof emailOnboardingTemplatesTable.$inferSelect;

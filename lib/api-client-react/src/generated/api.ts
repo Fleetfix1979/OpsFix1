@@ -33,6 +33,10 @@ import type {
   CoreValueUpdate,
   DashboardSummary,
   EmailOnboardingState,
+  EmailTemplate,
+  EmailTemplateInput,
+  EmailTemplatePreview,
+  EmailTemplatesResponse,
   Goal,
   GoalInput,
   GoalUpdate,
@@ -3914,6 +3918,297 @@ export function useGetEmailOnboarding<TData = Awaited<ReturnType<typeof getEmail
 
 
 
+
+export const getGetEmailTemplatesUrl = () => {
+
+
+
+
+  return `/api/team/email-templates`
+}
+
+/**
+ * @summary Get onboarding email templates (owners only)
+ */
+export const getEmailTemplates = async ( options?: RequestInit): Promise<EmailTemplatesResponse> => {
+
+  return customFetch<EmailTemplatesResponse>(getGetEmailTemplatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEmailTemplatesQueryKey = () => {
+    return [
+    `/api/team/email-templates`
+    ] as const;
+    }
+
+
+export const getGetEmailTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof getEmailTemplates>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEmailTemplatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailTemplates>>> = ({ signal }) => getEmailTemplates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailTemplates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEmailTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailTemplates>>>
+export type GetEmailTemplatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get onboarding email templates (owners only)
+ */
+
+export function useGetEmailTemplates<TData = Awaited<ReturnType<typeof getEmailTemplates>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailTemplates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEmailTemplatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateEmailTemplateUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',) => {
+
+
+
+
+  return `/api/team/email-templates/${step}`
+}
+
+/**
+ * @summary Update an onboarding email template (owners only)
+ */
+export const updateEmailTemplate = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    emailTemplateInput: EmailTemplateInput, options?: RequestInit): Promise<EmailTemplate> => {
+
+  return customFetch<EmailTemplate>(getUpdateEmailTemplateUrl(step),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      emailTemplateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateEmailTemplateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext> => {
+
+const mutationKey = ['updateEmailTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEmailTemplate>>, {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}> = (props) => {
+          const {step,data} = props ?? {};
+
+          return  updateEmailTemplate(step,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEmailTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof updateEmailTemplate>>>
+    export type UpdateEmailTemplateMutationBody = BodyType<EmailTemplateInput>
+    export type UpdateEmailTemplateMutationError = ErrorType<void>
+
+    /**
+ * @summary Update an onboarding email template (owners only)
+ */
+export const useUpdateEmailTemplate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateEmailTemplate>>,
+        TError,
+        {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateEmailTemplateMutationOptions(options));
+    }
+
+export const getResetEmailTemplateUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',) => {
+
+
+
+
+  return `/api/team/email-templates/${step}`
+}
+
+/**
+ * @summary Reset an onboarding email template to its default (owners only)
+ */
+export const resetEmailTemplate = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30', options?: RequestInit): Promise<EmailTemplate> => {
+
+  return customFetch<EmailTemplate>(getResetEmailTemplateUrl(step),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getResetEmailTemplateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30'}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30'}, TContext> => {
+
+const mutationKey = ['resetEmailTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetEmailTemplate>>, {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30'}> = (props) => {
+          const {step} = props ?? {};
+
+          return  resetEmailTemplate(step,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetEmailTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof resetEmailTemplate>>>
+
+    export type ResetEmailTemplateMutationError = ErrorType<void>
+
+    /**
+ * @summary Reset an onboarding email template to its default (owners only)
+ */
+export const useResetEmailTemplate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30'}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetEmailTemplate>>,
+        TError,
+        {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30'},
+        TContext
+      > => {
+      return useMutation(getResetEmailTemplateMutationOptions(options));
+    }
+
+export const getPreviewEmailTemplateUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',) => {
+
+
+
+
+  return `/api/team/email-templates/${step}/preview`
+}
+
+/**
+ * @summary Preview an onboarding email template without sending (owners only)
+ */
+export const previewEmailTemplate = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    emailTemplateInput: EmailTemplateInput, options?: RequestInit): Promise<EmailTemplatePreview> => {
+
+  return customFetch<EmailTemplatePreview>(getPreviewEmailTemplateUrl(step),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      emailTemplateInput,)
+  }
+);}
+
+
+
+
+export const getPreviewEmailTemplateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext> => {
+
+const mutationKey = ['previewEmailTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewEmailTemplate>>, {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}> = (props) => {
+          const {step,data} = props ?? {};
+
+          return  previewEmailTemplate(step,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewEmailTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof previewEmailTemplate>>>
+    export type PreviewEmailTemplateMutationBody = BodyType<EmailTemplateInput>
+    export type PreviewEmailTemplateMutationError = ErrorType<void>
+
+    /**
+ * @summary Preview an onboarding email template without sending (owners only)
+ */
+export const usePreviewEmailTemplate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewEmailTemplate>>, TError,{step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewEmailTemplate>>,
+        TError,
+        {step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30';data: BodyType<EmailTemplateInput>},
+        TContext
+      > => {
+      return useMutation(getPreviewEmailTemplateMutationOptions(options));
+    }
 
 export const getStopEmailOnboardingUrl = (id: number,) => {
 

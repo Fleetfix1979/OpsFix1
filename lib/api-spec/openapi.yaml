@@ -877,6 +877,86 @@ paths:
         "403":
           description: Only owners can view email onboarding
 
+  /team/email-templates:
+    get:
+      operationId: getEmailTemplates
+      tags: [team]
+      summary: Get onboarding email templates (owners only)
+      responses:
+        "200":
+          description: Current organization onboarding email templates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplatesResponse"
+        "403":
+          description: Only owners can view email templates
+
+  /team/email-templates/{step}:
+    put:
+      operationId: updateEmailTemplate
+      tags: [team]
+      summary: Update an onboarding email template (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailTemplateInput"
+      responses:
+        "200":
+          description: Updated onboarding email template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplate"
+        "400":
+          description: Invalid email template
+        "403":
+          description: Only owners can edit email templates
+    delete:
+      operationId: resetEmailTemplate
+      tags: [team]
+      summary: Reset an onboarding email template to its default (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailTemplateStepParam"
+      responses:
+        "200":
+          description: Default onboarding email template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplate"
+        "403":
+          description: Only owners can reset email templates
+
+  /team/email-templates/{step}/preview:
+    post:
+      operationId: previewEmailTemplate
+      tags: [team]
+      summary: Preview an onboarding email template without sending (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailTemplateInput"
+      responses:
+        "200":
+          description: Rendered email preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplatePreview"
+        "400":
+          description: Invalid email template
+        "403":
+          description: Only owners can preview email templates
+
   /team/email-onboarding/{id}/stop:
     post:
       operationId: stopEmailOnboarding
@@ -1154,6 +1234,13 @@ components:
       required: true
       schema:
         type: integer
+    EmailTemplateStepParam:
+      name: step
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [welcome, day2, day7, day14, day30]
   responses:
     NotFound:
       description: Not found
@@ -1518,6 +1605,52 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EmailOnboardingEnrollment"
+    EmailTemplate:
+      type: object
+      required: [step, subject, body, isCustomized, previewHtml]
+      properties:
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        subject:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          maxLength: 12000
+        isCustomized:
+          type: boolean
+        previewHtml:
+          type: string
+    EmailTemplatesResponse:
+      type: object
+      required: [templates]
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailTemplate"
+    EmailTemplateInput:
+      type: object
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: "^[^\\r\\n]*$"
+        body:
+          type: string
+          minLength: 1
+          maxLength: 12000
+    EmailTemplatePreview:
+      type: object
+      required: [html, text]
+      properties:
+        html:
+          type: string
+        text:
+          type: string
     SuccessResponse:
       type: object
       required: [success]

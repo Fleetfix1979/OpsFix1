@@ -29,6 +29,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import EmailTemplateEditor from "./EmailTemplateEditor";
+
 interface EmailOnboardingPanelProps {
   isOwner: boolean;
 }
@@ -79,6 +81,7 @@ export default function EmailOnboardingPanel({
   const { toast } = useToast();
   const [enrollmentToStop, setEnrollmentToStop] =
     React.useState<EmailOnboardingEnrollment | null>(null);
+  const [editorOpen, setEditorOpen] = React.useState(false);
 
   const onboardingQuery = useGetEmailOnboarding({
     query: {
@@ -136,10 +139,20 @@ export default function EmailOnboardingPanel({
     <>
       <Card data-testid="card-email-onboarding">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <MailCheck className="h-5 w-5 text-primary" />
-            Email onboarding
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <MailCheck className="h-5 w-5 text-primary" />
+              Email onboarding
+            </CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setEditorOpen(true)}
+              data-testid="button-edit-email-content"
+            >
+              Edit email content
+            </Button>
+          </div>
           <p
             className="text-sm text-muted-foreground"
             data-testid="text-email-onboarding-description"
@@ -346,6 +359,8 @@ export default function EmailOnboardingPanel({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <EmailTemplateEditor open={editorOpen} onOpenChange={setEditorOpen} />
     </>
   );
 }

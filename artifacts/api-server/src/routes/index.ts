@@ -18,6 +18,7 @@ import onboardingRouter from "./onboarding";
 import billingRouter from "./billing";
 import storageRouter, { storagePublicRouter } from "./storage";
 import emailOnboardingRouter from "./emailOnboarding";
+import teamEmailTemplatesRouter from "./teamEmailTemplates";
 import { requireAuthAndOrg } from "../middlewares/tenancy";
 import { enforceAccess } from "../middlewares/enforceAccess";
 
@@ -41,6 +42,7 @@ router.use(billingRouter);
 router.use(enforceAccess);
 
 router.use(teamRouter);
+router.use(teamEmailTemplatesRouter);
 router.use(storageRouter);
 router.use(onboardingRouter);
 router.use(dashboardRouter);

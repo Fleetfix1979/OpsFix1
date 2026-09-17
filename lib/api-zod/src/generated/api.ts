@@ -977,6 +977,109 @@ export const GetEmailOnboardingResponse = zod.object({
 
 
 /**
+ * @summary Get onboarding email templates (owners only)
+ */
+export const getEmailTemplatesResponseTemplatesItemSubjectMax = 200;
+
+export const getEmailTemplatesResponseTemplatesItemBodyMax = 12000;
+
+
+
+export const GetEmailTemplatesResponse = zod.object({
+  "templates": zod.array(zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string().max(getEmailTemplatesResponseTemplatesItemSubjectMax),
+  "body": zod.string().max(getEmailTemplatesResponseTemplatesItemBodyMax),
+  "isCustomized": zod.boolean(),
+  "previewHtml": zod.string()
+}))
+})
+
+
+/**
+ * @summary Update an onboarding email template (owners only)
+ */
+export const UpdateEmailTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+export const updateEmailTemplateBodySubjectMax = 200;
+
+
+export const updateEmailTemplateBodySubjectRegExp = new RegExp('^[^\\r\\n]\*$');
+export const updateEmailTemplateBodyBodyMax = 12000;
+
+
+
+export const UpdateEmailTemplateBody = zod.object({
+  "subject": zod.string().min(1).max(updateEmailTemplateBodySubjectMax).regex(updateEmailTemplateBodySubjectRegExp),
+  "body": zod.string().min(1).max(updateEmailTemplateBodyBodyMax)
+})
+
+export const updateEmailTemplateResponseSubjectMax = 200;
+
+export const updateEmailTemplateResponseBodyMax = 12000;
+
+
+
+export const UpdateEmailTemplateResponse = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string().max(updateEmailTemplateResponseSubjectMax),
+  "body": zod.string().max(updateEmailTemplateResponseBodyMax),
+  "isCustomized": zod.boolean(),
+  "previewHtml": zod.string()
+})
+
+
+/**
+ * @summary Reset an onboarding email template to its default (owners only)
+ */
+export const ResetEmailTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+export const resetEmailTemplateResponseSubjectMax = 200;
+
+export const resetEmailTemplateResponseBodyMax = 12000;
+
+
+
+export const ResetEmailTemplateResponse = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string().max(resetEmailTemplateResponseSubjectMax),
+  "body": zod.string().max(resetEmailTemplateResponseBodyMax),
+  "isCustomized": zod.boolean(),
+  "previewHtml": zod.string()
+})
+
+
+/**
+ * @summary Preview an onboarding email template without sending (owners only)
+ */
+export const PreviewEmailTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+export const previewEmailTemplateBodySubjectMax = 200;
+
+
+export const previewEmailTemplateBodySubjectRegExp = new RegExp('^[^\\r\\n]\*$');
+export const previewEmailTemplateBodyBodyMax = 12000;
+
+
+
+export const PreviewEmailTemplateBody = zod.object({
+  "subject": zod.string().min(1).max(previewEmailTemplateBodySubjectMax).regex(previewEmailTemplateBodySubjectRegExp),
+  "body": zod.string().min(1).max(previewEmailTemplateBodyBodyMax)
+})
+
+export const PreviewEmailTemplateResponse = zod.object({
+  "html": zod.string(),
+  "text": zod.string()
+})
+
+
+/**
  * @summary Stop an OpsFix email onboarding enrollment (owners only)
  */
 export const StopEmailOnboardingParams = zod.object({

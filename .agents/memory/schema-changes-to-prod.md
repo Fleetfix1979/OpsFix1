@@ -27,3 +27,11 @@ schema diff would break the live app. Ship schema + code together via one republ
 **Related pattern — boot updaters:** to get new/updated CONTENT (not schema) into the
 live org, add an idempotent boot updater (pattern: `applyTechStandards.ts`) wired in
 `index.ts` after restore, scoped by org domain, writing only when content differs.
+
+## Non-interactive development schema pushes
+
+Do not trust the exit code alone when Drizzle encounters an interactive schema prompt.
+
+**Why:** In this workspace a push printed “Interactive prompts require a TTY” while returning success, so a chained test command ran even though the new table was absent. The prompt offered to truncate an existing onboarding table.
+
+**How to apply:** Inspect push output and confirm the intended schema exists. Never force a truncation to unblock an additive feature; use a reviewed additive development-only schema change when unrelated prompts block the normal push.

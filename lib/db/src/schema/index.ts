@@ -1,4 +1,5 @@
 export * from "./organizations";
+export * from "./emailOnboardingTemplates";
 export * from "./onboarding";
 export * from "./company";
 export * from "./memos";

@@ -200,6 +200,50 @@ export interface EmailOnboardingState {
   enrollments: EmailOnboardingEnrollment[];
 }
 
+export type EmailTemplateStep = typeof EmailTemplateStep[keyof typeof EmailTemplateStep];
+
+
+export const EmailTemplateStep = {
+  welcome: 'welcome',
+  day2: 'day2',
+  day7: 'day7',
+  day14: 'day14',
+  day30: 'day30',
+} as const;
+
+export interface EmailTemplate {
+  step: EmailTemplateStep;
+  /** @maxLength 200 */
+  subject: string;
+  /** @maxLength 12000 */
+  body: string;
+  isCustomized: boolean;
+  previewHtml: string;
+}
+
+export interface EmailTemplatesResponse {
+  templates: EmailTemplate[];
+}
+
+export interface EmailTemplateInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     * @pattern ^[^\r\n]*$
+     */
+  subject: string;
+  /**
+     * @minLength 1
+     * @maxLength 12000
+     */
+  body: string;
+}
+
+export interface EmailTemplatePreview {
+  html: string;
+  text: string;
+}
+
 export interface SuccessResponse {
   success: boolean;
 }
