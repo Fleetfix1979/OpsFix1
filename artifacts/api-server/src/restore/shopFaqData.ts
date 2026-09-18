@@ -3485,6 +3485,45 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Simple Service Advisor Advisement Sales Script",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — simple service advisor advisement sales script for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "When should a service advisor use the advisement sales script, and what should be ready first?",
+        "a": "Use this once you know what needs to be presented to the customer. Have the technician's confirmed findings, proposed repair, total price, and realistic completion time ready. Use the actual technician's name—for example, Joni—and replace every bracketed field before speaking. Present the repair, total price and completion time, pause for the customer's response, respond only to their actual objection, and document approval or decline. Internal coaching is not spoken to the customer."
+      },
+      {
+        "q": "How should a service advisor present a repair estimate to a customer?",
+        "a": "Say: \"Hello, Mr./Mrs. [Customer Name], do you have a moment?\" Wait for the customer to confirm they have time. Then say: \"Great. Our technician, [Technician Name], has confirmed your concern, and I have an estimate for what it will take to repair it. We need to [XYZ repair]. The total will be [X dollars], and we can have it done by [estimated completion time].\" Use the actual technician's name, confirmed findings, proposed repair, total price and realistic completion time; replace every bracketed field before speaking. Once you have stated the repair, price and completion time, stop talking and wait for the customer to respond."
+      },
+      {
+        "q": "What should I do after stating the repair, price and completion time? What does the sales script mean by stop talking?",
+        "a": "INTERNAL COACHING ONLY — NOT SPOKEN TO THE CUSTOMER: \"Shut the fuck up. Don't speak anymore. Wait for the customer to respond.\" Once you have stated the repair, price, and completion time, be quiet. Do not fill the silence, talk over the customer, or start answering objections they have not raised. The quoted coaching line is for staff training only, never part of a customer-facing script or message."
+      },
+      {
+        "q": "The customer approves the repair estimate and says to go ahead. What should I say and document?",
+        "a": "Customer: \"Okay, let's go ahead and do it.\" Advisor: \"Great. I'll document your approval for [repair] at [total price] and get it moving. We expect it to be ready by [completion time].\" Replace the placeholders with the actual approved repair, total price and realistic completion time. Document the customer's authorization on the repair order before proceeding."
+      },
+      {
+        "q": "What should I say if a customer cannot afford the repair right now?",
+        "a": "Customer: \"I don't have that much money right now.\" Advisor: \"Did you know we have financing options? Would you like me to walk you through the available options?\" Stop and let the customer respond. Explain the actual available options; do not promise approval, a payment amount, or financing terms that have not been confirmed."
+      },
+      {
+        "q": "What should I say if a customer needs their car and cannot be without it during repairs?",
+        "a": "Customer: \"I've got to have my car. I can't be without it.\" Advisor: \"Did you know we have free loaner cars? Let me check availability so you have transportation while we repair yours.\" Confirm availability and the applicable loaner requirements before promising a vehicle. Stop and let the customer respond."
+      },
+      {
+        "q": "What should I say if the customer says the repair costs too much and they will sell the car instead?",
+        "a": "Customer: \"That's a whole lot of money. I'm just going to sell the car.\" The example advisor response is: \"I understand—that is a lot of money. But why would you spend $10,000 or $20,000 replacing the car to avoid a $5,000 repair?\" Stop and let the customer respond. The dollar amounts above are the example, not a fixed claim about every vehicle. Use the actual repair estimate and realistic replacement figures. Do not claim that a repair is always the better financial choice without considering the vehicle's overall condition."
+      },
+      {
+        "q": "Should I give every objection response in the sales script, and what do I do after responding?",
+        "a": "Use the response that fits what the customer actually said. Do not deliver all three objection responses—financing, transportation and selling the car—in a row. After answering, pause again. If the customer approves, confirm and document the authorization on the repair order before proceeding. If they decline, respect their decision and document it."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Service Call Customer Intake and Job Information Template",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — service call customer intake and job information template for the shop floor and field crews.",
