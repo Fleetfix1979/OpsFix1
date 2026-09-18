@@ -3238,6 +3238,25 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Comdata / Comchek Blank Checks and RoadSync / EFS Payment Processing",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — comdata / comchek blank checks and roadsync / efs payment processing for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "Where do I get blank Comdata checks, also called Comcheks or Com checks, when I am at a truck stop?",
+        "a": "Ask the TRUCK STOP STAFF for blank checks. Larger truck stops, such as Love's, Pilot, or similar locations, typically give four or five blank checks at no charge. Smaller truck stops may charge, so ask whether the checks are free before accepting them. Availability and free checks are not guaranteed. Obtaining a blank check does not fund, authorize, or process a payment."
+      },
+      {
+        "q": "How do we process Comdata or EFS payments? Do we use RoadSync?",
+        "a": "We use RoadSync for payments, but do not routinely use it for Comdata or EFS because of the fees. In rare or extreme cases, RoadSync can be used if needed. Blank-check supply and payment processing are different: obtaining a blank check does not fund, authorize, or process a payment. This guidance does not provide payment authorization."
+      },
+      {
+        "q": "Does getting a blank Comdata check, Comchek or Com check from truck stop staff fund or authorize a payment?",
+        "a": "No. Blank-check supply and payment processing are different. Obtaining a blank check does not fund, authorize, or process a payment. We use RoadSync for payments, but do not routinely use it for Comdata or EFS because of the fees; in rare or extreme cases, RoadSync can be used if needed. This guidance does not provide payment authorization."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Customer Vehicle Damage Claims",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — customer vehicle damage claims for the shop floor and field crews.",
