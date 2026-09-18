@@ -51,7 +51,7 @@ router.put("/team/email-templates/:step", async (req, res): Promise<void> => {
     validationError(res, "Invalid email template step");
     return;
   }
-  const body = UpdateEmailTemplateBody.safeParse(req.body);
+  const body = UpdateEmailTemplateBody.strict().safeParse(req.body);
   if (!body.success) {
     validationError(res, body.error);
     return;
@@ -100,7 +100,7 @@ router.post(
       validationError(res, "Invalid email template step");
       return;
     }
-    const body = PreviewEmailTemplateBody.safeParse(req.body);
+    const body = PreviewEmailTemplateBody.strict().safeParse(req.body);
     if (!body.success) {
       validationError(res, body.error);
       return;

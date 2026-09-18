@@ -11,8 +11,8 @@ import { z } from "zod/v4";
 import { organizationsTable } from "./organizations";
 
 /**
- * Organization-owned overrides for the immutable OpsFix onboarding template
- * steps. A missing row means that the built-in default is active.
+ * Per-organization overrides for the email onboarding campaign. Missing rows
+ * intentionally mean that the built-in template for that step is active.
  */
 export const emailOnboardingTemplatesTable = pgTable(
   "email_onboarding_templates",
@@ -36,7 +36,6 @@ export const emailOnboardingTemplatesTable = pgTable(
 export const insertEmailOnboardingTemplateSchema = createInsertSchema(
   emailOnboardingTemplatesTable,
 ).omit({ id: true, createdAt: true, updatedAt: true });
-
 export type InsertEmailOnboardingTemplate = z.infer<
   typeof insertEmailOnboardingTemplateSchema
 >;

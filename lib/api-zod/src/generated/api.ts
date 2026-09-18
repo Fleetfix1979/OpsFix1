@@ -1106,6 +1106,81 @@ export const RetryEmailOnboardingResponse = zod.object({
 
 
 /**
+ * @summary Get email onboarding templates for the current organization (owners only)
+ */
+export const GetEmailOnboardingTemplatesResponse = zod.object({
+  "templates": zod.array(zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "isCustom": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Save an email onboarding template override (owners only)
+ */
+export const SaveEmailOnboardingTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+
+
+
+
+export const SaveEmailOnboardingTemplateBody = zod.object({
+  "subject": zod.string().min(1),
+  "body": zod.string().min(1)
+})
+
+export const SaveEmailOnboardingTemplateResponse = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "isCustom": zod.boolean()
+})
+
+
+/**
+ * @summary Reset an email onboarding template to its default (owners only)
+ */
+export const ResetEmailOnboardingTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+export const ResetEmailOnboardingTemplateResponse = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "isCustom": zod.boolean()
+})
+
+
+/**
+ * @summary Preview an email onboarding template without sending mail (owners only)
+ */
+export const PreviewEmailOnboardingTemplateParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
+})
+
+
+
+
+
+export const PreviewEmailOnboardingTemplateBody = zod.object({
+  "subject": zod.string().min(1),
+  "body": zod.string().min(1)
+})
+
+export const PreviewEmailOnboardingTemplateResponse = zod.object({
+  "subject": zod.string(),
+  "text": zod.string(),
+  "html": zod.string()
+})
+
+
+/**
  * @summary Confirm an OpsFix onboarding email unsubscribe
  */
 export const unsubscribeEmailOnboardingBodyTokenMin = 32;

@@ -19,3 +19,9 @@ The live feedback widget can be injected by Replit rather than appearing in app 
 **Why:** Code search found no widget, while a production screenshot showed “Share your feedback” in the lower-right.
 
 **How to apply:** Check the published page before concluding feedback is missing or building a duplicate widget; feedback may ask visitors to sign in separately.
+
+Treat company template revisions as future-enrollment changes, even for existing messages that have not yet been sent.
+
+**Why:** The owner-editing requirement explicitly excludes silently revising provider schedules or idempotency payloads. “Unsent” does not mean a provider has never received the payload; an ambiguous delivery attempt can already have reserved its idempotency key.
+
+**How to apply:** Any future “apply to existing recipients” feature needs a separate explicit policy and provider reconciliation design. Do not implement it by re-rendering queued or retryable messages from the latest template.

@@ -1,0 +1,423 @@
+import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import test, { after } from "node:test";
+import express, { type Express } from "express";
+import { and, eq } from "drizzle-orm";
+
+let databasePool: { end: () => Promise<void> } | null = null;
+
+after(async () => {
+  if (databasePool) await databasePool.end();
+});
+
+function makeTemplate(subject: string, body = "Owner-authored {{email}}") {
+  return { subject, body };
+}
+
+async function listen(app: Express): Promise<{ server: Server; url: string }> {
+  const server = createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  return { server, url: `http://127.0.0.1:${address.port}` };
+}
+
+async function close(server: Server): Promise<void> {
+  await new Promise<void>((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
+}
+
+test("template routes reject non-owners, including preview, and reject cross-org input", async () => {
+  const { default: templateRouter } =
+    await import("../src/routes/emailOnboardingTemplates.ts");
+
+  const app = express();
+  app.use(express.json());
+  // This deliberately stands in for requireAuthAndOrg: route tests exercise
+  // the route's owner authorization with a tenant context supplied by auth.
+  app.use((req, _res, next) => {
+    req.orgContext = {
+      userId: 1,
+      clerkUserId: "synthetic-template-route-user",
+      email: "owner@example.com",
+      name: "Synthetic owner",
+      organizationId: Number(req.header("x-test-org") ?? 1),
+      role: req.header("x-test-role") ?? "member",
+      groupKey: null,
+      organization: {} as never,
+    };
+    next();
+  });
+  app.use(templateRouter);
+  const { server, url } = await listen(app);
+
+  async function request(
+    path: string,
+    init: RequestInit = {},
+    role = "member",
+    organizationId = 1,
+  ): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set("content-type", "application/json");
+    headers.set("x-test-role", role);
+    headers.set("x-test-org", String(organizationId));
+    return fetch(`${url}${path}`, { ...init, headers });
+  }
+
+  try {
+    const deniedRequests: Array<[string, RequestInit]> = [
+      ["/team/email-onboarding/templates", { method: "GET" }],
+      [
+        "/team/email-onboarding/templates/day2",
+        { method: "PUT", body: JSON.stringify(makeTemplate("Denied")) },
+      ],
+      [
+        "/team/email-onboarding/templates/day2",
+        { method: "DELETE" },
+      ],
+      [
+        "/team/email-onboarding/templates/day2/preview",
+        { method: "POST", body: JSON.stringify(makeTemplate("Denied")) },
+      ],
+    ];
+    for (const [path, init] of deniedRequests) {
+      const response = await request(path, init);
+      assert.equal(response.status, 403, `${init.method} ${path}`);
+    }
+
+    const crossOrgPayload = await request(
+      "/team/email-onboarding/templates/day2",
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          ...makeTemplate("Cross-org attempt"),
+          organizationId: 999_999,
+        }),
+      },
+      "owner",
+      1,
+    );
+    assert.equal(crossOrgPayload.status, 400);
+
+    const invalidToken = await request(
+      "/team/email-onboarding/templates/day2/preview",
+      {
+        method: "POST",
+        body: JSON.stringify(makeTemplate("Invalid", "Hello {{password}}")),
+      },
+      "owner",
+      1,
+    );
+    assert.equal(invalidToken.status, 400);
+
+    const preview = await request(
+      "/team/email-onboarding/templates/day2/preview",
+      {
+        method: "POST",
+        body: JSON.stringify(
+          makeTemplate("Preview only", "Hello {{email}} {{signInUrl}}"),
+        ),
+      },
+      "owner",
+      1,
+    );
+    assert.equal(preview.status, 200);
+    const previewBody = (await preview.json()) as {
+      subject: string;
+      text: string;
+      html: string;
+    };
+    assert.equal(previewBody.subject, "Preview only");
+    assert.match(previewBody.text, /new\.teammate@example\.com/);
+    assert.match(previewBody.text, /https:\/\/opsfix\.solutions\/sign-in/);
+  } finally {
+    await close(server);
+  }
+});
+
+test("template overrides are tenant-isolated and reset to defaults", async (t) => {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl || /localhost\/opsfix_test/.test(databaseUrl)) {
+    t.skip("DATABASE_URL for the development database is required");
+    return;
+  }
+
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousIdentity = process.env.REPL_IDENTITY;
+  process.env.NODE_ENV = "test";
+  process.env.REPL_IDENTITY = "synthetic-email-onboarding-templates-test";
+
+  const {
+    db,
+    pool,
+    emailOnboardingTemplatesTable,
+    organizationsTable,
+  } = await import("@workspace/db");
+  databasePool = pool;
+  const {
+    getDefaultEmailTemplate,
+    STEPS,
+  } = await import("../src/lib/emailOnboardingTemplates.ts");
+  const {
+    getEmailOnboardingTemplates,
+    resetEmailOnboardingTemplate,
+    saveEmailOnboardingTemplate,
+  } = await import("../src/lib/emailOnboardingTemplateStore.ts");
+
+  const marker = `email-onboarding-templates-${Date.now()}-${Math.random()}`;
+  let organizationAId: number | null = null;
+  let organizationBId: number | null = null;
+
+  try {
+    const [organizationA] = await db
+      .insert(organizationsTable)
+      .values({
+        name: `${marker}-a`,
+        domain: "obryanautorepair.com",
+        accessStatus: "free_domain",
+      })
+      .returning();
+    const [organizationB] = await db
+      .insert(organizationsTable)
+      .values({
+        name: `${marker}-b`,
+        domain: "obryanautorepair.com",
+        accessStatus: "free_domain",
+      })
+      .returning();
+    organizationAId = organizationA!.id;
+    organizationBId = organizationB!.id;
+
+    const defaultsForB = await getEmailOnboardingTemplates(organizationBId);
+    assert.deepEqual(
+      defaultsForB.map(({ step, subject, body, isCustom }) => ({
+        step,
+        subject,
+        body,
+        isCustom,
+      })),
+      STEPS.map((step) => ({
+        step,
+        ...getDefaultEmailTemplate(step),
+        isCustom: false,
+      })),
+    );
+
+    const saved = await saveEmailOnboardingTemplate(
+      organizationAId,
+      "welcome",
+      makeTemplate("Org A subject"),
+    );
+    assert.equal(saved.isCustom, true);
+    assert.equal(saved.subject, "Org A subject");
+
+    const forA = await getEmailOnboardingTemplates(organizationAId);
+    const forB = await getEmailOnboardingTemplates(organizationBId);
+    assert.equal(forA.find((item) => item.step === "welcome")?.subject, "Org A subject");
+    assert.equal(forB.find((item) => item.step === "welcome")?.subject, "Welcome to OpsFix");
+    assert.equal(
+      (await db
+        .select()
+        .from(emailOnboardingTemplatesTable)
+        .where(eq(emailOnboardingTemplatesTable.organizationId, organizationBId)))
+        .length,
+      0,
+    );
+
+    const reset = await resetEmailOnboardingTemplate(organizationAId, "welcome");
+    assert.equal(reset.isCustom, false);
+    assert.deepEqual(reset, {
+      step: "welcome",
+      ...getDefaultEmailTemplate("welcome"),
+      isCustom: false,
+    });
+    assert.equal(
+      (await getEmailOnboardingTemplates(organizationAId)).find(
+        (item) => item.step === "welcome",
+      )?.isCustom,
+      false,
+    );
+  } finally {
+    if (organizationAId !== null || organizationBId !== null) {
+      const ids = [organizationAId, organizationBId].filter(
+        (id): id is number => id !== null,
+      );
+      for (const organizationId of ids) {
+        await db
+          .delete(organizationsTable)
+          .where(eq(organizationsTable.id, organizationId));
+      }
+    }
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousIdentity === undefined) delete process.env.REPL_IDENTITY;
+    else process.env.REPL_IDENTITY = previousIdentity;
+  }
+});
+
+test("enrollment messages snapshot the effective template and remain unchanged on retry or re-enrollment", async (t) => {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl || /localhost\/opsfix_test/.test(databaseUrl)) {
+    t.skip("DATABASE_URL for the development database is required");
+    return;
+  }
+
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousIdentity = process.env.REPL_IDENTITY;
+  process.env.NODE_ENV = "test";
+  process.env.REPL_IDENTITY = "synthetic-email-onboarding-snapshot-test";
+
+  const {
+    db,
+    pool,
+    emailOnboardingEnrollmentsTable,
+    emailOnboardingMessagesTable,
+    organizationsTable,
+  } = await import("@workspace/db");
+  databasePool = pool;
+  const {
+    createEmailOnboardingEnrollment,
+    retryEmailOnboarding,
+  } = await import("../src/lib/emailOnboarding.ts");
+  const {
+    resetEmailOnboardingTemplate,
+    saveEmailOnboardingTemplate,
+  } = await import("../src/lib/emailOnboardingTemplateStore.ts");
+
+  const marker = `email-onboarding-snapshot-${Date.now()}-${Math.random()}`;
+  let organizationId: number | null = null;
+
+  try {
+    const [organization] = await db
+      .insert(organizationsTable)
+      .values({
+        name: marker,
+        domain: "obryanautorepair.com",
+        accessStatus: "free_domain",
+      })
+      .returning();
+    organizationId = organization!.id;
+
+    const firstTemplate = makeTemplate("First saved copy", "First {{email}}");
+    await saveEmailOnboardingTemplate(organizationId, "welcome", firstTemplate);
+    const startedAt = new Date("2026-02-01T00:00:00.000Z");
+    const first = await createEmailOnboardingEnrollment({
+      organization: organization!,
+      email: "first@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:invite:first`,
+      startedAt,
+    });
+    assert.equal(first.created, true);
+    assert.ok(first.enrollment);
+
+    const firstMessages = await db
+      .select()
+      .from(emailOnboardingMessagesTable)
+      .where(eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id));
+    const firstWelcome = firstMessages.find((message) => message.step === "welcome");
+    assert.ok(firstWelcome);
+    const immutableWelcomePayload = {
+      subject: firstWelcome.subject,
+      html: firstWelcome.html,
+      text: firstWelcome.text,
+      idempotencyKey: firstWelcome.idempotencyKey,
+    };
+    assert.equal(firstWelcome.subject, firstTemplate.subject);
+
+    const editedTemplate = makeTemplate("Second saved copy", "Second {{email}}");
+    await saveEmailOnboardingTemplate(organizationId, "welcome", editedTemplate);
+
+    const duplicate = await createEmailOnboardingEnrollment({
+      organization: organization!,
+      email: "first@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:invite:first`,
+      startedAt: new Date("2026-03-01T00:00:00.000Z"),
+    });
+    assert.equal(duplicate.created, false);
+    assert.equal(duplicate.enrollment?.id, first.enrollment.id);
+
+    await db
+      .update(emailOnboardingMessagesTable)
+      .set({ status: "failed", error: "synthetic retry" })
+      .where(
+        and(
+          eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id),
+          eq(emailOnboardingMessagesTable.step, "welcome"),
+        ),
+      );
+    assert.equal(await retryEmailOnboarding(organizationId, first.enrollment.id), true);
+
+    const firstMessagesAfterRetry = await db
+      .select()
+      .from(emailOnboardingMessagesTable)
+      .where(eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id));
+    const firstWelcomeAfterRetry = firstMessagesAfterRetry.find(
+      (message) => message.step === "welcome",
+    )!;
+    assert.deepEqual(
+      {
+        subject: firstWelcomeAfterRetry.subject,
+        html: firstWelcomeAfterRetry.html,
+        text: firstWelcomeAfterRetry.text,
+        idempotencyKey: firstWelcomeAfterRetry.idempotencyKey,
+      },
+      immutableWelcomePayload,
+    );
+
+    const second = await createEmailOnboardingEnrollment({
+      organization: organization!,
+      email: "second@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:invite:second`,
+      startedAt,
+    });
+    assert.equal(second.created, true);
+    assert.ok(second.enrollment);
+    const secondMessages = await db
+      .select()
+      .from(emailOnboardingMessagesTable)
+      .where(eq(emailOnboardingMessagesTable.enrollmentId, second.enrollment.id));
+    assert.equal(
+      secondMessages.find((message) => message.step === "welcome")?.subject,
+      editedTemplate.subject,
+    );
+
+    await resetEmailOnboardingTemplate(organizationId, "welcome");
+    const third = await createEmailOnboardingEnrollment({
+      organization: organization!,
+      email: "third@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:invite:third`,
+      startedAt,
+    });
+    assert.equal(third.created, true);
+    assert.ok(third.enrollment);
+    const thirdMessages = await db
+      .select()
+      .from(emailOnboardingMessagesTable)
+      .where(eq(emailOnboardingMessagesTable.enrollmentId, third.enrollment.id));
+    assert.equal(
+      thirdMessages.find((message) => message.step === "welcome")?.subject,
+      "Welcome to OpsFix",
+    );
+
+    const enrollments = await db
+      .select()
+      .from(emailOnboardingEnrollmentsTable)
+      .where(eq(emailOnboardingEnrollmentsTable.organizationId, organizationId));
+    assert.equal(enrollments.length, 3);
+  } finally {
+    if (organizationId !== null) {
+      await db
+        .delete(organizationsTable)
+        .where(eq(organizationsTable.id, organizationId));
+    }
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousIdentity === undefined) delete process.env.REPL_IDENTITY;
+    else process.env.REPL_IDENTITY = previousIdentity;
+  }
+});

@@ -1,26 +1,33 @@
 import crypto from "node:crypto";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+} from "drizzle-orm";
 import {
   db,
   emailOnboardingEnrollmentsTable,
   emailOnboardingMessagesTable,
+  emailOnboardingTemplatesTable,
   type EmailOnboardingEnrollment,
   type EmailOnboardingMessage,
   type Organization,
 } from "@workspace/db";
 import { logger } from "./logger";
-import { OPSFIX_FROM, simulated } from "./emailOnboardingRuntime";
+import {
+  OPSFIX_FROM,
+  simulated,
+} from "./emailOnboardingRuntime";
 import {
   isEligibleEmailOnboarding,
   OPSFIX_DOMAIN,
 } from "./emailOnboardingPolicy";
 import {
   renderEmailContent,
-  renderTemplateContent,
   scheduledAtForStep,
   STEPS,
 } from "./emailOnboardingTemplates";
-import { getEmailTemplateOverridesInTransaction } from "./emailOnboardingTemplateStore";
 import {
   cancelProviderMessage,
   listEmailOnboarding as deliverListEmailOnboarding,
@@ -126,15 +133,16 @@ function makeToken(): string {
   return crypto.randomBytes(32).toString("base64url");
 }
 
+
 export async function createEmailOnboardingEnrollmentInTransaction(
   tx: EmailOnboardingTransaction,
   input: {
-    organization: Organization;
-    email: string;
-    source: "invite" | "signup";
-    sourceEventKey: string;
-    userId?: number | null;
-    startedAt?: Date;
+  organization: Organization;
+  email: string;
+  source: "invite" | "signup";
+  sourceEventKey: string;
+  userId?: number | null;
+  startedAt?: Date;
   },
 ): Promise<{ created: boolean; enrollment: EmailOnboardingEnrollment | null }> {
   if (!isEligibleEmailOnboarding(input.organization, input.email)) {
@@ -147,68 +155,6 @@ export async function createEmailOnboardingEnrollmentInTransaction(
   // before inserting messages so maintenance can never schedule Day2 first.
   const firstSignedInAt = input.source === "signup" ? startedAt : null;
   const [existing] = await tx
-    .select()
-    .from(emailOnboardingEnrollmentsTable)
-    .where(
-      and(
-        eq(
-          emailOnboardingEnrollmentsTable.organizationId,
-          input.organization.id,
-        ),
-        eq(
-          emailOnboardingEnrollmentsTable.sourceEventKey,
-          input.sourceEventKey,
-        ),
-      ),
-    )
-    .for("update");
-  if (existing) return { created: false, enrollment: existing };
-
-  // Read overrides in this same transaction as enrollment creation. The
-  // rendered values are then copied into the immutable message rows below;
-  // editing a template later never changes queued/provider messages.
-  const overrides = await getEmailTemplateOverridesInTransaction(
-    tx,
-    input.organization.id,
-  );
-  const content = STEPS.map((step) => {
-    const template = overrides.get(step);
-    const rendered = template
-      ? renderTemplateContent(
-          step,
-          template.subject,
-          template.body,
-          email,
-          token,
-        )
-      : renderEmailContent(step, email, token);
-    return {
-      step,
-      content: rendered,
-      scheduledAt: scheduledAtForStep(startedAt, step),
-    };
-  });
-
-  const [insertedEnrollment] = await tx
-    .insert(emailOnboardingEnrollmentsTable)
-    .values({
-      organizationId: input.organization.id,
-      userId: input.userId ?? null,
-      email,
-      source: input.source,
-      sourceEventKey: input.sourceEventKey,
-      unsubscribeTokenHash: tokenHash(token),
-      startedAt,
-    })
-    .onConflictDoNothing({
-      target: [
-        emailOnboardingEnrollmentsTable.organizationId,
-        emailOnboardingEnrollmentsTable.sourceEventKey,
-      ],
-    })
-    .returning();
-  if (!insertedEnrollment) {
-    const [concurrent] = await tx
       .select()
       .from(emailOnboardingEnrollmentsTable)
       .where(
@@ -217,39 +163,94 @@ export async function createEmailOnboardingEnrollmentInTransaction(
             emailOnboardingEnrollmentsTable.organizationId,
             input.organization.id,
           ),
-          eq(
-            emailOnboardingEnrollmentsTable.sourceEventKey,
-            input.sourceEventKey,
-          ),
+          eq(emailOnboardingEnrollmentsTable.sourceEventKey, input.sourceEventKey),
         ),
-      );
+      )
+      .for("update");
+  if (existing) return { created: false, enrollment: existing };
+
+  // Read one company-scoped snapshot for the entire sequence. Revisions never
+  // update message rows: provider retries must reuse their original payloads.
+  const templates: Array<{ step: string; subject: string; body: string }> = await tx
+    .select({
+      step: emailOnboardingTemplatesTable.step,
+      subject: emailOnboardingTemplatesTable.subject,
+      body: emailOnboardingTemplatesTable.body,
+    })
+    .from(emailOnboardingTemplatesTable)
+    .where(eq(emailOnboardingTemplatesTable.organizationId, input.organization.id));
+  const content = STEPS.map((step) => {
+    const template = templates.find((item) => item.step === step);
+    return {
+      step,
+      content: renderEmailContent(step, email, token, template
+        ? { subject: template.subject, body: template.body }
+        : undefined),
+      scheduledAt: scheduledAtForStep(startedAt, step),
+    };
+  });
+
+  const [insertedEnrollment] = await tx
+      .insert(emailOnboardingEnrollmentsTable)
+      .values({
+        organizationId: input.organization.id,
+        userId: input.userId ?? null,
+        email,
+        source: input.source,
+        sourceEventKey: input.sourceEventKey,
+        unsubscribeTokenHash: tokenHash(token),
+        startedAt,
+      })
+      .onConflictDoNothing({
+        target: [
+          emailOnboardingEnrollmentsTable.organizationId,
+          emailOnboardingEnrollmentsTable.sourceEventKey,
+        ],
+      })
+      .returning();
+  if (!insertedEnrollment) {
+    const [concurrent] = await tx
+        .select()
+        .from(emailOnboardingEnrollmentsTable)
+        .where(
+          and(
+            eq(
+              emailOnboardingEnrollmentsTable.organizationId,
+              input.organization.id,
+            ),
+            eq(
+              emailOnboardingEnrollmentsTable.sourceEventKey,
+              input.sourceEventKey,
+            ),
+          ),
+        );
     return { created: false, enrollment: concurrent ?? null };
   }
   const enrollment = insertedEnrollment;
   await tx.insert(emailOnboardingMessagesTable).values(
-    content.map(({ step, content: messageContent, scheduledAt }) => ({
-      enrollmentId: enrollment.id,
-      step,
-      status:
-        step === "day2" && firstSignedInAt
-          ? simulated()
-            ? "simulated"
-            : "skipped"
-          : simulated()
-            ? "simulated"
-            : "queued",
-      scheduledAt,
-      subject: messageContent.subject,
-      html: messageContent.html,
-      text: messageContent.text,
-      idempotencyKey: `opsfix-onboarding:${enrollment.id}:${step}`,
-    })),
+      content.map(({ step, content: messageContent, scheduledAt }) => ({
+        enrollmentId: enrollment.id,
+        step,
+        status:
+          step === "day2" && firstSignedInAt
+            ? simulated()
+              ? "simulated"
+              : "skipped"
+            : simulated()
+              ? "simulated"
+              : "queued",
+        scheduledAt,
+        subject: messageContent.subject,
+        html: messageContent.html,
+        text: messageContent.text,
+        idempotencyKey: `opsfix-onboarding:${enrollment.id}:${step}`,
+      })),
   );
   if (firstSignedInAt) {
     await tx
-      .update(emailOnboardingEnrollmentsTable)
-      .set({ firstSignedInAt })
-      .where(eq(emailOnboardingEnrollmentsTable.id, enrollment.id));
+        .update(emailOnboardingEnrollmentsTable)
+        .set({ firstSignedInAt })
+        .where(eq(emailOnboardingEnrollmentsTable.id, enrollment.id));
   }
   return { created: true, enrollment };
 }
@@ -261,10 +262,7 @@ export async function createEmailOnboardingEnrollment(input: {
   sourceEventKey: string;
   userId?: number | null;
   startedAt?: Date;
-}): Promise<{
-  created: boolean;
-  enrollment: EmailOnboardingEnrollment | null;
-}> {
+}): Promise<{ created: boolean; enrollment: EmailOnboardingEnrollment | null }> {
   const result = await db.transaction((tx) =>
     createEmailOnboardingEnrollmentInTransaction(tx, input),
   );
@@ -321,10 +319,7 @@ export async function markFirstSignIn(
       if (day2.providerMessageId) {
         await tx
           .update(emailOnboardingMessagesTable)
-          .set({
-            status: "cancel_requested",
-            cancellationRequestedAt: new Date(),
-          })
+          .set({ status: "cancel_requested", cancellationRequestedAt: new Date() })
           .where(eq(emailOnboardingMessagesTable.id, day2.id));
         toCancel.push({ ...day2, status: "cancel_requested" });
       } else {
@@ -423,10 +418,7 @@ export async function stopEmailOnboarding(
       } else {
         await tx
           .update(emailOnboardingMessagesTable)
-          .set({
-            status: simulated() ? "simulated" : "cancelled",
-            cancelledAt: new Date(),
-          })
+          .set({ status: simulated() ? "simulated" : "cancelled", cancelledAt: new Date() })
           .where(eq(emailOnboardingMessagesTable.id, message.id));
       }
     }
@@ -498,12 +490,12 @@ export async function unsubscribeEmailOnboarding(token: string): Promise<void> {
       .where(
         and(
           eq(emailOnboardingMessagesTable.enrollmentId, enrollment.id),
-          inArray(emailOnboardingMessagesTable.status, [
-            "queued",
-            "accepted",
-            "scheduled",
-            "sending",
-          ]),
+        inArray(emailOnboardingMessagesTable.status, [
+          "queued",
+          "accepted",
+          "scheduled",
+          "sending",
+        ]),
         ),
       )
       .for("update");
@@ -511,19 +503,13 @@ export async function unsubscribeEmailOnboarding(token: string): Promise<void> {
       if (message.providerMessageId && !simulated()) {
         await tx
           .update(emailOnboardingMessagesTable)
-          .set({
-            status: "cancel_requested",
-            cancellationRequestedAt: new Date(),
-          })
+          .set({ status: "cancel_requested", cancellationRequestedAt: new Date() })
           .where(eq(emailOnboardingMessagesTable.id, message.id));
         toCancel.push({ ...message, status: "cancel_requested" });
       } else {
         await tx
           .update(emailOnboardingMessagesTable)
-          .set({
-            status: simulated() ? "simulated" : "cancelled",
-            cancelledAt: new Date(),
-          })
+          .set({ status: simulated() ? "simulated" : "cancelled", cancelledAt: new Date() })
           .where(eq(emailOnboardingMessagesTable.id, message.id));
       }
     }

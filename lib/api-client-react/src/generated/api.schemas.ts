@@ -259,6 +259,41 @@ export interface EmailTemplatePreview {
   text: string;
 }
 
+export type EmailOnboardingTemplateStep = typeof EmailOnboardingTemplateStep[keyof typeof EmailOnboardingTemplateStep];
+
+
+export const EmailOnboardingTemplateStep = {
+  welcome: 'welcome',
+  day2: 'day2',
+  day7: 'day7',
+  day14: 'day14',
+  day30: 'day30',
+} as const;
+
+export interface EmailOnboardingTemplate {
+  step: EmailOnboardingTemplateStep;
+  subject: string;
+  body: string;
+  isCustom: boolean;
+}
+
+export interface EmailOnboardingTemplates {
+  templates: EmailOnboardingTemplate[];
+}
+
+export interface EmailOnboardingTemplateInput {
+  /** @minLength 1 */
+  subject: string;
+  /** @minLength 1 */
+  body: string;
+}
+
+export interface EmailOnboardingTemplatePreview {
+  subject: string;
+  text: string;
+  html: string;
+}
+
 export interface SuccessResponse {
   success: boolean;
 }

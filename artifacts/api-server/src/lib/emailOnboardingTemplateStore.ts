@@ -1,17 +1,115 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   db,
   emailOnboardingTemplatesTable,
   type EmailOnboardingTemplate,
 } from "@workspace/db";
 import {
-  defaultEmailTemplate,
-  renderTemplateContent,
+  getDefaultEmailTemplate,
+  renderEmailContent,
   STEPS,
   type Step,
+  validateEmailTemplate,
 } from "./emailOnboardingTemplates";
 
-export type EmailTemplateInput = { subject: string; body: string };
+export type EmailOnboardingTemplateItem = {
+  step: Step;
+  subject: string;
+  body: string;
+  isCustom: boolean;
+};
+
+type EmailTemplateContent = Pick<EmailOnboardingTemplateItem, "subject" | "body">;
+
+function itemForDefault(step: Step): EmailOnboardingTemplateItem {
+  return {
+    step,
+    ...getDefaultEmailTemplate(step),
+    isCustom: false,
+  };
+}
+
+function itemForCustom(
+  step: Step,
+  template: EmailTemplateContent,
+): EmailOnboardingTemplateItem {
+  return { step, ...template, isCustom: true };
+}
+
+/**
+ * Returns the complete effective campaign, including default templates for
+ * steps that have no organization-specific override.
+ */
+export async function getEmailOnboardingTemplates(
+  organizationId: number,
+): Promise<EmailOnboardingTemplateItem[]> {
+  const rows = await db
+    .select({
+      step: emailOnboardingTemplatesTable.step,
+      subject: emailOnboardingTemplatesTable.subject,
+      body: emailOnboardingTemplatesTable.body,
+    })
+    .from(emailOnboardingTemplatesTable)
+    .where(
+      and(
+        eq(emailOnboardingTemplatesTable.organizationId, organizationId),
+        inArray(emailOnboardingTemplatesTable.step, [...STEPS]),
+      ),
+    );
+  const customByStep = new Map(rows.map((row) => [row.step, row]));
+  return STEPS.map((step) => {
+    const custom = customByStep.get(step);
+    return custom
+      ? itemForCustom(step, { subject: custom.subject, body: custom.body })
+      : itemForDefault(step);
+  });
+}
+
+export async function saveEmailOnboardingTemplate(
+  organizationId: number,
+  step: Step,
+  template: EmailTemplateContent,
+): Promise<EmailOnboardingTemplateItem> {
+  template = validateEmailTemplate(template);
+  await db
+    .insert(emailOnboardingTemplatesTable)
+    .values({
+      organizationId,
+      step,
+      subject: template.subject,
+      body: template.body,
+    })
+    .onConflictDoUpdate({
+      target: [
+        emailOnboardingTemplatesTable.organizationId,
+        emailOnboardingTemplatesTable.step,
+      ],
+      set: {
+        subject: template.subject,
+        body: template.body,
+        updatedAt: new Date(),
+      },
+    });
+  return itemForCustom(step, template);
+}
+
+export async function resetEmailOnboardingTemplate(
+  organizationId: number,
+  step: Step,
+): Promise<EmailOnboardingTemplateItem> {
+  await db
+    .delete(emailOnboardingTemplatesTable)
+    .where(
+      and(
+        eq(emailOnboardingTemplatesTable.organizationId, organizationId),
+        eq(emailOnboardingTemplatesTable.step, step),
+      ),
+    );
+  return itemForDefault(step);
+}
+
+// Compatibility API for the original /team/email-templates routes.
+export type EmailTemplateInput = EmailTemplateContent;
 export type EmailTemplateView = EmailTemplateInput & {
   step: Step;
   isCustomized: boolean;
@@ -26,77 +124,32 @@ export class EmailTemplateValidationError extends Error {
 }
 
 export function validateEmailTemplateInput(input: unknown): EmailTemplateInput {
-  if (typeof input !== "object" || input === null) {
-    throw new EmailTemplateValidationError("subject and body are required");
-  }
-  const candidate = input as { subject?: unknown; body?: unknown };
-  if (
-    typeof candidate.subject !== "string" ||
-    typeof candidate.body !== "string"
-  ) {
-    throw new EmailTemplateValidationError("subject and body are required");
-  }
-  if (/[\r\n]/.test(candidate.subject)) {
-    throw new EmailTemplateValidationError("subject must be a single line");
-  }
-  const subject = candidate.subject.trim();
-  const body = candidate.body;
-  if (!subject) {
-    throw new EmailTemplateValidationError("subject must be non-empty");
-  }
-  if (subject.length > 200) {
+  try {
+    // Reject header controls before the legacy API's whitespace normalization.
+    const value = validateEmailTemplate(input);
+    return { ...value, subject: value.subject.trim() };
+  } catch (error) {
     throw new EmailTemplateValidationError(
-      "subject must be at most 200 characters",
+      error instanceof Error ? error.message : "Invalid email template.",
     );
   }
-  if (!body.trim()) {
-    throw new EmailTemplateValidationError("body must be non-empty");
-  }
-  if (body.length > 12_000) {
-    throw new EmailTemplateValidationError(
-      "body must be at most 12000 characters",
-    );
-  }
-  return { subject, body };
 }
 
 const PREVIEW_RECIPIENT = "recipient@example.test";
 const PREVIEW_UNSUBSCRIBE_TOKEN = "preview-token-not-active";
 
-function viewFor(
-  step: Step,
-  input: EmailTemplateInput,
-  isCustomized: boolean,
-): EmailTemplateView {
-  const preview = renderTemplateContent(
-    step,
-    input.subject,
-    input.body,
-    PREVIEW_RECIPIENT,
-    PREVIEW_UNSUBSCRIBE_TOKEN,
-  );
-  return {
-    step,
-    subject: input.subject,
-    body: input.body,
-    isCustomized,
-    previewHtml: preview.html,
-  };
-}
-
 export function previewEmailTemplate(
   step: Step,
   input: unknown,
 ): { html: string; text: string } {
-  const validated = validateEmailTemplateInput(input);
-  const rendered = renderTemplateContent(
+  const template = validateEmailTemplateInput(input);
+  const { html, text } = renderEmailContent(
     step,
-    validated.subject,
-    validated.body,
     PREVIEW_RECIPIENT,
     PREVIEW_UNSUBSCRIBE_TOKEN,
+    template,
   );
-  return { html: rendered.html, text: rendered.text };
+  return { html, text };
 }
 
 type TemplateTransaction = any;
@@ -121,23 +174,25 @@ export async function getEmailTemplateOverridesInTransaction(
   );
 }
 
-function viewsFromOverrides(
-  overrides: Map<Step, EmailTemplateInput>,
-): EmailTemplateView[] {
-  return STEPS.map((step) => {
-    const custom = overrides.get(step);
-    return viewFor(step, custom ?? defaultEmailTemplate(step), Boolean(custom));
-  });
+function legacyView(item: EmailOnboardingTemplateItem): EmailTemplateView {
+  return {
+    step: item.step,
+    subject: item.subject,
+    body: item.body,
+    isCustomized: item.isCustom,
+    previewHtml: renderEmailContent(
+      item.step,
+      PREVIEW_RECIPIENT,
+      PREVIEW_UNSUBSCRIBE_TOKEN,
+      { subject: item.subject, body: item.body },
+    ).html,
+  };
 }
 
 export async function listEmailTemplates(
   organizationId: number,
 ): Promise<EmailTemplateView[]> {
-  const overrides = await getEmailTemplateOverridesInTransaction(
-    db,
-    organizationId,
-  );
-  return viewsFromOverrides(overrides);
+  return (await getEmailOnboardingTemplates(organizationId)).map(legacyView);
 }
 
 export async function upsertEmailTemplate(
@@ -145,35 +200,17 @@ export async function upsertEmailTemplate(
   step: Step,
   input: unknown,
 ): Promise<EmailTemplateView> {
-  const validated = validateEmailTemplateInput(input);
-  await db
-    .insert(emailOnboardingTemplatesTable)
-    .values({ organizationId, step, ...validated })
-    .onConflictDoUpdate({
-      target: [
-        emailOnboardingTemplatesTable.organizationId,
-        emailOnboardingTemplatesTable.step,
-      ],
-      set: {
-        subject: validated.subject,
-        body: validated.body,
-        updatedAt: new Date(),
-      },
-    });
-  return viewFor(step, validated, true);
+  const template = validateEmailTemplateInput(input);
+  return legacyView(
+    await saveEmailOnboardingTemplate(organizationId, step, template),
+  );
 }
 
 export async function resetEmailTemplate(
   organizationId: number,
   step: Step,
 ): Promise<EmailTemplateView> {
-  await db
-    .delete(emailOnboardingTemplatesTable)
-    .where(
-      and(
-        eq(emailOnboardingTemplatesTable.organizationId, organizationId),
-        eq(emailOnboardingTemplatesTable.step, step),
-      ),
-    );
-  return viewFor(step, defaultEmailTemplate(step), false);
+  return legacyView(
+    await resetEmailOnboardingTemplate(organizationId, step),
+  );
 }

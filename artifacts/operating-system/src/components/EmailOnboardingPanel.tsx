@@ -18,6 +18,7 @@ import {
   Square,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import EmailOnboardingTemplateEditor from "./EmailOnboardingTemplateEditor";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,8 +29,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-import EmailTemplateEditor from "./EmailTemplateEditor";
 
 interface EmailOnboardingPanelProps {
   isOwner: boolean;
@@ -79,9 +78,9 @@ export default function EmailOnboardingPanel({
 }: EmailOnboardingPanelProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const editorRef = React.useRef<HTMLDivElement>(null);
   const [enrollmentToStop, setEnrollmentToStop] =
     React.useState<EmailOnboardingEnrollment | null>(null);
-  const [editorOpen, setEditorOpen] = React.useState(false);
 
   const onboardingQuery = useGetEmailOnboarding({
     query: {
@@ -139,7 +138,7 @@ export default function EmailOnboardingPanel({
     <>
       <Card data-testid="card-email-onboarding">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <MailCheck className="h-5 w-5 text-primary" />
               Email onboarding
@@ -147,7 +146,7 @@ export default function EmailOnboardingPanel({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setEditorOpen(true)}
+              onClick={() => editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
               data-testid="button-edit-email-content"
             >
               Edit email content
@@ -360,7 +359,9 @@ export default function EmailOnboardingPanel({
         </AlertDialogContent>
       </AlertDialog>
 
-      <EmailTemplateEditor open={editorOpen} onOpenChange={setEditorOpen} />
+      <div ref={editorRef}>
+        <EmailOnboardingTemplateEditor isOwner={isOwner} />
+      </div>
     </>
   );
 }

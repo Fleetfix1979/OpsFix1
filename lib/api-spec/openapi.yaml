@@ -987,6 +987,88 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  /team/email-onboarding/templates:
+    get:
+      operationId: getEmailOnboardingTemplates
+      tags: [team]
+      summary: Get email onboarding templates for the current organization (owners only)
+      responses:
+        "200":
+          description: Email onboarding templates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplates"
+        "403":
+          description: Only owners can view email onboarding templates
+
+  /team/email-onboarding/templates/{step}:
+    put:
+      operationId: saveEmailOnboardingTemplate
+      tags: [team]
+      summary: Save an email onboarding template override (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailOnboardingTemplateInput"
+      responses:
+        "200":
+          description: Saved email onboarding template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplate"
+        "400":
+          description: Invalid template or step
+        "403":
+          description: Only owners can edit email onboarding templates
+    delete:
+      operationId: resetEmailOnboardingTemplate
+      tags: [team]
+      summary: Reset an email onboarding template to its default (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+      responses:
+        "200":
+          description: Default email onboarding template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplate"
+        "400":
+          description: Invalid step
+        "403":
+          description: Only owners can reset email onboarding templates
+
+  /team/email-onboarding/templates/{step}/preview:
+    post:
+      operationId: previewEmailOnboardingTemplate
+      tags: [team]
+      summary: Preview an email onboarding template without sending mail (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailOnboardingTemplateInput"
+      responses:
+        "200":
+          description: Rendered email preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplatePreview"
+        "400":
+          description: Invalid template or step
+        "403":
+          description: Only owners can preview email onboarding templates
+
   /email-onboarding/unsubscribe:
     post:
       operationId: unsubscribeEmailOnboarding
@@ -1235,6 +1317,13 @@ components:
       schema:
         type: integer
     EmailTemplateStepParam:
+      name: step
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [welcome, day2, day7, day14, day30]
+    EmailOnboardingTemplateStepParam:
       name: step
       in: path
       required: true
@@ -1654,6 +1743,1381 @@ components:
         html:
           type: string
         text:
+          type: string
+    EmailOnboardingTemplate:
+      type: object
+      required: [step, subject, body, isCustom]
+      properties:
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        subject:
+          type: string
+        body:
+          type: string
+        isCustom:
+          type: boolean
+    EmailOnboardingTemplates:
+      type: object
+      required: [templates]
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingTemplate"
+    EmailOnboardingTemplateInput:
+      type: object
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    EmailOnboardingTemplatePreview:
+      type: object
+      required: [subject, text, html]
+      properties:
+        subject:
+          type: string
+        text:
+          type: string
+        html:
+          type: string
+    SuccessResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+    UnsubscribeInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 32
+    InvitationInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [member, owner]
+    MemberRoleInput:
+      type: object
+      required:
+        - role
+      properties:
+        role:
+          type: string
+          enum: [member, owner]
+    MemberGroupInput:
+      type: object
+      required:
+        - groupKey
+      properties:
+        groupKey:
+          type: ["string", "null"]
+          enum: [leadership, management, sales, technicians, null]
+    KnowledgeArticleSummary:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - category
+        - groupKey
+        - summary
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        category:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+        updatedAt:
+          type: string
+    KnowledgeArticle:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - category
+        - groupKey
+        - summary
+        - body
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        category:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+        body:
+          type: string
+        updatedAt:
+          type: string
+    KnowledgeArticleInput:
+      type: object
+      required:
+        - title
+        - category
+        - summary
+        - body
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    KnowledgeArticleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+        summary:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    AssistantUsage:
+      type: object
+      required: [totals, topQuestions, topTerms, perUser, recent]
+      properties:
+        totals:
+          $ref: "#/components/schemas/AssistantUsageTotals"
+        topQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageQuestion"
+        topTerms:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageTerm"
+        perUser:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageUser"
+        recent:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantUsageEntry"
+    AssistantUsageTotals:
+      type: object
+      required: [total, grounded, aiAssisted, unanswered]
+      properties:
+        total:
+          type: integer
+        grounded:
+          type: integer
+          description: Answered from documented company standards with citations
+        aiAssisted:
+          type: integer
+          description: Answered with general AI guidance (web-augmented or not)
+        unanswered:
+          type: integer
+          description: No answer could be produced (dead end or error)
+    AssistantUsageQuestion:
+      type: object
+      required: [question, count, lastAsked, lastOutcome]
+      properties:
+        question:
+          type: string
+        count:
+          type: integer
+        lastAsked:
+          type: string
+        lastOutcome:
+          type: string
+    AssistantUsageTerm:
+      type: object
+      required: [term, count]
+      properties:
+        term:
+          type: string
+        count:
+          type: integer
+    AssistantUsageUser:
+      type: object
+      required: [name, count, grounded, aiAssisted, unanswered, lastAsked]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        grounded:
+          type: integer
+        aiAssisted:
+          type: integer
+        unanswered:
+          type: integer
+        lastAsked:
+          type: string
+    AssistantUsageEntry:
+      type: object
+      required: [question, userName, outcome, createdAt]
+      properties:
+        question:
+          type: string
+        userName:
+          type: string
+        outcome:
+          type: string
+        createdAt:
+          type: string
+    AssistantAskInput:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 1
+        groupKey:
+          type: ["string", "null"]
+    AssistantCitation:
+      type: object
+      required:
+        - articleId
+        - title
+        - source
+        - heading
+      properties:
+        articleId:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        heading:
+          type: string
+    AssistantAttachment:
+      type: object
+      required:
+        - name
+        - url
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+    AssistantAnswer:
+      type: object
+      required:
+        - answer
+        - citations
+        - attachments
+      properties:
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantCitation"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantAttachment"
+        aiAssisted:
+          type: boolean
+          description: >-
+            True when the answer is general AI guidance because no company
+            standard covered the question. Such answers are not official
+            standards and have no citations.
+        webSources:
+          type: array
+          description: >-
+            Web pages the AI-assisted answer drew on when no company standard
+            covered the question. Present only on aiAssisted answers that used
+            web search.
+          items:
+            $ref: "#/components/schemas/AssistantWebSource"
+    AssistantWebSource:
+      type: object
+      required:
+        - title
+        - url
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DashboardSummary:
+      type: object
+      required:
+        - memoCount
+        - playbookCount
+        - roleCount
+        - goalCount
+        - meetingCount
+        - activeProjectCount
+        - openTaskCount
+        - pinnedMemos
+        - activeProjects
+        - upcomingMeetings
+      properties:
+        memoCount:
+          type: integer
+        playbookCount:
+          type: integer
+        roleCount:
+          type: integer
+        goalCount:
+          type: integer
+        meetingCount:
+          type: integer
+        activeProjectCount:
+          type: integer
+        openTaskCount:
+          type: integer
+        pinnedMemos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Memo"
+        activeProjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        upcomingMeetings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meeting"
+
+    CompanyProfile:
+      type: object
+      required:
+        - id
+        - name
+        - mission
+        - vision
+        - targetMarket
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        mission:
+          type: string
+        vision:
+          type: string
+        targetMarket:
+          type: string
+        logoUrl:
+          type: string
+    CompanyProfileInput:
+      type: object
+      required:
+        - name
+        - mission
+        - vision
+        - targetMarket
+      properties:
+        name:
+          type: string
+          minLength: 1
+        mission:
+          type: string
+        vision:
+          type: string
+        targetMarket:
+          type: string
+        logoUrl:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required:
+        - uploadUrl
+        - objectPath
+      properties:
+        uploadUrl:
+          type: string
+          description: Presigned PUT URL to upload the file bytes to.
+        objectPath:
+          type: string
+          description: App path used to serve the uploaded object (e.g. /storage/objects/...).
+
+    Memo:
+      type: object
+      required:
+        - id
+        - title
+        - body
+        - author
+        - category
+        - pinned
+        - createdAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        pinned:
+          type: boolean
+        createdAt:
+          type: string
+    MemoInput:
+      type: object
+      required:
+        - title
+        - body
+        - author
+        - category
+      properties:
+        title:
+          type: string
+          minLength: 1
+        body:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        pinned:
+          type: boolean
+    MemoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        body:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        pinned:
+          type: boolean
+
+    Playbook:
+      type: object
+      required:
+        - id
+        - title
+        - category
+        - description
+        - steps
+        - owner
+        - videoUrl
+        - groupKey
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        owner:
+          type: string
+        videoUrl:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+    PlaybookInput:
+      type: object
+      required:
+        - title
+        - category
+        - description
+        - steps
+        - owner
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        owner:
+          type: string
+        videoUrl:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+    PlaybookUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        category:
+          type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        owner:
+          type: string
+        videoUrl:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+
+    Role:
+      type: object
+      required:
+        - id
+        - title
+        - holder
+        - department
+        - reportsTo
+        - responsibilities
+        - kpis
+        - groupKey
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        holder:
+          type: string
+        department:
+          type: string
+        reportsTo:
+          type: ["string", "null"]
+        responsibilities:
+          type: string
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/Kpi"
+        groupKey:
+          type: ["string", "null"]
+    Kpi:
+      type: object
+      required:
+        - name
+        - target
+      properties:
+        name:
+          type: string
+        target:
+          type: string
+    RoleInput:
+      type: object
+      required:
+        - title
+        - holder
+        - department
+        - responsibilities
+        - kpis
+      properties:
+        title:
+          type: string
+          minLength: 1
+        holder:
+          type: string
+        department:
+          type: string
+        reportsTo:
+          type: ["string", "null"]
+        responsibilities:
+          type: string
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/Kpi"
+        groupKey:
+          type: ["string", "null"]
+    RoleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        holder:
+          type: string
+        department:
+          type: string
+        reportsTo:
+          type: ["string", "null"]
+        responsibilities:
+          type: string
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/Kpi"
+        groupKey:
+          type: ["string", "null"]
+
+    CoreValue:
+      type: object
+      required:
+        - id
+        - title
+        - description
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+    CoreValueInput:
+      type: object
+      required:
+        - title
+        - description
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+    CoreValueUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    Goal:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - horizon
+        - progress
+        - groupKey
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        horizon:
+          type: string
+          description: "One of: 1-year, 3-year, 10-year"
+        progress:
+          type: integer
+        groupKey:
+          type: ["string", "null"]
+    GoalInput:
+      type: object
+      required:
+        - title
+        - description
+        - horizon
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        horizon:
+          type: string
+        progress:
+          type: integer
+        groupKey:
+          type: ["string", "null"]
+    GoalUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        horizon:
+          type: string
+        progress:
+          type: integer
+        groupKey:
+          type: ["string", "null"]
+
+    Meeting:
+      type: object
+      required:
+        - id
+        - title
+        - cadence
+        - agenda
+        - owner
+        - nextDate
+        - groupKey
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        cadence:
+          type: string
+          description: "One of: daily, weekly, monthly, quarterly"
+        agenda:
+          type: string
+        owner:
+          type: string
+        nextDate:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+    MeetingInput:
+      type: object
+      required:
+        - title
+        - cadence
+        - agenda
+        - owner
+      properties:
+        title:
+          type: string
+          minLength: 1
+        cadence:
+          type: string
+        agenda:
+          type: string
+        owner:
+          type: string
+        nextDate:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+    MeetingUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        cadence:
+          type: string
+        agenda:
+          type: string
+        owner:
+          type: string
+        nextDate:
+          type: ["string", "null"]
+        groupKey:
+          type: ["string", "null"]
+
+    Project:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - status
+        - owner
+        - dueDate
+        - taskCount
+        - doneCount
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          description: "One of: planning, active, blocked, done"
+        owner:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+        taskCount:
+          type: integer
+        doneCount:
+          type: integer
+    ProjectDetail:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - status
+        - owner
+        - dueDate
+        - tasks
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        owner:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+    ProjectInput:
+      type: object
+      required:
+        - name
+        - description
+        - status
+        - owner
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        status:
+          type: string
+        owner:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+    ProjectUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        status:
+          type: string
+        owner:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+
+    Task:
+      type: object
+      required:
+        - id
+        - projectId
+        - title
+        - done
+        - assignee
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        title:
+          type: string
+        done:
+          type: boolean
+        assignee:
+          type: ["string", "null"]
+    TaskInput:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+        done:
+          type: boolean
+        assignee:
+          type: ["string", "null"]
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        done:
+          type: boolean
+        assignee:
+          type: ["string", "null"]
+x-task-stage-components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    EmailOnboardingTemplateStepParam:
+      name: step
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [welcome, day2, day7, day14, day30]
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    OnboardingQuestion:
+      type: object
+      required:
+        - id
+        - question
+        - kind
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        kind:
+          type: string
+          enum: [business, contingency]
+        options:
+          type: array
+          items:
+            type: string
+    OnboardingPosition:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+    OnboardingState:
+      type: object
+      required:
+        - status
+        - step
+        - industry
+        - companyName
+        - size
+        - website
+        - questions
+        - answers
+        - positions
+        - roleQuestions
+        - roleAnswers
+      properties:
+        status:
+          type: string
+        step:
+          type: integer
+        industry:
+          type: string
+        companyName:
+          type: string
+        size:
+          type: string
+        website:
+          type: string
+        logoUrl:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OnboardingQuestion"
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OnboardingPosition"
+        roleQuestions:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/OnboardingQuestion"
+        roleAnswers:
+          type: object
+          additionalProperties:
+            type: string
+    OnboardingBasicsInput:
+      type: object
+      required:
+        - industry
+      properties:
+        industry:
+          type: string
+          minLength: 1
+        companyName:
+          type: string
+        size:
+          type: string
+        website:
+          type: string
+    OnboardingPositionsInput:
+      type: object
+      required:
+        - answers
+        - positions
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+        positions:
+          type: array
+          items:
+            type: string
+    OnboardingGenerateInput:
+      type: object
+      required:
+        - roleAnswers
+      properties:
+        roleAnswers:
+          type: object
+          additionalProperties:
+            type: string
+    OnboardingGenerateResult:
+      type: object
+      required:
+        - status
+        - counts
+      properties:
+        status:
+          type: string
+        counts:
+          type: object
+          required:
+            - roles
+            - playbooks
+            - meetings
+            - values
+            - articles
+          properties:
+            roles:
+              type: integer
+            playbooks:
+              type: integer
+            meetings:
+              type: integer
+            values:
+              type: integer
+            articles:
+              type: integer
+    Me:
+      type: object
+      required:
+        - user
+        - organization
+        - role
+        - groupKey
+      properties:
+        user:
+          type: object
+          required:
+            - id
+            - email
+            - name
+          properties:
+            id:
+              type: integer
+            email:
+              type: string
+            name:
+              type: string
+        organization:
+          type: object
+          required:
+            - id
+            - name
+            - domain
+            - accessStatus
+            - onboardingStatus
+            - trialEndsAt
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            domain:
+              type: ["string", "null"]
+            accessStatus:
+              type: string
+            onboardingStatus:
+              type: string
+            trialEndsAt:
+              type: ["string", "null"]
+        role:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+    BillingPlan:
+      type: object
+      required:
+        - name
+        - amount
+        - currency
+        - interval
+      properties:
+        name:
+          type: string
+        amount:
+          type: integer
+          description: Amount in the smallest currency unit (cents).
+        currency:
+          type: string
+        interval:
+          type: string
+    BillingSubscription:
+      type: object
+      required:
+        - id
+        - status
+        - currentPeriodEnd
+        - cancelAtPeriodEnd
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        currentPeriodEnd:
+          type: ["string", "null"]
+        cancelAtPeriodEnd:
+          type: boolean
+    BillingStatus:
+      type: object
+      required:
+        - accessStatus
+        - trialEndsAt
+        - gated
+        - role
+        - plan
+        - subscription
+      properties:
+        accessStatus:
+          type: string
+        trialEndsAt:
+          type: ["string", "null"]
+        gated:
+          type: boolean
+        role:
+          type: string
+        plan:
+          $ref: "#/components/schemas/BillingPlan"
+        subscription:
+          oneOf:
+            - $ref: "#/components/schemas/BillingSubscription"
+            - type: "null"
+    BillingRedirectInput:
+      type: object
+      properties:
+        returnUrl:
+          type: string
+    BillingRedirect:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: ["string", "null"]
+    TeamMember:
+      type: object
+      required:
+        - id
+        - userId
+        - email
+        - name
+        - role
+        - groupKey
+        - isSelf
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        groupKey:
+          type: ["string", "null"]
+        isSelf:
+          type: boolean
+    Invitation:
+      type: object
+      required:
+        - id
+        - email
+        - role
+        - status
+        - createdAt
+        - emailStatus
+        - emailEnrollmentId
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+        emailStatus:
+          type: string
+          description: "queued, scheduled, delivered, simulated, cancelled, or not_eligible"
+        emailEnrollmentId:
+          type: ["integer", "null"]
+    EmailOnboardingMessage:
+      type: object
+      required: [id, step, status, scheduledAt, sentAt, error]
+      properties:
+        id:
+          type: integer
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        status:
+          type: string
+          description: "Durable queue/provider state; queued or scheduled is not delivered."
+        scheduledAt:
+          type: string
+        sentAt:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+    EmailOnboardingEnrollment:
+      type: object
+      required: [id, email, status, startedAt, messages]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        status:
+          type: string
+        startedAt:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingMessage"
+    EmailOnboardingState:
+      type: object
+      required: [enabled, enrollments]
+      properties:
+        enabled:
+          type: boolean
+        reason:
+          type: string
+        enrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingEnrollment"
+    EmailOnboardingTemplate:
+      type: object
+      required: [step, subject, body, isCustom]
+      properties:
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        subject:
+          type: string
+        body:
+          type: string
+        isCustom:
+          type: boolean
+    EmailOnboardingTemplates:
+      type: object
+      required: [templates]
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingTemplate"
+    EmailOnboardingTemplateInput:
+      type: object
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+    EmailOnboardingTemplatePreview:
+      type: object
+      required: [subject, text, html]
+      properties:
+        subject:
+          type: string
+        text:
+          type: string
+        html:
           type: string
     SuccessResponse:
       type: object
