@@ -3288,6 +3288,25 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Customer Repair Status Updates at 10, 2 and 4",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — customer repair status updates at 10, 2 and 4 for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "When must we contact customers with updates on their vehicle's repair status?",
+        "a": "Stay in contact with customers whose repairs are ongoing at 10:00 a.m., 2:00 p.m. and 4:00 p.m. each business day, using the shop's local time. The service advisor handling the repair should check the current repair status and communicate the update to the customer at each scheduled time. Include repair progress, any delays or parts status, any approval needed, and the expected completion time when it is known. Give accurate information rather than guessing or promising an unconfirmed completion time. Record the contact and update on the repair order or in the customer communication record."
+      },
+      {
+        "q": "What should the customer repair-status update at 10:00 a.m., 2:00 p.m. and 4:00 p.m. include if there is no new progress?",
+        "a": "Keep the customer informed at 10:00 a.m., 2:00 p.m. and 4:00 p.m., even if the repair status has not changed. Explain the current status, what the repair is waiting on if known, and the next expected step. Do not invent progress or a completion time. The purpose is to keep the customer informed rather than leaving them to call for an update. Document what was communicated on the repair order or in the customer communication record."
+      },
+      {
+        "q": "Should we wait until the next 10:00 a.m., 2:00 p.m. or 4:00 p.m. customer update when a repair is completed, approval is needed or an important delay occurs?",
+        "a": "No. The scheduled repair-status contacts at 10:00 a.m., 2:00 p.m. and 4:00 p.m. are regular customer updates, not a reason to delay important communication. Notify the customer promptly when the repair is completed, approval is needed or an important change affects the repair or expected completion. Keep the regular update schedule while the repair remains ongoing and document the communication. This policy describes staff follow-up; it does not mean the system automatically sends customer messages."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Customer Vehicle Damage Claims",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — customer vehicle damage claims for the shop floor and field crews.",
