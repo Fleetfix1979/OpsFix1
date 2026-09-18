@@ -3276,6 +3276,40 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Penske Truck Leasing Invoice Disputes, Mileage and Itemization",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — penske truck leasing invoice disputes, mileage and itemization for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "Penske Truck Leasing emailed to negotiate pricing or remove shop supply fees because the call was not a repair or supplies were not listed separately. What should I do?",
+        "a": "Review the ticket and confirm with the technician which supplies were actually used. Replace the generic shop supply fee with individual inventory line items for those supplies, with part numbers and appropriate selling prices, then remove the generic shop supply fee so it is not charged twice. Do not guess at items or add supplies that were not used. For a Penske towing-only call, do not charge shop supplies; if a driveshaft or driveline had to be dropped and supplies were actually used, list those items individually instead. Penske tickets must be itemized line by line with part numbers using Tekmetric Shop Settings > Transparency. Attach the revised invoice to your email and send it to the Penske service coordinator."
+      },
+      {
+        "q": "Penske is disputing mileage charges on a service call. How do we explain or correct the mileage?",
+        "a": "Explain that our after-hours service trucks charge round-trip mileage \"pillow to pillow\": from the technician's starting location at home to the service call and back home, not just one-way mileage or mileage from the shop. If the mileage does not calculate correctly, map the actual round-trip route and correct the mileage on the invoice. All Penske service calls must show the correct round-trip mileage; the home-to-home explanation applies to after-hours calls. Attach the corrected invoice and send it to the Penske service coordinator."
+      },
+      {
+        "q": "Should a Penske towing call have shop supply charges? What if we had to drop a driveshaft or driveline?",
+        "a": "Penske towing calls should not have a generic shop supply charge. If we specifically had to drop a driveshaft or driveline and actually used zip ties, a ratchet strap, rope or similar supplies, add the inventory items to the ticket as individual lines with part numbers instead. Apply an appropriate markup to the actual items; a selling price of $25 or $30 may be appropriate depending on the item, but it is not a blanket fee for every tow. Remove the generic shop supply fee and do not charge for unused items or duplicate the charge. Itemize the revised Penske invoice and send it to the Penske service coordinator."
+      },
+      {
+        "q": "Do all Penske tickets need line-by-line itemization and part numbers? Where do I set that up in Tekmetric?",
+        "a": "Yes. Penske tickets must be itemized line by line with part numbers. Prepare that invoice detail through Tekmetric Shop Settings > Transparency and verify the resulting invoice before sending it. Detailed customer-facing itemization is for Penske and other specific customers who request it, not our default for every general repair. Do not unintentionally change the invoice presentation for all customers. We are a parts-and-labor company and normally use package pricing for general repairs."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan — General Shop Supply Fee Complaints and Package Pricing",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — general shop supply fee complaints and package pricing for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "A customer complains about shop supply charges or asks what the fee covers. Should we itemize supplies or change every repair invoice?",
+        "a": "Review which supplies were actually used and confirm uncertain items with the technician. When replacing a disputed generic shop supply fee, list the actual supplies individually with part numbers and appropriate selling prices, then remove the generic fee so there is no duplicate charge. Do not invent items to replace lost fee revenue. Provide the revised invoice to the customer; for Penske, attach it to an email to their service coordinator. Use Tekmetric Shop Settings > Transparency for detailed customer-facing itemization for Penske and other specific customers who request it, not every general repair. We are a parts-and-labor company and normally use package pricing, similar to a steakhouse meal rather than separately pricing every included side or utensil. Internal inventory tracking still applies even when the customer sees package pricing."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan Repair Solutions — General Company Information & Footprint",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan repair solutions — general company information & footprint for the shop floor and field crews.",
