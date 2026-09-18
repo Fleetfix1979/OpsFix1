@@ -3665,6 +3665,41 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Shop Workflow: Board, Customer Calls and Escalation",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — shop workflow: board, customer calls and escalation for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What are the correct stages, in order, on our physical shop dispatch board?",
+        "a": "The owner-confirmed physical board sequence is: 1. Dispatch; 2. inspection; 3. Call and sell; 4. testing; 5. Call and sell; 6. waiting on parts; 7. in repair; 8. quality control; 9. collect. There are nine stages, and Call and sell appears twice intentionally, before and after testing. Preserve both positions; do not combine them into one. This is the current board sequence, replacing the unconfirmed eight-stage draft. Approval, PARTS, Pick Up, QC Pending and Passed QC are not additional column names in this confirmed sequence. Required approvals and QC results still must be documented under the existing procedures; the board label itself is not approval to perform work or release a vehicle."
+      },
+      {
+        "q": "Why does Call and sell appear twice on the shop board, and what should the advisor do at either customer-contact stage?",
+        "a": "The confirmed board places the first Call and sell after inspection and before testing, and the second after testing and before waiting on parts. Keep these as two distinct customer-contact points. At either point, use the applicable advisement script: gather the technician's confirmed findings, proposed work, total price and realistic completion time; present the work, price and time, then stop and let the customer respond. Describe what is actually known at that point; do not present unconfirmed diagnostic findings as fact. Respond to the customer's actual question or objection and document approval or decline on the repair order before proceeding with work requiring authorization. Neither a board move nor an AI answer substitutes for customer authorization. Do not promise unapproved discounts, financing terms or loaner availability."
+      },
+      {
+        "q": "What should an employee do when a repair order is dispatched, and who handles assignment problems or mobile-job delays?",
+        "a": "Read the entire repair order before moving the vehicle, gathering tools or starting work. Confirm the correct vehicle and its bay, lot position or service location. If anything is missing or unclear, ask the service advisor or manager before beginning. The Service Manager handles ticket-assignment disputes and has authority to reassign abandoned or delayed tickets under the established assignment procedures. For mobile service, Dispatch assigns the appropriate technician using location, tooling and parts availability. If a field job takes longer than scheduled, notify Dispatch immediately through Connecteam and update your status so the next customer can be informed. Do not make an unconfirmed arrival promise or silently leave the next customer waiting."
+      },
+      {
+        "q": "How should employees handle waiting on parts, in repair and quality control on the confirmed shop board?",
+        "a": "Keep the physical clipboard or magnet and the repair record aligned with the job's actual status using the confirmed board labels: waiting on parts, in repair and quality control. Report parts delays or stalled work to the Service Manager and provide the advisor with accurate information for customer updates. Do not treat a waiting-on-parts entry as proof that parts have arrived or work is authorized. Perform only authorized repairs and document findings and work performed. At quality control, follow the existing QC standard: verify the repair against the Concern, Cause and Correction on the repair order, perform the applicable checks and road test, and document the outcome. If QC fails, return the job for correction and record the failure; do not present it as ready for collection. Use collect as the final confirmed board stage and follow the applicable customer collection, payment and vehicle-release procedures. Older descriptions such as QC Pending, Passed QC / Ready for Show & Tell and Failed QC / Returned to Bay describe QC status or outcomes, not extra columns in the current nine-stage board."
+      },
+      {
+        "q": "How do the 10:00 a.m., 2:00 p.m. and 4:00 p.m. customer updates fit with the two Call and sell stages?",
+        "a": "These are separate requirements. The two Call and sell stages are customer-contact points within the job workflow. In addition, the advisor handling each ongoing repair must contact the customer at 10:00 a.m., 2:00 p.m. and 4:00 p.m. each business day in the shop's local time. Give current progress, parts status or delays, any approval needed, and a confirmed completion estimate when available. If nothing has changed, explain the current status and next step instead of skipping the update. Do not invent an ETA. Notify the customer promptly about completion, required approval or an important delay rather than waiting for the next scheduled contact. Document the communication on the repair order or in the customer communication record. These are staff responsibilities, not automatically scheduled customer messages or a separate board-audit schedule."
+      },
+      {
+        "q": "What should an employee do when a routine shop, board, repair or customer problem occurs before calling management?",
+        "a": "Check the repair order and the applicable Playbook standard first; use Ask the Playbook or Ask ShopCoach to locate guidance. Follow the procedure only within your training and assigned authority. If the instruction is missing, conflicting, unsafe or outside your authority, pause the affected activity and seek the appropriate supervisor's help or required approval through the normal chain of command. When contacting management, state what happened, which procedure you checked, what you already tried and the exact decision or help needed. Routine problem-solving does not mean bypassing required customer approvals, safety reporting, incident reporting or access to a supervisor, management or HR. Do not impose a blanket rule that employees may call only when AI fails to solve the issue. AI guidance is not authorization, and management's silence is not approval. Continue other safe, authorized work while the approval-dependent activity is paused."
+      },
+      {
+        "q": "When should an employee bypass Playbook research and take immediate safety action or escalate a serious shop problem?",
+        "a": "Never delay emergency response to consult the Playbook or AI. For an immediate threat such as fire, serious injury, a trapped person or a vehicle/lift collapse, warn others, stop nearby work as appropriate, evacuate or keep people away from the hazard, and call 911 as soon as it is safe. Follow the site emergency plan and responders' instructions; do not attempt unsafe recovery or re-entry. Notify management promptly once safe. Existing requirements for reporting injuries, unsafe conditions and other reportable incidents still apply. Job abandonment, major vehicle or property damage, unresolved customer disputes after the normal resolution steps, and decisions beyond assigned authority require the appropriate management involvement. Record the issue, actions, notifications, approvals and outcome in the applicable repair order, incident record or daily lead sheet; paperwork must not delay urgent notification."
+      }
+    ]
+  },
+  {
     "title": "Parts Catalog - Tire Valve Stems - Overview (Rubber, Aluminum, Brass)",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about parts catalog - tire valve stems - overview (rubber, aluminum, brass) for the shop floor and field crews.",
