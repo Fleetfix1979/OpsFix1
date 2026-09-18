@@ -16,8 +16,21 @@ grounding system prompt.
 **Why:** embeddings are unavailable on the integration; the doc corpus is small
 (single-shop playbooks), so lexical recall is good enough.
 
+**Broad workflow recall:** use narrowly recognized operational concepts, not
+an unconditional fallback to the workflow article, when everyday phrasing
+misses the documented vocabulary.
+**Why:** a vague "boss away / get the ship going" question can rank unrelated
+FAQ passages above the complete workflow even though every needed procedure
+is already ingested. More permissive grounding would conceal that retrieval
+failure and risk fabricated policy.
+**How to apply:** evaluate recall against the full FAQ corpus with distractors,
+keep expansion downstream of tenant/role filtering, and retain the model's
+coverage decision and citation gate. Prompt-contract tests are not proof of
+live model obedience.
+
 **Grounding rules that must stay in place (trust + safety requirements):**
-- Grounding gate is based on `termScore` (genuine heading/content term overlap),
+- Grounding gate is based on `termScore` (source-text overlap, including narrow
+  operational-concept expansion against titles/headings/content),
   NOT the ranking `score` — role/company-wide boosts add to `score` for ranking
   but must never make an unmatched question look "found". `hasRealMatch =
   some(termScore > 0)`.
