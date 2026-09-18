@@ -65,6 +65,8 @@ export const invitationsTable = pgTable("invitations", {
   email: text("email").notNull(),
   // "owner" | "member"
   role: text("role").notNull().default("member"),
+  // Optional role group assigned when the invitation is accepted.
+  groupKey: text("group_key"),
   // "pending" | "accepted"
   status: text("status").notNull().default("pending"),
   invitedByUserId: integer("invited_by_user_id").references(

@@ -936,6 +936,7 @@ export const ListInvitationsResponseItem = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "role": zod.string(),
+  "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable(),
   "status": zod.string(),
   "createdAt": zod.string(),
   "emailStatus": zod.string().describe('queued, scheduled, delivered, simulated, cancelled, or not_eligible'),
@@ -949,7 +950,8 @@ export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
  */
 export const CreateInvitationBody = zod.object({
   "email": zod.string().email(),
-  "role": zod.enum(['member', 'owner']).optional()
+  "role": zod.enum(['member', 'owner']).optional(),
+  "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullish()
 })
 
 

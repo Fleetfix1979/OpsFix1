@@ -5,9 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { InvitationInputGroupKey } from './invitationInputGroupKey';
 import type { InvitationInputRole } from './invitationInputRole';
 
 export interface InvitationInput {
   email: string;
   role?: InvitationInputRole;
+  /** @nullable */
+  groupKey?: InvitationInputGroupKey;
 }

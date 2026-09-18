@@ -11,6 +11,7 @@ import {
   getListInvitationsQueryKey,
   getListTeamMembersQueryKey,
   InvitationInputRole,
+  InvitationInputGroupKey,
   MemberRoleInputRole,
 } from "@workspace/api-client-react";
 import { getGroup, ROLE_GROUPS } from "@/lib/roleGroups";
@@ -64,6 +65,7 @@ export default function Members() {
   });
 
   const [email, setEmail] = React.useState("");
+  const [groupKey, setGroupKey] = React.useState<InvitationInputGroupKey>(null);
   const [role, setRole] = React.useState<InvitationInputRole>(
     InvitationInputRole.member,
   );
@@ -79,6 +81,7 @@ export default function Members() {
       onSuccess: (invitation) => {
         setEmail("");
         setRole(InvitationInputRole.member);
+        setGroupKey(null);
         invalidateInvitations();
         const emailStatus = invitation.emailStatus.toLowerCase();
         const statusDescription =
@@ -181,7 +184,7 @@ export default function Members() {
     e.preventDefault();
     const trimmed = email.trim();
     if (!trimmed) return;
-    createInvitation.mutate({ data: { email: trimmed, role } });
+    createInvitation.mutate({ data: { email: trimmed, role, groupKey } });
   };
 
   const members = membersQuery.data ?? [];
@@ -238,6 +241,29 @@ export default function Members() {
                     <SelectItem value={InvitationInputRole.owner}>
                       Owner
                     </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-full sm:w-44">
+                <label className="text-sm font-medium mb-1.5 block">
+                  Team group
+                </label>
+                <Select
+                  value={groupKey ?? "none"}
+                  onValueChange={(value) =>
+                    setGroupKey(value === "none" ? null : value as InvitationInputGroupKey)
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="No team group" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No team group</SelectItem>
+                    {ROLE_GROUPS.map((group) => (
+                      <SelectItem key={group.key} value={group.key}>
+                        {group.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

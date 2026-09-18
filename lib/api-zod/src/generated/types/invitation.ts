@@ -5,11 +5,14 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { InvitationGroupKey } from './invitationGroupKey';
 
 export interface Invitation {
   id: number;
   email: string;
   role: string;
+  /** @nullable */
+  groupKey: InvitationGroupKey;
   status: string;
   createdAt: string;
   /** queued, scheduled, delivered, simulated, cancelled, or not_eligible */

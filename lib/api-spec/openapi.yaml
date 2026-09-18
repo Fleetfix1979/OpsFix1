@@ -1539,6 +1539,7 @@ components:
         - id
         - email
         - role
+        - groupKey
         - status
         - createdAt
         - emailStatus
@@ -1550,6 +1551,9 @@ components:
           type: string
         role:
           type: string
+        groupKey:
+          type: ["string", "null"]
+          enum: [leadership, management, sales, technicians, null]
         status:
           type: string
         createdAt:
@@ -1675,6 +1679,9 @@ components:
         role:
           type: string
           enum: [member, owner]
+        groupKey:
+          type: ["string", "null"]
+          enum: [leadership, management, sales, technicians, null]
     MemberRoleInput:
       type: object
       required:

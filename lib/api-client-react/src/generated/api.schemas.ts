@@ -151,10 +151,25 @@ export interface TeamMember {
   isSelf: boolean;
 }
 
+/**
+ * @nullable
+ */
+export type InvitationGroupKey = typeof InvitationGroupKey[keyof typeof InvitationGroupKey] | null;
+
+
+export const InvitationGroupKey = {
+  leadership: 'leadership',
+  management: 'management',
+  sales: 'sales',
+  technicians: 'technicians',
+} as const;
+
 export interface Invitation {
   id: number;
   email: string;
   role: string;
+  /** @nullable */
+  groupKey: InvitationGroupKey;
   status: string;
   createdAt: string;
   /** queued, scheduled, delivered, simulated, cancelled, or not_eligible */
@@ -261,9 +276,24 @@ export const InvitationInputRole = {
   owner: 'owner',
 } as const;
 
+/**
+ * @nullable
+ */
+export type InvitationInputGroupKey = typeof InvitationInputGroupKey[keyof typeof InvitationInputGroupKey] | null;
+
+
+export const InvitationInputGroupKey = {
+  leadership: 'leadership',
+  management: 'management',
+  sales: 'sales',
+  technicians: 'technicians',
+} as const;
+
 export interface InvitationInput {
   email: string;
   role?: InvitationInputRole;
+  /** @nullable */
+  groupKey?: InvitationInputGroupKey;
 }
 
 export type MemberRoleInputRole = typeof MemberRoleInputRole[keyof typeof MemberRoleInputRole];

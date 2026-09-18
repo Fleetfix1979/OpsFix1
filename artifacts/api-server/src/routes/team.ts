@@ -153,6 +153,7 @@ router.get("/team/invitations", async (req, res) => {
           id: r.id,
           email: r.email,
           role: r.role,
+          groupKey: r.groupKey ?? null,
           status: r.status,
           createdAt: r.createdAt.toISOString(),
           emailStatus: email.status,
@@ -172,6 +173,7 @@ router.post("/team/invitations", async (req, res) => {
   const body = CreateInvitationBody.parse(req.body);
   const email = normalizeMemberEmail(body.email);
   const role = body.role ?? "member";
+  const groupKey = body.groupKey ?? null;
 
   // Serialize explicit re-invites with removals and role/removal changes on
   // the organization row. Clearing the tombstone here is the only way a
@@ -237,6 +239,7 @@ router.post("/team/invitations", async (req, res) => {
         organizationId: ctx.organizationId,
         email,
         role,
+        groupKey,
         status: "pending",
         invitedByUserId: ctx.userId,
       })
@@ -271,6 +274,7 @@ router.post("/team/invitations", async (req, res) => {
     id: row!.id,
     email: row!.email,
     role: row!.role,
+    groupKey: row!.groupKey ?? null,
     status: row!.status,
     createdAt: row!.createdAt.toISOString(),
     emailStatus: emailStatus.status,

@@ -124,6 +124,8 @@ async function resolveOrganization(
   | {
       organization: Organization;
       role: string;
+      groupKey: string | null;
+      invitationId: number | null;
       onboardingSource:
         | { source: "invite"; sourceEventKey: string }
         | { source: "signup"; sourceEventKey: string };
@@ -165,18 +167,11 @@ async function resolveOrganization(
       );
     if (removal) continue;
 
-    await db
-      .update(invitationsTable)
-      .set({ status: "accepted" })
-      .where(
-        and(
-          eq(invitationsTable.id, invite.id),
-          eq(invitationsTable.status, "pending"),
-        ),
-      );
     return {
       organization: inviteOrg,
       role: invite.role,
+      groupKey: invite.groupKey,
+      invitationId: invite.id,
       onboardingSource: {
         source: "invite",
         sourceEventKey: `invite:${invite.id}`,
@@ -209,6 +204,8 @@ async function resolveOrganization(
       return {
         organization: domainOrg,
         role: "member",
+        groupKey: null,
+        invitationId: null,
         onboardingSource: {
           source: "signup",
           sourceEventKey: `signup:${domainOrg.id}:${userId}`,
@@ -248,6 +245,8 @@ async function resolveOrganization(
   return {
     organization: organization!,
     role: "owner",
+    groupKey: null,
+    invitationId: null,
     onboardingSource: {
       source: "signup",
       sourceEventKey: `signup:${organization!.id}:${userId}`,
@@ -297,17 +296,28 @@ export async function requireAuthAndOrg(
       }
       organization = resolved.organization;
       onboardingSource = resolved.onboardingSource;
-      await db
+      await db.transaction(async (tx) => {
+      await tx
         .insert(membershipsTable)
         .values({
           userId: user.id,
-          organizationId: organization.id,
+          organizationId: resolved.organization.id,
           role: resolved.role,
+          groupKey: resolved.groupKey,
           onboardingSourceEventKey: resolved.onboardingSource.sourceEventKey,
         })
         .onConflictDoNothing({
           target: [membershipsTable.userId, membershipsTable.organizationId],
         });
+      if (resolved.invitationId !== null) {
+        await tx.update(invitationsTable)
+          .set({ status: "accepted" })
+          .where(and(
+            eq(invitationsTable.id, resolved.invitationId),
+            eq(invitationsTable.status, "pending"),
+          ));
+      }
+      });
       [membership] = await db
         .select()
         .from(membershipsTable)
