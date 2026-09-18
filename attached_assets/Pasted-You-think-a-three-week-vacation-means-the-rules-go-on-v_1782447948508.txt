@@ -616,7 +616,7 @@ Answer: Check the active Tekmetric workflow board. Assign the lane to the high-p
 
 Question: A mobile service truck broke down on the side of the highway with a blown turbo. What do I do?
 
-Answer: Dispatch our heavy towing vendor to bring the rig back, and re-route the active field service calls to our secondary utility truck.
+Answer: Dispatch our heavy towing vendor to bring the rig back and notify the manager. The manager decides how the active field service call will be completed: use a backup service truck if one is available; otherwise, send another technician to finish the call. Do not assume a secondary truck is available. If the technician's personal vehicle is at the shop, they should use it to get home once they return to the shop.
 
 Question: The main shop air compressor is running continuously and getting extremely hot. Do I let it ride?
 

@@ -3367,6 +3367,32 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Service Truck Breakdown: Getting Home and Finishing Calls",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — service truck breakdown: getting home and finishing calls for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "My service truck broke down and is being towed back to the shop. The shop has no extra or backup service truck, but my personal vehicle is at the shop. How do I get home?",
+        "a": "Once you are back at the shop, use your personal vehicle to get home. A backup service truck is not needed for your ride home when your personal vehicle is already there. Keep this answer focused on getting home; mileage reimbursement, IRS mileage rates, and repayment are not part of this scenario. Finishing an outstanding service call is a separate decision for the manager."
+      },
+      {
+        "q": "My service truck broke down during a service call. Should I use a backup truck to finish the call, and what if no spare service truck is available?",
+        "a": "Notify the manager so they can decide how the service call will be completed. Use a backup service truck to finish the call if one is available and the manager directs it. If no backup truck is available, another technician will need to go out and finish the service call, with the manager deciding the reassignment and arrangements. Do not assume a spare truck is available or use your personal vehicle as a substitute service truck. If your personal vehicle is at the shop, use it to get home after returning to the shop."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan — Semi-Tractor Brake Chamber with a Welded-On Clevis",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — semi-tractor brake chamber with a welded-on clevis for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "How do I replace a brake chamber with a welded-on clevis (sometimes called a Clovis) on a semi tractor?",
+        "a": "If the brake-chamber manufacturer explicitly permits cutting and welding a replacement clevis for the exact chamber and application, and you are qualified and equipped to follow that approved procedure, that is an option. Being able to weld is not by itself authorization to modify a brake component; do not cut or weld a brake chamber housing or open its spring section. If manufacturer approval cannot be verified or the approved repair cannot be performed, source the correct replacement brake chamber with a factory welded-on clevis from a truck dealership/manufacturer or an outside parts house. Arrange to have the replacement couriered to your location. If no courier is available, advise the customer that we will have to drive to pick up the parts. Follow the manufacturer's installation and brake safety checks before returning the vehicle to service."
+      }
+    ]
+  },
+  {
     "title": "Parts Catalog - Tire Valve Stems - Overview (Rubber, Aluminum, Brass)",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about parts catalog - tire valve stems - overview (rubber, aluminum, brass) for the shop floor and field crews.",
@@ -4286,7 +4312,7 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
       },
       {
         "q": "A mobile service truck broke down on the side of the highway with a blown turbo. What do I do?",
-        "a": "Dispatch our heavy towing vendor to bring the rig back, and re-route the active field service calls to our secondary utility truck."
+        "a": "Dispatch our heavy towing vendor to bring the rig back and notify the manager. The manager decides how the active field service call will be completed: use a backup service truck if one is available; otherwise, send another technician to finish the call. Do not assume a secondary truck is available. If the technician's personal vehicle is at the shop, they should use it to get home once they return to the shop."
       },
       {
         "q": "The main shop air compressor is running continuously and getting extremely hot. Do I let it ride?",
