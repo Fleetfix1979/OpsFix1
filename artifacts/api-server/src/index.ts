@@ -44,6 +44,7 @@ import { maybeApplyPoNumberStandard } from "./restore/applyPoNumberStandard";
 import { maybeApplyProDemandSupportContact } from "./restore/applyProDemandSupportContact";
 import { maybeApplyMitchellAdditionalAccountNumber } from "./restore/applyMitchellAdditionalAccountNumber";
 import { maybeApplyJustinOnboarding } from "./restore/applyJustinOnboarding";
+import { maybeApplyLegacyCheckInTimingAmendment } from "./restore/applyLegacyCheckInTimingAmendment";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 
 /**
@@ -157,6 +158,7 @@ await maybeApplyPoNumberStandard();
 await maybeApplyProDemandSupportContact();
 await maybeApplyMitchellAdditionalAccountNumber();
 await maybeApplyJustinOnboarding();
+await maybeApplyLegacyCheckInTimingAmendment();
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
