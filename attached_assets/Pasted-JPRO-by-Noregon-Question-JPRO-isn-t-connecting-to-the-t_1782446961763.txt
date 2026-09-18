@@ -1,6 +1,9 @@
 JPRO by Noregon
 Question: JPRO isn't connecting to the truck. What's the first thing to check?
-Answer: Make sure the USB cable is plugged tightly into the laptop, the Noregon DLA+ box is secure, and the truck key is turned to "ON."
+Answer: First unplug any device or pass-through accessory already plugged into the vehicle's diagnostic connector that you are having to plug through to scan the truck. Connect the required scan-tool interface directly to the vehicle's diagnostic connector instead; do not remove the interface or cable required for the scan tool itself. Restart the laptop, reopen JPRO so the program is restarted, and then try reconnecting to the truck. If it still will not communicate, make sure the USB cable is plugged tightly into the laptop, the Noregon DLA+ box is secure, and the truck key is turned to "ON."
+
+Question: A technician is trying to scan a vehicle or semi and it will not communicate. What is the initial no-communication procedure?
+Answer: 1. Unplug anything already connected to the diagnostic connector that the scan tool is having to plug through, such as a pass-through device or accessory. 2. Connect the required diagnostic interface directly to the vehicle's connector, without that extra device in between. 3. Restart the laptop. 4. Reopen JPRO so the program is restarted. 5. Try reconnecting to the vehicle or semi and check whether communication is restored. Remove the extra pass-through device, not the interface or cable required for the scan tool. Complete this sequence before moving on to further communication troubleshooting.
 
 Question: How do I run a forced DPF regeneration using JPRO?
 Answer: Click the Bi-Directional Test tab, select Aftertreatment, click DPF Service Regen, and follow the safety prompts.
