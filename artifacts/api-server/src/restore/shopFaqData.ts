@@ -208,7 +208,7 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
       },
       {
         "q": "The customer claims we scratched their rim during a tire mount, but it was already there. How do I prove it?",
-        "a": "If you took pre-inspection photos in Tekmetric before touching the vehicle, you are safe. If you didn't, the shop is paying for a new rim."
+        "a": "Photograph the claimed rim damage; if the customer has left, ask them to bring the vehicle back for photos. Compare the intake DVI and final QC photos, then review and preserve relevant camera footage. Put the photos and supporting video links in a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner for next steps. They coordinate any insurance claim only for damage caused by the shop. Missing photos alone do not prove responsibility. Do not promise a new rim or payment. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them."
       },
       {
         "q": "Can I use a floor jack under the oil pan to lift the front of this engine?",
@@ -3238,6 +3238,25 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Customer Vehicle Damage Claims",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — customer vehicle damage claims for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What do I do when a customer says we damaged their car or vehicle?",
+        "a": "1. Take clear photos of each area the customer says we damaged. If they have already left, ask them to bring the vehicle back so we can document it. 2. Compare the original intake walk-around DVI photos with the final quality-control (QC) photos. Review and preserve camera footage covering the vehicle's movements to identify when and how any new damage occurred. 3. Put the photos and supporting video links in a Google Drive document, identify pre-existing damage versus damage caused by us, and share it with the store manager or owner for next steps. They handle the insurance claim for only damage caused by the shop, not unrelated dents or scratches. 4. Once documentation is complete, let the customer leave and say: \"Thank you for bringing it in. We or our insurance provider will contact you about the next steps.\" Do not promise repairs or payment before management reviews the evidence. Missing photos alone do not establish that we caused the damage."
+      },
+      {
+        "q": "A customer picked up their car and later sent a photo of a large dent in the quarter panel. It was not in the intake DVI but appears in the final QC photos. What should the service advisor or manager do?",
+        "a": "Compare the original intake DVI and final QC photos, then review and preserve camera footage from when the vehicle was first moved through its later movements to find the incident, including moves by different employees. Ask the customer to bring the car back for clear damage photos. Add the intake, QC and current photos plus supporting video links to a Google Drive document and share it with the store manager or owner. They coordinate an insurance claim for the damage we caused. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them. Do not promise a repair or payment before management review."
+      },
+      {
+        "q": "When a customer returns for a damage claim, they point to every dent and scratch and say none of it was there before. Do we claim repairs for the whole car?",
+        "a": "No. Photograph each area they identify, then compare it against the intake DVI, final QC photos and camera footage. Document which damage was pre-existing, which was caused by the shop, and which remains unconfirmed. Add the photos and supporting video links to a Google Drive document and share it with the store manager or owner. They take the next steps and submit an insurance claim only for damage caused by us, not the whole car. Do not decide responsibility solely from a customer's statement or missing photos. Once documentation is complete, let the customer leave and say we or our insurance provider will contact them."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan Repair Solutions — General Company Information & Footprint",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan repair solutions — general company information & footprint for the shop floor and field crews.",
@@ -3791,7 +3810,7 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
       },
       {
         "q": "The customer claims we damaged their radio screen, but it was cracked when it rolled in. Did anyone take a photo?",
-        "a": "Check the Tekmetric check-in DVI. If the advisor skipped the photo, the shop is on the hook."
+        "a": "Photograph the claimed radio-screen damage; if the customer has left, ask them to bring the vehicle back for photos. Compare the intake DVI and final QC photos and review and preserve any relevant camera footage. Put the evidence in a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner. They decide next steps and coordinate any insurance claim only for damage caused by the shop. Missing photos alone do not prove responsibility. Do not promise repairs or payment. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them."
       },
       {
         "q": "I found a Snap-on wrench inside a customer's engine bay. Can I keep it for my box?",
@@ -4129,7 +4148,7 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
       },
       {
         "q": "A customer claims their car was dented while parked in our storage compound. What is the protocol?",
-        "a": "Pull up the check-in DVI photos inside Tekmetric. If the dent is present in the arrival pictures, present them to the client."
+        "a": "Photograph the claimed dent; if the customer has left, ask them to bring the vehicle back for photos. Compare the original intake DVI and final QC photos, then review and preserve camera footage of the vehicle's movements to identify when any new damage occurred. Add the photos and supporting video links to a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner for next steps. They coordinate an insurance claim only for damage caused by the shop, not unrelated dents or scratches. Do not promise repairs or payment before management review. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them."
       },
       {
         "q": "The bank called about an unexpected overdraft fee on our operational account. What do I check?",

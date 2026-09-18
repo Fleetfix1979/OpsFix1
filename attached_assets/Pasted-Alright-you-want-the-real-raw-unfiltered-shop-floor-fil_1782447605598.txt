@@ -121,7 +121,7 @@ Answer: No. Fast charging a battery unattended can cause it to overheat, boil ac
 
 Question: The customer claims we scratched their rim during a tire mount, but it was already there. How do I prove it?
 
-Answer: If you took pre-inspection photos in Tekmetric before touching the vehicle, you are safe. If you didn't, the shop is paying for a new rim.
+Answer: Photograph the claimed rim damage; if the customer has left, ask them to bring the vehicle back for photos. Compare the intake DVI and final QC photos, then review and preserve relevant camera footage. Put the photos and supporting video links in a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner for next steps. They coordinate any insurance claim only for damage caused by the shop. Missing photos alone do not prove responsibility. Do not promise a new rim or payment. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them.
 
 Question: Can I use a floor jack under the oil pan to lift the front of this engine?
 

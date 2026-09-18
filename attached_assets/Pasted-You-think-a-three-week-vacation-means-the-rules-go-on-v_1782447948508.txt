@@ -113,7 +113,7 @@ Answer: Are you insane? No. Tell the parts manager to get an emergency delivery 
 
 Question: The customer claims we damaged their radio screen, but it was cracked when it rolled in. Did anyone take a photo?
 
-Answer: Check the Tekmetric check-in DVI. If the advisor skipped the photo, the shop is on the hook.
+Answer: Photograph the claimed radio-screen damage; if the customer has left, ask them to bring the vehicle back for photos. Compare the intake DVI and final QC photos and review and preserve any relevant camera footage. Put the evidence in a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner. They decide next steps and coordinate any insurance claim only for damage caused by the shop. Missing photos alone do not prove responsibility. Do not promise repairs or payment. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them.
 
 Question: I found a Snap-on wrench inside a customer's engine bay. Can I keep it for my box?
 
@@ -439,7 +439,7 @@ Answer: Onboard them onto our standard cbCharge Fleet Charge Account link via Co
 
 Question: A customer claims their car was dented while parked in our storage compound. What is the protocol?
 
-Answer: Pull up the check-in DVI photos inside Tekmetric. If the dent is present in the arrival pictures, present them to the client.
+Answer: Photograph the claimed dent; if the customer has left, ask them to bring the vehicle back for photos. Compare the original intake DVI and final QC photos, then review and preserve camera footage of the vehicle's movements to identify when any new damage occurred. Add the photos and supporting video links to a Google Drive document, distinguish pre-existing damage from damage caused by us, and share it with the store manager or owner for next steps. They coordinate an insurance claim only for damage caused by the shop, not unrelated dents or scratches. Do not promise repairs or payment before management review. After documenting the vehicle, let the customer leave and tell them we or our insurance provider will contact them.
 
 Question: The bank called about an unexpected overdraft fee on our operational account. What do I check?
 
