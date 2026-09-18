@@ -3265,6 +3265,25 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Company Loaner Car Minor Repair Approval",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — company loaner car minor repair approval for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "A company loaner car needs a minor repair costing under $500. Do we need to ask ownership before doing the work?",
+        "a": "No additional ownership approval is needed for a minor repair to a company loaner car when the repair total is under $500. Ownership has preapproved these repairs, so proceed within your normal training and job responsibilities and document the work on the repair order. This preapproval is specifically for company loaner cars, not a general authorization for customer vehicles or service trucks. Repairs at or above $500 require management or owner approval before proceeding. Follow the normal chain of command rather than contacting the owner directly."
+      },
+      {
+        "q": "A company loaner-car repair costs $500 or more. Who must approve it, and should I contact the owner directly?",
+        "a": "Obtain approval from management or the owner before proceeding with a company loaner-car repair at or above $500. The preapproval applies only to minor repairs under $500, so exactly $500 is treated as requiring approval rather than assumed preapproved. Follow the normal chain of command: bring the repair need and estimate to your immediate lead or supervisor, then route it through management, involving the owner only as required by that chain. Do not bypass the chain by calling the owner first. Document the approval on the repair order."
+      },
+      {
+        "q": "A preapproved minor repair on a company loaner car was under $500, but additional work will bring it to $500 or more. Can I continue without approval?",
+        "a": "No. The ownership preapproval applies only while the minor company loaner-car repair total remains under $500. If the revised work will bring the total to $500 or more, obtain management or owner approval before proceeding with the additional work. Follow the normal chain of command through your lead or supervisor and management rather than contacting the owner directly. Document the revised scope, estimate and approval on the repair order."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Customer Vehicle Damage Claims",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — customer vehicle damage claims for the shop floor and field crews.",
