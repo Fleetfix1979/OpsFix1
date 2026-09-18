@@ -3276,6 +3276,48 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Late-Night Fleet Service Call Additions and Approval",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — late-night fleet service call additions and approval for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "I am a technician on a late-night fleet service call and need to add items or make an adjustment. Who needs to be contacted, and is pricing approval required?",
+        "a": "Contact the fleet about the additional items or adjustments. If pricing is available, obtain the fleet's approval for that pricing before proceeding with the additions. Penske has a specific parts-update exception: for additions or changes in parts, email Sosroadstatus@penske.com with the changes, any required parts run and the updated completion time if it changes. Penske does not require pricing updates for these parts changes; they need to know when the unit will be complete. Put the reference number in every Penske email subject and clearly explain the situation, required work and completion timing in the body."
+      }
+    ]
+  },
+  {
+    "title": "O'Bryan — Penske Road Service Arrival, Parts Updates, Towing and Roll Time",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — penske road service arrival, parts updates, towing and roll time for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "What should I do when I arrive on location for a Penske service call? Where do I email my arrival time?",
+        "a": "Email Sosroadstatus@penske.com as soon as you arrive. Use this address for all Penske road-status updates, including arrival, assessment, parts changes, towing ETA and roll time. Always put the reference number in the subject line. In the body, give your arrival time and state that you will notify them as soon as you have assessed what is happening with the unit. Once assessed, explain the problem, what work is required and the estimated completion time. If an estimate is not yet known, say it is pending assessment rather than inventing a time. Reply to the original email thread for subsequent updates so the reference and history stay together."
+      },
+      {
+        "q": "On a Penske service call, do additions or changes in parts require pricing updates? What if I need a parts run or the completion time changes?",
+        "a": "For Penske additions or changes in parts, email Sosroadstatus@penske.com with the updated parts changes, any required parts run and the new estimated completion time if it changes. Penske does not need pricing updates for these parts changes; they need updates on when the unit will be complete. Put the reference number in the subject, and clearly explain what is happening, what you must do and the updated completion time in the body. Reply to the original email thread. This parts-update exception does not change the separate fleet pricing-approval rule for other customers."
+      },
+      {
+        "q": "A Penske unit cannot be repaired because parts are unavailable. How do I contact road service and arrange a tow or repower?",
+        "a": "Call 855-234-0013. When prompted for an extension, use the company extension listed on the job. If no extension is listed, call the same number (call back if necessary) and choose the phone-queue option for the next available coordinator. Once connected to a road service coordinator, say you have a reference number and provide it first. Explain that the needed parts are unavailable, the unit cannot be repaired and it will need to be towed. Offer to arrange the tow unless Penske plans to repower the unit from another city. Ask whether they want us to handle towing. Record their decision on the repair order. Email updates go to Sosroadstatus@penske.com with the reference number in the subject."
+      },
+      {
+        "q": "Penske wants us to tow a unit that cannot be repaired because parts are unavailable. What do I say and do next?",
+        "a": "Say: \"Great. We will contact our tow truck operator for an approximate ETA, and I will email that update to Sosroadstatus@penske.com.\" Contact our tow truck operator, obtain an approximate ETA and reply to the original Penske email thread with the towing plan and ETA. Keep the reference number in the subject and clearly state the unit's status and next steps in the body. Do not describe the towing ETA as a repair-completion time. Document the coordinator's direction and towing arrangements on the repair order."
+      },
+      {
+        "q": "Penske is not using us to tow the unit. What is the roll-time and departure process?",
+        "a": "Pick up all tools and equipment and secure them in the service truck. Reply to the initial email thread at Sosroadstatus@penske.com with your roll time, meaning your departure time from the location. Keep the reference number in the subject. State the departure time, the unit's status and that Penske is handling the towing or repower arrangements as confirmed with their coordinator. Then return to the shop or home and update all repair-order notes with the assessment, unavailable parts, communications, coordinator's direction and departure time."
+      },
+      {
+        "q": "What must be included in every Penske road-status email?",
+        "a": "Send all updates to Sosroadstatus@penske.com. Always include the reference number in the subject line. The body must clearly state what is happening with the unit, what work or next step is required and the current estimated completion time when known. For arrival, include the arrival time and promise an assessment update; for parts changes, include the changes, any parts run and revised completion time, not a pricing update; for towing, provide the towing plan and approximate tow ETA; for departure, provide the roll time. If repair cannot be completed due to unavailable parts, state that clearly rather than giving a repair-completion estimate. Use the original email thread for follow-up updates."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Penske Truck Leasing Invoice Disputes, Mileage and Itemization",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — penske truck leasing invoice disputes, mileage and itemization for the shop floor and field crews.",
