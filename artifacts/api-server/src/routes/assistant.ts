@@ -9,7 +9,7 @@ import { eq, and, inArray, desc } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
-import { knowledgeScopeFilter } from "./knowledge";
+import { knowledgeScopeFilter, visibleKnowledgeArticles } from "../lib/knowledgeAccess";
 import { rankAssistantChunks, tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
 import { AUTHORITY_RULES, buildGroundedMessages, groundedReferences } from "../lib/assistantAnswerContract";
 
@@ -59,7 +59,7 @@ router.post("/assistant/ask", async (req, res) => {
     })();
   };
 
-  const rows = await db
+  const retrievedRows = await db
     .select({
       articleId: knowledgeChunksTable.articleId,
       heading: knowledgeChunksTable.heading,
@@ -82,6 +82,9 @@ router.post("/assistant/ask", async (req, res) => {
       ),
     )
     .where(eq(knowledgeChunksTable.organizationId, organizationId));
+  // Defense in depth: restricted text must never enter ranking or model prompts,
+  // even if a future retrieval query accidentally omits the SQL scope clause.
+  const rows = visibleKnowledgeArticles(ctx, retrievedRows);
 
   const { top, hasRealMatch } = rankAssistantChunks(rows, question, groupKey);
 

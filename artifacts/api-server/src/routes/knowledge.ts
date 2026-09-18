@@ -4,7 +4,7 @@ import {
   knowledgeArticlesTable,
   type KnowledgeArticle,
 } from "@workspace/db";
-import { eq, and, asc, or, isNull, type SQL } from "drizzle-orm";
+import { eq, and, asc } from "drizzle-orm";
 import { CreateKnowledgeBody, UpdateKnowledgeBody } from "@workspace/api-zod";
 import { getOrg, type OrgContext } from "../middlewares/tenancy";
 import {
@@ -12,27 +12,13 @@ import {
   removeArticle,
   updateArticle,
 } from "../lib/knowledgeIngest";
+import {
+  findVisibleKnowledgeArticle,
+  knowledgeScopeFilter,
+  visibleKnowledgeArticles,
+} from "../lib/knowledgeAccess";
 
 const router: IRouter = Router();
-
-/**
- * Server-side role-group scoping. Owners see everything; everyone else sees
- * company-wide articles (groupKey null) plus articles scoped to their own
- * group. Returns undefined when no extra filter is needed.
- */
-export function knowledgeScopeFilter(ctx: {
-  role: string;
-  groupKey: string | null;
-}): SQL | undefined {
-  if (ctx.role === "owner") return undefined;
-  if (ctx.groupKey) {
-    return or(
-      isNull(knowledgeArticlesTable.groupKey),
-      eq(knowledgeArticlesTable.groupKey, ctx.groupKey),
-    );
-  }
-  return isNull(knowledgeArticlesTable.groupKey);
-}
 
 function serializeSummary(a: KnowledgeArticle) {
   return {
@@ -62,7 +48,7 @@ router.get("/knowledge", async (req, res) => {
       ),
     )
     .orderBy(asc(knowledgeArticlesTable.title));
-  res.json(rows.map(serializeSummary));
+  res.json(visibleKnowledgeArticles(ctx, rows).map(serializeSummary));
 });
 
 router.post("/knowledge", async (req, res) => {
@@ -106,7 +92,7 @@ router.get("/knowledge/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid id parameter" });
     return;
   }
-  const [row] = await db
+  const rows = await db
     .select()
     .from(knowledgeArticlesTable)
     .where(
@@ -116,6 +102,7 @@ router.get("/knowledge/:id", async (req, res) => {
         knowledgeScopeFilter(ctx),
       ),
     );
+  const row = findVisibleKnowledgeArticle(ctx, rows);
   if (!row) {
     res.status(404).json({ error: "Knowledge article not found" });
     return;
