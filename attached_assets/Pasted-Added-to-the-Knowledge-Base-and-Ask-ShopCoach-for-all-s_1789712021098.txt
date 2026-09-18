@@ -1,0 +1,57 @@
+Added to the **Knowledge Base and Ask ShopCoach for all staff in your shop**. Verification passed. **Republish to make it live.**
+
+I preserved the handbook’s immediate safety-reporting requirements and clarified that emergencies come before consulting AI.
+
+Here is the complete copyable standard:
+
+```markdown
+# Job Standard: Use the Playbook First — Problem-Solving and Manager Escalation
+
+## 1. Use the Systems Before Calling the Boss
+For routine shop problems, consult the Playbook, Ask the Playbook, or Ask ShopCoach before contacting the store manager or owner. This applies whether they are available or unavailable.
+
+These systems were built so employees can find answers and handle normal situations without waiting for management. Most routine shop issues should be resolved using established procedures, good judgment, and the authority already assigned to your position.
+
+Before escalating:
+1. Describe the situation clearly, including what happened, what you have already tried, and any relevant facts.
+2. Search the Playbook or ask Ask ShopCoach what procedure applies and what to do next.
+3. Follow the applicable shop standard and complete the normal resolution steps within your training and authority.
+4. If there is no specific standard, use AI guidance to help identify safe next steps. Verify it against applicable service information, safety requirements, and existing policy before acting.
+5. Continue with safe, authorized work. Escalate the part that genuinely needs a management decision.
+
+AI guidance is not automatic approval to perform work, issue refunds, change charges, make commitments, or bypass a safety rule. If instructions are unclear, conflicting, unsafe, or outside your authority, stop that activity and get qualified help or the required approval.
+
+## 2. Situations That Need Management Involvement
+Contact the store manager or owner when:
+- An employee walks out or abandons the job.
+- A customer complaint or discrepancy remains unresolved after you have followed the normal customer-service steps and attempted an appropriate resolution within your authority.
+- A vehicle drives through the front windows or a wall, drives off a lift, falls off a lift, or causes major property damage.
+- A decision requires approval beyond your assigned authority.
+
+These are examples, not a complete list. Existing requirements to report injuries, unsafe conditions, employee concerns, or other reportable incidents still apply. This standard does not prevent direct reporting to a supervisor, management, or HR, or replace procedures that already require their involvement.
+
+When contacting management, explain the facts, the procedure you consulted, the steps you took, and the specific decision or help needed. Do not delay urgent notification to finish research or paperwork.
+
+## 3. Emergencies Come Before the Playbook
+Do not stop to consult AI or wait for management when there is an immediate threat to life or safety.
+
+For a building fire, dangerous smoke, serious injury, a trapped person, or an immediate structural or vehicle-collapse hazard: warn others, evacuate to a safe location, and call 911 as soon as it is safe. Follow the site's emergency plan and responders' instructions. Do not re-enter until cleared.
+
+Only attempt to extinguish a small, contained fire if you are trained and authorized, have the correct extinguisher and a clear escape route, and can act without exposure to dangerous smoke or other hazards. If there is any doubt, evacuate and call 911. Never delay evacuation to fight a fire.
+
+For a vehicle-through-building or lift incident, stop nearby work and keep people away. Do not approach, move, or attempt to recover an unstable vehicle, operate the damaged lift, or enter a damaged area. Emergency responders or qualified personnel must address the hazard.
+
+Once people are safe, notify management promptly. The Playbook or Ask ShopCoach may help with follow-up steps, but cannot authorize re-entry, recovery, or restarting unsafe equipment.
+
+## 4. If Management Is Unavailable
+Take required emergency action and follow the established escalation process. Do not treat silence as approval.
+
+For non-emergency issues, continue safe work covered by existing procedures and your authority. Pause only the activity that needs approval or qualified help, document it, and keep management informed. Being unable to reach the boss does not make AI guidance a substitute for required authorization.
+
+## 5. Document and Continue
+Record the issue, guidance consulted, actions taken, notifications, approvals, and outcome in the appropriate repair order, incident record, and daily lead sheet.
+
+A small, safely extinguished fire must be included in the daily lead sheet and handled under existing safety-reporting requirements; the lead sheet does not replace prompt reporting of unsafe conditions or injuries.
+
+The goal is independent problem-solving for routine issues: use the systems, act safely within your authority, and involve management when a real management decision or required report is needed.
+```
