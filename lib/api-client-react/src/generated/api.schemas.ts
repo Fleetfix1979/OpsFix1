@@ -5,6 +5,109 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PlatformEmailContent {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  subject: string;
+  /**
+     * @minLength 1
+     * @maxLength 20000
+     */
+  body: string;
+}
+
+export interface PlatformEmailSettingsPatch {
+  weeklyEnabled?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 6
+     */
+  weekday?: number;
+  /**
+     * @minimum 0
+     * @maximum 23
+     */
+  hour?: number;
+  timeZone?: string;
+}
+
+export type PlatformEmailTipCreate = PlatformEmailContent & {
+  sortOrder?: number;
+  enabled?: boolean;
+};
+
+export interface PlatformEmailTipPatch {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  subject?: string;
+  /**
+     * @minLength 1
+     * @maxLength 20000
+     */
+  body?: string;
+  sortOrder?: number;
+  enabled?: boolean;
+}
+
+export interface PlatformEmailScheduleRequest {
+  /** @nullable */
+  scheduledAt: string | null;
+  confirm: true;
+}
+
+export interface PlatformEmailWebhookEvent { [key: string]: unknown }
+
+export interface PlatformEmailSettings {
+  weeklyEnabled: boolean;
+  /**
+     * @minimum 0
+     * @maximum 6
+     */
+  weekday: number;
+  /**
+     * @minimum 0
+     * @maximum 23
+     */
+  hour: number;
+  timeZone: string;
+  deliveryReady: boolean;
+  /** @nullable */
+  deliveryProblem: string | null;
+}
+
+export type PlatformEmailTip = PlatformEmailContent & {
+  id: number;
+  sortOrder: number;
+  enabled: boolean;
+};
+
+export type PlatformEmailAnnouncementStatus = typeof PlatformEmailAnnouncementStatus[keyof typeof PlatformEmailAnnouncementStatus];
+
+
+export const PlatformEmailAnnouncementStatus = {
+  draft: 'draft',
+  scheduled: 'scheduled',
+  sent: 'sent',
+  cancelled: 'cancelled',
+} as const;
+
+export type PlatformEmailAnnouncement = PlatformEmailContent & ({
+  id: number;
+  status: PlatformEmailAnnouncementStatus;
+  /** @nullable */
+  scheduledAt: string | null;
+  createdAt: string;
+});
+
+export interface PlatformEmailPreferences {
+  weeklyTips: boolean;
+  announcements: boolean;
+}
+
 export type OnboardingQuestionKind = typeof OnboardingQuestionKind[keyof typeof OnboardingQuestionKind];
 
 
@@ -807,4 +910,58 @@ export interface TaskUpdate {
  * Not found
  */
 export type NotFoundResponse = Error;
+
+export type GetPlatformEmailAccess200 = {
+  allowed: boolean;
+};
+
+export type GetPlatformEmail200Counts = {
+  scheduled: number;
+  sent: number;
+  failed: number;
+  cancelPending: number;
+};
+
+export type GetPlatformEmail200 = {
+  settings: PlatformEmailSettings;
+  tips: PlatformEmailTip[];
+  announcements: PlatformEmailAnnouncement[];
+  audienceCount: number;
+  counts: GetPlatformEmail200Counts;
+};
+
+export type SchedulePlatformEmailAnnouncement200Status = typeof SchedulePlatformEmailAnnouncement200Status[keyof typeof SchedulePlatformEmailAnnouncement200Status];
+
+
+export const SchedulePlatformEmailAnnouncement200Status = {
+  scheduled: 'scheduled',
+} as const;
+
+export type SchedulePlatformEmailAnnouncement200 = {
+  status: SchedulePlatformEmailAnnouncement200Status;
+};
+
+export type CancelPlatformEmailAnnouncement200Status = typeof CancelPlatformEmailAnnouncement200Status[keyof typeof CancelPlatformEmailAnnouncement200Status];
+
+
+export const CancelPlatformEmailAnnouncement200Status = {
+  cancelled: 'cancelled',
+} as const;
+
+export type CancelPlatformEmailAnnouncement200 = {
+  status: CancelPlatformEmailAnnouncement200Status;
+};
+
+export type PreviewPlatformEmail200 = {
+  html: string;
+  text: string;
+};
+
+export type GetPlatformEmailPreferencesParams = {
+token: string;
+};
+
+export type UpdatePlatformEmailPreferencesParams = {
+token: string;
+};
 

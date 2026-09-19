@@ -38,3 +38,7 @@ channel = "stable-25_05"
 
 [userenv.production]
 RESTORE_OBRYAN = "true"
+
+[userenv.shared]
+OPSFIX_PLATFORM_ADMIN_EMAILS = "sean@obryanautorepair.com"
+OPSFIX_PUBLIC_URL = "https://opsfix.solutions"

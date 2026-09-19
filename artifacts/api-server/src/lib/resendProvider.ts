@@ -25,6 +25,7 @@ export type ResendProvider = {
   }): Promise<{ id: string }>;
   get(id: string): Promise<Record<string, unknown>>;
   cancel(id: string): Promise<void>;
+  createWebhook?(endpoint: string): Promise<{ id: string; signingSecret: string }>;
 };
 
 let providerOverride: ResendProvider | null = null;
@@ -65,6 +66,16 @@ async function request(
 }
 
 const defaultProvider: ResendProvider = {
+  async createWebhook(endpoint) {
+    const body = await request("/webhooks", {
+      method: "POST",
+      body: { endpoint, events: ["email.sent", "email.delivered", "email.bounced", "email.complained", "email.failed"] },
+    });
+    if (typeof body.id !== "string" || typeof body.signing_secret !== "string") {
+      throw new Error("Resend webhook setup did not supply a signing secret; activation is blocked");
+    }
+    return { id: body.id, signingSecret: body.signing_secret };
+  },
   async send(input) {
     const body = await request("/emails", {
       method: "POST",
@@ -93,6 +104,10 @@ const defaultProvider: ResendProvider = {
 
 export function resendProvider(): ResendProvider {
   return providerOverride ?? defaultProvider;
+}
+
+export function isMockResendProvider(): boolean {
+  return process.env.NODE_ENV === "test" && providerOverride !== null;
 }
 
 export type ProviderFailureClass = "retryable" | "ambiguous" | "definite";

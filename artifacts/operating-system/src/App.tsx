@@ -39,6 +39,8 @@ import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
 import GettingStarted from "@/pages/getting-started";
 import EmailPreferences from "@/pages/email-preferences";
+import PublicEmailPreferences from "@/pages/public-email-preferences";
+import PlatformEmails from "@/pages/platform-emails";
 import { useGetMe } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
@@ -161,6 +163,7 @@ function AppShell() {
         <Route path="/meetings" component={Meetings} />
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/platform/emails" component={PlatformEmails} />
         <Route path="/billing">
           <Billing />
         </Route>
@@ -333,6 +336,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/ask" component={AskEmbedRoute} />
             <Route path="/getting-started" component={GettingStarted} />
             <Route path="/email-preferences" component={EmailPreferences} />
+            <Route path="/email-updates/preferences" component={PublicEmailPreferences} />
             <Route component={ProtectedRoutes} />
           </Switch>
           <Toaster />

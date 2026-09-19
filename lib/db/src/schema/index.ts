@@ -1,4 +1,5 @@
 export * from "./organizations";
+export * from "./platformEmail";
 export * from "./emailOnboardingTemplates";
 export * from "./onboarding";
 export * from "./company";

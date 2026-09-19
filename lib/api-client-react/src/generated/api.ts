@@ -26,6 +26,7 @@ import type {
   BillingRedirect,
   BillingRedirectInput,
   BillingStatus,
+  CancelPlatformEmailAnnouncement200,
   CompanyProfile,
   CompanyProfileInput,
   CoreValue,
@@ -41,6 +42,9 @@ import type {
   EmailTemplateInput,
   EmailTemplatePreview,
   EmailTemplatesResponse,
+  GetPlatformEmail200,
+  GetPlatformEmailAccess200,
+  GetPlatformEmailPreferencesParams,
   Goal,
   GoalInput,
   GoalUpdate,
@@ -66,9 +70,20 @@ import type {
   OnboardingGenerateResult,
   OnboardingPositionsInput,
   OnboardingState,
+  PlatformEmailAnnouncement,
+  PlatformEmailContent,
+  PlatformEmailPreferences,
+  PlatformEmailScheduleRequest,
+  PlatformEmailSettings,
+  PlatformEmailSettingsPatch,
+  PlatformEmailTip,
+  PlatformEmailTipCreate,
+  PlatformEmailTipPatch,
+  PlatformEmailWebhookEvent,
   Playbook,
   PlaybookInput,
   PlaybookUpdate,
+  PreviewPlatformEmail200,
   Project,
   ProjectDetail,
   ProjectInput,
@@ -76,12 +91,14 @@ import type {
   Role,
   RoleInput,
   RoleUpdate,
+  SchedulePlatformEmailAnnouncement200,
   SuccessResponse,
   Task,
   TaskInput,
   TaskUpdate,
   TeamMember,
   UnsubscribeInput,
+  UpdatePlatformEmailPreferencesParams,
   UploadUrlResponse
 } from './api.schemas';
 
@@ -96,6 +113,1013 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+export const getGetPlatformEmailAccessUrl = () => {
+
+
+
+
+  return `/api/platform-email/access`
+}
+
+export const getPlatformEmailAccess = async ( options?: RequestInit): Promise<GetPlatformEmailAccess200> => {
+
+  return customFetch<GetPlatformEmailAccess200>(getGetPlatformEmailAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformEmailAccessQueryKey = () => {
+    return [
+    `/api/platform-email/access`
+    ] as const;
+    }
+
+
+export const getGetPlatformEmailAccessQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformEmailAccess>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformEmailAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformEmailAccess>>> = ({ signal }) => getPlatformEmailAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailAccess>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformEmailAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformEmailAccess>>>
+export type GetPlatformEmailAccessQueryError = ErrorType<unknown>
+
+
+
+export function useGetPlatformEmailAccess<TData = Awaited<ReturnType<typeof getPlatformEmailAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformEmailAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetPlatformEmailUrl = () => {
+
+
+
+
+  return `/api/platform-email`
+}
+
+export const getPlatformEmail = async ( options?: RequestInit): Promise<GetPlatformEmail200> => {
+
+  return customFetch<GetPlatformEmail200>(getGetPlatformEmailUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformEmailQueryKey = () => {
+    return [
+    `/api/platform-email`
+    ] as const;
+    }
+
+
+export const getGetPlatformEmailQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformEmail>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformEmailQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformEmail>>> = ({ signal }) => getPlatformEmail({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmail>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformEmailQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformEmail>>>
+export type GetPlatformEmailQueryError = ErrorType<unknown>
+
+
+
+export function useGetPlatformEmail<TData = Awaited<ReturnType<typeof getPlatformEmail>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmail>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformEmailQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdatePlatformEmailSettingsUrl = () => {
+
+
+
+
+  return `/api/platform-email/settings`
+}
+
+export const updatePlatformEmailSettings = async (platformEmailSettingsPatch: PlatformEmailSettingsPatch, options?: RequestInit): Promise<PlatformEmailSettings> => {
+
+  return customFetch<PlatformEmailSettings>(getUpdatePlatformEmailSettingsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailSettingsPatch,)
+  }
+);}
+
+
+
+
+export const getUpdatePlatformEmailSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailSettings>>, TError,{data: BodyType<PlatformEmailSettingsPatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailSettings>>, TError,{data: BodyType<PlatformEmailSettingsPatch>}, TContext> => {
+
+const mutationKey = ['updatePlatformEmailSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformEmailSettings>>, {data: BodyType<PlatformEmailSettingsPatch>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updatePlatformEmailSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformEmailSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformEmailSettings>>>
+    export type UpdatePlatformEmailSettingsMutationBody = BodyType<PlatformEmailSettingsPatch>
+    export type UpdatePlatformEmailSettingsMutationError = ErrorType<unknown>
+
+    export const useUpdatePlatformEmailSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailSettings>>, TError,{data: BodyType<PlatformEmailSettingsPatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformEmailSettings>>,
+        TError,
+        {data: BodyType<PlatformEmailSettingsPatch>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformEmailSettingsMutationOptions(options));
+    }
+
+export const getCreatePlatformEmailTipUrl = () => {
+
+
+
+
+  return `/api/platform-email/tips`
+}
+
+export const createPlatformEmailTip = async (platformEmailTipCreate: PlatformEmailTipCreate, options?: RequestInit): Promise<PlatformEmailTip> => {
+
+  return customFetch<PlatformEmailTip>(getCreatePlatformEmailTipUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailTipCreate,)
+  }
+);}
+
+
+
+
+export const getCreatePlatformEmailTipMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailTip>>, TError,{data: BodyType<PlatformEmailTipCreate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailTip>>, TError,{data: BodyType<PlatformEmailTipCreate>}, TContext> => {
+
+const mutationKey = ['createPlatformEmailTip'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlatformEmailTip>>, {data: BodyType<PlatformEmailTipCreate>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlatformEmailTip(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlatformEmailTipMutationResult = NonNullable<Awaited<ReturnType<typeof createPlatformEmailTip>>>
+    export type CreatePlatformEmailTipMutationBody = BodyType<PlatformEmailTipCreate>
+    export type CreatePlatformEmailTipMutationError = ErrorType<unknown>
+
+    export const useCreatePlatformEmailTip = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailTip>>, TError,{data: BodyType<PlatformEmailTipCreate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPlatformEmailTip>>,
+        TError,
+        {data: BodyType<PlatformEmailTipCreate>},
+        TContext
+      > => {
+      return useMutation(getCreatePlatformEmailTipMutationOptions(options));
+    }
+
+export const getUpdatePlatformEmailTipUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/tips/${id}`
+}
+
+export const updatePlatformEmailTip = async (id: number,
+    platformEmailTipPatch: PlatformEmailTipPatch, options?: RequestInit): Promise<PlatformEmailTip> => {
+
+  return customFetch<PlatformEmailTip>(getUpdatePlatformEmailTipUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailTipPatch,)
+  }
+);}
+
+
+
+
+export const getUpdatePlatformEmailTipMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailTip>>, TError,{id: number;data: BodyType<PlatformEmailTipPatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailTip>>, TError,{id: number;data: BodyType<PlatformEmailTipPatch>}, TContext> => {
+
+const mutationKey = ['updatePlatformEmailTip'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformEmailTip>>, {id: number;data: BodyType<PlatformEmailTipPatch>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePlatformEmailTip(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformEmailTipMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformEmailTip>>>
+    export type UpdatePlatformEmailTipMutationBody = BodyType<PlatformEmailTipPatch>
+    export type UpdatePlatformEmailTipMutationError = ErrorType<unknown>
+
+    export const useUpdatePlatformEmailTip = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailTip>>, TError,{id: number;data: BodyType<PlatformEmailTipPatch>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformEmailTip>>,
+        TError,
+        {id: number;data: BodyType<PlatformEmailTipPatch>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformEmailTipMutationOptions(options));
+    }
+
+export const getDeletePlatformEmailTipUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/tips/${id}`
+}
+
+export const deletePlatformEmailTip = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlatformEmailTipUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlatformEmailTipMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailTip>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailTip>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePlatformEmailTip'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlatformEmailTip>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePlatformEmailTip(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlatformEmailTipMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlatformEmailTip>>>
+
+    export type DeletePlatformEmailTipMutationError = ErrorType<unknown>
+
+    export const useDeletePlatformEmailTip = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailTip>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlatformEmailTip>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlatformEmailTipMutationOptions(options));
+    }
+
+export const getCreatePlatformEmailAnnouncementUrl = () => {
+
+
+
+
+  return `/api/platform-email/announcements`
+}
+
+export const createPlatformEmailAnnouncement = async (platformEmailContent: PlatformEmailContent, options?: RequestInit): Promise<PlatformEmailAnnouncement> => {
+
+  return customFetch<PlatformEmailAnnouncement>(getCreatePlatformEmailAnnouncementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailContent,)
+  }
+);}
+
+
+
+
+export const getCreatePlatformEmailAnnouncementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>, TError,{data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>, TError,{data: BodyType<PlatformEmailContent>}, TContext> => {
+
+const mutationKey = ['createPlatformEmailAnnouncement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>, {data: BodyType<PlatformEmailContent>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlatformEmailAnnouncement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlatformEmailAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>>
+    export type CreatePlatformEmailAnnouncementMutationBody = BodyType<PlatformEmailContent>
+    export type CreatePlatformEmailAnnouncementMutationError = ErrorType<unknown>
+
+    export const useCreatePlatformEmailAnnouncement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>, TError,{data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPlatformEmailAnnouncement>>,
+        TError,
+        {data: BodyType<PlatformEmailContent>},
+        TContext
+      > => {
+      return useMutation(getCreatePlatformEmailAnnouncementMutationOptions(options));
+    }
+
+export const getUpdatePlatformEmailAnnouncementUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/announcements/${id}`
+}
+
+export const updatePlatformEmailAnnouncement = async (id: number,
+    platformEmailContent: PlatformEmailContent, options?: RequestInit): Promise<PlatformEmailAnnouncement> => {
+
+  return customFetch<PlatformEmailAnnouncement>(getUpdatePlatformEmailAnnouncementUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailContent,)
+  }
+);}
+
+
+
+
+export const getUpdatePlatformEmailAnnouncementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailContent>}, TContext> => {
+
+const mutationKey = ['updatePlatformEmailAnnouncement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>, {id: number;data: BodyType<PlatformEmailContent>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePlatformEmailAnnouncement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformEmailAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>>
+    export type UpdatePlatformEmailAnnouncementMutationBody = BodyType<PlatformEmailContent>
+    export type UpdatePlatformEmailAnnouncementMutationError = ErrorType<unknown>
+
+    export const useUpdatePlatformEmailAnnouncement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformEmailAnnouncement>>,
+        TError,
+        {id: number;data: BodyType<PlatformEmailContent>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformEmailAnnouncementMutationOptions(options));
+    }
+
+export const getDeletePlatformEmailAnnouncementUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/announcements/${id}`
+}
+
+export const deletePlatformEmailAnnouncement = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlatformEmailAnnouncementUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlatformEmailAnnouncementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePlatformEmailAnnouncement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePlatformEmailAnnouncement(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlatformEmailAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>>
+
+    export type DeletePlatformEmailAnnouncementMutationError = ErrorType<unknown>
+
+    export const useDeletePlatformEmailAnnouncement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlatformEmailAnnouncement>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlatformEmailAnnouncementMutationOptions(options));
+    }
+
+export const getSchedulePlatformEmailAnnouncementUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/announcements/${id}/schedule`
+}
+
+export const schedulePlatformEmailAnnouncement = async (id: number,
+    platformEmailScheduleRequest: PlatformEmailScheduleRequest, options?: RequestInit): Promise<SchedulePlatformEmailAnnouncement200> => {
+
+  return customFetch<SchedulePlatformEmailAnnouncement200>(getSchedulePlatformEmailAnnouncementUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailScheduleRequest,)
+  }
+);}
+
+
+
+
+export const getSchedulePlatformEmailAnnouncementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailScheduleRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailScheduleRequest>}, TContext> => {
+
+const mutationKey = ['schedulePlatformEmailAnnouncement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>, {id: number;data: BodyType<PlatformEmailScheduleRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  schedulePlatformEmailAnnouncement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SchedulePlatformEmailAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>>
+    export type SchedulePlatformEmailAnnouncementMutationBody = BodyType<PlatformEmailScheduleRequest>
+    export type SchedulePlatformEmailAnnouncementMutationError = ErrorType<unknown>
+
+    export const useSchedulePlatformEmailAnnouncement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>, TError,{id: number;data: BodyType<PlatformEmailScheduleRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof schedulePlatformEmailAnnouncement>>,
+        TError,
+        {id: number;data: BodyType<PlatformEmailScheduleRequest>},
+        TContext
+      > => {
+      return useMutation(getSchedulePlatformEmailAnnouncementMutationOptions(options));
+    }
+
+export const getCancelPlatformEmailAnnouncementUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/announcements/${id}/cancel`
+}
+
+export const cancelPlatformEmailAnnouncement = async (id: number, options?: RequestInit): Promise<CancelPlatformEmailAnnouncement200> => {
+
+  return customFetch<CancelPlatformEmailAnnouncement200>(getCancelPlatformEmailAnnouncementUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getCancelPlatformEmailAnnouncementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['cancelPlatformEmailAnnouncement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelPlatformEmailAnnouncement(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelPlatformEmailAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>>
+
+    export type CancelPlatformEmailAnnouncementMutationError = ErrorType<unknown>
+
+    export const useCancelPlatformEmailAnnouncement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelPlatformEmailAnnouncement>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getCancelPlatformEmailAnnouncementMutationOptions(options));
+    }
+
+export const getPreviewPlatformEmailUrl = () => {
+
+
+
+
+  return `/api/platform-email/preview`
+}
+
+export const previewPlatformEmail = async (platformEmailContent: PlatformEmailContent, options?: RequestInit): Promise<PreviewPlatformEmail200> => {
+
+  return customFetch<PreviewPlatformEmail200>(getPreviewPlatformEmailUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailContent,)
+  }
+);}
+
+
+
+
+export const getPreviewPlatformEmailMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewPlatformEmail>>, TError,{data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewPlatformEmail>>, TError,{data: BodyType<PlatformEmailContent>}, TContext> => {
+
+const mutationKey = ['previewPlatformEmail'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewPlatformEmail>>, {data: BodyType<PlatformEmailContent>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewPlatformEmail(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewPlatformEmailMutationResult = NonNullable<Awaited<ReturnType<typeof previewPlatformEmail>>>
+    export type PreviewPlatformEmailMutationBody = BodyType<PlatformEmailContent>
+    export type PreviewPlatformEmailMutationError = ErrorType<unknown>
+
+    export const usePreviewPlatformEmail = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewPlatformEmail>>, TError,{data: BodyType<PlatformEmailContent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewPlatformEmail>>,
+        TError,
+        {data: BodyType<PlatformEmailContent>},
+        TContext
+      > => {
+      return useMutation(getPreviewPlatformEmailMutationOptions(options));
+    }
+
+export const getGetPlatformEmailPreferencesUrl = (params: GetPlatformEmailPreferencesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/platform-email/preferences?${stringifiedParams}` : `/api/platform-email/preferences`
+}
+
+export const getPlatformEmailPreferences = async (params: GetPlatformEmailPreferencesParams, options?: RequestInit): Promise<PlatformEmailPreferences> => {
+
+  return customFetch<PlatformEmailPreferences>(getGetPlatformEmailPreferencesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformEmailPreferencesQueryKey = (params?: GetPlatformEmailPreferencesParams,) => {
+    return [
+    `/api/platform-email/preferences`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPlatformEmailPreferencesQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformEmailPreferences>>, TError = ErrorType<unknown>>(params: GetPlatformEmailPreferencesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailPreferences>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformEmailPreferencesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformEmailPreferences>>> = ({ signal }) => getPlatformEmailPreferences(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailPreferences>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformEmailPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformEmailPreferences>>>
+export type GetPlatformEmailPreferencesQueryError = ErrorType<unknown>
+
+
+
+export function useGetPlatformEmailPreferences<TData = Awaited<ReturnType<typeof getPlatformEmailPreferences>>, TError = ErrorType<unknown>>(
+ params: GetPlatformEmailPreferencesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailPreferences>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformEmailPreferencesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdatePlatformEmailPreferencesUrl = (params: UpdatePlatformEmailPreferencesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/platform-email/preferences?${stringifiedParams}` : `/api/platform-email/preferences`
+}
+
+export const updatePlatformEmailPreferences = async (platformEmailPreferences: PlatformEmailPreferences,
+    params: UpdatePlatformEmailPreferencesParams, options?: RequestInit): Promise<PlatformEmailPreferences> => {
+
+  return customFetch<PlatformEmailPreferences>(getUpdatePlatformEmailPreferencesUrl(params),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailPreferences,)
+  }
+);}
+
+
+
+
+export const getUpdatePlatformEmailPreferencesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailPreferences>>, TError,{data: BodyType<PlatformEmailPreferences>;params: UpdatePlatformEmailPreferencesParams}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailPreferences>>, TError,{data: BodyType<PlatformEmailPreferences>;params: UpdatePlatformEmailPreferencesParams}, TContext> => {
+
+const mutationKey = ['updatePlatformEmailPreferences'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformEmailPreferences>>, {data: BodyType<PlatformEmailPreferences>;params: UpdatePlatformEmailPreferencesParams}> = (props) => {
+          const {data,params} = props ?? {};
+
+          return  updatePlatformEmailPreferences(data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformEmailPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformEmailPreferences>>>
+    export type UpdatePlatformEmailPreferencesMutationBody = BodyType<PlatformEmailPreferences>
+    export type UpdatePlatformEmailPreferencesMutationError = ErrorType<unknown>
+
+    export const useUpdatePlatformEmailPreferences = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformEmailPreferences>>, TError,{data: BodyType<PlatformEmailPreferences>;params: UpdatePlatformEmailPreferencesParams}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformEmailPreferences>>,
+        TError,
+        {data: BodyType<PlatformEmailPreferences>;params: UpdatePlatformEmailPreferencesParams},
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformEmailPreferencesMutationOptions(options));
+    }
+
+export const getReceivePlatformEmailWebhookUrl = () => {
+
+
+
+
+  return `/api/platform-email/webhook`
+}
+
+/**
+ * Resend signed raw-body webhook; requires svix-id, svix-timestamp and svix-signature headers.
+ */
+export const receivePlatformEmailWebhook = async (platformEmailWebhookEvent: PlatformEmailWebhookEvent, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getReceivePlatformEmailWebhookUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailWebhookEvent,)
+  }
+);}
+
+
+
+
+export const getReceivePlatformEmailWebhookMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receivePlatformEmailWebhook>>, TError,{data: BodyType<PlatformEmailWebhookEvent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof receivePlatformEmailWebhook>>, TError,{data: BodyType<PlatformEmailWebhookEvent>}, TContext> => {
+
+const mutationKey = ['receivePlatformEmailWebhook'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof receivePlatformEmailWebhook>>, {data: BodyType<PlatformEmailWebhookEvent>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  receivePlatformEmailWebhook(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReceivePlatformEmailWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof receivePlatformEmailWebhook>>>
+    export type ReceivePlatformEmailWebhookMutationBody = BodyType<PlatformEmailWebhookEvent>
+    export type ReceivePlatformEmailWebhookMutationError = ErrorType<void>
+
+    export const useReceivePlatformEmailWebhook = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof receivePlatformEmailWebhook>>, TError,{data: BodyType<PlatformEmailWebhookEvent>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof receivePlatformEmailWebhook>>,
+        TError,
+        {data: BodyType<PlatformEmailWebhookEvent>},
+        TContext
+      > => {
+      return useMutation(getReceivePlatformEmailWebhookMutationOptions(options));
+    }
 
 export const getHealthCheckUrl = () => {
 

@@ -43,6 +43,223 @@ tags:
   - name: billing
     description: Subscription, trial, and access status (Stripe)
 paths:
+  /platform-email/access:
+    get:
+      operationId: getPlatformEmailAccess
+      responses:
+        "200":
+          description: Server-verified platform administrator access
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [allowed]
+                properties:
+                  allowed: {type: boolean}
+  /platform-email:
+    get:
+      operationId: getPlatformEmail
+      responses:
+        "200":
+          description: Global platform email administration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [settings, tips, announcements, audienceCount, counts]
+                properties:
+                  settings: {$ref: "#/components/schemas/PlatformEmailSettings"}
+                  tips:
+                    type: array
+                    items: {$ref: "#/components/schemas/PlatformEmailTip"}
+                  announcements:
+                    type: array
+                    items: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
+                  audienceCount: {type: integer}
+                  counts:
+                    type: object
+                    required: [scheduled, sent, failed, cancelPending]
+                    properties:
+                      scheduled: {type: integer}
+                      sent: {type: integer}
+                      failed: {type: integer}
+                      cancelPending: {type: integer}
+  /platform-email/settings:
+    patch:
+      operationId: updatePlatformEmailSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailSettingsPatch"}
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailSettings"}
+  /platform-email/tips:
+    post:
+      operationId: createPlatformEmailTip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailTipCreate"}
+      responses:
+        "201":
+          description: Created tip
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailTip"}
+  /platform-email/tips/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/IdParam"}
+    patch:
+      operationId: updatePlatformEmailTip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailTipPatch"}
+      responses:
+        "200":
+          description: Updated tip
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailTip"}
+    delete:
+      operationId: deletePlatformEmailTip
+      responses:
+        "204": {description: Deleted tip}
+  /platform-email/announcements:
+    post:
+      operationId: createPlatformEmailAnnouncement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+      responses:
+        "201":
+          description: Created draft
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
+  /platform-email/announcements/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/IdParam"}
+    patch:
+      operationId: updatePlatformEmailAnnouncement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+      responses:
+        "200":
+          description: Updated draft
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
+    delete:
+      operationId: deletePlatformEmailAnnouncement
+      responses:
+        "204": {description: Deleted draft}
+  /platform-email/announcements/{id}/schedule:
+    parameters:
+      - {$ref: "#/components/parameters/IdParam"}
+    post:
+      operationId: schedulePlatformEmailAnnouncement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailScheduleRequest"}
+      responses:
+        "200":
+          description: Explicitly confirmed delivery queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string, enum: [scheduled]}
+  /platform-email/announcements/{id}/cancel:
+    parameters:
+      - {$ref: "#/components/parameters/IdParam"}
+    post:
+      operationId: cancelPlatformEmailAnnouncement
+      responses:
+        "200":
+          description: Durable cancellation requested; provider cancellation may remain pending
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string, enum: [cancelled]}
+  /platform-email/preview:
+    post:
+      operationId: previewPlatformEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+      responses:
+        "200":
+          description: Escaped email preview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [html, text]
+                properties:
+                  html: {type: string}
+                  text: {type: string}
+  /platform-email/preferences:
+    parameters:
+      - name: token
+        in: query
+        required: true
+        schema: {type: string}
+    get:
+      operationId: getPlatformEmailPreferences
+      responses:
+        "200":
+          description: Global preferences without recipient PII
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+    patch:
+      operationId: updatePlatformEmailPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+      responses:
+        "200":
+          description: Updated independent global opt-outs
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+  /platform-email/webhook:
+    post:
+      operationId: receivePlatformEmailWebhook
+      description: Resend signed raw-body webhook; requires svix-id, svix-timestamp and svix-signature headers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailWebhookEvent"}
+      responses:
+        "200": {description: Verified event processed}
+        "401": {description: Invalid signature}
+        "503": {description: Durable processing pending; retry required}
   /healthz:
     get:
       operationId: healthCheck
@@ -1338,6 +1555,77 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    PlatformEmailContent:
+      type: object
+      required: [subject, body]
+      properties:
+        subject: {type: string, minLength: 1, maxLength: 200}
+        body: {type: string, minLength: 1, maxLength: 20000}
+    PlatformEmailSettingsPatch:
+      type: object
+      properties:
+        weeklyEnabled: {type: boolean}
+        weekday: {type: integer, minimum: 0, maximum: 6}
+        hour: {type: integer, minimum: 0, maximum: 23}
+        timeZone: {type: string}
+    PlatformEmailTipCreate:
+      allOf:
+        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - type: object
+          properties:
+            sortOrder: {type: integer}
+            enabled: {type: boolean}
+    PlatformEmailTipPatch:
+      type: object
+      properties:
+        subject: {type: string, minLength: 1, maxLength: 200}
+        body: {type: string, minLength: 1, maxLength: 20000}
+        sortOrder: {type: integer}
+        enabled: {type: boolean}
+    PlatformEmailScheduleRequest:
+      type: object
+      required: [scheduledAt, confirm]
+      properties:
+        scheduledAt: {type: ["string", "null"], format: date-time}
+        confirm: {type: boolean, enum: [true]}
+    PlatformEmailWebhookEvent:
+      type: object
+      additionalProperties: true
+    PlatformEmailSettings:
+      type: object
+      required: [weeklyEnabled, weekday, hour, timeZone, deliveryReady, deliveryProblem]
+      properties:
+        weeklyEnabled: {type: boolean}
+        weekday: {type: integer, minimum: 0, maximum: 6}
+        hour: {type: integer, minimum: 0, maximum: 23}
+        timeZone: {type: string}
+        deliveryReady: {type: boolean}
+        deliveryProblem: {type: ["string", "null"]}
+    PlatformEmailTip:
+      allOf:
+        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - type: object
+          required: [id, sortOrder, enabled]
+          properties:
+            id: {type: integer}
+            sortOrder: {type: integer}
+            enabled: {type: boolean}
+    PlatformEmailAnnouncement:
+      allOf:
+        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - type: object
+          required: [id, status, scheduledAt, createdAt]
+          properties:
+            id: {type: integer}
+            status: {type: string, enum: [draft, scheduled, sent, cancelled]}
+            scheduledAt: {type: ["string", "null"], format: date-time}
+            createdAt: {type: string, format: date-time}
+    PlatformEmailPreferences:
+      type: object
+      required: [weeklyTips, announcements]
+      properties:
+        weeklyTips: {type: boolean}
+        announcements: {type: boolean}
     OnboardingQuestion:
       type: object
       required:
@@ -1809,6 +2097,9 @@ components:
         role:
           type: string
           enum: [member, owner]
+        groupKey:
+          type: ["string", "null"]
+          enum: [leadership, management, sales, technicians, null]
     MemberRoleInput:
       type: object
       required:

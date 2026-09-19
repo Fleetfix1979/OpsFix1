@@ -8,6 +8,269 @@
 import * as zod from 'zod';
 
 
+export const GetPlatformEmailAccessResponse = zod.object({
+  "allowed": zod.boolean()
+})
+
+
+export const getPlatformEmailResponseSettingsWeekdayMin = 0;
+export const getPlatformEmailResponseSettingsWeekdayMax = 6;
+
+export const getPlatformEmailResponseSettingsHourMin = 0;
+export const getPlatformEmailResponseSettingsHourMax = 23;
+
+export const getPlatformEmailResponseTipsItemOneSubjectMax = 200;
+
+export const getPlatformEmailResponseTipsItemOneBodyMax = 20000;
+
+export const getPlatformEmailResponseAnnouncementsItemOneSubjectMax = 200;
+
+export const getPlatformEmailResponseAnnouncementsItemOneBodyMax = 20000;
+
+
+
+export const GetPlatformEmailResponse = zod.object({
+  "settings": zod.object({
+  "weeklyEnabled": zod.boolean(),
+  "weekday": zod.number().min(getPlatformEmailResponseSettingsWeekdayMin).max(getPlatformEmailResponseSettingsWeekdayMax),
+  "hour": zod.number().min(getPlatformEmailResponseSettingsHourMin).max(getPlatformEmailResponseSettingsHourMax),
+  "timeZone": zod.string(),
+  "deliveryReady": zod.boolean(),
+  "deliveryProblem": zod.string().nullable()
+}),
+  "tips": zod.array(zod.object({
+  "subject": zod.string().min(1).max(getPlatformEmailResponseTipsItemOneSubjectMax),
+  "body": zod.string().min(1).max(getPlatformEmailResponseTipsItemOneBodyMax)
+}).and(zod.object({
+  "id": zod.number(),
+  "sortOrder": zod.number(),
+  "enabled": zod.boolean()
+}))),
+  "announcements": zod.array(zod.object({
+  "subject": zod.string().min(1).max(getPlatformEmailResponseAnnouncementsItemOneSubjectMax),
+  "body": zod.string().min(1).max(getPlatformEmailResponseAnnouncementsItemOneBodyMax)
+}).and(zod.object({
+  "id": zod.number(),
+  "status": zod.enum(['draft', 'scheduled', 'sent', 'cancelled']),
+  "scheduledAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}))),
+  "audienceCount": zod.number(),
+  "counts": zod.object({
+  "scheduled": zod.number(),
+  "sent": zod.number(),
+  "failed": zod.number(),
+  "cancelPending": zod.number()
+})
+})
+
+
+export const updatePlatformEmailSettingsBodyWeekdayMin = 0;
+export const updatePlatformEmailSettingsBodyWeekdayMax = 6;
+
+export const updatePlatformEmailSettingsBodyHourMin = 0;
+export const updatePlatformEmailSettingsBodyHourMax = 23;
+
+
+
+export const UpdatePlatformEmailSettingsBody = zod.object({
+  "weeklyEnabled": zod.boolean().optional(),
+  "weekday": zod.number().min(updatePlatformEmailSettingsBodyWeekdayMin).max(updatePlatformEmailSettingsBodyWeekdayMax).optional(),
+  "hour": zod.number().min(updatePlatformEmailSettingsBodyHourMin).max(updatePlatformEmailSettingsBodyHourMax).optional(),
+  "timeZone": zod.string().optional()
+})
+
+export const updatePlatformEmailSettingsResponseWeekdayMin = 0;
+export const updatePlatformEmailSettingsResponseWeekdayMax = 6;
+
+export const updatePlatformEmailSettingsResponseHourMin = 0;
+export const updatePlatformEmailSettingsResponseHourMax = 23;
+
+
+
+export const UpdatePlatformEmailSettingsResponse = zod.object({
+  "weeklyEnabled": zod.boolean(),
+  "weekday": zod.number().min(updatePlatformEmailSettingsResponseWeekdayMin).max(updatePlatformEmailSettingsResponseWeekdayMax),
+  "hour": zod.number().min(updatePlatformEmailSettingsResponseHourMin).max(updatePlatformEmailSettingsResponseHourMax),
+  "timeZone": zod.string(),
+  "deliveryReady": zod.boolean(),
+  "deliveryProblem": zod.string().nullable()
+})
+
+
+export const createPlatformEmailTipBodyOneSubjectMax = 200;
+
+export const createPlatformEmailTipBodyOneBodyMax = 20000;
+
+
+
+export const CreatePlatformEmailTipBody = zod.object({
+  "subject": zod.string().min(1).max(createPlatformEmailTipBodyOneSubjectMax),
+  "body": zod.string().min(1).max(createPlatformEmailTipBodyOneBodyMax)
+}).and(zod.object({
+  "sortOrder": zod.number().optional(),
+  "enabled": zod.boolean().optional()
+}))
+
+
+export const UpdatePlatformEmailTipParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const updatePlatformEmailTipBodySubjectMax = 200;
+
+export const updatePlatformEmailTipBodyBodyMax = 20000;
+
+
+
+export const UpdatePlatformEmailTipBody = zod.object({
+  "subject": zod.string().min(1).max(updatePlatformEmailTipBodySubjectMax).optional(),
+  "body": zod.string().min(1).max(updatePlatformEmailTipBodyBodyMax).optional(),
+  "sortOrder": zod.number().optional(),
+  "enabled": zod.boolean().optional()
+})
+
+export const updatePlatformEmailTipResponseOneSubjectMax = 200;
+
+export const updatePlatformEmailTipResponseOneBodyMax = 20000;
+
+
+
+export const UpdatePlatformEmailTipResponse = zod.object({
+  "subject": zod.string().min(1).max(updatePlatformEmailTipResponseOneSubjectMax),
+  "body": zod.string().min(1).max(updatePlatformEmailTipResponseOneBodyMax)
+}).and(zod.object({
+  "id": zod.number(),
+  "sortOrder": zod.number(),
+  "enabled": zod.boolean()
+}))
+
+
+export const DeletePlatformEmailTipParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+export const createPlatformEmailAnnouncementBodySubjectMax = 200;
+
+export const createPlatformEmailAnnouncementBodyBodyMax = 20000;
+
+
+
+export const CreatePlatformEmailAnnouncementBody = zod.object({
+  "subject": zod.string().min(1).max(createPlatformEmailAnnouncementBodySubjectMax),
+  "body": zod.string().min(1).max(createPlatformEmailAnnouncementBodyBodyMax)
+})
+
+
+export const UpdatePlatformEmailAnnouncementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const updatePlatformEmailAnnouncementBodySubjectMax = 200;
+
+export const updatePlatformEmailAnnouncementBodyBodyMax = 20000;
+
+
+
+export const UpdatePlatformEmailAnnouncementBody = zod.object({
+  "subject": zod.string().min(1).max(updatePlatformEmailAnnouncementBodySubjectMax),
+  "body": zod.string().min(1).max(updatePlatformEmailAnnouncementBodyBodyMax)
+})
+
+export const updatePlatformEmailAnnouncementResponseOneSubjectMax = 200;
+
+export const updatePlatformEmailAnnouncementResponseOneBodyMax = 20000;
+
+
+
+export const UpdatePlatformEmailAnnouncementResponse = zod.object({
+  "subject": zod.string().min(1).max(updatePlatformEmailAnnouncementResponseOneSubjectMax),
+  "body": zod.string().min(1).max(updatePlatformEmailAnnouncementResponseOneBodyMax)
+}).and(zod.object({
+  "id": zod.number(),
+  "status": zod.enum(['draft', 'scheduled', 'sent', 'cancelled']),
+  "scheduledAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+}))
+
+
+export const DeletePlatformEmailAnnouncementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+export const SchedulePlatformEmailAnnouncementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SchedulePlatformEmailAnnouncementBody = zod.object({
+  "scheduledAt": zod.coerce.date().nullable(),
+  "confirm": zod.literal(true)
+})
+
+export const SchedulePlatformEmailAnnouncementResponse = zod.object({
+  "status": zod.enum(['scheduled'])
+})
+
+
+export const CancelPlatformEmailAnnouncementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CancelPlatformEmailAnnouncementResponse = zod.object({
+  "status": zod.enum(['cancelled'])
+})
+
+
+export const previewPlatformEmailBodySubjectMax = 200;
+
+export const previewPlatformEmailBodyBodyMax = 20000;
+
+
+
+export const PreviewPlatformEmailBody = zod.object({
+  "subject": zod.string().min(1).max(previewPlatformEmailBodySubjectMax),
+  "body": zod.string().min(1).max(previewPlatformEmailBodyBodyMax)
+})
+
+export const PreviewPlatformEmailResponse = zod.object({
+  "html": zod.string(),
+  "text": zod.string()
+})
+
+
+export const GetPlatformEmailPreferencesQueryParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetPlatformEmailPreferencesResponse = zod.object({
+  "weeklyTips": zod.boolean(),
+  "announcements": zod.boolean()
+})
+
+
+export const UpdatePlatformEmailPreferencesQueryParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const UpdatePlatformEmailPreferencesBody = zod.object({
+  "weeklyTips": zod.boolean(),
+  "announcements": zod.boolean()
+})
+
+export const UpdatePlatformEmailPreferencesResponse = zod.object({
+  "weeklyTips": zod.boolean(),
+  "announcements": zod.boolean()
+})
+
+
+/**
+ * Resend signed raw-body webhook; requires svix-id, svix-timestamp and svix-signature headers.
+ */
+export const ReceivePlatformEmailWebhookBody = zod.record(zod.string(), zod.unknown())
+
+
 /**
  * Returns server health status
  * @summary Health check

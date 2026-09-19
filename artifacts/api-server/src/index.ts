@@ -1,5 +1,6 @@
 import { runMigrations } from "stripe-replit-sync";
 import app from "./app";
+import { startPlatformEmailMaintenance } from "./lib/platformEmailDelivery";
 import { logger } from "./lib/logger";
 import { getStripeSync } from "./lib/stripeClient";
 import { maybeRestoreObryan } from "./restore/restoreObryan";
@@ -163,6 +164,8 @@ await maybeApplyLegacyCheckInTimingAmendment();
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
 startEmailOnboardingMaintenance();
+// No registration or sends at startup; durable maintenance begins on the next tick.
+startPlatformEmailMaintenance();
 
 app.listen(port, (err) => {
   if (err) {

@@ -16,6 +16,7 @@ import {
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./lib/webhookHandlers";
+import platformEmailRouter, { platformEmailWebhook } from "./routes/platformEmail";
 
 const app: Express = express();
 
@@ -41,6 +42,7 @@ app.use(
 
 // Mount the Clerk proxy before body parsers (it streams raw bytes).
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+app.post("/api/platform-email/webhook", express.raw({ type: "application/json", limit: "256kb" }), platformEmailWebhook);
 
 // Stripe webhook must receive the raw body for signature verification, so it is
 // registered BEFORE express.json(). It is intentionally outside the /api auth
@@ -92,6 +94,7 @@ app.use(
   })),
 );
 
+app.use("/api/platform-email", platformEmailRouter);
 app.use("/api", router);
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

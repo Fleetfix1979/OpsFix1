@@ -17,10 +17,12 @@ import {
   LogOut,
   Volume2,
   BarChart3,
+  Mail,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
 import { useGetMe } from "@workspace/api-client-react";
 import { AskPlaybook } from "@/components/AskPlaybook";
+import { usePlatformAccess } from "@/hooks/use-platform-email";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -206,6 +208,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [askOpen, setAskOpen] = React.useState(false);
   const { data: me } = useGetMe();
+  const { data: platformAccess } = usePlatformAccess();
   const showBilling = me?.organization.accessStatus !== "free_domain";
 
   React.useEffect(() => {
@@ -233,6 +236,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Team", href: "/members", icon: UserPlus },
     ...(me?.role === "owner"
       ? [{ name: "Usage", href: "/usage", icon: BarChart3 }]
+      : []),
+    ...(platformAccess?.allowed
+      ? [{ name: "Platform Emails", href: "/platform/emails", icon: Mail }]
       : []),
     ...(showBilling
       ? [{ name: "Billing", href: "/billing", icon: CreditCard }]
