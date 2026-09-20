@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   db,
   emailOnboardingTemplatesTable,
@@ -17,23 +17,54 @@ export type EmailOnboardingTemplateItem = {
   subject: string;
   body: string;
   isCustom: boolean;
+  revision: number;
 };
 
 type EmailTemplateContent = Pick<EmailOnboardingTemplateItem, "subject" | "body">;
 
-function itemForDefault(step: Step): EmailOnboardingTemplateItem {
+function itemForDefault(
+  step: Step,
+  revision = 0,
+): EmailOnboardingTemplateItem {
   return {
     step,
     ...getDefaultEmailTemplate(step),
     isCustom: false,
+    revision,
   };
 }
 
 function itemForCustom(
   step: Step,
   template: EmailTemplateContent,
+  revision: number,
 ): EmailOnboardingTemplateItem {
-  return { step, ...template, isCustom: true };
+  return {
+    step,
+    subject: template.subject,
+    body: template.body,
+    isCustom: true,
+    revision,
+  };
+}
+
+function itemForRow(
+  step: Step,
+  row: Pick<
+    EmailOnboardingTemplate,
+    "subject" | "body" | "isCustom" | "revision"
+  >,
+): EmailOnboardingTemplateItem {
+  return row.isCustom
+    ? itemForCustom(step, row, row.revision)
+    : itemForDefault(step, row.revision);
+}
+
+export class EmailOnboardingTemplateConflictError extends Error {
+  constructor(public readonly current: EmailOnboardingTemplateItem) {
+    super("Email onboarding template was changed by another owner");
+    this.name = "EmailOnboardingTemplateConflictError";
+  }
 }
 
 /**
@@ -48,6 +79,8 @@ export async function getEmailOnboardingTemplates(
       step: emailOnboardingTemplatesTable.step,
       subject: emailOnboardingTemplatesTable.subject,
       body: emailOnboardingTemplatesTable.body,
+      revision: emailOnboardingTemplatesTable.revision,
+      isCustom: emailOnboardingTemplatesTable.isCustom,
     })
     .from(emailOnboardingTemplatesTable)
     .where(
@@ -59,53 +92,110 @@ export async function getEmailOnboardingTemplates(
   const customByStep = new Map(rows.map((row) => [row.step, row]));
   return STEPS.map((step) => {
     const custom = customByStep.get(step);
-    return custom
-      ? itemForCustom(step, { subject: custom.subject, body: custom.body })
-      : itemForDefault(step);
+    return custom ? itemForRow(step, custom) : itemForDefault(step);
   });
+}
+
+async function currentEmailOnboardingTemplate(
+  organizationId: number,
+  step: Step,
+): Promise<EmailOnboardingTemplateItem> {
+  const [row] = await db
+    .select()
+    .from(emailOnboardingTemplatesTable)
+    .where(
+      and(
+        eq(emailOnboardingTemplatesTable.organizationId, organizationId),
+        eq(emailOnboardingTemplatesTable.step, step),
+      ),
+    )
+    .limit(1);
+  return row ? itemForRow(step, row) : itemForDefault(step);
+}
+
+async function mutateEmailOnboardingTemplate(
+  organizationId: number,
+  step: Step,
+  template: EmailTemplateContent,
+  isCustom: boolean,
+  expectedRevision: number,
+): Promise<EmailOnboardingTemplateItem> {
+  const values = {
+    subject: template.subject,
+    body: template.body,
+    revision: sql`${emailOnboardingTemplatesTable.revision} + 1`,
+    isCustom,
+    updatedAt: new Date(),
+  };
+  const [row] =
+    expectedRevision === 0
+      ? await db
+          .insert(emailOnboardingTemplatesTable)
+          .values({
+            organizationId,
+            step,
+            subject: template.subject,
+            body: template.body,
+            revision: 1,
+            isCustom,
+          })
+          .onConflictDoUpdate({
+            target: [
+              emailOnboardingTemplatesTable.organizationId,
+              emailOnboardingTemplatesTable.step,
+            ],
+            set: values,
+            where: eq(emailOnboardingTemplatesTable.revision, 0),
+          })
+          .returning()
+      : await db
+          .update(emailOnboardingTemplatesTable)
+          .set(values)
+          .where(
+            and(
+              eq(emailOnboardingTemplatesTable.organizationId, organizationId),
+              eq(emailOnboardingTemplatesTable.step, step),
+              eq(emailOnboardingTemplatesTable.revision, expectedRevision),
+            ),
+          )
+          .returning();
+
+  if (row && row.revision === expectedRevision + 1) {
+    return itemForRow(step, row);
+  }
+  throw new EmailOnboardingTemplateConflictError(
+    await currentEmailOnboardingTemplate(organizationId, step),
+  );
 }
 
 export async function saveEmailOnboardingTemplate(
   organizationId: number,
   step: Step,
   template: EmailTemplateContent,
+  expectedRevision: number,
 ): Promise<EmailOnboardingTemplateItem> {
   template = validateEmailTemplate(template);
-  await db
-    .insert(emailOnboardingTemplatesTable)
-    .values({
-      organizationId,
-      step,
-      subject: template.subject,
-      body: template.body,
-    })
-    .onConflictDoUpdate({
-      target: [
-        emailOnboardingTemplatesTable.organizationId,
-        emailOnboardingTemplatesTable.step,
-      ],
-      set: {
-        subject: template.subject,
-        body: template.body,
-        updatedAt: new Date(),
-      },
-    });
-  return itemForCustom(step, template);
+  return mutateEmailOnboardingTemplate(
+    organizationId,
+    step,
+    template,
+    true,
+    expectedRevision,
+  );
 }
 
 export async function resetEmailOnboardingTemplate(
   organizationId: number,
   step: Step,
+  expectedRevision: number,
 ): Promise<EmailOnboardingTemplateItem> {
-  await db
-    .delete(emailOnboardingTemplatesTable)
-    .where(
-      and(
-        eq(emailOnboardingTemplatesTable.organizationId, organizationId),
-        eq(emailOnboardingTemplatesTable.step, step),
-      ),
-    );
-  return itemForDefault(step);
+  return mutateEmailOnboardingTemplate(
+    organizationId,
+    step,
+    getDefaultEmailTemplate(step),
+    false,
+    expectedRevision,
+  );
 }
 
 // Compatibility API for the original /team/email-templates routes.
@@ -114,6 +204,7 @@ export type EmailTemplateView = EmailTemplateInput & {
   step: Step;
   isCustomized: boolean;
   previewHtml: string;
+  revision: number;
 };
 
 export class EmailTemplateValidationError extends Error {
@@ -164,8 +255,9 @@ export async function getEmailTemplateOverridesInTransaction(
     .where(eq(emailOnboardingTemplatesTable.organizationId, organizationId));
   return new Map(
     rows
-      .filter((row: EmailOnboardingTemplate) =>
-        (STEPS as readonly string[]).includes(row.step),
+      .filter(
+        (row: EmailOnboardingTemplate) =>
+          row.isCustom && (STEPS as readonly string[]).includes(row.step),
       )
       .map((row: EmailOnboardingTemplate) => [
         row.step as Step,
@@ -186,6 +278,7 @@ function legacyView(item: EmailOnboardingTemplateItem): EmailTemplateView {
       PREVIEW_UNSUBSCRIBE_TOKEN,
       { subject: item.subject, body: item.body },
     ).html,
+    revision: item.revision,
   };
 }
 
@@ -199,18 +292,25 @@ export async function upsertEmailTemplate(
   organizationId: number,
   step: Step,
   input: unknown,
+  expectedRevision: number,
 ): Promise<EmailTemplateView> {
   const template = validateEmailTemplateInput(input);
   return legacyView(
-    await saveEmailOnboardingTemplate(organizationId, step, template),
+    await saveEmailOnboardingTemplate(
+      organizationId,
+      step,
+      template,
+      expectedRevision,
+    ),
   );
 }
 
 export async function resetEmailTemplate(
   organizationId: number,
   step: Step,
+  expectedRevision: number,
 ): Promise<EmailTemplateView> {
   return legacyView(
-    await resetEmailOnboardingTemplate(organizationId, step),
+    await resetEmailOnboardingTemplate(organizationId, step, expectedRevision),
   );
 }

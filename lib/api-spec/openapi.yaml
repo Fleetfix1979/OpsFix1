@@ -1255,7 +1255,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EmailTemplateInput"
+              $ref: "#/components/schemas/EmailTemplateSaveInput"
       responses:
         "200":
           description: Updated onboarding email template
@@ -1267,12 +1267,24 @@ paths:
           description: Invalid email template
         "403":
           description: Only owners can edit email templates
+        "409":
+          description: Template changed since it was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplateConflict"
     delete:
       operationId: resetEmailTemplate
       tags: [team]
       summary: Reset an onboarding email template to its default (owners only)
       parameters:
         - $ref: "#/components/parameters/EmailTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailTemplateResetInput"
       responses:
         "200":
           description: Default onboarding email template
@@ -1282,6 +1294,12 @@ paths:
                 $ref: "#/components/schemas/EmailTemplate"
         "403":
           description: Only owners can reset email templates
+        "409":
+          description: Template changed since it was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailTemplateConflict"
 
   /team/email-templates/{step}/preview:
     post:
@@ -1365,7 +1383,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EmailOnboardingTemplateInput"
+              $ref: "#/components/schemas/EmailOnboardingTemplateSaveInput"
       responses:
         "200":
           description: Saved email onboarding template
@@ -1377,12 +1395,24 @@ paths:
           description: Invalid template or step
         "403":
           description: Only owners can edit email onboarding templates
+        "409":
+          description: Template changed since it was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplateConflict"
     delete:
       operationId: resetEmailOnboardingTemplate
       tags: [team]
       summary: Reset an email onboarding template to its default (owners only)
       parameters:
         - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailOnboardingTemplateResetInput"
       responses:
         "200":
           description: Default email onboarding template
@@ -1394,6 +1424,12 @@ paths:
           description: Invalid step
         "403":
           description: Only owners can reset email onboarding templates
+        "409":
+          description: Template changed since it was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplateConflict"
 
   /team/email-onboarding/templates/{step}/preview:
     post:
@@ -2184,7 +2220,7 @@ components:
             $ref: "#/components/schemas/EmailOnboardingEnrollment"
     EmailTemplate:
       type: object
-      required: [step, subject, body, isCustomized, previewHtml]
+      required: [step, subject, body, isCustomized, previewHtml, revision]
       properties:
         step:
           type: string
@@ -2199,6 +2235,9 @@ components:
           type: boolean
         previewHtml:
           type: string
+        revision:
+          type: integer
+          minimum: 0
     EmailTemplatesResponse:
       type: object
       required: [templates]
@@ -2220,6 +2259,30 @@ components:
           type: string
           minLength: 1
           maxLength: 12000
+    EmailTemplateSaveInput:
+      allOf:
+        - $ref: "#/components/schemas/EmailTemplateInput"
+        - type: object
+          required: [expectedRevision]
+          properties:
+            expectedRevision:
+              type: integer
+              minimum: 0
+    EmailTemplateResetInput:
+      type: object
+      required: [expectedRevision]
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 0
+    EmailTemplateConflict:
+      type: object
+      required: [error, current]
+      properties:
+        error:
+          type: string
+        current:
+          $ref: "#/components/schemas/EmailTemplate"
     EmailTemplatePreview:
       type: object
       required: [html, text]
@@ -2230,7 +2293,7 @@ components:
           type: string
     EmailOnboardingTemplate:
       type: object
-      required: [step, subject, body, isCustom]
+      required: [step, subject, body, isCustom, revision]
       properties:
         step:
           type: string
@@ -2241,6 +2304,9 @@ components:
           type: string
         isCustom:
           type: boolean
+        revision:
+          type: integer
+          minimum: 0
     EmailOnboardingTemplates:
       type: object
       required: [templates]
@@ -2259,6 +2325,30 @@ components:
         body:
           type: string
           minLength: 1
+    EmailOnboardingTemplateSaveInput:
+      allOf:
+        - $ref: "#/components/schemas/EmailOnboardingTemplateInput"
+        - type: object
+          required: [expectedRevision]
+          properties:
+            expectedRevision:
+              type: integer
+              minimum: 0
+    EmailOnboardingTemplateResetInput:
+      type: object
+      required: [expectedRevision]
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 0
+    EmailOnboardingTemplateConflict:
+      type: object
+      required: [error, current]
+      properties:
+        error:
+          type: string
+        current:
+          $ref: "#/components/schemas/EmailOnboardingTemplate"
     EmailOnboardingTemplatePreview:
       type: object
       required: [subject, text, html]
@@ -3567,7 +3657,7 @@ x-task-stage-components:
             $ref: "#/components/schemas/EmailOnboardingEnrollment"
     EmailOnboardingTemplate:
       type: object
-      required: [step, subject, body, isCustom]
+      required: [step, subject, body, isCustom, revision]
       properties:
         step:
           type: string
@@ -3578,6 +3668,9 @@ x-task-stage-components:
           type: string
         isCustom:
           type: boolean
+        revision:
+          type: integer
+          minimum: 0
     EmailOnboardingTemplates:
       type: object
       required: [templates]
@@ -3596,6 +3689,30 @@ x-task-stage-components:
         body:
           type: string
           minLength: 1
+    EmailOnboardingTemplateSaveInput:
+      allOf:
+        - $ref: "#/components/schemas/EmailOnboardingTemplateInput"
+        - type: object
+          required: [expectedRevision]
+          properties:
+            expectedRevision:
+              type: integer
+              minimum: 0
+    EmailOnboardingTemplateResetInput:
+      type: object
+      required: [expectedRevision]
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 0
+    EmailOnboardingTemplateConflict:
+      type: object
+      required: [error, current]
+      properties:
+        error:
+          type: string
+        current:
+          $ref: "#/components/schemas/EmailOnboardingTemplate"
     EmailOnboardingTemplatePreview:
       type: object
       required: [subject, text, html]

@@ -34,7 +34,7 @@ test("organization template overrides are snapshotted for future enrollments and
     await upsertEmailTemplate(organizationId, "day7", {
       subject: "First subject",
       body: "First body",
-    });
+    }, 0);
     const first = await createEmailOnboardingEnrollment({
       organization: organization!,
       email: `${marker}@obryanautorepair.com`,
@@ -55,7 +55,7 @@ test("organization template overrides are snapshotted for future enrollments and
     await upsertEmailTemplate(organizationId, "day7", {
       subject: "Second subject",
       body: "Second body",
-    });
+    }, 1);
     const second = await createEmailOnboardingEnrollment({
       organization: organization!,
       email: `${marker}-two@obryanautorepair.com`,
@@ -75,7 +75,7 @@ test("organization template overrides are snapshotted for future enrollments and
     assert.equal(secondDay7?.subject, "Second subject");
     assert.match(secondDay7?.text ?? "", /Second body/);
 
-    const reset = await resetEmailTemplate(organizationId, "day7");
+    const reset = await resetEmailTemplate(organizationId, "day7", 2);
     assert.equal(reset.isCustomized, false);
     assert.deepEqual(
       { subject: reset.subject, body: reset.body },

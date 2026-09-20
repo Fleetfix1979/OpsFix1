@@ -427,6 +427,8 @@ export interface EmailTemplate {
   body: string;
   isCustomized: boolean;
   previewHtml: string;
+  /** @minimum 0 */
+  revision: number;
 }
 
 export interface EmailTemplatesResponse {
@@ -447,6 +449,10 @@ export interface EmailTemplateInput {
   body: string;
 }
 
+export type EmailTemplateSaveInput = EmailTemplateInput & {
+  /** @minimum 0 */
+  expectedRevision: number;
+};
 export interface EmailTemplatePreview {
   html: string;
   text: string;
@@ -468,6 +474,8 @@ export interface EmailOnboardingTemplate {
   subject: string;
   body: string;
   isCustom: boolean;
+  /** @minimum 0 */
+  revision: number;
 }
 
 export interface EmailOnboardingTemplates {
@@ -481,6 +489,10 @@ export interface EmailOnboardingTemplateInput {
   body: string;
 }
 
+export type EmailOnboardingTemplateSaveInput = EmailOnboardingTemplateInput & {
+  /** @minimum 0 */
+  expectedRevision: number;
+};
 export interface EmailOnboardingTemplatePreview {
   subject: string;
   text: string;
@@ -1074,3 +1086,23 @@ export type UpdatePlatformEmailPreferencesParams = {
 token: string;
 };
 
+
+export interface EmailOnboardingTemplateResetInput {
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export interface EmailTemplateResetInput {
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export interface EmailTemplateConflict {
+  error: string;
+  current: EmailTemplate;
+}
+
+export interface EmailOnboardingTemplateConflict {
+  error: string;
+  current: EmailOnboardingTemplate;
+}

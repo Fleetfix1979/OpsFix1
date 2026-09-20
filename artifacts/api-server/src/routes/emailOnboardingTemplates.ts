@@ -9,6 +9,7 @@ import {
   PreviewEmailOnboardingTemplateParams,
   SaveEmailOnboardingTemplateBody,
   SaveEmailOnboardingTemplateParams,
+  ResetEmailOnboardingTemplateBody,
   GetEmailOnboardingTemplatesResponse,
   SaveEmailOnboardingTemplateResponse,
   ResetEmailOnboardingTemplateResponse,
@@ -16,6 +17,7 @@ import {
 } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
 import {
+  EmailOnboardingTemplateConflictError,
   getEmailOnboardingTemplates,
   resetEmailOnboardingTemplate,
   saveEmailOnboardingTemplate,
@@ -48,8 +50,8 @@ function parseTemplateBody(
   schema:
     | typeof SaveEmailOnboardingTemplateBody
     | typeof PreviewEmailOnboardingTemplateBody,
-): ParseResult<{ subject: string; body: string }> {
-  const parsed = schema.strict().safeParse(body);
+): ParseResult<{ subject: string; body: string; expectedRevision?: number }> {
+  const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return {
       ok: false,
@@ -59,8 +61,42 @@ function parseTemplateBody(
       },
     };
   }
+  const allowedKeys =
+    schema === SaveEmailOnboardingTemplateBody
+      ? ["subject", "body", "expectedRevision"]
+      : ["subject", "body"];
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    Object.keys(body).some((key) => !allowedKeys.includes(key))
+  ) {
+    return {
+      ok: false,
+      error: { status: 400, payload: { error: "Validation failed" } },
+    };
+  }
+  if (
+    "expectedRevision" in parsed.data &&
+    !Number.isInteger(parsed.data.expectedRevision)
+  ) {
+    return {
+      ok: false,
+      error: { status: 400, payload: { error: "Validation failed" } },
+    };
+  }
   try {
-    return { ok: true, value: validateEmailTemplate(parsed.data) };
+    return {
+      ok: true,
+      value: {
+        ...validateEmailTemplate({
+          subject: parsed.data.subject,
+          body: parsed.data.body,
+        }),
+        ...("expectedRevision" in parsed.data
+          ? { expectedRevision: parsed.data.expectedRevision as number }
+          : {}),
+      },
+    };
   } catch (error) {
     return {
       ok: false,
@@ -114,13 +150,24 @@ router.put("/team/email-onboarding/templates/:step", async (req, res): Promise<v
     res.status(body.error.status).json(body.error.payload);
     return;
   }
-  res.json(
-    SaveEmailOnboardingTemplateResponse.parse(await saveEmailOnboardingTemplate(
-      ctx.organizationId,
-      step.value,
-      body.value,
-    )),
-  );
+  try {
+    res.json(
+      SaveEmailOnboardingTemplateResponse.parse(
+        await saveEmailOnboardingTemplate(
+          ctx.organizationId,
+          step.value,
+          { subject: body.value.subject, body: body.value.body },
+          body.value.expectedRevision!,
+        ),
+      ),
+    );
+  } catch (error) {
+    if (error instanceof EmailOnboardingTemplateConflictError) {
+      res.status(409).json({ error: error.message, current: error.current });
+      return;
+    }
+    throw error;
+  }
 });
 
 router.delete("/team/email-onboarding/templates/:step", async (req, res): Promise<void> => {
@@ -131,7 +178,31 @@ router.delete("/team/email-onboarding/templates/:step", async (req, res): Promis
     res.status(step.error.status).json(step.error.payload);
     return;
   }
-  res.json(ResetEmailOnboardingTemplateResponse.parse(await resetEmailOnboardingTemplate(ctx.organizationId, step.value)));
+  const body = ResetEmailOnboardingTemplateBody.strict().safeParse(req.body);
+  if (!body.success || !Number.isInteger(body.data.expectedRevision)) {
+    res.status(400).json({
+      error: "Validation failed",
+      ...(!body.success ? { issues: body.error.issues } : {}),
+    });
+    return;
+  }
+  try {
+    res.json(
+      ResetEmailOnboardingTemplateResponse.parse(
+        await resetEmailOnboardingTemplate(
+          ctx.organizationId,
+          step.value,
+          body.data.expectedRevision,
+        ),
+      ),
+    );
+  } catch (error) {
+    if (error instanceof EmailOnboardingTemplateConflictError) {
+      res.status(409).json({ error: error.message, current: error.current });
+      return;
+    }
+    throw error;
+  }
 });
 
 router.post(

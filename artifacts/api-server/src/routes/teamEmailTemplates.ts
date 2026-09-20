@@ -5,6 +5,7 @@ import {
   PreviewEmailTemplateParams,
   PreviewEmailTemplateResponse,
   ResetEmailTemplateParams,
+  ResetEmailTemplateBody,
   ResetEmailTemplateResponse,
   UpdateEmailTemplateBody,
   UpdateEmailTemplateParams,
@@ -13,6 +14,7 @@ import {
 import { getOrg } from "../middlewares/tenancy";
 import {
   EmailTemplateValidationError,
+  EmailOnboardingTemplateConflictError,
   listEmailTemplates,
   previewEmailTemplate,
   resetEmailTemplate,
@@ -37,6 +39,19 @@ function validationError(res: Response, error: unknown): void {
   });
 }
 
+function legacyConflictCurrent(
+  current: EmailOnboardingTemplateConflictError["current"],
+) {
+  return {
+    step: current.step,
+    subject: current.subject,
+    body: current.body,
+    isCustomized: current.isCustom,
+    previewHtml: previewEmailTemplate(current.step, current).html,
+    revision: current.revision,
+  };
+}
+
 router.get("/team/email-templates", async (req, res): Promise<void> => {
   if (!ownerOnly(req, res)) return;
   const ctx = getOrg(req);
@@ -51,9 +66,18 @@ router.put("/team/email-templates/:step", async (req, res): Promise<void> => {
     validationError(res, "Invalid email template step");
     return;
   }
-  const body = UpdateEmailTemplateBody.strict().safeParse(req.body);
+  const body = UpdateEmailTemplateBody.safeParse(req.body);
   if (!body.success) {
     validationError(res, body.error);
+    return;
+  }
+  if (
+    !Number.isInteger(body.data.expectedRevision) ||
+    Object.keys(req.body as object).some(
+      (key) => !["subject", "body", "expectedRevision"].includes(key),
+    )
+  ) {
+    validationError(res, "Invalid email template");
     return;
   }
   try {
@@ -61,10 +85,18 @@ router.put("/team/email-templates/:step", async (req, res): Promise<void> => {
     const template = await upsertEmailTemplate(
       ctx.organizationId,
       params.data.step as Step,
-      body.data,
+      { subject: body.data.subject, body: body.data.body },
+      body.data.expectedRevision,
     );
     res.json(UpdateEmailTemplateResponse.parse(template));
   } catch (error) {
+    if (error instanceof EmailOnboardingTemplateConflictError) {
+      res.status(409).json({
+        error: error.message,
+        current: legacyConflictCurrent(error.current),
+      });
+      return;
+    }
     if (error instanceof EmailTemplateValidationError) {
       validationError(res, error);
       return;
@@ -83,11 +115,28 @@ router.delete(
       return;
     }
     const ctx = getOrg(req);
-    const template = await resetEmailTemplate(
-      ctx.organizationId,
-      params.data.step as Step,
-    );
-    res.json(ResetEmailTemplateResponse.parse(template));
+    const body = ResetEmailTemplateBody.strict().safeParse(req.body);
+    if (!body.success || !Number.isInteger(body.data.expectedRevision)) {
+      validationError(res, body.success ? "Invalid revision" : body.error);
+      return;
+    }
+    try {
+      const template = await resetEmailTemplate(
+        ctx.organizationId,
+        params.data.step as Step,
+        body.data.expectedRevision,
+      );
+      res.json(ResetEmailTemplateResponse.parse(template));
+    } catch (error) {
+      if (error instanceof EmailOnboardingTemplateConflictError) {
+        res.status(409).json({
+          error: error.message,
+          current: legacyConflictCurrent(error.current),
+        });
+        return;
+      }
+      throw error;
+    }
   },
 );
 

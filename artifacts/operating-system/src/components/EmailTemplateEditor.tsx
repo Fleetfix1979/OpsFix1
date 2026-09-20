@@ -78,6 +78,7 @@ export default function EmailTemplateEditor({
   
   const [draftSubject, setDraftSubject] = useState("");
   const [draftBody, setDraftBody] = useState("");
+  const [draftRevision, setDraftRevision] = useState(0);
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewError, setPreviewError] = useState("");
   
@@ -87,6 +88,7 @@ export default function EmailTemplateEditor({
     if (open && activeTemplate && initializedStep.current !== activeStep) {
       setDraftSubject(activeTemplate.subject);
       setDraftBody(activeTemplate.body);
+      setDraftRevision(activeTemplate.revision);
       initializedStep.current = activeStep;
     }
   }, [open, activeTemplate, activeStep]);
@@ -168,11 +170,12 @@ export default function EmailTemplateEditor({
   const handleSave = () => {
     if (!activeTemplate) return;
     updateMutation.mutate(
-      { step: activeStep, data: { subject: draftSubject, body: draftBody } },
+      { step: activeStep, data: { subject: draftSubject, body: draftBody, expectedRevision: draftRevision } },
       {
         onSuccess: (updatedTemplate) => {
           setDraftSubject(updatedTemplate.subject);
           setDraftBody(updatedTemplate.body);
+          setDraftRevision(updatedTemplate.revision);
           queryClient.setQueryData(getGetEmailTemplatesQueryKey(), (old: any) => {
             if (!old) return old;
             return {
@@ -184,8 +187,8 @@ export default function EmailTemplateEditor({
           });
           toast({ title: "Template saved" });
         },
-        onError: () => {
-          toast({ title: "Failed to save", variant: "destructive" });
+        onError: (error) => {
+          toast({ title: "Failed to save", description: error instanceof Error ? error.message : "Your draft has been preserved.", variant: "destructive" });
         }
       }
     );
@@ -193,7 +196,7 @@ export default function EmailTemplateEditor({
 
   const confirmRestore = () => {
     resetMutation.mutate(
-      { step: activeStep },
+      { step: activeStep, data: { expectedRevision: draftRevision } },
       {
         onSuccess: (resetTemplate) => {
           queryClient.setQueryData(getGetEmailTemplatesQueryKey(), (old: any) => {
@@ -207,11 +210,12 @@ export default function EmailTemplateEditor({
           });
           setDraftSubject(resetTemplate.subject);
           setDraftBody(resetTemplate.body);
+          setDraftRevision(resetTemplate.revision);
           setShowRestoreAlert(false);
           toast({ title: "Template restored to default" });
         },
-        onError: () => {
-          toast({ title: "Failed to restore", variant: "destructive" });
+        onError: (error) => {
+          toast({ title: "Failed to restore", description: error instanceof Error ? error.message : "Your draft has been preserved.", variant: "destructive" });
           setShowRestoreAlert(false);
         }
       }

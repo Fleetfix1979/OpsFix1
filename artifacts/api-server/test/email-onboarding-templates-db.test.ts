@@ -208,6 +208,7 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
       organizationAId,
       "welcome",
       makeTemplate("Org A subject"),
+      0,
     );
     assert.equal(saved.isCustom, true);
     assert.equal(saved.subject, "Org A subject");
@@ -225,12 +226,17 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
       0,
     );
 
-    const reset = await resetEmailOnboardingTemplate(organizationAId, "welcome");
+    const reset = await resetEmailOnboardingTemplate(
+      organizationAId,
+      "welcome",
+      1,
+    );
     assert.equal(reset.isCustom, false);
     assert.deepEqual(reset, {
       step: "welcome",
       ...getDefaultEmailTemplate("welcome"),
       isCustom: false,
+      revision: 2,
     });
     assert.equal(
       (await getEmailOnboardingTemplates(organizationAId)).find(
@@ -253,6 +259,157 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
     else process.env.NODE_ENV = previousNodeEnv;
     if (previousIdentity === undefined) delete process.env.REPL_IDENTITY;
     else process.env.REPL_IDENTITY = previousIdentity;
+  }
+});
+
+test("two owner sessions cannot overwrite concurrent template mutations", async (t) => {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl || /localhost\/opsfix_test/.test(databaseUrl)) {
+    t.skip("DATABASE_URL for the development database is required");
+    return;
+  }
+
+  const { db, organizationsTable } = await import("@workspace/db");
+  const { default: templateRouter } =
+    await import("../src/routes/emailOnboardingTemplates.ts");
+  const marker = `email-onboarding-concurrency-${Date.now()}-${Math.random()}`;
+  const organizationIds: number[] = [];
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => {
+    req.orgContext = {
+      userId: Number(req.header("x-test-session") ?? 1),
+      clerkUserId: `owner-${req.header("x-test-session") ?? "1"}`,
+      email: "owner@example.com",
+      name: "Synthetic owner",
+      organizationId: Number(req.header("x-test-org")),
+      role: "owner",
+      groupKey: null,
+      organization: {} as never,
+    };
+    next();
+  });
+  app.use(templateRouter);
+  const { server, url } = await listen(app);
+
+  try {
+    for (const suffix of ["a", "b"]) {
+      const [organization] = await db
+        .insert(organizationsTable)
+        .values({
+          name: `${marker}-${suffix}`,
+          domain: "obryanautorepair.com",
+          accessStatus: "free_domain",
+        })
+        .returning();
+      organizationIds.push(organization!.id);
+    }
+    const [organizationAId, organizationBId] = organizationIds;
+
+    async function mutate(
+      organizationId: number,
+      session: number,
+      step: string,
+      kind: "save" | "reset",
+      expectedRevision: number,
+      subject = `${kind}-${session}-${step}`,
+    ): Promise<{ status: number; body: any }> {
+      const response = await fetch(
+        `${url}/team/email-onboarding/templates/${step}`,
+        {
+          method: kind === "save" ? "PUT" : "DELETE",
+          headers: {
+            "content-type": "application/json",
+            "x-test-org": String(organizationId),
+            "x-test-session": String(session),
+          },
+          body: JSON.stringify(
+            kind === "save"
+              ? {
+                  subject,
+                  body: `Body from owner ${session}`,
+                  expectedRevision,
+                }
+              : { expectedRevision },
+          ),
+        },
+      );
+      return { status: response.status, body: await response.json() };
+    }
+
+    const races: Array<{
+      step: string;
+      left: "save" | "reset";
+      right: "save" | "reset";
+    }> = [
+      { step: "welcome", left: "save", right: "save" },
+      { step: "day2", left: "save", right: "reset" },
+      { step: "day7", left: "reset", right: "save" },
+      { step: "day14", left: "reset", right: "reset" },
+    ];
+    for (const race of races) {
+      const results = await Promise.all([
+        mutate(organizationAId!, 1, race.step, race.left, 0),
+        mutate(organizationAId!, 2, race.step, race.right, 0),
+      ]);
+      assert.deepEqual(
+        results.map((result) => result.status).sort(),
+        [200, 409],
+        `${race.left}/${race.right}: ${JSON.stringify(results)}`,
+      );
+      const winner = results.find((result) => result.status === 200)!.body;
+      const conflict = results.find((result) => result.status === 409)!.body;
+      assert.equal(winner.revision, 1);
+      assert.equal(conflict.current.revision, 1);
+      assert.deepEqual(conflict.current, winner);
+    }
+
+    // The same missing revision belongs independently to each tenant.
+    const tenantResults = await Promise.all([
+      mutate(organizationAId!, 1, "day30", "save", 0, "Tenant A"),
+      mutate(organizationBId!, 2, "day30", "save", 0, "Tenant B"),
+    ]);
+    assert.deepEqual(
+      tenantResults.map(({ status }) => status),
+      [200, 200],
+    );
+    assert.equal(tenantResults[0]!.body.subject, "Tenant A");
+    assert.equal(tenantResults[1]!.body.subject, "Tenant B");
+
+    // ABA protection: returning to defaults does not return to revision zero,
+    // and an owner holding an earlier custom revision remains stale.
+    const reset = await mutate(organizationAId!, 1, "day30", "reset", 1);
+    assert.equal(reset.status, 200);
+    assert.equal(reset.body.revision, 2);
+    assert.equal(reset.body.isCustom, false);
+    const savedAgain = await mutate(
+      organizationAId!,
+      1,
+      "day30",
+      "save",
+      2,
+      "Tenant A again",
+    );
+    assert.equal(savedAgain.status, 200);
+    assert.equal(savedAgain.body.revision, 3);
+    const stale = await mutate(
+      organizationAId!,
+      2,
+      "day30",
+      "save",
+      1,
+      "Stale ABA write",
+    );
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.current.revision, 3);
+    assert.equal(stale.body.current.subject, "Tenant A again");
+  } finally {
+    await close(server);
+    for (const organizationId of organizationIds) {
+      await db
+        .delete(organizationsTable)
+        .where(eq(organizationsTable.id, organizationId));
+    }
   }
 });
 
@@ -300,7 +457,12 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     organizationId = organization!.id;
 
     const firstTemplate = makeTemplate("First saved copy", "First {{email}}");
-    await saveEmailOnboardingTemplate(organizationId, "welcome", firstTemplate);
+    await saveEmailOnboardingTemplate(
+      organizationId,
+      "welcome",
+      firstTemplate,
+      0,
+    );
     const startedAt = new Date("2026-02-01T00:00:00.000Z");
     const first = await createEmailOnboardingEnrollment({
       organization: organization!,
@@ -327,7 +489,12 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     assert.equal(firstWelcome.subject, firstTemplate.subject);
 
     const editedTemplate = makeTemplate("Second saved copy", "Second {{email}}");
-    await saveEmailOnboardingTemplate(organizationId, "welcome", editedTemplate);
+    await saveEmailOnboardingTemplate(
+      organizationId,
+      "welcome",
+      editedTemplate,
+      1,
+    );
 
     const duplicate = await createEmailOnboardingEnrollment({
       organization: organization!,
@@ -385,7 +552,7 @@ test("enrollment messages snapshot the effective template and remain unchanged o
       editedTemplate.subject,
     );
 
-    await resetEmailOnboardingTemplate(organizationId, "welcome");
+    await resetEmailOnboardingTemplate(organizationId, "welcome", 2);
     const third = await createEmailOnboardingEnrollment({
       organization: organization!,
       email: "third@obryanautorepair.com",

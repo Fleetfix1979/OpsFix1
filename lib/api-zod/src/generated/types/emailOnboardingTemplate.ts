@@ -12,4 +12,6 @@ export interface EmailOnboardingTemplate {
   subject: string;
   body: string;
   isCustom: boolean;
+  /** @minimum 0 */
+  revision: number;
 }

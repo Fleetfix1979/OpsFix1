@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetEmailOnboardingTemplatesQueryKey,
@@ -9,6 +9,7 @@ import {
   EmailOnboardingTemplateStep,
   type EmailOnboardingTemplate,
   type EmailOnboardingTemplates,
+  ApiError,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,15 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Please try again.";
 }
 
+type Draft = {
+  subject: string;
+  body: string;
+  base: EmailOnboardingTemplate;
+};
+const draftFrom = (template: EmailOnboardingTemplate): Draft => ({
+  subject: template.subject, body: template.body, base: template,
+});
+
 export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: boolean }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -55,10 +65,12 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
   });
 
   const [activeStep, setActiveStep] = useState<EmailOnboardingTemplateStep>(EmailOnboardingTemplateStep.welcome);
-  const [drafts, setDrafts] = useState<Record<string, { subject: string; body: string }>>({});
-  const previousTemplates = useRef<EmailOnboardingTemplate[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [conflicts, setConflicts] = useState<Record<string, EmailOnboardingTemplate | undefined>>({});
+  const [compareStep, setCompareStep] = useState<string | null>(null);
   
   const [showResetConfirm, setShowResetConfirm] = useState<EmailOnboardingTemplateStep | null>(null);
+  const [resetRevision, setResetRevision] = useState(0);
   
   const [previewData, setPreviewData] = useState<{ html: string; text: string; subject: string } | null>(null);
   const [isPreviewStale, setIsPreviewStale] = useState(false);
@@ -70,14 +82,34 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
     );
     void queryClient.invalidateQueries({ queryKey: getGetEmailOnboardingTemplatesQueryKey() });
   };
+
+  const clearConflict = (step: string) => {
+    setConflicts(prev => ({ ...prev, [step]: undefined }));
+    setCompareStep(null);
+    saveMutation.reset();
+    resetMutation.reset();
+  };
+
+  const handleConflict = (error: unknown): boolean => {
+    if (!(error instanceof ApiError) || error.status !== 409) return false;
+    const current = (error.data as { current?: EmailOnboardingTemplate } | null)?.current;
+    if (!current) return false;
+    setConflicts(prev => ({ ...prev, [current.step]: current }));
+    setShowResetConfirm(null);
+    // Do not replace the draft or its original revision on a rejected write.
+    return true;
+  };
   
   const saveMutation = useSaveEmailOnboardingTemplate({
     mutation: {
       onSuccess: (data) => {
         toast({ title: "Template saved" });
+        setDrafts(prev => ({ ...prev, [data.step]: draftFrom(data) }));
+        clearConflict(data.step);
         updateCachedTemplate(data);
       },
-      onError: () => {
+      onError: (error) => {
+        if (handleConflict(error)) return;
         toast({ title: "Could not save template", variant: "destructive" });
       }
     }
@@ -89,10 +121,12 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
         toast({ title: "Template reset to default" });
         updateCachedTemplate(data);
         setShowResetConfirm(null);
-        setDrafts(prev => ({ ...prev, [data.step]: { subject: data.subject, body: data.body } }));
+        setDrafts(prev => ({ ...prev, [data.step]: draftFrom(data) }));
+        clearConflict(data.step);
         setPreviewData(null);
       },
-      onError: () => {
+      onError: (error) => {
+        if (handleConflict(error)) return;
         toast({ title: "Could not reset template", variant: "destructive" });
       }
     }
@@ -114,37 +148,38 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
   useEffect(() => {
     if (!templatesQuery.data) return;
     const incoming = templatesQuery.data.templates;
-    const previous = previousTemplates.current;
-    previousTemplates.current = incoming;
     setDrafts(prev => {
       const next = { ...prev };
       let changed = false;
       for (const t of incoming) {
-        const before = previous.find(item => item.step === t.step);
         const draft = next[t.step];
-        if (!draft || (before && draft.subject === before.subject && draft.body === before.body)) {
-          next[t.step] = { subject: t.subject, body: t.body };
+        if (!conflicts[t.step] && (!draft || (draft.subject === draft.base.subject && draft.body === draft.base.body))) {
+          next[t.step] = draftFrom(t);
           changed = true;
         }
       }
       return changed ? next : prev;
     });
-  }, [templatesQuery.data]);
+  }, [templatesQuery.data, conflicts]);
 
   if (!isOwner) return null;
 
   const currentServerTemplate = templatesQuery.data?.templates.find(t => t.step === activeStep);
-  const currentDraft = drafts[activeStep] || { subject: "", body: "" };
+  const currentDraft = drafts[activeStep];
+  const conflict = conflicts[activeStep];
+  if (!templatesQuery.isLoading && !templatesQuery.isError && !currentDraft) return null;
+  const displayedDraft = currentDraft || { subject: "", body: "" };
   
   const isDirty = currentServerTemplate 
-    ? (currentServerTemplate.subject !== currentDraft.subject || currentServerTemplate.body !== currentDraft.body)
+    ? (currentServerTemplate.subject !== displayedDraft.subject || currentServerTemplate.body !== displayedDraft.body)
     : false;
 
   const handleDraftChange = (field: 'subject' | 'body', value: string) => {
+    if (!currentDraft) return;
     setDrafts(prev => ({
       ...prev,
       [activeStep]: {
-        ...(prev[activeStep] || { subject: "", body: "" }),
+        ...prev[activeStep],
         [field]: value
       }
     }));
@@ -165,14 +200,15 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
   };
 
   const handleSave = () => {
-    if (!currentDraft.subject || !currentDraft.body) return;
+    if (!currentDraft?.subject || !currentDraft.body || conflict) return;
     saveMutation.mutate({ 
       step: activeStep, 
-      data: { subject: currentDraft.subject, body: currentDraft.body } 
+      data: { subject: currentDraft.subject, body: currentDraft.body, expectedRevision: currentDraft.base.revision } 
     });
   };
 
   const handleReset = () => {
+    setResetRevision(currentDraft.base.revision);
     setShowResetConfirm(activeStep);
   };
 
@@ -229,6 +265,41 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
                 })}
               </TabsList>
             </Tabs>
+
+            {conflict && (
+              <div role="alert" className="space-y-3 rounded-md border border-amber-500 p-4" data-testid="template-conflict">
+                <p className="font-medium">Another owner changed this template.</p>
+                <p className="text-sm">Your draft is still here. Compare it with the saved version, or reload the saved version and discard your draft.</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" onClick={() => setCompareStep(activeStep)}>Compare versions</Button>
+                  <Button variant="outline" onClick={() => {
+                    setDrafts(prev => ({ ...prev, [activeStep]: draftFrom(conflict) }));
+                    updateCachedTemplate(conflict);
+                    clearConflict(activeStep);
+                    setPreviewData(null);
+                  }}>Reload saved version (discard draft)</Button>
+                </div>
+                {compareStep === activeStep && (
+                  <>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {[{ title: "Your draft", value: currentDraft }, { title: `Saved version (revision ${conflict.revision})`, value: conflict }].map(({ title, value }) => (
+                        <div key={title} className="min-w-0 space-y-2">
+                          <h4 className="text-sm font-semibold">{title}</h4>
+                          <p className="break-words text-sm">{value.subject}</p>
+                          <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 text-xs">{value.body}</pre>
+                        </div>
+                      ))}
+                    </div>
+                    <Button variant="secondary" onClick={() => {
+                      setDrafts(prev => ({ ...prev, [activeStep]: { ...prev[activeStep], base: conflict } }));
+                      updateCachedTemplate(conflict);
+                      clearConflict(activeStep);
+                    }}>Keep my draft and continue editing</Button>
+                    <p className="text-xs text-muted-foreground">Nothing is saved yet. Merge any changes into your draft, then save. A newer change will be checked again.</p>
+                  </>
+                )}
+              </div>
+            )}
 
             <div className="grid lg:grid-cols-2 gap-8">
               {/* Editor Column */}
@@ -289,7 +360,7 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
                   
                   <Button 
                     onClick={handleSave} 
-                    disabled={previewMutation.isPending || resetMutation.isPending || saveMutation.isPending || !isDirty || !currentDraft.subject.trim() || !currentDraft.body.trim()}
+                    disabled={!!conflict || previewMutation.isPending || resetMutation.isPending || saveMutation.isPending || !isDirty || !currentDraft.subject.trim() || !currentDraft.body.trim()}
                   >
                     {saveMutation.isPending ? (
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -304,14 +375,14 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
                       variant="ghost" 
                       onClick={handleReset}
                       className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      disabled={previewMutation.isPending || resetMutation.isPending || saveMutation.isPending}
+                      disabled={!!conflict || previewMutation.isPending || resetMutation.isPending || saveMutation.isPending}
                     >
                       <Undo2 className="h-4 w-4 mr-2" />
                       Reset to default
                     </Button>
                   )}
                 </div>
-                {(saveMutation.error || resetMutation.error || previewMutation.error) && (
+                {!conflict && (saveMutation.error || resetMutation.error || previewMutation.error) && (
                   <p role="alert" className="text-sm text-destructive">
                     {errorMessage(saveMutation.error || resetMutation.error || previewMutation.error)}
                   </p>
@@ -406,7 +477,7 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
               onClick={(event) => {
                 event.preventDefault();
                 if (showResetConfirm) {
-                  resetMutation.mutate({ step: showResetConfirm });
+                  resetMutation.mutate({ step: showResetConfirm, data: { expectedRevision: resetRevision } });
                 }
               }}
             >

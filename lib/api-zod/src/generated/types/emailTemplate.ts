@@ -15,4 +15,6 @@ export interface EmailTemplate {
   body: string;
   isCustomized: boolean;
   previewHtml: string;
+  /** @minimum 0 */
+  revision: number;
 }
