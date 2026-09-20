@@ -15,3 +15,4 @@
 - [Per-company knowledge files](per-company-knowledge-files.md) — each company gets its own Pasted-*.txt; prefix every section title with the company name (prune-by-title needs unique titles).
 - [Shop-floor FAQ bulk ingestion](shop-faq-bulk-ingestion.md) — big pasted Q&A dumps: generator parses attached_assets .txt → committed data module → idempotent boot updater (chunk per Q&A, heading=question). Don't hand-transcribe.
 - [Assistant evaluation rubrics](assistant-evaluation-rubrics.md) — judge invented policy against each path’s actual references; web background and plain fallback have different knowledge.
+- [Boot knowledge seeders](boot-knowledge-seeders.md) — boot-time standards are insert-only; never update, rechunk, rename, or prune existing articles because managers may have edited them.

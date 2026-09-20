@@ -1,7 +1,6 @@
 import { and, eq, inArray, or } from "drizzle-orm";
 import {
   db,
-  organizationsTable,
   knowledgeArticlesTable,
   knowledgeChunksTable,
   playbooksTable,
@@ -166,35 +165,13 @@ export async function applyLegacyCheckInTimingAmendmentForOrganization(
 }
 
 /**
- * Content-aware boot updater for only the exact O'Bryan organization domain.
- * Missing articles, chunks, playbooks, or already-amended content safely no-op.
+ * Retained as a no-op boot hook for compatibility. The explicit amendment
+ * helper remains available for controlled use, but boot must not rewrite
+ * manager-edited articles or playbooks.
  */
 export async function maybeApplyLegacyCheckInTimingAmendment(): Promise<void> {
-  if (!process.env.DATABASE_URL) return;
-
-  try {
-    const [org] = await db
-      .select({ id: organizationsTable.id })
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
-
-    const result =
-      await applyLegacyCheckInTimingAmendmentForOrganization(org.id);
-    if (
-      result.articlesUpdated > 0 ||
-      result.chunksUpdated > 0 ||
-      result.playbooksUpdated > 0
-    ) {
-      logger.info(
-        { orgId: org.id, ...result },
-        "Applied legacy check-in timing amendment",
-      );
-    }
-  } catch (err) {
-    logger.error(
-      { err },
-      "maybeApplyLegacyCheckInTimingAmendment failed",
-    );
-  }
+  logger.debug(
+    { organizationDomain: ORG_DOMAIN },
+    "Skipped legacy check-in timing amendment during boot",
+  );
 }

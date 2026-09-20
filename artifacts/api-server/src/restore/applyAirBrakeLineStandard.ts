@@ -113,9 +113,8 @@ Rules for the Packout stock:
 3. Keep the assortments organized by size and type so the next tech (or you, on the side of the road at night) can find the right fitting fast.`,
 };
 
-// Idempotent: upserts the DOT air brake line standard and its chunks for the
-// O'Bryan org. Runs on every boot but only writes when the content differs,
-// so the article id stays stable (citations reference it).
+// Idempotently inserts the DOT air brake line standard and its chunks for the
+// O'Bryan org. Existing articles are never overwritten.
 export async function maybeApplyAirBrakeLineStandard(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -136,40 +135,10 @@ export async function maybeApplyAirBrakeLineStandard(): Promise<void> {
         ),
       );
 
-    const upToDate =
-      existing &&
-      existing.body === ARTICLE.body &&
-      existing.summary === ARTICLE.summary &&
-      existing.source === ARTICLE.source &&
-      existing.category === ARTICLE.category &&
-      (existing.groupKey ?? null) === ARTICLE.groupKey;
-    if (upToDate) return;
+    if (existing) return;
 
     await db.transaction(async (tx) => {
-      let articleId: number;
-      if (existing) {
-        await tx
-          .update(knowledgeArticlesTable)
-          .set({
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-            updatedAt: new Date(),
-          })
-          .where(eq(knowledgeArticlesTable.id, existing.id));
-        articleId = existing.id;
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, orgId),
-              eq(knowledgeChunksTable.articleId, articleId),
-            ),
-          );
-      } else {
-        const [created] = await tx
+      const [created] = await tx
           .insert(knowledgeArticlesTable)
           .values({
             organizationId: orgId,
@@ -181,9 +150,8 @@ export async function maybeApplyAirBrakeLineStandard(): Promise<void> {
             body: ARTICLE.body,
           })
           .returning();
-        if (!created) return;
-        articleId = created.id;
-      }
+      if (!created) return;
+      const articleId = created.id;
 
       const chunks = chunkByHeading(ARTICLE.body);
       if (chunks.length) {

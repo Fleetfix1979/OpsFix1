@@ -5,17 +5,14 @@ import {
   playbooksTable,
   knowledgeArticlesTable,
 } from "@workspace/db";
-import { ingestPlaybook, removeArticle } from "../lib/knowledgeIngest";
+import { ingestPlaybook } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
-// Idempotent: ensures every playbook that has a video guide is mirrored into a
-// citable knowledge article whose body carries the video link, so the assistant
-// can cite it and the knowledge detail view embeds the player. Older playbooks
-// were ingested (or not ingested at all) before videos flowed into the article
-// body; this re-ingests only those whose article is missing or lacks the link.
-// Runs on every boot but only writes when something is actually out of date.
+// Ensures every playbook that has a video guide has a linked knowledge article.
+// Existing articles are never rewritten or replaced during boot because a
+// manager may have edited them in-app.
 export async function maybeApplyPlaybookVideos(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -57,13 +54,9 @@ export async function maybeApplyPlaybookVideos(): Promise<void> {
         article = found ?? null;
       }
 
-      // Already mirrored with the video link present — nothing to do.
-      if (article && article.body.includes(videoUrl)) continue;
+      if (article) continue;
 
       await db.transaction(async (tx) => {
-        if (pb.knowledgeArticleId !== null) {
-          await removeArticle(tx, orgId, pb.knowledgeArticleId);
-        }
         const articleId = await ingestPlaybook(tx, orgId, {
           title: pb.title,
           category: pb.category,

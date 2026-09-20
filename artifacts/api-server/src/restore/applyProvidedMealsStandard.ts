@@ -39,9 +39,9 @@ const ARTICLE = {
 - The same goes for air conditioning in the shop: it is a perk provided by management, not an entitlement. Complaints about it are treated the same way as complaints about provided meals.`,
 };
 
-// Idempotent: upserts the provided-meals standard article and its chunks for
-// the O'Bryan org. Runs on every boot but only writes when the content
-// differs, so the article id stays stable (citations reference it).
+// Idempotent: inserts the provided-meals standard article and its chunks when
+// missing. Existing articles are never overwritten, so manager edits survive
+// restarts.
 export async function maybeApplyProvidedMealsStandard(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -62,54 +62,23 @@ export async function maybeApplyProvidedMealsStandard(): Promise<void> {
         ),
       );
 
-    const upToDate =
-      existing &&
-      existing.body === ARTICLE.body &&
-      existing.summary === ARTICLE.summary &&
-      existing.source === ARTICLE.source &&
-      existing.category === ARTICLE.category &&
-      (existing.groupKey ?? null) === ARTICLE.groupKey;
-    if (upToDate) return;
+    if (existing) return;
 
     await db.transaction(async (tx) => {
-      let articleId: number;
-      if (existing) {
-        await tx
-          .update(knowledgeArticlesTable)
-          .set({
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-            updatedAt: new Date(),
-          })
-          .where(eq(knowledgeArticlesTable.id, existing.id));
-        articleId = existing.id;
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, orgId),
-              eq(knowledgeChunksTable.articleId, articleId),
-            ),
-          );
-      } else {
-        const [created] = await tx
-          .insert(knowledgeArticlesTable)
-          .values({
-            organizationId: orgId,
-            title: ARTICLE.title,
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-          })
-          .returning();
-        if (!created) return;
-        articleId = created.id;
-      }
+      const [created] = await tx
+        .insert(knowledgeArticlesTable)
+        .values({
+          organizationId: orgId,
+          title: ARTICLE.title,
+          source: ARTICLE.source,
+          category: ARTICLE.category,
+          groupKey: ARTICLE.groupKey,
+          summary: ARTICLE.summary,
+          body: ARTICLE.body,
+        })
+        .returning();
+      if (!created) return;
+      const articleId = created.id;
 
       const chunks = chunkBody(ARTICLE.body);
       if (chunks.length) {

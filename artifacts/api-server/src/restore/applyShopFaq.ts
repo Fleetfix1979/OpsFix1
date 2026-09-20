@@ -1,4 +1,4 @@
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   db,
   organizationsTable,
@@ -24,10 +24,10 @@ function buildBody(qa: { q: string; a: string }[]): string {
 // generated from attached_assets/Pasted-*.txt into ./shopFaqData.ts (see
 // scripts/genShopFaq.mjs). Each FAQ section is one citable article; each Q&A is
 // one knowledge chunk (heading = question, content = answer) so the lexical RAG
-// assistant can ground on individual answers. Runs on every boot but only writes
-// articles whose content changed, so article ids stay stable for citations. Kept
-// as a boot updater (not a schema change / seed) so it reaches the live org on
-// the next deploy without a migration.
+// assistant can ground on individual answers. Existing articles are never
+// overwritten, so manager edits survive subsequent boots. Kept as a boot
+// updater (not a schema change / seed) so it reaches the live org on the next
+// deploy without a migration.
 export async function maybeApplyShopFaq(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -52,54 +52,23 @@ export async function maybeApplyShopFaq(): Promise<void> {
           ),
         );
 
-      const upToDate =
-        existing &&
-        existing.body === body &&
-        existing.summary === article.summary &&
-        existing.source === SOURCE &&
-        existing.category === article.category &&
-        (existing.groupKey ?? null) === GROUP_KEY;
-      if (upToDate) continue;
+      if (existing) continue;
 
       await db.transaction(async (tx) => {
-        let articleId: number;
-        if (existing) {
-          await tx
-            .update(knowledgeArticlesTable)
-            .set({
-              source: SOURCE,
-              category: article.category,
-              groupKey: GROUP_KEY,
-              summary: article.summary,
-              body,
-              updatedAt: new Date(),
-            })
-            .where(eq(knowledgeArticlesTable.id, existing.id));
-          articleId = existing.id;
-          await tx
-            .delete(knowledgeChunksTable)
-            .where(
-              and(
-                eq(knowledgeChunksTable.organizationId, orgId),
-                eq(knowledgeChunksTable.articleId, articleId),
-              ),
-            );
-        } else {
-          const [created] = await tx
-            .insert(knowledgeArticlesTable)
-            .values({
-              organizationId: orgId,
-              title: article.title,
-              source: SOURCE,
-              category: article.category,
-              groupKey: GROUP_KEY,
-              summary: article.summary,
-              body,
-            })
-            .returning();
-          if (!created) return;
-          articleId = created.id;
-        }
+        const [created] = await tx
+          .insert(knowledgeArticlesTable)
+          .values({
+            organizationId: orgId,
+            title: article.title,
+            source: SOURCE,
+            category: article.category,
+            groupKey: GROUP_KEY,
+            summary: article.summary,
+            body,
+          })
+          .returning();
+        if (!created) return;
+        const articleId = created.id;
 
         if (article.qa.length) {
           await tx.insert(knowledgeChunksTable).values(
@@ -116,42 +85,9 @@ export async function maybeApplyShopFaq(): Promise<void> {
       changed++;
     }
 
-    // Prune FAQ articles (and their chunks) whose section titles no longer exist
-    // in the generated data. Keeps the knowledge base clean when source files are
-    // renamed or removed across re-runs of the generator.
-    const knownTitles = SHOP_FAQ_ARTICLES.map((a) => a.title);
-    const stale = await db
-      .select({ id: knowledgeArticlesTable.id })
-      .from(knowledgeArticlesTable)
-      .where(
-        and(
-          eq(knowledgeArticlesTable.organizationId, orgId),
-          eq(knowledgeArticlesTable.source, SOURCE),
-          notInArray(knowledgeArticlesTable.title, knownTitles),
-        ),
-      );
-    let pruned = 0;
-    if (stale.length) {
-      const staleIds = stale.map((s) => s.id);
-      await db.transaction(async (tx) => {
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, orgId),
-              inArray(knowledgeChunksTable.articleId, staleIds),
-            ),
-          );
-        await tx
-          .delete(knowledgeArticlesTable)
-          .where(inArray(knowledgeArticlesTable.id, staleIds));
-      });
-      pruned = staleIds.length;
-    }
-
-    if (changed || pruned) {
+    if (changed) {
       logger.info(
-        { orgId, changed, pruned, total: SHOP_FAQ_ARTICLES.length },
+        { orgId, changed, total: SHOP_FAQ_ARTICLES.length },
         "Applied shop-floor FAQ knowledge",
       );
     }

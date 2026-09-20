@@ -3,9 +3,8 @@ import {
   db,
   organizationsTable,
   knowledgeArticlesTable,
-  knowledgeChunksTable,
 } from "@workspace/db";
-import { chunkBody, ingestArticle } from "../lib/knowledgeIngest";
+import { ingestArticle } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
 
 const OLD_TITLE = "ProDemand Problems — Olivia Lawson Support Contact";
@@ -57,45 +56,9 @@ export async function maybeApplyProDemandSupportContact(): Promise<void> {
           ),
         );
 
-      const current = existing.find((row) => row.title === ARTICLE.title);
-      if (current) return;
-
-      const old = existing.find((row) => row.title === OLD_TITLE);
-      if (old) {
-        await tx
-          .update(knowledgeArticlesTable)
-          .set({
-            title: ARTICLE.title,
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-            updatedAt: new Date(),
-          })
-          .where(eq(knowledgeArticlesTable.id, old.id));
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, org.id),
-              eq(knowledgeChunksTable.articleId, old.id),
-            ),
-          );
-        const chunks = chunkBody(ARTICLE.body);
-        if (chunks.length) {
-          await tx.insert(knowledgeChunksTable).values(
-            chunks.map((chunk, ordinal) => ({
-              organizationId: org.id,
-              articleId: old.id,
-              heading: chunk.heading,
-              content: chunk.content,
-              ordinal,
-            })),
-          );
-        }
-        return;
-      }
+      // Either title may have been edited in-app. Treat both as an existing
+      // seeded article and never migrate or overwrite it during boot.
+      if (existing.length > 0) return;
 
       await ingestArticle(tx, org.id, ARTICLE);
     });

@@ -1,4 +1,4 @@
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   db,
   organizationsTable,
@@ -26,10 +26,9 @@ function buildBody(sections: { heading: string; content: string }[]): string {
 // scripts/genHandbook.mjs). Each handbook Part (Benefits, Health & Safety, etc.)
 // is one citable article; each policy section within it is one knowledge chunk
 // (heading = policy name, content = policy text) so the lexical RAG assistant can
-// ground HR/policy answers on a single policy at a time. Runs on every boot but
-// only writes articles whose content changed, so article ids stay stable for
-// citations. Kept as a boot updater (not a schema change / seed) so it reaches
-// the live org on the next deploy without a migration.
+// ground HR/policy answers on a single policy at a time. Existing articles are
+// never overwritten, so manager edits survive restarts. Kept as a boot updater
+// (not a schema change / seed) so it reaches the live org on the next deploy.
 export async function maybeApplyHandbook(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -40,7 +39,7 @@ export async function maybeApplyHandbook(): Promise<void> {
     if (!org) return;
     const orgId = org.id;
 
-    let changed = 0;
+    let created = 0;
     for (const article of HANDBOOK_ARTICLES) {
       const body = buildBody(article.sections);
 
@@ -54,54 +53,23 @@ export async function maybeApplyHandbook(): Promise<void> {
           ),
         );
 
-      const upToDate =
-        existing &&
-        existing.body === body &&
-        existing.summary === article.summary &&
-        existing.source === SOURCE &&
-        existing.category === article.category &&
-        (existing.groupKey ?? null) === GROUP_KEY;
-      if (upToDate) continue;
+      if (existing) continue;
 
       await db.transaction(async (tx) => {
-        let articleId: number;
-        if (existing) {
-          await tx
-            .update(knowledgeArticlesTable)
-            .set({
-              source: SOURCE,
-              category: article.category,
-              groupKey: GROUP_KEY,
-              summary: article.summary,
-              body,
-              updatedAt: new Date(),
-            })
-            .where(eq(knowledgeArticlesTable.id, existing.id));
-          articleId = existing.id;
-          await tx
-            .delete(knowledgeChunksTable)
-            .where(
-              and(
-                eq(knowledgeChunksTable.organizationId, orgId),
-                eq(knowledgeChunksTable.articleId, articleId),
-              ),
-            );
-        } else {
-          const [created] = await tx
-            .insert(knowledgeArticlesTable)
-            .values({
-              organizationId: orgId,
-              title: article.title,
-              source: SOURCE,
-              category: article.category,
-              groupKey: GROUP_KEY,
-              summary: article.summary,
-              body,
-            })
-            .returning();
-          if (!created) return;
-          articleId = created.id;
-        }
+        const [inserted] = await tx
+          .insert(knowledgeArticlesTable)
+          .values({
+            organizationId: orgId,
+            title: article.title,
+            source: SOURCE,
+            category: article.category,
+            groupKey: GROUP_KEY,
+            summary: article.summary,
+            body,
+          })
+          .returning();
+        if (!inserted) return;
+        const articleId = inserted.id;
 
         if (article.sections.length) {
           await tx.insert(knowledgeChunksTable).values(
@@ -115,45 +83,12 @@ export async function maybeApplyHandbook(): Promise<void> {
           );
         }
       });
-      changed++;
+      created++;
     }
 
-    // Prune handbook articles (and their chunks) whose Part titles no longer
-    // exist in the generated data. Keeps the knowledge base clean when the source
-    // PDF is replaced across re-runs of the generator.
-    const knownTitles = HANDBOOK_ARTICLES.map((a) => a.title);
-    const stale = await db
-      .select({ id: knowledgeArticlesTable.id })
-      .from(knowledgeArticlesTable)
-      .where(
-        and(
-          eq(knowledgeArticlesTable.organizationId, orgId),
-          eq(knowledgeArticlesTable.source, SOURCE),
-          notInArray(knowledgeArticlesTable.title, knownTitles),
-        ),
-      );
-    let pruned = 0;
-    if (stale.length) {
-      const staleIds = stale.map((s) => s.id);
-      await db.transaction(async (tx) => {
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, orgId),
-              inArray(knowledgeChunksTable.articleId, staleIds),
-            ),
-          );
-        await tx
-          .delete(knowledgeArticlesTable)
-          .where(inArray(knowledgeArticlesTable.id, staleIds));
-      });
-      pruned = staleIds.length;
-    }
-
-    if (changed || pruned) {
+    if (created) {
       logger.info(
-        { orgId, changed, pruned, total: HANDBOOK_ARTICLES.length },
+        { orgId, created, total: HANDBOOK_ARTICLES.length },
         "Applied employee handbook knowledge",
       );
     }

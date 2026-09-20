@@ -36,11 +36,9 @@ We also use the pictures for marketing to show our team out doing the work.
 - This is so we have it for client compliance and marketing.`,
 };
 
-// Idempotent: upserts the location-selfie standard article and its chunks for
-// the O'Bryan org. Runs on every boot but only writes when the content differs,
-// so the article id stays stable (citations reference it). The seed restore
-// skips an already-populated production org, so this is how the live workspace
-// gets the doc.
+// Idempotent: inserts the location-selfie standard article and its chunks when
+// missing. Existing articles are never overwritten, so manager edits survive
+// restarts.
 export async function maybeApplyLocationSelfieStandard(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -61,54 +59,23 @@ export async function maybeApplyLocationSelfieStandard(): Promise<void> {
         ),
       );
 
-    const upToDate =
-      existing &&
-      existing.body === ARTICLE.body &&
-      existing.summary === ARTICLE.summary &&
-      existing.source === ARTICLE.source &&
-      existing.category === ARTICLE.category &&
-      (existing.groupKey ?? null) === ARTICLE.groupKey;
-    if (upToDate) return;
+    if (existing) return;
 
     await db.transaction(async (tx) => {
-      let articleId: number;
-      if (existing) {
-        await tx
-          .update(knowledgeArticlesTable)
-          .set({
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-            updatedAt: new Date(),
-          })
-          .where(eq(knowledgeArticlesTable.id, existing.id));
-        articleId = existing.id;
-        await tx
-          .delete(knowledgeChunksTable)
-          .where(
-            and(
-              eq(knowledgeChunksTable.organizationId, orgId),
-              eq(knowledgeChunksTable.articleId, articleId),
-            ),
-          );
-      } else {
-        const [created] = await tx
-          .insert(knowledgeArticlesTable)
-          .values({
-            organizationId: orgId,
-            title: ARTICLE.title,
-            source: ARTICLE.source,
-            category: ARTICLE.category,
-            groupKey: ARTICLE.groupKey,
-            summary: ARTICLE.summary,
-            body: ARTICLE.body,
-          })
-          .returning();
-        if (!created) return;
-        articleId = created.id;
-      }
+      const [created] = await tx
+        .insert(knowledgeArticlesTable)
+        .values({
+          organizationId: orgId,
+          title: ARTICLE.title,
+          source: ARTICLE.source,
+          category: ARTICLE.category,
+          groupKey: ARTICLE.groupKey,
+          summary: ARTICLE.summary,
+          body: ARTICLE.body,
+        })
+        .returning();
+      if (!created) return;
+      const articleId = created.id;
 
       const chunks = chunkBody(ARTICLE.body);
       if (chunks.length) {

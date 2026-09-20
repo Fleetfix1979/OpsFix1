@@ -137,9 +137,8 @@ Document everything in the 3Cs: what you pried on, what moved, and what you foun
   },
 ];
 
-// Idempotent: upserts the heavy-duty driveline standards articles and their
-// chunks for the O'Bryan org. Runs on every boot but only writes when the
-// content differs, so article ids stay stable (citations reference them).
+// Idempotently inserts the heavy-duty driveline standards articles and their
+// chunks for the O'Bryan org. Existing articles are never overwritten.
 export async function maybeApplyHeavyDutyDrivelineStandards(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
@@ -161,40 +160,10 @@ export async function maybeApplyHeavyDutyDrivelineStandards(): Promise<void> {
           ),
         );
 
-      const upToDate =
-        existing &&
-        existing.body === article.body &&
-        existing.summary === article.summary &&
-        existing.source === article.source &&
-        existing.category === article.category &&
-        (existing.groupKey ?? null) === article.groupKey;
-      if (upToDate) continue;
+      if (existing) continue;
 
       await db.transaction(async (tx) => {
-        let articleId: number;
-        if (existing) {
-          await tx
-            .update(knowledgeArticlesTable)
-            .set({
-              source: article.source,
-              category: article.category,
-              groupKey: article.groupKey,
-              summary: article.summary,
-              body: article.body,
-              updatedAt: new Date(),
-            })
-            .where(eq(knowledgeArticlesTable.id, existing.id));
-          articleId = existing.id;
-          await tx
-            .delete(knowledgeChunksTable)
-            .where(
-              and(
-                eq(knowledgeChunksTable.organizationId, orgId),
-                eq(knowledgeChunksTable.articleId, articleId),
-              ),
-            );
-        } else {
-          const [created] = await tx
+        const [created] = await tx
             .insert(knowledgeArticlesTable)
             .values({
               organizationId: orgId,
@@ -206,9 +175,8 @@ export async function maybeApplyHeavyDutyDrivelineStandards(): Promise<void> {
               body: article.body,
             })
             .returning();
-          if (!created) return;
-          articleId = created.id;
-        }
+        if (!created) return;
+        const articleId = created.id;
 
         const chunks = chunkByHeading(article.body);
         if (chunks.length) {
