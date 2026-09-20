@@ -101,7 +101,12 @@ router.patch("/team/members/:userId/group", async (req, res) => {
     await tx
       .update(membershipsTable)
       .set({ groupKey: body.groupKey ?? null })
-      .where(eq(membershipsTable.id, target.id));
+      .where(
+        and(
+          eq(membershipsTable.id, target.id),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      );
 
     const [updated] = await tx
       .select({
@@ -307,7 +312,12 @@ router.delete("/team/invitations/:id", async (req, res) => {
     if (!invitation) return null;
     await tx
       .delete(invitationsTable)
-      .where(eq(invitationsTable.id, invitation.id));
+      .where(
+        and(
+          eq(invitationsTable.id, invitation.id),
+          eq(invitationsTable.organizationId, ctx.organizationId),
+        ),
+      );
     await tx
       .update(onboardingAssignmentsTable)
       .set({ status: "revoked" })
@@ -441,7 +451,12 @@ router.delete("/team/members/:userId", async (req, res) => {
       );
     await tx
       .delete(membershipsTable)
-      .where(eq(membershipsTable.id, target.id));
+      .where(
+        and(
+          eq(membershipsTable.id, target.id),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      );
     // A consumed grant is already durable and cannot re-add access. Mark a
     // pending one revoked as well so a later startup/login never restores a
     // membership that an owner intentionally removed.
@@ -584,7 +599,12 @@ router.patch("/team/members/:userId/role", async (req, res) => {
     await tx
       .update(membershipsTable)
       .set({ role: body.role })
-      .where(eq(membershipsTable.id, target.id));
+      .where(
+        and(
+          eq(membershipsTable.id, target.id),
+          eq(membershipsTable.organizationId, ctx.organizationId),
+        ),
+      );
 
     const [updated] = await tx
       .select({

@@ -14,7 +14,7 @@ import {
   type OnboardingQuestion,
   type OnboardingPosition,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import {
   SubmitOnboardingBasicsBody,
   SubmitOnboardingPositionsBody,
@@ -422,7 +422,12 @@ router.post("/onboarding/generate", async (req, res) => {
         await tx
           .update(playbooksTable)
           .set({ knowledgeArticleId: articleId })
-          .where(eq(playbooksTable.id, row.id));
+          .where(
+            and(
+              eq(playbooksTable.id, row.id),
+              eq(playbooksTable.organizationId, organizationId),
+            ),
+          );
       }
     }
 

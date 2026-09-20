@@ -15,6 +15,11 @@ Every tenant table carries a notNull `organizationId` FK (cascade). Standard CRU
 
 **How to apply:** when adding any new query that crosses the knowledge tables or any maintenance/seed script, scope by org explicitly. Don't assume `requireAuthAndOrg` mounting is enough — the middleware sets context but the query must still use it.
 
+## Regression-test boundary
+Rule: tenant isolation tests should use two real organizations, make HTTP requests as one organization, and verify the other organization's rows both stay invisible and remain unchanged after read, update, and delete attempts. Mutations should carry `organizationId` in their final SQL predicate even after an earlier scoped lookup.
+**Why:** route tests that only check response status can miss a write that succeeds against the wrong row, and relying on a prior lookup weakens defense in depth during later refactors.
+**How to apply:** for every new tenant-owned route family, add its list/detail/mutation paths to the shared two-organization database-backed suite and re-read the foreign rows after attempted mutations.
+
 ## Role-group scoping (knowledge visibility)
 Rule: knowledge visibility is scoped server-side by the shared `knowledgeScopeFilter` helper (routes/knowledge.ts) — owners see all; members see company-wide + their membership `group_key`. It must be applied to BOTH knowledge list/detail AND the assistant RAG chunk join.
 **Why:** groupKey badges alone were presentational; any new query that reads knowledge_articles without the filter re-leaks management-only logins to technicians.

@@ -64,7 +64,12 @@ router.post("/playbooks", async (req, res) => {
       const [linked] = await tx
         .update(playbooksTable)
         .set({ knowledgeArticleId: articleId })
-        .where(eq(playbooksTable.id, created!.id))
+        .where(
+          and(
+            eq(playbooksTable.id, created!.id),
+            eq(playbooksTable.organizationId, organizationId),
+          ),
+        )
         .returning();
       return linked!;
     }
