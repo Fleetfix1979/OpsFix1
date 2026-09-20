@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
 import { useToast } from "@/hooks/use-toast";
+import type { PlatformEmailDeliveryAlerts } from "@workspace/api-client-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -280,6 +281,31 @@ export function usePlatformDeliveries(before: number | null) {
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
   });
+}
+
+export function useDeliveryAlerts() {
+  const { fetchApi, queryClient } = usePlatformEmailApi();
+  const { userId, isLoaded, isSignedIn } = useAuth();
+  const queryKey = ["platform-email-delivery-alerts", userId];
+  const alerts = useQuery<PlatformEmailDeliveryAlerts>({
+    queryKey,
+    queryFn: () => fetchApi("/api/platform-email/delivery-alerts"),
+    enabled: isLoaded && !!isSignedIn,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+  const acknowledge = useMutation({
+    mutationFn: (jobIds: number[]): Promise<PlatformEmailDeliveryAlerts> =>
+      fetchApi("/api/platform-email/delivery-alerts/acknowledge", {
+        method: "POST", body: JSON.stringify({ jobIds }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: ["platform-email-deliveries", userId] });
+    },
+  });
+  return { alerts, acknowledge };
 }
 
 export function useReconcileDelivery() {

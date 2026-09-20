@@ -72,8 +72,10 @@ import type {
   OnboardingGenerateResult,
   OnboardingPositionsInput,
   OnboardingState,
+  PlatformEmailAlertAcknowledgement,
   PlatformEmailAnnouncement,
   PlatformEmailContent,
+  PlatformEmailDeliveryAlerts,
   PlatformEmailDeliveryResult,
   PlatformEmailPreferences,
   PlatformEmailRetryRequest,
@@ -117,6 +119,154 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+export const getGetPlatformEmailDeliveryAlertsUrl = () => {
+
+
+
+
+  return `/api/platform-email/delivery-alerts`
+}
+
+/**
+ * @summary Platform-admin-only unacknowledged delivery attention summary
+ */
+export const getPlatformEmailDeliveryAlerts = async ( options?: RequestInit): Promise<PlatformEmailDeliveryAlerts> => {
+
+  return customFetch<PlatformEmailDeliveryAlerts>(getGetPlatformEmailDeliveryAlertsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformEmailDeliveryAlertsQueryKey = () => {
+    return [
+    `/api/platform-email/delivery-alerts`
+    ] as const;
+    }
+
+
+export const getGetPlatformEmailDeliveryAlertsQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformEmailDeliveryAlertsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>> = ({ signal }) => getPlatformEmailDeliveryAlerts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformEmailDeliveryAlertsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>>
+export type GetPlatformEmailDeliveryAlertsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Platform-admin-only unacknowledged delivery attention summary
+ */
+
+export function useGetPlatformEmailDeliveryAlerts<TData = Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformEmailDeliveryAlerts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformEmailDeliveryAlertsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAcknowledgePlatformEmailDeliveryAlertsUrl = () => {
+
+
+
+
+  return `/api/platform-email/delivery-alerts/acknowledge`
+}
+
+/**
+ * @summary Acknowledge displayed jobs without changing delivery state
+ */
+export const acknowledgePlatformEmailDeliveryAlerts = async (platformEmailAlertAcknowledgement: PlatformEmailAlertAcknowledgement, options?: RequestInit): Promise<PlatformEmailDeliveryAlerts> => {
+
+  return customFetch<PlatformEmailDeliveryAlerts>(getAcknowledgePlatformEmailDeliveryAlertsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailAlertAcknowledgement,)
+  }
+);}
+
+
+
+
+export const getAcknowledgePlatformEmailDeliveryAlertsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>, TError,{data: BodyType<PlatformEmailAlertAcknowledgement>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>, TError,{data: BodyType<PlatformEmailAlertAcknowledgement>}, TContext> => {
+
+const mutationKey = ['acknowledgePlatformEmailDeliveryAlerts'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>, {data: BodyType<PlatformEmailAlertAcknowledgement>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  acknowledgePlatformEmailDeliveryAlerts(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcknowledgePlatformEmailDeliveryAlertsMutationResult = NonNullable<Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>>
+    export type AcknowledgePlatformEmailDeliveryAlertsMutationBody = BodyType<PlatformEmailAlertAcknowledgement>
+    export type AcknowledgePlatformEmailDeliveryAlertsMutationError = ErrorType<void>
+
+    /**
+ * @summary Acknowledge displayed jobs without changing delivery state
+ */
+export const useAcknowledgePlatformEmailDeliveryAlerts = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>, TError,{data: BodyType<PlatformEmailAlertAcknowledgement>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acknowledgePlatformEmailDeliveryAlerts>>,
+        TError,
+        {data: BodyType<PlatformEmailAlertAcknowledgement>},
+        TContext
+      > => {
+      return useMutation(getAcknowledgePlatformEmailDeliveryAlertsMutationOptions(options));
+    }
 
 export const getListPlatformEmailDeliveriesUrl = (params?: ListPlatformEmailDeliveriesParams,) => {
   const normalizedParams = new URLSearchParams();

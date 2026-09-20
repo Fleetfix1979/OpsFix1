@@ -43,6 +43,37 @@ tags:
   - name: billing
     description: Subscription, trial, and access status (Stripe)
 paths:
+  /platform-email/delivery-alerts:
+    get:
+      operationId: getPlatformEmailDeliveryAlerts
+      summary: Platform-admin-only unacknowledged delivery attention summary
+      responses:
+        "200":
+          description: Global summary without recipient data
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryAlerts"}
+        "403":
+          description: Designated platform administrator required
+  /platform-email/delivery-alerts/acknowledge:
+    post:
+      operationId: acknowledgePlatformEmailDeliveryAlerts
+      summary: Acknowledge displayed jobs without changing delivery state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailAlertAcknowledgement"}
+      responses:
+        "200":
+          description: Updated attention summary
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryAlerts"}
+        "400":
+          description: Invalid job identifiers
+        "403":
+          description: Designated platform administrator required
   /platform-email/deliveries:
     get:
       operationId: listPlatformEmailDeliveries
@@ -1642,6 +1673,25 @@ components:
       required: [confirm]
       properties:
         confirm: {type: boolean, enum: [true]}
+    PlatformEmailDeliveryAlerts:
+      type: object
+      required: [count, jobIds, oldestAt]
+      properties:
+        count: {type: integer}
+        jobIds:
+          type: array
+          maxItems: 100
+          items: {type: integer}
+        oldestAt: {type: [string, "null"], format: date-time}
+    PlatformEmailAlertAcknowledgement:
+      type: object
+      required: [jobIds]
+      properties:
+        jobIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {type: integer, minimum: 1, maximum: 2147483647}
     PlatformEmailDeliveryResult:
       type: object
       required: [delivery]

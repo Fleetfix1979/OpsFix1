@@ -26,3 +26,9 @@ Treat a missing provider ID or a provider 404 as unresolved acceptance, not perm
 **Why:** Resend has no read-only lookup by idempotency key. A response can be lost after acceptance, and replaying a send to discover its ID can become a new delivery after the provider's retention window. Recovery intentionally favors avoiding duplicates over recovering every failed message.
 
 **How to apply:** Keep uncertain messages blocked for manual investigation. Do not introduce a “force retry” or reset the original idempotency age to make recovery possible.
+
+Keep delivery-attention acknowledgement separate from resolution, shared across platform admins and stable for an immutable job.
+
+**Why:** Ambiguous provider acceptance can persist indefinitely. Re-alerting after every reconciliation or age change defeats the low-noise requirement; acknowledgement must never imply permission to resend.
+
+**How to apply:** New jobs can alert, but ordinary reconciliation and polling should not reopen acknowledged alerts. Any future escalation policy needs an explicit product decision.

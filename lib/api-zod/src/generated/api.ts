@@ -9,6 +9,44 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Platform-admin-only unacknowledged delivery attention summary
+ */
+export const getPlatformEmailDeliveryAlertsResponseJobIdsMax = 100;
+
+
+
+export const GetPlatformEmailDeliveryAlertsResponse = zod.object({
+  "count": zod.number(),
+  "jobIds": zod.array(zod.number()).max(getPlatformEmailDeliveryAlertsResponseJobIdsMax),
+  "oldestAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Acknowledge displayed jobs without changing delivery state
+ */
+export const acknowledgePlatformEmailDeliveryAlertsBodyJobIdsItemMax = 2147483647;
+
+export const acknowledgePlatformEmailDeliveryAlertsBodyJobIdsMax = 100;
+
+
+
+export const AcknowledgePlatformEmailDeliveryAlertsBody = zod.object({
+  "jobIds": zod.array(zod.number().min(1).max(acknowledgePlatformEmailDeliveryAlertsBodyJobIdsItemMax)).min(1).max(acknowledgePlatformEmailDeliveryAlertsBodyJobIdsMax)
+})
+
+export const acknowledgePlatformEmailDeliveryAlertsResponseJobIdsMax = 100;
+
+
+
+export const AcknowledgePlatformEmailDeliveryAlertsResponse = zod.object({
+  "count": zod.number(),
+  "jobIds": zod.array(zod.number()).max(acknowledgePlatformEmailDeliveryAlertsResponseJobIdsMax),
+  "oldestAt": zod.coerce.date().nullable()
+})
+
+
+/**
  * Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
  * @summary Platform-admin-only sanitized delivery review
  */

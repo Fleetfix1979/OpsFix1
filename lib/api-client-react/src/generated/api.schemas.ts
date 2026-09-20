@@ -9,6 +9,22 @@ export interface PlatformEmailRetryRequest {
   confirm: true;
 }
 
+export interface PlatformEmailDeliveryAlerts {
+  count: number;
+  /** @maxItems 100 */
+  jobIds: number[];
+  /** @nullable */
+  oldestAt: string | null;
+}
+
+export interface PlatformEmailAlertAcknowledgement {
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  jobIds: number[];
+}
+
 /**
  * @nullable
  */

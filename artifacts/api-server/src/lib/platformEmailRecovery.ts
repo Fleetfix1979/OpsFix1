@@ -6,6 +6,39 @@ export class RecoveryError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }
 }
 
+// One acknowledgement per immutable job, shared by administrators. Read-only
+// reconciliation must not re-alert the same ambiguous delivery on every poll.
+const attentionSql = `SELECT j.id, COALESCE(j.first_attempt,j.scheduled_at) AS since
+  FROM platform_email_jobs j
+  WHERE (j.status IN ('review','failed')
+    OR (j.status NOT IN ('sent','cancelled') AND j.acceptance='ambiguous')
+    OR (j.status IN ('queued','scheduled') AND j.scheduled_at <= now() - interval '24 hours'))
+  AND NOT EXISTS (SELECT 1 FROM platform_email_recovery_audit a
+    WHERE a.job_id=j.id AND a.action='acknowledge_alert')`;
+
+export async function getPlatformDeliveryAlerts() {
+  const { rows: [summary] } = await pool.query(`WITH attention AS (${attentionSql})
+    SELECT count(*)::int AS count, min(since) AS "oldestAt",
+      ARRAY(SELECT id FROM attention ORDER BY since,id LIMIT 100) AS "jobIds"
+    FROM attention`);
+  return summary;
+}
+
+export async function acknowledgePlatformDeliveryAlerts(jobIds: number[], actorId: string) {
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    // Separate from the sender lock: acknowledgement never touches delivery state.
+    await c.query("SELECT pg_advisory_xact_lock(74189202)");
+    await c.query(`INSERT INTO platform_email_recovery_audit(job_id,actor_id,action,outcome,confirmed)
+      SELECT id,$2,'acknowledge_alert','acknowledged',false FROM (${attentionSql}) attention
+      WHERE id=ANY($1::integer[])`, [jobIds, actorId]);
+    await c.query("COMMIT");
+  } catch (e) { await c.query("ROLLBACK"); throw e; }
+  finally { c.release(); }
+  return getPlatformDeliveryAlerts();
+}
+
 // Deliberately exclude payload, recipient address/token, key and provider error text.
 const reviewSql = `SELECT j.id,j.recipient_id,j.kind,j.announcement_id,j.status,j.scheduled_at,
   j.attempts,j.first_attempt,j.cancel_intent,j.provider_id IS NOT NULL AS has_provider_id,

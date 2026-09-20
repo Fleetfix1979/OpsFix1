@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePlatformDeliveries, useReconcileDelivery, useRetryDelivery, Delivery } from "@/hooks/use-platform-email";
+import { usePlatformDeliveries, useReconcileDelivery, useRetryDelivery, useDeliveryAlerts, Delivery } from "@/hooks/use-platform-email";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function DeliveryReviewTab() {
   const [cursor, setCursor] = useState<number | null>(null);
   const [history, setHistory] = useState<number[]>([]);
+  const { alerts, acknowledge } = useDeliveryAlerts();
   
   const { data, isLoading, isError, error, isRefetching } = usePlatformDeliveries(cursor);
   
@@ -99,6 +100,37 @@ export function DeliveryReviewTab() {
         )}
       </CardHeader>
       <CardContent>
+        {alerts.isError ? (
+          <div className="mb-4 rounded-md border border-destructive/50 p-4 text-sm" role="status">
+            Delivery alerts could not be loaded.
+            <Button variant="outline" size="sm" className="ml-3" onClick={() => alerts.refetch()}>Try again</Button>
+          </div>
+        ) : alerts.data && alerts.data.count > 0 ? (
+          <div className="mb-4 rounded-md border border-amber-500/50 bg-amber-500/5 p-4 space-y-2" role="status">
+            <p className="font-medium flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4" />
+              {alerts.data.count} {alerts.data.count === 1 ? "delivery needs" : "deliveries need"} attention
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Unresolved or failed jobs, or deliveries more than 24 hours overdue, across all pages.
+              {alerts.data.oldestAt && ` Oldest attempt or schedule: ${format(new Date(alerts.data.oldestAt), "MMM d, yyyy, h:mm a")}.`}
+            </p>
+            <p className="text-xs text-muted-foreground break-words">
+              Delivery IDs: {alerts.data.jobIds.join(", ")}{alerts.data.count > 100 ? " (oldest 100 shown)" : ""}.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Acknowledging silences these jobs for all platform admins. It does not resolve, retry, or send email.
+              Jobs remain available in the review list and new jobs still alert.
+            </p>
+            <Button variant="outline" size="sm" disabled={acknowledge.isPending}
+              onClick={() => acknowledge.mutate(alerts.data!.jobIds)}>
+              {acknowledge.isPending ? "Acknowledging..." : `Acknowledge ${alerts.data.jobIds.length} shown`}
+            </Button>
+            {acknowledge.isError && <p className="text-sm text-destructive">Acknowledgement failed. Please try again.</p>}
+          </div>
+        ) : alerts.data ? (
+          <p className="mb-4 text-sm text-muted-foreground">No unacknowledged delivery alerts. Acknowledged jobs may still need review.</p>
+        ) : null}
         {data?.deliveries.length === 0 ? (
           <div className="py-12 text-center text-muted-foreground">
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />

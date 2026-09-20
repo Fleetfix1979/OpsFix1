@@ -6,7 +6,7 @@ import { allowedAdmin, decryptSecret, renderPlatformEmail, verifyWebhook } from 
 import { audienceSql, ensureDeliveryReady, initializePlatformEmail, rawSettings, reconcileRecipients, scheduleAnnouncement, settingsView } from "../lib/platformEmailStore";
 import { enrollWeekly } from "../lib/platformEmailStore";
 import { finishAnnouncements, maintainPlatformEmail } from "../lib/platformEmailDelivery";
-import { listPlatformDeliveries, recoverPlatformDelivery, RecoveryError } from "../lib/platformEmailRecovery";
+import { listPlatformDeliveries, recoverPlatformDelivery, RecoveryError, getPlatformDeliveryAlerts, acknowledgePlatformDeliveryAlerts } from "../lib/platformEmailRecovery";
 
 const router = Router();
 const run = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => { void fn(req, res).catch(next); };
@@ -80,6 +80,15 @@ router.get("/", run(async (_req, res) => {
       count(*) FILTER(WHERE cancel_intent AND status NOT IN ('sent','failed','cancelled'))::int AS "cancelPending" FROM platform_email_jobs`),
   ]);
   res.set("Cache-Control", "no-store").json({ settings, tips: tips.rows, announcements: announcements.rows, audienceCount: audience.rows[0].count, counts: counts.rows[0] });
+}));
+router.get("/delivery-alerts", run(async (_req, res) => {
+  res.set("Cache-Control", "no-store").json(await getPlatformDeliveryAlerts());
+}));
+router.post("/delivery-alerts/acknowledge", run(async (req, res) => {
+  const ids = req.body?.jobIds;
+  input(Array.isArray(ids) && ids.length > 0 && ids.length <= 100 &&
+    ids.every((n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n > 0 && n <= 2147483647), "Invalid job identifiers");
+  res.set("Cache-Control", "no-store").json(await acknowledgePlatformDeliveryAlerts(ids, getAuth(req).userId!));
 }));
 router.get("/deliveries", run(async (req, res) => {
   const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
