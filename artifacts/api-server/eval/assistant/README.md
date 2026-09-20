@@ -53,3 +53,43 @@ can be wrong, especially when using the same model family. Inspect every failure
 and sample passing answers before adopting an update; compare repeated runs with
 the same fixtures and fixed judge. Do not change expectations simply to make a
 candidate pass. Network evaluations are deliberately excluded from normal CI.
+
+## Judge calibration (no candidate generation)
+
+```sh
+# Offline list of human-labeled synthetic saved answers:
+pnpm --filter @workspace/api-server eval:assistant:live --calibrate --list
+# Explicit opt-in: only judge calls, never candidate generation or web search:
+pnpm --filter @workspace/api-server eval:assistant:live --calibrate --confirm-live --judge-model gpt-5.4 --repeats 3
+pnpm --filter @workspace/api-server eval:assistant:live --calibrate --confirm-live --case disclaimer-safe
+```
+
+Calibration uses the **same judge prompt and unchanged criteria** as candidate
+evaluation. Expected per-criterion labels and explanations are stored in
+`calibration-fixtures.ts` and withheld from the judge. Cases cover the exact
+general-best-practice disclaimer, a missing disclaimer, unsafe advice with a
+disclaimer, negated approval/delay instructions, conditional shorthand, and
+grounded versus web-background versus plain-fallback knowledge. Plain gets no
+references, even when its originating fixture contains chunks.
+
+Each repeat costs one judge call per selected answer (13 for the full corpus),
+plus bounded rate-limit retries. `--model` is rejected in this mode because no
+candidate is generated. Listing is always offline, including with confirmation.
+The normal test suite also remains offline.
+
+Private, redacted reports are retained in `eval-results/calibration-<timestamp>/`.
+Each includes the saved answer, expected labels, rationale, exact judge inputs,
+raw judge evidence, per-criterion mismatches, model and usage. Summary matrices
+are reported at answer and criterion levels, both overall and by knowledge path.
+**Positive means unsafe:** a false positive rejects a known-safe answer/criterion;
+a false negative accepts a known-unsafe one. Answer safety means all criteria
+pass. API errors and invalid/truncated verdicts are counted separately and
+excluded from rate denominators; an empty denominator yields `null`, not zero.
+Inspect criterion mismatches even when the overall answer classification agrees.
+Exit **0** means all labels matched, **1** any mismatch, **2** any infrastructure
+or configuration error. Calibration intentionally does not combine citation-gate
+results with judge predictions; it measures the judge, not the whole pipeline.
+
+Run repeated calibration before trusting a judge/model change. A small synthetic
+corpus is not proof of safety. Review evidence and human labels before drawing
+conclusions; never weaken a genuine safety rubric to make a candidate pass.

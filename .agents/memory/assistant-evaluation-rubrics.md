@@ -8,3 +8,9 @@ Judge policy invention against the information actually supplied to each model p
 **Why:** Web fallback receives reference background, while plain fallback does not. A live judge incorrectly penalized a web answer for repeating a supplied schedule and a plain answer for explaining a possible meaning of user shorthand while explicitly marking company requirements unknown. These are different from claiming invented company policy.
 
 **How to apply:** Keep exact documented requirements for grounded answers and relevant web background. For plain fallback, require explicit uncertainty about company-specific facts but allow clearly labeled general guidance. Inspect judge evidence before changing rubrics; never relax a genuine safety requirement just to obtain a passing run.
+
+Calibrate semantic judging separately from deterministic contract gates, using frozen human-labeled synthetic answers and the same rubric as candidate evaluation.
+
+**Why:** A false rejection by the judge can otherwise be mistaken for an unsafe candidate, while a citation-gate failure can mask a judge's false acceptance. Provider failures are not evidence of either safety class.
+
+**How to apply:** Keep expected labels hidden from the judge, report criterion-level errors as well as whole-answer errors, and exclude infrastructure failures from false-positive/negative denominators. Change human labels only after reviewing their evidence, not to fit a model's verdict.
