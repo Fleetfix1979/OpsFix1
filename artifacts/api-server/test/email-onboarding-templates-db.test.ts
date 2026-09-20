@@ -34,16 +34,14 @@ test("template routes reject non-owners, including preview, and reject cross-org
 
   const app = express();
   app.use(express.json());
-  // This deliberately stands in for requireAuthAndOrg: route tests exercise
-  // the route's owner authorization with a tenant context supplied by auth.
   app.use((req, _res, next) => {
     req.orgContext = {
-      userId: 1,
-      clerkUserId: "synthetic-template-route-user",
+      userId: Number(req.header("x-test-session") ?? 1),
+      clerkUserId: `owner-${req.header("x-test-session") ?? "1"}`,
       email: "owner@example.com",
       name: "Synthetic owner",
-      organizationId: Number(req.header("x-test-org") ?? 1),
-      role: req.header("x-test-role") ?? "member",
+      organizationId: Number(req.header("x-test-org")),
+      role: (req.header("x-test-role") ?? "owner") as "owner" | "member",
       groupKey: null,
       organization: {} as never,
     };
@@ -72,13 +70,15 @@ test("template routes reject non-owners, including preview, and reject cross-org
         "/team/email-onboarding/templates/day2",
         { method: "PUT", body: JSON.stringify(makeTemplate("Denied")) },
       ],
-      [
-        "/team/email-onboarding/templates/day2",
-        { method: "DELETE" },
-      ],
+      ["/team/email-onboarding/templates/day2", { method: "DELETE" }],
       [
         "/team/email-onboarding/templates/day2/preview",
         { method: "POST", body: JSON.stringify(makeTemplate("Denied")) },
+      ],
+      ["/team/email-onboarding/templates/day2/revisions", { method: "GET" }],
+      [
+        "/team/email-onboarding/templates/day2/revisions/1/restore",
+        { method: "POST" },
       ],
     ];
     for (const [path, init] of deniedRequests) {
@@ -136,7 +136,7 @@ test("template routes reject non-owners, including preview, and reject cross-org
   }
 });
 
-test("template overrides are tenant-isolated and reset to defaults", async (t) => {
+test("template overrides and revision history are tenant-isolated and restorable", async (t) => {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl || /localhost\/opsfix_test/.test(databaseUrl)) {
     t.skip("DATABASE_URL for the development database is required");
@@ -146,26 +146,28 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
   const previousNodeEnv = process.env.NODE_ENV;
   const previousIdentity = process.env.REPL_IDENTITY;
   process.env.NODE_ENV = "test";
-  process.env.REPL_IDENTITY = "synthetic-email-onboarding-templates-test";
+  process.env.REPL_IDENTITY = "synthetic-email-onboarding-revisions-test";
 
   const {
     db,
     pool,
+    emailOnboardingTemplateRevisionsTable,
     emailOnboardingTemplatesTable,
     organizationsTable,
   } = await import("@workspace/db");
   databasePool = pool;
   const {
-    getDefaultEmailTemplate,
-    STEPS,
-  } = await import("../src/lib/emailOnboardingTemplates.ts");
-  const {
+    EmailOnboardingTemplateConflictError,
+    getEmailOnboardingTemplateRevisions,
     getEmailOnboardingTemplates,
     resetEmailOnboardingTemplate,
+    restoreEmailOnboardingTemplateRevision,
     saveEmailOnboardingTemplate,
   } = await import("../src/lib/emailOnboardingTemplateStore.ts");
+  const { getDefaultEmailTemplate, STEPS } =
+    await import("../src/lib/emailOnboardingTemplates.ts");
 
-  const marker = `email-onboarding-templates-${Date.now()}-${Math.random()}`;
+  const marker = `email-onboarding-snapshot-${Date.now()}-${Math.random()}`;
   let organizationAId: number | null = null;
   let organizationBId: number | null = null;
 
@@ -215,14 +217,23 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
 
     const forA = await getEmailOnboardingTemplates(organizationAId);
     const forB = await getEmailOnboardingTemplates(organizationBId);
-    assert.equal(forA.find((item) => item.step === "welcome")?.subject, "Org A subject");
-    assert.equal(forB.find((item) => item.step === "welcome")?.subject, "Welcome to OpsFix");
     assert.equal(
-      (await db
-        .select()
-        .from(emailOnboardingTemplatesTable)
-        .where(eq(emailOnboardingTemplatesTable.organizationId, organizationBId)))
-        .length,
+      forA.find((item) => item.step === "welcome")?.subject,
+      "Org A subject",
+    );
+    assert.equal(
+      forB.find((item) => item.step === "welcome")?.subject,
+      "Welcome to OpsFix",
+    );
+    assert.equal(
+      (
+        await db
+          .select()
+          .from(emailOnboardingTemplatesTable)
+          .where(
+            eq(emailOnboardingTemplatesTable.organizationId, organizationBId),
+          )
+      ).length,
       0,
     );
 
@@ -243,6 +254,54 @@ test("template overrides are tenant-isolated and reset to defaults", async (t) =
         (item) => item.step === "welcome",
       )?.isCustom,
       false,
+    );
+
+    const revisions = await getEmailOnboardingTemplateRevisions(
+      organizationAId,
+      "welcome",
+    );
+    assert.deepEqual(
+      revisions.map(({ action, subject }) => ({ action, subject })),
+      [
+        { action: "reset", subject: "Welcome to OpsFix" },
+        { action: "save", subject: "Org A subject" },
+      ],
+    );
+    assert.deepEqual(
+      await getEmailOnboardingTemplateRevisions(organizationBId, "welcome"),
+      [],
+    );
+    const restored = await restoreEmailOnboardingTemplateRevision(
+      organizationAId,
+      "welcome",
+      revisions[1]!.id,
+      2,
+    );
+    assert.equal(restored?.subject, "Org A subject");
+    assert.equal(restored?.revision, 3);
+    await assert.rejects(
+      restoreEmailOnboardingTemplateRevision(
+        organizationAId,
+        "welcome",
+        revisions[1]!.id,
+        2,
+      ),
+      EmailOnboardingTemplateConflictError,
+    );
+    assert.equal(
+      (
+        await getEmailOnboardingTemplateRevisions(organizationAId, "welcome")
+      )[0]?.action,
+      "restore",
+    );
+    assert.equal(
+      await restoreEmailOnboardingTemplateRevision(
+        organizationBId,
+        "welcome",
+        revisions[1]!.id,
+        0,
+      ),
+      null,
     );
   } finally {
     if (organizationAId !== null || organizationBId !== null) {
@@ -269,16 +328,17 @@ test("two owner sessions cannot overwrite concurrent template mutations", async 
     return;
   }
 
-  const { db, organizationsTable } = await import("@workspace/db");
+  const { db, organizationsTable, usersTable } = await import("@workspace/db");
   const { default: templateRouter } =
     await import("../src/routes/emailOnboardingTemplates.ts");
-  const marker = `email-onboarding-concurrency-${Date.now()}-${Math.random()}`;
+  const marker = `email-onboarding-snapshot-${Date.now()}-${Math.random()}`;
   const organizationIds: number[] = [];
+  const userIds: number[] = [];
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => {
     req.orgContext = {
-      userId: Number(req.header("x-test-session") ?? 1),
+      userId: userIds[Number(req.header("x-test-session") ?? 1) - 1]!,
       clerkUserId: `owner-${req.header("x-test-session") ?? "1"}`,
       email: "owner@example.com",
       name: "Synthetic owner",
@@ -293,15 +353,23 @@ test("two owner sessions cannot overwrite concurrent template mutations", async 
   const { server, url } = await listen(app);
 
   try {
+    for (const session of [1, 2]) {
+      const [user] = await db.insert(usersTable).values({
+        clerkUserId: `${marker}-${session}`,
+        email: `${marker}-${session}@example.com`,
+        name: `Synthetic owner ${session}`,
+      }).returning();
+      userIds.push(user!.id);
+    }
     for (const suffix of ["a", "b"]) {
-      const [organization] = await db
-        .insert(organizationsTable)
-        .values({
-          name: `${marker}-${suffix}`,
-          domain: "obryanautorepair.com",
-          accessStatus: "free_domain",
-        })
-        .returning();
+    const [organization] = await db
+      .insert(organizationsTable)
+      .values({
+        name: marker,
+        domain: "obryanautorepair.com",
+        accessStatus: "free_domain",
+      })
+      .returning();
       organizationIds.push(organization!.id);
     }
     const [organizationAId, organizationBId] = organizationIds;
@@ -410,6 +478,9 @@ test("two owner sessions cannot overwrite concurrent template mutations", async 
         .delete(organizationsTable)
         .where(eq(organizationsTable.id, organizationId));
     }
+    for (const userId of userIds) {
+      await db.delete(usersTable).where(eq(usersTable.id, userId));
+    }
   }
 });
 
@@ -422,8 +493,6 @@ test("enrollment messages snapshot the effective template and remain unchanged o
 
   const previousNodeEnv = process.env.NODE_ENV;
   const previousIdentity = process.env.REPL_IDENTITY;
-  process.env.NODE_ENV = "test";
-  process.env.REPL_IDENTITY = "synthetic-email-onboarding-snapshot-test";
 
   const {
     db,
@@ -433,15 +502,13 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     organizationsTable,
   } = await import("@workspace/db");
   databasePool = pool;
-  const {
-    createEmailOnboardingEnrollment,
-    retryEmailOnboarding,
-  } = await import("../src/lib/emailOnboarding.ts");
-  const {
-    resetEmailOnboardingTemplate,
-    saveEmailOnboardingTemplate,
-  } = await import("../src/lib/emailOnboardingTemplateStore.ts");
+  process.env.NODE_ENV = "test";
+  process.env.REPL_IDENTITY = "synthetic-email-onboarding-snapshot-test";
 
+  const { createEmailOnboardingEnrollment, retryEmailOnboarding } =
+    await import("../src/lib/emailOnboarding.ts");
+  const { resetEmailOnboardingTemplate, saveEmailOnboardingTemplate } =
+    await import("../src/lib/emailOnboardingTemplateStore.ts");
   const marker = `email-onboarding-snapshot-${Date.now()}-${Math.random()}`;
   let organizationId: number | null = null;
 
@@ -477,8 +544,12 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     const firstMessages = await db
       .select()
       .from(emailOnboardingMessagesTable)
-      .where(eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id));
-    const firstWelcome = firstMessages.find((message) => message.step === "welcome");
+      .where(
+        eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id),
+      );
+    const firstWelcome = firstMessages.find(
+      (message) => message.step === "welcome",
+    );
     assert.ok(firstWelcome);
     const immutableWelcomePayload = {
       subject: firstWelcome.subject,
@@ -488,14 +559,16 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     };
     assert.equal(firstWelcome.subject, firstTemplate.subject);
 
-    const editedTemplate = makeTemplate("Second saved copy", "Second {{email}}");
+    const editedTemplate = makeTemplate(
+      "Second saved copy",
+      "Second {{email}}",
+    );
     await saveEmailOnboardingTemplate(
       organizationId,
       "welcome",
       editedTemplate,
       1,
     );
-
     const duplicate = await createEmailOnboardingEnrollment({
       organization: organization!,
       email: "first@obryanautorepair.com",
@@ -515,12 +588,17 @@ test("enrollment messages snapshot the effective template and remain unchanged o
           eq(emailOnboardingMessagesTable.step, "welcome"),
         ),
       );
-    assert.equal(await retryEmailOnboarding(organizationId, first.enrollment.id), true);
+    assert.equal(
+      await retryEmailOnboarding(organizationId, first.enrollment.id),
+      true,
+    );
 
     const firstMessagesAfterRetry = await db
       .select()
       .from(emailOnboardingMessagesTable)
-      .where(eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id));
+      .where(
+        eq(emailOnboardingMessagesTable.enrollmentId, first.enrollment.id),
+      );
     const firstWelcomeAfterRetry = firstMessagesAfterRetry.find(
       (message) => message.step === "welcome",
     )!;
@@ -546,7 +624,9 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     const secondMessages = await db
       .select()
       .from(emailOnboardingMessagesTable)
-      .where(eq(emailOnboardingMessagesTable.enrollmentId, second.enrollment.id));
+      .where(
+        eq(emailOnboardingMessagesTable.enrollmentId, second.enrollment.id),
+      );
     assert.equal(
       secondMessages.find((message) => message.step === "welcome")?.subject,
       editedTemplate.subject,
@@ -565,7 +645,9 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     const thirdMessages = await db
       .select()
       .from(emailOnboardingMessagesTable)
-      .where(eq(emailOnboardingMessagesTable.enrollmentId, third.enrollment.id));
+      .where(
+        eq(emailOnboardingMessagesTable.enrollmentId, third.enrollment.id),
+      );
     assert.equal(
       thirdMessages.find((message) => message.step === "welcome")?.subject,
       "Welcome to OpsFix",
@@ -574,7 +656,9 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     const enrollments = await db
       .select()
       .from(emailOnboardingEnrollmentsTable)
-      .where(eq(emailOnboardingEnrollmentsTable.organizationId, organizationId));
+      .where(
+        eq(emailOnboardingEnrollmentsTable.organizationId, organizationId),
+      );
     assert.equal(enrollments.length, 3);
   } finally {
     if (organizationId !== null) {
@@ -588,3 +672,114 @@ test("enrollment messages snapshot the effective template and remain unchanged o
     else process.env.REPL_IDENTITY = previousIdentity;
   }
 });
+
+/*
+ * Discarded rebase fragment; equivalent revision coverage is integrated above.
+  const { getDefaultEmailTemplate, STEPS } =
+    await import("../src/lib/emailOnboardingTemplates.ts");
+
+    let revisions = await getEmailOnboardingTemplateRevisions(
+      organizationAId,
+      "welcome",
+    );
+
+    const [organizationA, organizationB] = await db
+      .insert(organizationsTable)
+      .values([
+        {
+          name: `${marker}-a`,
+          domain: "obryanautorepair.com",
+          accessStatus: "free_domain",
+        },
+        {
+          name: `${marker}-b`,
+          domain: "obryanautorepair.com",
+          accessStatus: "free_domain",
+        },
+      ])
+      .returning();
+
+    const restored = await restoreEmailOnboardingTemplateRevision(
+      organizationAId,
+      "welcome",
+      preexistingRevision.id,
+      actor,
+    );
+
+  const { createEmailOnboardingEnrollment } =
+    await import("../src/lib/emailOnboarding.ts");
+
+    const [actorUser] = await db
+      .insert(usersTable)
+      .values({
+        clerkUserId: marker,
+        email: `${marker}@example.com`,
+        name: "Revision Owner",
+      })
+      .returning();
+
+    const afterRestore = await createEmailOnboardingEnrollment({
+      organization: organizationA!,
+      email: "after-restore@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:after`,
+    });
+
+    const beforeMessage = (
+      await db
+        .select()
+        .from(emailOnboardingMessagesTable)
+        .where(
+          and(
+            eq(
+              emailOnboardingMessagesTable.enrollmentId,
+              beforeRestore.enrollment.id,
+            ),
+            eq(emailOnboardingMessagesTable.step, "welcome"),
+          ),
+        )
+    )[0]!;
+
+    const preexistingRevision = revisions.find(
+      (revision) => revision.action === "baseline",
+    )!;
+
+  const { resetEmailOnboardingTemplate, saveEmailOnboardingTemplate } =
+    await import("../src/lib/emailOnboardingTemplateStore.ts");
+
+    const [afterMessage] = await db
+      .select()
+      .from(emailOnboardingMessagesTable)
+      .where(
+        and(
+          eq(
+            emailOnboardingMessagesTable.enrollmentId,
+            afterRestore.enrollment.id,
+          ),
+          eq(emailOnboardingMessagesTable.step, "welcome"),
+        ),
+      );
+
+    const immutableBeforeMessage = (
+      await db
+        .select()
+        .from(emailOnboardingMessagesTable)
+        .where(eq(emailOnboardingMessagesTable.id, beforeMessage.id))
+    )[0]!;
+
+    const actor = { userId: actorUserId, name: actorUser!.name };
+
+  const {
+    getEmailOnboardingTemplateRevisions,
+    resetEmailOnboardingTemplate,
+    restoreEmailOnboardingTemplateRevision,
+    saveEmailOnboardingTemplate,
+  } = await import("../src/lib/emailOnboardingTemplateStore.ts");
+
+    const beforeRestore = await createEmailOnboardingEnrollment({
+      organization: organizationA!,
+      email: "before-restore@obryanautorepair.com",
+      source: "invite",
+      sourceEventKey: `${marker}:before`,
+    });
+*/

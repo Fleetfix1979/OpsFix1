@@ -3,6 +3,7 @@ import {
   serial,
   integer,
   boolean,
+  index,
   text,
   timestamp,
   unique,
@@ -11,11 +12,11 @@ import {
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
-import { organizationsTable } from "./organizations";
+import { organizationsTable, usersTable } from "./organizations";
 
 /**
- * Per-organization overrides for the email onboarding campaign. Missing rows
- * intentionally mean that the built-in template for that step is active.
+ * Per-organization template state. Rows are retained for defaults so revision
+ * numbers remain monotonic across reset/save cycles.
  */
 export const emailOnboardingTemplatesTable = pgTable(
   "email_onboarding_templates",
@@ -24,7 +25,7 @@ export const emailOnboardingTemplatesTable = pgTable(
     organizationId: integer("organization_id")
       .notNull()
       .references(() => organizationsTable.id, { onDelete: "cascade" }),
-    step: text("step").notNull(), // welcome|day2|day7|day14|day30
+    step: text("step").notNull(),
     subject: text("subject").notNull(),
     body: text("body").notNull(),
     revision: integer("revision").notNull().default(0),
@@ -37,7 +38,39 @@ export const emailOnboardingTemplatesTable = pgTable(
   },
   (table) => [
     unique().on(table.organizationId, table.step),
-    check("email_onboarding_templates_revision_nonnegative", sql`${table.revision} >= 0`),
+    check(
+      "email_onboarding_templates_revision_nonnegative",
+      sql`${table.revision} >= 0`,
+    ),
+  ],
+);
+
+/**
+ * Immutable tenant-scoped snapshots of onboarding template mutations.
+ */
+export const emailOnboardingTemplateRevisionsTable = pgTable(
+  "email_onboarding_template_revisions",
+  {
+    id: serial("id").primaryKey(),
+    organizationId: integer("organization_id")
+      .notNull()
+      .references(() => organizationsTable.id, { onDelete: "cascade" }),
+    step: text("step").notNull(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    action: text("action").notNull(),
+    actorUserId: integer("actor_user_id").references(() => usersTable.id, {
+      onDelete: "set null",
+    }),
+    actorName: text("actor_name").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("email_onboarding_template_revisions_org_step_id_idx").on(
+      table.organizationId,
+      table.step,
+      table.id,
+    ),
   ],
 );
 
@@ -49,3 +82,5 @@ export type InsertEmailOnboardingTemplate = z.infer<
 >;
 export type EmailOnboardingTemplate =
   typeof emailOnboardingTemplatesTable.$inferSelect;
+export type EmailOnboardingTemplateRevision =
+  typeof emailOnboardingTemplateRevisionsTable.$inferSelect;

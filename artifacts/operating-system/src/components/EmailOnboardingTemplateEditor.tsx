@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { EmailOnboardingRevisionHistory, getGetEmailOnboardingTemplateRevisionsQueryKey } from "./EmailOnboardingRevisionHistory";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetEmailOnboardingTemplatesQueryKey,
@@ -81,6 +82,7 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
       old ? { templates: old.templates.map(item => item.step === template.step ? template : item) } : old,
     );
     void queryClient.invalidateQueries({ queryKey: getGetEmailOnboardingTemplatesQueryKey() });
+    void queryClient.invalidateQueries({ queryKey: getGetEmailOnboardingTemplateRevisionsQueryKey(template.step) });
   };
 
   const clearConflict = (step: string) => {
@@ -387,6 +389,20 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
                     {errorMessage(saveMutation.error || resetMutation.error || previewMutation.error)}
                   </p>
                 )}
+                <EmailOnboardingRevisionHistory
+                  key={activeStep}
+                  step={activeStep}
+                  expectedRevision={currentDraft?.base.revision ?? 0}
+                  onConflict={handleConflict}
+                  disabled={!!conflict || saveMutation.isPending || resetMutation.isPending || previewMutation.isPending}
+                  onRestore={template => {
+                    updateCachedTemplate(template);
+                    setDrafts(prev => ({ ...prev, [template.step]: draftFrom(template) }));
+                    clearConflict(template.step);
+                    setPreviewData(null);
+                    toast({ title: "Revision restored for future enrollments" });
+                  }}
+                />
               </div>
 
               {/* Preview Column */}
@@ -464,7 +480,7 @@ export default function EmailOnboardingTemplateEditor({ isOwner }: { isOwner: bo
           <AlertDialogHeader>
             <AlertDialogTitle>Reset template?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete your custom changes for the {STEPS.find(s => s.id === showResetConfirm)?.label} template and restore the system default. Future enrollments will receive the default message.
+              This restores the system default for the {STEPS.find(s => s.id === showResetConfirm)?.label} template. Saved copy remains available in revision history. Future enrollments will receive the default message; existing messages and provider schedules are unchanged.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -1456,6 +1456,64 @@ paths:
         "403":
           description: Only owners can preview email onboarding templates
 
+  /team/email-onboarding/templates/{step}/revisions:
+    get:
+      operationId: getEmailOnboardingTemplateRevisions
+      tags: [team]
+      summary: List immutable revisions for one onboarding template (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+      responses:
+        "200":
+          description: Tenant-scoped onboarding template revision history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplateRevisions"
+        "400":
+          description: Invalid step
+        "403":
+          description: Only owners can inspect email onboarding template revisions
+
+  /team/email-onboarding/templates/{step}/revisions/{revisionId}/restore:
+    post:
+      operationId: restoreEmailOnboardingTemplateRevision
+      tags: [team]
+      summary: Restore a snapshot as a new onboarding template revision (owners only)
+      parameters:
+        - $ref: "#/components/parameters/EmailOnboardingTemplateStepParam"
+        - in: path
+          name: revisionId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailOnboardingTemplateRestoreInput"
+      responses:
+        "200":
+          description: Restored effective onboarding template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplate"
+        "400":
+          description: Invalid step or revision id
+        "403":
+          description: Only owners can restore email onboarding template revisions
+        "404":
+          description: Revision does not exist in the current organization and step
+        "409":
+          description: Template changed since it was loaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailOnboardingTemplateConflict"
+
   /email-onboarding/unsubscribe:
     post:
       operationId: unsubscribeEmailOnboarding
@@ -2341,6 +2399,14 @@ components:
         expectedRevision:
           type: integer
           minimum: 0
+    EmailOnboardingTemplateRestoreInput:
+      type: object
+      additionalProperties: false
+      required: [expectedRevision]
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 0
     EmailOnboardingTemplateConflict:
       type: object
       required: [error, current]
@@ -2359,6 +2425,34 @@ components:
           type: string
         html:
           type: string
+    EmailOnboardingTemplateRevision:
+      type: object
+      required: [id, step, subject, body, action, actorName, createdAt]
+      properties:
+        id:
+          type: integer
+        step:
+          type: string
+          enum: [welcome, day2, day7, day14, day30]
+        subject:
+          type: string
+        body:
+          type: string
+        action:
+          type: string
+        actorName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    EmailOnboardingTemplateRevisions:
+      type: object
+      required: [revisions]
+      properties:
+        revisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailOnboardingTemplateRevision"
     SuccessResponse:
       type: object
       required: [success]

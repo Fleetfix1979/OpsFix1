@@ -66,18 +66,14 @@ router.put("/team/email-templates/:step", async (req, res): Promise<void> => {
     validationError(res, "Invalid email template step");
     return;
   }
-  const body = UpdateEmailTemplateBody.safeParse(req.body);
-  if (!body.success) {
-    validationError(res, body.error);
+  if (req.body && typeof req.body === "object" &&
+      Object.keys(req.body).some(key => !["subject", "body", "expectedRevision"].includes(key))) {
+    validationError(res, "Unexpected template fields");
     return;
   }
-  if (
-    !Number.isInteger(body.data.expectedRevision) ||
-    Object.keys(req.body as object).some(
-      (key) => !["subject", "body", "expectedRevision"].includes(key),
-    )
-  ) {
-    validationError(res, "Invalid email template");
+  const body = UpdateEmailTemplateBody.safeParse(req.body);
+  if (!body.success || !Number.isInteger(body.data.expectedRevision)) {
+    validationError(res, body.success ? "Invalid revision" : body.error);
     return;
   }
   try {
@@ -87,6 +83,7 @@ router.put("/team/email-templates/:step", async (req, res): Promise<void> => {
       params.data.step as Step,
       { subject: body.data.subject, body: body.data.body },
       body.data.expectedRevision,
+      { userId: ctx.userId, name: ctx.name.trim() || ctx.email },
     );
     res.json(UpdateEmailTemplateResponse.parse(template));
   } catch (error) {
@@ -125,6 +122,7 @@ router.delete(
         ctx.organizationId,
         params.data.step as Step,
         body.data.expectedRevision,
+        { userId: ctx.userId, name: ctx.name.trim() || ctx.email },
       );
       res.json(ResetEmailTemplateResponse.parse(template));
     } catch (error) {

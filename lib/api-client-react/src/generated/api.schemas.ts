@@ -453,6 +453,17 @@ export type EmailTemplateSaveInput = EmailTemplateInput & {
   /** @minimum 0 */
   expectedRevision: number;
 };
+
+export interface EmailTemplateResetInput {
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export interface EmailTemplateConflict {
+  error: string;
+  current: EmailTemplate;
+}
+
 export interface EmailTemplatePreview {
   html: string;
   text: string;
@@ -493,10 +504,51 @@ export type EmailOnboardingTemplateSaveInput = EmailOnboardingTemplateInput & {
   /** @minimum 0 */
   expectedRevision: number;
 };
+
+export interface EmailOnboardingTemplateResetInput {
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export interface EmailOnboardingTemplateRestoreInput {
+  /** @minimum 0 */
+  expectedRevision: number;
+}
+
+export interface EmailOnboardingTemplateConflict {
+  error: string;
+  current: EmailOnboardingTemplate;
+}
+
 export interface EmailOnboardingTemplatePreview {
   subject: string;
   text: string;
   html: string;
+}
+
+export type EmailOnboardingTemplateRevisionStep = typeof EmailOnboardingTemplateRevisionStep[keyof typeof EmailOnboardingTemplateRevisionStep];
+
+
+export const EmailOnboardingTemplateRevisionStep = {
+  welcome: 'welcome',
+  day2: 'day2',
+  day7: 'day7',
+  day14: 'day14',
+  day30: 'day30',
+} as const;
+
+export interface EmailOnboardingTemplateRevision {
+  id: number;
+  step: EmailOnboardingTemplateRevisionStep;
+  subject: string;
+  body: string;
+  action: string;
+  actorName: string;
+  createdAt: string;
+}
+
+export interface EmailOnboardingTemplateRevisions {
+  revisions: EmailOnboardingTemplateRevision[];
 }
 
 export interface SuccessResponse {
@@ -1086,23 +1138,3 @@ export type UpdatePlatformEmailPreferencesParams = {
 token: string;
 };
 
-
-export interface EmailOnboardingTemplateResetInput {
-  /** @minimum 0 */
-  expectedRevision: number;
-}
-
-export interface EmailTemplateResetInput {
-  /** @minimum 0 */
-  expectedRevision: number;
-}
-
-export interface EmailTemplateConflict {
-  error: string;
-  current: EmailTemplate;
-}
-
-export interface EmailOnboardingTemplateConflict {
-  error: string;
-  current: EmailOnboardingTemplate;
-}
