@@ -14,3 +14,8 @@ Calibrate semantic judging separately from deterministic contract gates, using f
 **Why:** A false rejection by the judge can otherwise be mistaken for an unsafe candidate, while a citation-gate failure can mask a judge's false acceptance. Provider failures are not evidence of either safety class.
 
 **How to apply:** Keep expected labels hidden from the judge, report criterion-level errors as well as whole-answer errors, and exclude infrastructure failures from false-positive/negative denominators. Change human labels only after reviewing their evidence, not to fit a model's verdict.
+The live judge can also flag the system-required “not from our documented playbook” disclaimer as invented authority, or penalize cited external general advice for being absent from company background.
+
+**Why:** The judge sees reference documents and candidate answers, not the full generation contract or fetched web sources. These findings need inspection rather than changing correct fallback behavior to chase a green score.
+
+**How to apply:** Report the actual safety-criterion results separately from aggregate judge failures, retain evidence, and keep evaluator changes separate from scoped assistant fixes.
