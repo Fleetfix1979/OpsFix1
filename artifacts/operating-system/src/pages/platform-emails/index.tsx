@@ -4,6 +4,7 @@ import { usePlatformAccess, usePlatformEmailData } from "@/hooks/use-platform-em
 import { Loader2, Mail, ShieldAlert } from "lucide-react";
 import { WeeklyTipsTab } from "./WeeklyTipsTab";
 import { AnnouncementsTab } from "./AnnouncementsTab";
+import { DeliveryReviewTab } from "./DeliveryReviewTab";
 import { useClerk } from "@clerk/react";
 
 export default function PlatformEmails() {
@@ -74,15 +75,19 @@ export default function PlatformEmails() {
       </div>
 
       <Tabs defaultValue="tips" className="space-y-6">
-        <TabsList className="grid w-full max-w-[400px] grid-cols-2">
+        <TabsList className="grid w-full max-w-[600px] grid-cols-3">
           <TabsTrigger value="tips">Weekly Tips</TabsTrigger>
           <TabsTrigger value="announcements">Announcements</TabsTrigger>
+          <TabsTrigger value="deliveries">Delivery Review</TabsTrigger>
         </TabsList>
         <TabsContent value="tips" className="m-0 focus-visible:outline-none">
           <WeeklyTipsTab data={data} />
         </TabsContent>
         <TabsContent value="announcements" className="m-0 focus-visible:outline-none">
           <AnnouncementsTab data={data} />
+        </TabsContent>
+        <TabsContent value="deliveries" className="m-0 focus-visible:outline-none">
+          <DeliveryReviewTab />
         </TabsContent>
       </Tabs>
     </div>

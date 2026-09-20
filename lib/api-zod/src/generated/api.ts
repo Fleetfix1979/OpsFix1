@@ -8,6 +8,133 @@
 import * as zod from 'zod';
 
 
+/**
+ * Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
+ * @summary Platform-admin-only sanitized delivery review
+ */
+export const listPlatformEmailDeliveriesQueryBeforeMax = 2147483647;
+
+export const listPlatformEmailDeliveriesQueryLimitDefault = 50;
+export const listPlatformEmailDeliveriesQueryLimitMax = 100;
+
+
+
+export const ListPlatformEmailDeliveriesQueryParams = zod.object({
+  "before": zod.coerce.number().min(1).max(listPlatformEmailDeliveriesQueryBeforeMax).optional(),
+  "limit": zod.coerce.number().min(1).max(listPlatformEmailDeliveriesQueryLimitMax).default(listPlatformEmailDeliveriesQueryLimitDefault)
+})
+
+export const ListPlatformEmailDeliveriesResponse = zod.object({
+  "deliveries": zod.array(zod.object({
+  "id": zod.number(),
+  "recipientId": zod.number(),
+  "kind": zod.string(),
+  "announcementId": zod.number().nullable(),
+  "status": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "attempts": zod.number(),
+  "firstAttempt": zod.coerce.date().nullable(),
+  "cancelIntent": zod.boolean(),
+  "hasProviderId": zod.boolean(),
+  "failureCategory": zod.union([zod.literal('provider_rejected'),zod.literal('acceptance_unresolved'),zod.literal('provider_failure'),zod.literal(null)]).nullable(),
+  "reconciliation": zod.enum(['not_checked', 'no_provider_id', 'provider_unavailable', 'unknown', 'scheduled', 'sent', 'failed', 'cancelled']),
+  "reconciledAt": zod.coerce.date().nullable(),
+  "acceptance": zod.enum(['unknown', 'not_accepted', 'accepted', 'ambiguous']),
+  "retryAllowed": zod.boolean(),
+  "retryBlockedReason": zod.string().nullable(),
+  "audit": zod.array(zod.object({
+  "action": zod.string(),
+  "outcome": zod.string(),
+  "confirmed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})),
+  "nextCursor": zod.number().nullable()
+})
+
+
+/**
+ * Never sends. Missing provider IDs, lookup failures and provider 404s do not establish non-acceptance. Provider failure details are sanitized.
+ * @summary Platform-admin-only audited read-only provider reconciliation
+ */
+
+
+
+export const ReconcilePlatformEmailDeliveryParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const ReconcilePlatformEmailDeliveryResponse = zod.object({
+  "delivery": zod.object({
+  "id": zod.number(),
+  "recipientId": zod.number(),
+  "kind": zod.string(),
+  "announcementId": zod.number().nullable(),
+  "status": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "attempts": zod.number(),
+  "firstAttempt": zod.coerce.date().nullable(),
+  "cancelIntent": zod.boolean(),
+  "hasProviderId": zod.boolean(),
+  "failureCategory": zod.union([zod.literal('provider_rejected'),zod.literal('acceptance_unresolved'),zod.literal('provider_failure'),zod.literal(null)]).nullable(),
+  "reconciliation": zod.enum(['not_checked', 'no_provider_id', 'provider_unavailable', 'unknown', 'scheduled', 'sent', 'failed', 'cancelled']),
+  "reconciledAt": zod.coerce.date().nullable(),
+  "acceptance": zod.enum(['unknown', 'not_accepted', 'accepted', 'ambiguous']),
+  "retryAllowed": zod.boolean(),
+  "retryBlockedReason": zod.string().nullable(),
+  "audit": zod.array(zod.object({
+  "action": zod.string(),
+  "outcome": zod.string(),
+  "confirmed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+})
+
+
+/**
+ * Requires durable non-acceptance, future immutable schedule and an unexpired 23-hour safety window. Rechecks membership, consent, permanent suppression, active source and cancellation intent. Queues the existing job without changing payload, key or first-attempt time. Provider-accepted and ambiguous messages cannot be retried.
+ * @summary Confirm and audit a safe production-only retry
+ */
+
+
+
+export const RetryPlatformEmailDeliveryParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const RetryPlatformEmailDeliveryBody = zod.object({
+  "confirm": zod.literal(true)
+})
+
+export const RetryPlatformEmailDeliveryResponse = zod.object({
+  "delivery": zod.object({
+  "id": zod.number(),
+  "recipientId": zod.number(),
+  "kind": zod.string(),
+  "announcementId": zod.number().nullable(),
+  "status": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "attempts": zod.number(),
+  "firstAttempt": zod.coerce.date().nullable(),
+  "cancelIntent": zod.boolean(),
+  "hasProviderId": zod.boolean(),
+  "failureCategory": zod.union([zod.literal('provider_rejected'),zod.literal('acceptance_unresolved'),zod.literal('provider_failure'),zod.literal(null)]).nullable(),
+  "reconciliation": zod.enum(['not_checked', 'no_provider_id', 'provider_unavailable', 'unknown', 'scheduled', 'sent', 'failed', 'cancelled']),
+  "reconciledAt": zod.coerce.date().nullable(),
+  "acceptance": zod.enum(['unknown', 'not_accepted', 'accepted', 'ambiguous']),
+  "retryAllowed": zod.boolean(),
+  "retryBlockedReason": zod.string().nullable(),
+  "audit": zod.array(zod.object({
+  "action": zod.string(),
+  "outcome": zod.string(),
+  "confirmed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+})
+
+
 export const GetPlatformEmailAccessResponse = zod.object({
   "allowed": zod.boolean()
 })

@@ -16,18 +16,18 @@ export async function recordProviderStatus(id: number, status: string): Promise<
     AND (status NOT IN ('sent','failed','cancelled') OR $2='failed')`, [id, status]);
 }
 
-async function observeProvider(id: number, providerId: string): Promise<string> {
+export async function observeProvider(id: number, providerId: string): Promise<string> {
   const body = await resendProvider().get(providerId);
   const rawStatus = String(body.last_event ?? body.status ?? "").toLowerCase().replace(/^email\./, "");
   if (["bounced", "complained"].includes(rawStatus)) {
     // Webhook-loss recovery must preserve suppression, not just mark one job failed.
-    await pool.query(`UPDATE platform_email_recipients SET weekly_tips=false,announcements=false
+    await pool.query(`UPDATE platform_email_recipients SET weekly_tips=false,announcements=false,suppressed=true
       WHERE id=(SELECT recipient_id FROM platform_email_jobs WHERE id=$1)`, [id]);
     await pool.query(`UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now()
       WHERE recipient_id=(SELECT recipient_id FROM platform_email_jobs WHERE id=$1)
-      AND status NOT IN ('sent','failed','cancelled')`, [id]);
+      AND status NOT IN ('sent','cancelled')`, [id]);
   }
-  return providerStatus({ ...body, last_event: rawStatus });
+  return rawStatus ? providerStatus({ ...body, last_event: rawStatus }) : "unknown";
 }
 
 export async function finishAnnouncements(): Promise<void> {
@@ -53,7 +53,8 @@ export async function processPlatformOutbox(limit = 25): Promise<void> {
             ORDER BY cancel_intent DESC,next_attempt,id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`);
         if (!job) break;
         try {
-          if (!await eligible(job.recipient_id, job.kind)) {
+          const sourceActive = job.kind !== "announcement" || (await c.query("SELECT 1 FROM platform_email_announcements WHERE id=$1 AND status IN ('scheduled','sent')", [job.announcement_id])).rowCount;
+          if (!sourceActive || !await eligible(job.recipient_id, job.kind)) {
             await c.query("UPDATE platform_email_jobs SET cancel_intent=true WHERE id=$1", [job.id]);
           }
           const { rows: [fresh] } = await c.query("SELECT cancel_intent FROM platform_email_jobs WHERE id=$1", [job.id]);
@@ -70,9 +71,9 @@ export async function processPlatformOutbox(limit = 25): Promise<void> {
             } else if (!job.first_attempt) {
               await c.query("UPDATE platform_email_jobs SET status='cancelled' WHERE id=$1", [job.id]);
             } else {
-              // A prior ambiguous acceptance may have scheduled an email. Recover its ID
-              // with the identical request within the provider's idempotency window.
-              await sendStable(job);
+              // Never issue a send to discover acceptance after consent is withdrawn.
+              // Without a provider ID there is no read-only reconciliation API.
+              await c.query("UPDATE platform_email_jobs SET status='review',error='Review required: cancellation acceptance unresolved.' WHERE id=$1", [job.id]);
             }
           } else if (job.provider_id) {
             await recordProviderStatus(job.id, await observeProvider(job.id, job.provider_id));
@@ -107,11 +108,23 @@ async function sendStable(job: Record<string, any>): Promise<void> {
     await pool.query("UPDATE platform_email_jobs SET status='review',error='Review required: idempotency window expired.' WHERE id=$1", [job.id]);
     return;
   }
-  await pool.query("UPDATE platform_email_jobs SET first_attempt=COALESCE(first_attempt,now()) WHERE id=$1", [job.id]);
-  const sent = await resendProvider().send({ ...job.payload as SendPayload, idempotencyKey: `opsfix-platform-${job.key}` });
+  // A crash or timeout after dispatch must never leave evidence of non-acceptance.
+  const knownUnaccepted = !job.first_attempt || job.acceptance === "not_accepted";
+  await pool.query("UPDATE platform_email_jobs SET first_attempt=COALESCE(first_attempt,now()),acceptance='ambiguous' WHERE id=$1", [job.id]);
+  let sent;
+  try {
+    sent = await resendProvider().send({ ...job.payload as SendPayload, idempotencyKey: `opsfix-platform-${job.key}` });
+  } catch (error) {
+    // A rejection of a later request cannot disprove an earlier ambiguous acceptance.
+    // In particular, idempotency conflicts (409) do not prove non-acceptance.
+    if (knownUnaccepted && error instanceof ResendHttpError && [400, 401, 403, 422].includes(error.status)) {
+      await pool.query("UPDATE platform_email_jobs SET acceptance='not_accepted' WHERE id=$1 AND provider_id IS NULL", [job.id]);
+    }
+    throw error;
+  }
   // Do not overwrite cancel_intent: opt-out/pause/cancel can race this request.
   await pool.query(`UPDATE platform_email_jobs SET provider_id=$2,status=CASE WHEN status IN ('sent','failed') THEN status ELSE 'scheduled' END,
-    next_attempt=CASE WHEN cancel_intent THEN now() ELSE now()+interval '10 minutes' END,error=NULL WHERE id=$1`, [job.id, sent.id]);
+    next_attempt=CASE WHEN cancel_intent THEN now() ELSE now()+interval '10 minutes' END,error=NULL,acceptance='accepted' WHERE id=$1`, [job.id, sent.id]);
 }
 
 export async function maintainPlatformEmail(): Promise<void> {

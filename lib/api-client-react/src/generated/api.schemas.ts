@@ -5,6 +5,82 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PlatformEmailRetryRequest {
+  confirm: true;
+}
+
+/**
+ * @nullable
+ */
+export type PlatformEmailDeliveryFailureCategory = typeof PlatformEmailDeliveryFailureCategory[keyof typeof PlatformEmailDeliveryFailureCategory] | null;
+
+
+export const PlatformEmailDeliveryFailureCategory = {
+  provider_rejected: 'provider_rejected',
+  acceptance_unresolved: 'acceptance_unresolved',
+  provider_failure: 'provider_failure',
+} as const;
+
+export type PlatformEmailDeliveryReconciliation = typeof PlatformEmailDeliveryReconciliation[keyof typeof PlatformEmailDeliveryReconciliation];
+
+
+export const PlatformEmailDeliveryReconciliation = {
+  not_checked: 'not_checked',
+  no_provider_id: 'no_provider_id',
+  provider_unavailable: 'provider_unavailable',
+  unknown: 'unknown',
+  scheduled: 'scheduled',
+  sent: 'sent',
+  failed: 'failed',
+  cancelled: 'cancelled',
+} as const;
+
+export type PlatformEmailDeliveryAcceptance = typeof PlatformEmailDeliveryAcceptance[keyof typeof PlatformEmailDeliveryAcceptance];
+
+
+export const PlatformEmailDeliveryAcceptance = {
+  unknown: 'unknown',
+  not_accepted: 'not_accepted',
+  accepted: 'accepted',
+  ambiguous: 'ambiguous',
+} as const;
+
+export type PlatformEmailDeliveryAuditItem = {
+  action: string;
+  outcome: string;
+  confirmed: boolean;
+  createdAt: string;
+};
+
+export interface PlatformEmailDelivery {
+  id: number;
+  recipientId: number;
+  kind: string;
+  /** @nullable */
+  announcementId: number | null;
+  status: string;
+  scheduledAt: string;
+  attempts: number;
+  /** @nullable */
+  firstAttempt: string | null;
+  cancelIntent: boolean;
+  hasProviderId: boolean;
+  /** @nullable */
+  failureCategory: PlatformEmailDeliveryFailureCategory;
+  reconciliation: PlatformEmailDeliveryReconciliation;
+  /** @nullable */
+  reconciledAt: string | null;
+  acceptance: PlatformEmailDeliveryAcceptance;
+  retryAllowed: boolean;
+  /** @nullable */
+  retryBlockedReason: string | null;
+  audit: PlatformEmailDeliveryAuditItem[];
+}
+
+export interface PlatformEmailDeliveryResult {
+  delivery: PlatformEmailDelivery;
+}
+
 export interface PlatformEmailContent {
   /**
      * @minLength 1
@@ -910,6 +986,25 @@ export interface TaskUpdate {
  * Not found
  */
 export type NotFoundResponse = Error;
+
+export type ListPlatformEmailDeliveriesParams = {
+/**
+ * @minimum 1
+ * @maximum 2147483647
+ */
+before?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type ListPlatformEmailDeliveries200 = {
+  deliveries: PlatformEmailDelivery[];
+  /** @nullable */
+  nextCursor: number | null;
+};
 
 export type GetPlatformEmailAccess200 = {
   allowed: boolean;

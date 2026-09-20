@@ -20,3 +20,9 @@ Use provider-scheduled delivery and verified callbacks to continue weekly tips, 
 **Why:** Autoscale can sleep, and pre-scheduling a finite set of emails does not create an indefinite weekly series. A process timer alone is not a reliable recurring scheduler.
 
 **How to apply:** Preserve stable message snapshots and cancellation intent across provider requests. Confirmed cancellation must allow a fresh schedule for the same upcoming week when the administrator resumes.
+
+Treat a missing provider ID or a provider 404 as unresolved acceptance, not permission to resend.
+
+**Why:** Resend has no read-only lookup by idempotency key. A response can be lost after acceptance, and replaying a send to discover its ID can become a new delivery after the provider's retention window. Recovery intentionally favors avoiding duplicates over recovering every failed message.
+
+**How to apply:** Keep uncertain messages blocked for manual investigation. Do not introduce a “force retry” or reset the original idempotency age to make recovery possible.

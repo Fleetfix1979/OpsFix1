@@ -80,15 +80,15 @@ export async function reconcileRecipients(): Promise<void> {
   // Intent is independent of status/lease. An in-flight send must retain it.
   await pool.query(`UPDATE platform_email_jobs j SET cancel_intent=true, next_attempt=now()
     FROM platform_email_recipients r WHERE j.recipient_id=r.id
-    AND j.status NOT IN ('sent','failed','cancelled')
-    AND (NOT EXISTS(SELECT 1 FROM (${audienceSql}) a WHERE a.email=r.email)
+    AND j.status NOT IN ('sent','cancelled')
+    AND (r.suppressed OR NOT EXISTS(SELECT 1 FROM (${audienceSql}) a WHERE a.email=r.email)
       OR (j.kind='weekly' AND (NOT r.weekly_tips OR NOT (SELECT weekly_enabled FROM platform_email_settings WHERE id=1)))
       OR (j.kind='announcement' AND NOT r.announcements))`);
 }
 
 export async function eligible(recipientId: number, kind: string): Promise<boolean> {
   const { rows } = await pool.query(`SELECT 1 FROM platform_email_recipients r
-    WHERE r.id=$1 AND CASE WHEN $2='weekly' THEN r.weekly_tips ELSE r.announcements END
+    WHERE r.id=$1 AND NOT r.suppressed AND CASE WHEN $2='weekly' THEN r.weekly_tips ELSE r.announcements END
     AND EXISTS(SELECT 1 FROM (${audienceSql}) a WHERE a.email=r.email)
     AND ($2<>'weekly' OR (SELECT weekly_enabled FROM platform_email_settings WHERE id=1))`, [recipientId, kind]);
   return rows.length > 0;
@@ -103,7 +103,7 @@ export function snapshot(email: string, token: string, subject: string, body: st
 export async function enrollWeekly(): Promise<void> {
   const s = await rawSettings();
   if (!s.weekly_enabled || !s.webhook_secret) return;
-  const { rows: recipients } = await pool.query(`SELECT r.* FROM platform_email_recipients r WHERE r.weekly_tips
+  const { rows: recipients } = await pool.query(`SELECT r.* FROM platform_email_recipients r WHERE r.weekly_tips AND NOT r.suppressed
     AND EXISTS(SELECT 1 FROM (${audienceSql}) a WHERE a.email=r.email)`);
   for (const r of recipients) {
     const c = await pool.connect();
@@ -136,7 +136,7 @@ export async function scheduleAnnouncement(id: number, due: Date): Promise<void>
     await c.query("BEGIN");
     const { rows: [a] } = await c.query("SELECT * FROM platform_email_announcements WHERE id=$1 FOR UPDATE", [id]);
     if (!a || a.status !== "draft") throw new Error("Only a draft announcement can be scheduled");
-    const { rows } = await c.query(`SELECT r.* FROM platform_email_recipients r WHERE announcements
+      const { rows } = await c.query(`SELECT r.* FROM platform_email_recipients r WHERE announcements AND NOT suppressed
       AND EXISTS(SELECT 1 FROM (${audienceSql}) a WHERE a.email=r.email)`);
     if (!rows.length) throw new Error("No eligible recipients");
     for (const r of rows) {

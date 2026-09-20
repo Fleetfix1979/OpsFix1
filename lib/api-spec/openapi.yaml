@@ -43,6 +43,88 @@ tags:
   - name: billing
     description: Subscription, trial, and access status (Stripe)
 paths:
+  /platform-email/deliveries:
+    get:
+      operationId: listPlatformEmailDeliveries
+      summary: Platform-admin-only sanitized delivery review
+      description: Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
+      parameters:
+        - in: query
+          name: before
+          schema: {type: integer, minimum: 1, maximum: 2147483647}
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+      responses:
+        "200":
+          description: Sanitized delivery page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deliveries, nextCursor]
+                properties:
+                  deliveries:
+                    type: array
+                    items: {$ref: "#/components/schemas/PlatformEmailDelivery"}
+                  nextCursor: {type: [integer, "null"]}
+        "400":
+          description: Invalid pagination
+        "403":
+          description: Designated platform administrator required
+  /platform-email/deliveries/{id}/reconcile:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: integer, minimum: 1}
+    post:
+      operationId: reconcilePlatformEmailDelivery
+      summary: Platform-admin-only audited read-only provider reconciliation
+      description: Never sends. Missing provider IDs, lookup failures and provider 404s do not establish non-acceptance. Provider failure details are sanitized.
+      responses:
+        "200":
+          description: Reconciled delivery including sanitized reconciliation outcome
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryResult"}
+        "400":
+          description: Invalid identifier
+        "403":
+          description: Designated platform administrator required
+        "404":
+          description: Delivery not found
+        "409":
+          description: Delivery processing is busy
+  /platform-email/deliveries/{id}/retry:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: integer, minimum: 1}
+    post:
+      operationId: retryPlatformEmailDelivery
+      summary: Confirm and audit a safe production-only retry
+      description: Requires durable non-acceptance, future immutable schedule and an unexpired 23-hour safety window. Rechecks membership, consent, permanent suppression, active source and cancellation intent. Queues the existing job without changing payload, key or first-attempt time. Provider-accepted and ambiguous messages cannot be retried.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlatformEmailRetryRequest"}
+      responses:
+        "200":
+          description: Retry queued and audited
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryResult"}
+        "400":
+          description: Explicit confirmation required or invalid identifier
+        "403":
+          description: Designated platform administrator required
+        "404":
+          description: Delivery not found
+        "409":
+          description: Retry is unsafe, production/configuration guard failed, or processing is busy
   /platform-email/access:
     get:
       operationId: getPlatformEmailAccess
@@ -1555,6 +1637,52 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    PlatformEmailRetryRequest:
+      type: object
+      required: [confirm]
+      properties:
+        confirm: {type: boolean, enum: [true]}
+    PlatformEmailDeliveryResult:
+      type: object
+      required: [delivery]
+      properties:
+        delivery: {$ref: "#/components/schemas/PlatformEmailDelivery"}
+    PlatformEmailDelivery:
+      type: object
+      required: [id, recipientId, kind, announcementId, status, scheduledAt, attempts, firstAttempt, cancelIntent, hasProviderId, failureCategory, reconciliation, reconciledAt, acceptance, retryAllowed, retryBlockedReason, audit]
+      properties:
+        id: {type: integer}
+        recipientId: {type: integer}
+        kind: {type: string}
+        announcementId: {type: [integer, "null"]}
+        status: {type: string}
+        scheduledAt: {type: string, format: date-time}
+        attempts: {type: integer}
+        firstAttempt: {type: [string, "null"], format: date-time}
+        cancelIntent: {type: boolean}
+        hasProviderId: {type: boolean}
+        failureCategory:
+          type: [string, "null"]
+          enum: [provider_rejected, acceptance_unresolved, provider_failure, null]
+        reconciliation:
+          type: string
+          enum: [not_checked, no_provider_id, provider_unavailable, unknown, scheduled, sent, failed, cancelled]
+        reconciledAt: {type: [string, "null"], format: date-time}
+        acceptance:
+          type: string
+          enum: [unknown, not_accepted, accepted, ambiguous]
+        retryAllowed: {type: boolean}
+        retryBlockedReason: {type: [string, "null"]}
+        audit:
+          type: array
+          items:
+            type: object
+            required: [action, outcome, confirmed, createdAt]
+            properties:
+              action: {type: string}
+              outcome: {type: string}
+              confirmed: {type: boolean}
+              createdAt: {type: string, format: date-time}
     PlatformEmailContent:
       type: object
       required: [subject, body]

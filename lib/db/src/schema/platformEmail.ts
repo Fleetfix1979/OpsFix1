@@ -25,6 +25,7 @@ export const platformEmailRecipientsTable = pgTable("platform_email_recipients",
   token: text("token").notNull().unique(),
   weeklyTips: boolean("weekly_tips").notNull().default(true),
   announcements: boolean("announcements").notNull().default(true),
+  suppressed: boolean("suppressed").notNull().default(false),
 });
 export const platformEmailJobsTable = pgTable("platform_email_jobs", {
   id: serial("id").primaryKey(),
@@ -43,7 +44,19 @@ export const platformEmailJobsTable = pgTable("platform_email_jobs", {
   nextAttempt: timestamp("next_attempt", { withTimezone: true }).notNull().defaultNow(),
   attempts: integer("attempts").notNull().default(0),
   error: text("error"),
+  acceptance: text("acceptance").notNull().default("unknown"),
+  reconciliation: text("reconciliation").notNull().default("not_checked"),
+  reconciledAt: timestamp("reconciled_at", { withTimezone: true }),
 }, (t) => [uniqueIndex("platform_email_provider_id_unique").on(t.providerId)]);
+export const platformEmailRecoveryAuditTable = pgTable("platform_email_recovery_audit", {
+  id: serial("id").primaryKey(),
+  jobId: integer("job_id").notNull().references(() => platformEmailJobsTable.id),
+  actorId: text("actor_id").notNull(),
+  action: text("action").notNull(),
+  outcome: text("outcome").notNull(),
+  confirmed: boolean("confirmed").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 export const platformEmailEventsTable = pgTable("platform_email_events", {
   id: text("id").primaryKey(),
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),

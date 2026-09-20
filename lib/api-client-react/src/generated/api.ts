@@ -55,6 +55,8 @@ import type {
   KnowledgeArticleInput,
   KnowledgeArticleSummary,
   KnowledgeArticleUpdate,
+  ListPlatformEmailDeliveries200,
+  ListPlatformEmailDeliveriesParams,
   Me,
   Meeting,
   MeetingInput,
@@ -72,7 +74,9 @@ import type {
   OnboardingState,
   PlatformEmailAnnouncement,
   PlatformEmailContent,
+  PlatformEmailDeliveryResult,
   PlatformEmailPreferences,
+  PlatformEmailRetryRequest,
   PlatformEmailScheduleRequest,
   PlatformEmailSettings,
   PlatformEmailSettingsPatch,
@@ -113,6 +117,235 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+export const getListPlatformEmailDeliveriesUrl = (params?: ListPlatformEmailDeliveriesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/platform-email/deliveries?${stringifiedParams}` : `/api/platform-email/deliveries`
+}
+
+/**
+ * Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
+ * @summary Platform-admin-only sanitized delivery review
+ */
+export const listPlatformEmailDeliveries = async (params?: ListPlatformEmailDeliveriesParams, options?: RequestInit): Promise<ListPlatformEmailDeliveries200> => {
+
+  return customFetch<ListPlatformEmailDeliveries200>(getListPlatformEmailDeliveriesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPlatformEmailDeliveriesQueryKey = (params?: ListPlatformEmailDeliveriesParams,) => {
+    return [
+    `/api/platform-email/deliveries`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPlatformEmailDeliveriesQueryOptions = <TData = Awaited<ReturnType<typeof listPlatformEmailDeliveries>>, TError = ErrorType<void>>(params?: ListPlatformEmailDeliveriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlatformEmailDeliveries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPlatformEmailDeliveriesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlatformEmailDeliveries>>> = ({ signal }) => listPlatformEmailDeliveries(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformEmailDeliveries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPlatformEmailDeliveriesQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformEmailDeliveries>>>
+export type ListPlatformEmailDeliveriesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Platform-admin-only sanitized delivery review
+ */
+
+export function useListPlatformEmailDeliveries<TData = Awaited<ReturnType<typeof listPlatformEmailDeliveries>>, TError = ErrorType<void>>(
+ params?: ListPlatformEmailDeliveriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlatformEmailDeliveries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPlatformEmailDeliveriesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getReconcilePlatformEmailDeliveryUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/deliveries/${id}/reconcile`
+}
+
+/**
+ * Never sends. Missing provider IDs, lookup failures and provider 404s do not establish non-acceptance. Provider failure details are sanitized.
+ * @summary Platform-admin-only audited read-only provider reconciliation
+ */
+export const reconcilePlatformEmailDelivery = async (id: number, options?: RequestInit): Promise<PlatformEmailDeliveryResult> => {
+
+  return customFetch<PlatformEmailDeliveryResult>(getReconcilePlatformEmailDeliveryUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getReconcilePlatformEmailDeliveryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['reconcilePlatformEmailDelivery'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  reconcilePlatformEmailDelivery(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReconcilePlatformEmailDeliveryMutationResult = NonNullable<Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>>
+
+    export type ReconcilePlatformEmailDeliveryMutationError = ErrorType<void>
+
+    /**
+ * @summary Platform-admin-only audited read-only provider reconciliation
+ */
+export const useReconcilePlatformEmailDelivery = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reconcilePlatformEmailDelivery>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getReconcilePlatformEmailDeliveryMutationOptions(options));
+    }
+
+export const getRetryPlatformEmailDeliveryUrl = (id: number,) => {
+
+
+
+
+  return `/api/platform-email/deliveries/${id}/retry`
+}
+
+/**
+ * Requires durable non-acceptance, future immutable schedule and an unexpired 23-hour safety window. Rechecks membership, consent, permanent suppression, active source and cancellation intent. Queues the existing job without changing payload, key or first-attempt time. Provider-accepted and ambiguous messages cannot be retried.
+ * @summary Confirm and audit a safe production-only retry
+ */
+export const retryPlatformEmailDelivery = async (id: number,
+    platformEmailRetryRequest: PlatformEmailRetryRequest, options?: RequestInit): Promise<PlatformEmailDeliveryResult> => {
+
+  return customFetch<PlatformEmailDeliveryResult>(getRetryPlatformEmailDeliveryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformEmailRetryRequest,)
+  }
+);}
+
+
+
+
+export const getRetryPlatformEmailDeliveryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryPlatformEmailDelivery>>, TError,{id: number;data: BodyType<PlatformEmailRetryRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryPlatformEmailDelivery>>, TError,{id: number;data: BodyType<PlatformEmailRetryRequest>}, TContext> => {
+
+const mutationKey = ['retryPlatformEmailDelivery'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryPlatformEmailDelivery>>, {id: number;data: BodyType<PlatformEmailRetryRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  retryPlatformEmailDelivery(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryPlatformEmailDeliveryMutationResult = NonNullable<Awaited<ReturnType<typeof retryPlatformEmailDelivery>>>
+    export type RetryPlatformEmailDeliveryMutationBody = BodyType<PlatformEmailRetryRequest>
+    export type RetryPlatformEmailDeliveryMutationError = ErrorType<void>
+
+    /**
+ * @summary Confirm and audit a safe production-only retry
+ */
+export const useRetryPlatformEmailDelivery = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryPlatformEmailDelivery>>, TError,{id: number;data: BodyType<PlatformEmailRetryRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retryPlatformEmailDelivery>>,
+        TError,
+        {id: number;data: BodyType<PlatformEmailRetryRequest>},
+        TContext
+      > => {
+      return useMutation(getRetryPlatformEmailDeliveryMutationOptions(options));
+    }
 
 export const getGetPlatformEmailAccessUrl = () => {
 

@@ -38,6 +38,38 @@ export interface PlatformEmailData {
   counts: { scheduled: number; sent: number; failed: number; cancelPending: number };
 }
 
+export interface DeliveryAudit {
+  action: string;
+  outcome: string;
+  confirmed: boolean;
+  createdAt: string;
+}
+
+export interface Delivery {
+  id: number;
+  recipientId: number;
+  kind: string;
+  announcementId: number | null;
+  status: string;
+  scheduledAt: string;
+  attempts: number;
+  firstAttempt: string | null;
+  cancelIntent: boolean;
+  hasProviderId: boolean;
+  failureCategory: 'provider_rejected' | 'acceptance_unresolved' | 'provider_failure' | null;
+  reconciliation: 'not_checked' | 'no_provider_id' | 'provider_unavailable' | 'unknown' | 'scheduled' | 'sent' | 'failed' | 'cancelled';
+  reconciledAt: string | null;
+  acceptance: 'unknown' | 'not_accepted' | 'accepted' | 'ambiguous';
+  retryAllowed: boolean;
+  retryBlockedReason: string | null;
+  audit: DeliveryAudit[];
+}
+
+export interface PlatformDeliveriesResponse {
+  deliveries: Delivery[];
+  nextCursor: number | null;
+}
+
 export function usePlatformEmailApi() {
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
@@ -233,5 +265,80 @@ export function useUpdatePublicEmailPreferences() {
       }
       return res.json();
     }
+  });
+}
+
+export function usePlatformDeliveries(before: number | null) {
+  const { fetchApi } = usePlatformEmailApi();
+  const { userId, isLoaded, isSignedIn } = useAuth();
+  
+  return useQuery<PlatformDeliveriesResponse>({
+    queryKey: ["platform-email-deliveries", userId, before],
+    queryFn: () => fetchApi(`/api/platform-email/deliveries${before ? `?before=${before}` : ''}`),
+    enabled: isLoaded && !!isSignedIn,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useReconcileDelivery() {
+  const { toast } = useToast();
+  const { fetchApi, queryClient } = usePlatformEmailApi();
+  const { userId } = useAuth();
+  
+  return useMutation({
+    mutationFn: (id: number) => 
+      fetchApi(`/api/platform-email/deliveries/${id}/reconcile`, { method: "POST", body: JSON.stringify({}) }),
+    onSuccess: (data: { delivery: Delivery }) => { 
+      // Update cache locally instead of invalidating everything
+      queryClient.setQueriesData({ queryKey: ["platform-email-deliveries", userId] }, (old: any) => {
+        if (!old) return old;
+        return {
+          ...old,
+          deliveries: old.deliveries.map((d: Delivery) => d.id === data.delivery.id ? data.delivery : d)
+        };
+      });
+      queryClient.invalidateQueries({ queryKey: ["platform-email-data"] });
+      
+      let description = "Delivery status updated from provider.";
+      if (data.delivery.reconciliation === 'no_provider_id') {
+        description = "No provider ID found for this delivery.";
+      } else if (data.delivery.reconciliation === 'provider_unavailable') {
+        description = "Provider lookup is currently unavailable.";
+      }
+      
+      toast({ title: "Reconciled", description });
+    },
+    onError: (err: Error) => { 
+      toast({ title: "Reconciliation Failed", description: err.message, variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ["platform-email-deliveries", userId] });
+    },
+  });
+}
+
+export function useRetryDelivery() {
+  const { toast } = useToast();
+  const { fetchApi, queryClient } = usePlatformEmailApi();
+  const { userId } = useAuth();
+  
+  return useMutation({
+    mutationFn: (id: number) => 
+      fetchApi(`/api/platform-email/deliveries/${id}/retry`, { method: "POST", body: JSON.stringify({ confirm: true }) }),
+    onSuccess: (data: { delivery: Delivery }) => { 
+      queryClient.setQueriesData({ queryKey: ["platform-email-deliveries", userId] }, (old: any) => {
+        if (!old) return old;
+        return {
+          ...old,
+          deliveries: old.deliveries.map((d: Delivery) => d.id === data.delivery.id ? data.delivery : d)
+        };
+      });
+      queryClient.invalidateQueries({ queryKey: ["platform-email-data"] });
+      toast({ title: "Retry Queued", description: "Delivery retry has been safely queued." });
+    },
+    onError: (err: Error) => { 
+      toast({ title: "Retry Failed", description: err.message, variant: "destructive" });
+      queryClient.invalidateQueries({ queryKey: ["platform-email-deliveries", userId] });
+    },
   });
 }

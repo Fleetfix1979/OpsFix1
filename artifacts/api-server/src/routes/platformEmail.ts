@@ -6,13 +6,14 @@ import { allowedAdmin, decryptSecret, renderPlatformEmail, verifyWebhook } from 
 import { audienceSql, ensureDeliveryReady, initializePlatformEmail, rawSettings, reconcileRecipients, scheduleAnnouncement, settingsView } from "../lib/platformEmailStore";
 import { enrollWeekly } from "../lib/platformEmailStore";
 import { finishAnnouncements, maintainPlatformEmail } from "../lib/platformEmailDelivery";
+import { listPlatformDeliveries, recoverPlatformDelivery, RecoveryError } from "../lib/platformEmailRecovery";
 
 const router = Router();
 const run = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => { void fn(req, res).catch(next); };
 class InputError extends Error {}
 function input(condition: unknown, message: string): asserts condition { if (!condition) throw new InputError(message); }
 function id(req: Request): number {
-  const n = Number(req.params.id); input(Number.isSafeInteger(n) && n > 0, "Invalid identifier"); return n;
+  const n = Number(req.params.id); input(Number.isSafeInteger(n) && n > 0 && n <= 2147483647, "Invalid identifier"); return n;
 }
 function content(body: any, partial = false): { subject?: string; body?: string } {
   input(body && typeof body === "object", "A JSON object is required");
@@ -49,10 +50,10 @@ router.patch("/preferences", run(async (req, res) => {
   const c = await pool.connect();
   try {
     await c.query("BEGIN");
-    const { rows: [r] } = await c.query(`UPDATE platform_email_recipients SET weekly_tips=$2,announcements=$3 WHERE token=$1 RETURNING id,weekly_tips AS "weeklyTips",announcements`, [token, req.body.weeklyTips, req.body.announcements]);
+    const { rows: [r] } = await c.query(`UPDATE platform_email_recipients SET weekly_tips=$2 AND NOT suppressed,announcements=$3 AND NOT suppressed WHERE token=$1 RETURNING id,weekly_tips AS "weeklyTips",announcements`, [token, req.body.weeklyTips, req.body.announcements]);
     if (!r) { await c.query("ROLLBACK"); res.status(404).json({ error: "Preference link not found" }); return; }
     await c.query(`UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE recipient_id=$1
-      AND status NOT IN ('sent','failed','cancelled') AND ((kind='weekly' AND NOT $2) OR (kind='announcement' AND NOT $3))`, [r.id, r.weeklyTips, r.announcements]);
+      AND status NOT IN ('sent','cancelled') AND ((kind='weekly' AND NOT $2) OR (kind='announcement' AND NOT $3))`, [r.id, r.weeklyTips, r.announcements]);
     await c.query("COMMIT");
     res.set("Cache-Control", "no-store").json({ weeklyTips: r.weeklyTips, announcements: r.announcements });
     kick();
@@ -80,6 +81,20 @@ router.get("/", run(async (_req, res) => {
   ]);
   res.set("Cache-Control", "no-store").json({ settings, tips: tips.rows, announcements: announcements.rows, audienceCount: audience.rows[0].count, counts: counts.rows[0] });
 }));
+router.get("/deliveries", run(async (req, res) => {
+  const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
+  const before = req.query.before === undefined ? undefined : Number(req.query.before);
+  input(Number.isSafeInteger(limit) && limit > 0 && limit <= 100, "Invalid page size");
+  input(before === undefined || (Number.isSafeInteger(before) && before > 0 && before <= 2147483647), "Invalid cursor");
+  res.set("Cache-Control", "no-store").json(await listPlatformDeliveries(limit, before));
+}));
+router.post("/deliveries/:id/reconcile", run(async (req, res) => {
+  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), getAuth(req).userId!, "reconcile"));
+}));
+router.post("/deliveries/:id/retry", run(async (req, res) => {
+  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), getAuth(req).userId!, "retry", req.body?.confirm === true));
+  kick();
+}));
 router.patch("/settings", run(async (req, res) => {
   UpdatePlatformEmailSettingsBody.parse(req.body);
   const body = req.body;
@@ -106,7 +121,7 @@ router.patch("/settings", run(async (req, res) => {
     input(!changingSchedule || !locked.weekly_enabled, "Pause weekly tips before changing their schedule");
     await c.query(`UPDATE platform_email_settings SET weekly_enabled=COALESCE($1,weekly_enabled),weekday=COALESCE($2,weekday),
       hour=COALESCE($3,hour),time_zone=COALESCE($4,time_zone) WHERE id=1`, [body.weeklyEnabled ?? null, body.weekday ?? null, body.hour ?? null, body.timeZone ?? null]);
-    if (body.weeklyEnabled === false) await c.query("UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE kind='weekly' AND status NOT IN ('sent','failed','cancelled')");
+    if (body.weeklyEnabled === false) await c.query("UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE kind='weekly' AND status NOT IN ('sent','cancelled')");
     await c.query("COMMIT");
   } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
   if (body.weeklyEnabled === true) {
@@ -173,12 +188,13 @@ router.post("/announcements/:id/cancel", run(async (req, res) => {
     await c.query("BEGIN");
     const { rowCount } = await c.query("UPDATE platform_email_announcements SET status='cancelled' WHERE id=$1 AND status IN ('draft','scheduled')", [id(req)]);
     input(rowCount, "Only draft or scheduled announcements can be cancelled");
-    await c.query("UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE announcement_id=$1 AND status NOT IN ('sent','failed','cancelled')", [id(req)]);
+    await c.query("UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE announcement_id=$1 AND status NOT IN ('sent','cancelled')", [id(req)]);
     await c.query("COMMIT");
   } catch (e) { await c.query("ROLLBACK"); throw e; } finally { c.release(); }
   res.json({ status: "cancelled" }); kick();
 }));
 router.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof RecoveryError) { res.status(err.status).json({ error: err.message }); return; }
   if (err instanceof InputError) { res.status(400).json({ error: err.message }); return; }
   next(err);
 });
@@ -208,9 +224,9 @@ export async function platformEmailWebhook(req: Request, res: Response): Promise
       if (inserted.rowCount) {
         await c.query(`UPDATE platform_email_jobs SET status=CASE WHEN status='failed' THEN status ELSE $2 END,next_attempt=now(),error=NULL WHERE provider_id=$1`, [event.data.email_id, status]);
         if (["email.bounced", "email.complained"].includes(event.type)) {
-          await c.query(`UPDATE platform_email_recipients SET weekly_tips=false,announcements=false
+          await c.query(`UPDATE platform_email_recipients SET weekly_tips=false,announcements=false,suppressed=true
             WHERE id IN(SELECT recipient_id FROM platform_email_jobs WHERE provider_id=$1)`, [event.data.email_id]);
-          await c.query(`UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE status NOT IN ('sent','failed','cancelled')
+          await c.query(`UPDATE platform_email_jobs SET cancel_intent=true,next_attempt=now() WHERE status NOT IN ('sent','cancelled')
             AND recipient_id IN(SELECT recipient_id FROM platform_email_jobs WHERE provider_id=$1)`, [event.data.email_id]);
         }
       }
