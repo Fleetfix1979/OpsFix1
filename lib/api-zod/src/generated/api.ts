@@ -1367,8 +1367,7 @@ export const ListInvitationsResponseItem = zod.object({
   "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable(),
   "status": zod.string(),
   "createdAt": zod.string(),
-  "emailStatus": zod.string().describe('queued, scheduled, delivered, simulated, cancelled, or not_eligible'),
-  "emailEnrollmentId": zod.number().nullable()
+  "emailStatus": zod.string().describe('pending, sent, simulated, or failed')
 })
 export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
 
@@ -1380,6 +1379,24 @@ export const CreateInvitationBody = zod.object({
   "email": zod.string().email(),
   "role": zod.enum(['member', 'owner']).optional(),
   "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullish()
+})
+
+
+/**
+ * @summary Resend a pending teammate invitation (owners only)
+ */
+export const ResendInvitationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResendInvitationResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "role": zod.string(),
+  "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable(),
+  "status": zod.string(),
+  "createdAt": zod.string(),
+  "emailStatus": zod.string().describe('pending, sent, simulated, or failed')
 })
 
 

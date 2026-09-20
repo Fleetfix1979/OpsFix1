@@ -1192,6 +1192,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/Invitation"
 
+  /team/invitations/{id}/resend:
+    post:
+      operationId: resendInvitation
+      tags: [team]
+      summary: Resend a pending teammate invitation (owners only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invitation delivery attempted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invitation"
+        "404":
+          description: Pending invitation not found
+
   /team/email-onboarding:
     get:
       operationId: getEmailOnboarding
@@ -2098,7 +2119,6 @@ components:
         - status
         - createdAt
         - emailStatus
-        - emailEnrollmentId
       properties:
         id:
           type: integer
@@ -2115,9 +2135,7 @@ components:
           type: string
         emailStatus:
           type: string
-          description: "queued, scheduled, delivered, simulated, cancelled, or not_eligible"
-        emailEnrollmentId:
-          type: ["integer", "null"]
+          description: "pending, sent, simulated, or failed"
     EmailOnboardingMessage:
       type: object
       required: [id, step, status, scheduledAt, sentAt, error]

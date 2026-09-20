@@ -23,7 +23,6 @@ import {
 } from "../lib/membershipAccess";
 import {
   createEmailOnboardingEnrollmentInTransaction,
-  emailStatusForInvitation,
   maintainEmailOnboarding,
   stopEmailOnboardingForRecipient,
   stopEmailOnboardingForRecipientInTransaction,
@@ -32,6 +31,7 @@ import {
   listEmailOnboarding,
   retryEmailOnboarding,
 } from "../lib/emailOnboarding";
+import { sendInvitationEmail } from "../lib/invitationEmail";
 
 const router: IRouter = Router();
 
@@ -151,9 +151,7 @@ router.get("/team/invitations", async (req, res) => {
     )
     .orderBy(desc(invitationsTable.createdAt));
   res.json(
-    await Promise.all(
-      rows.map(async (r) => {
-        const email = await emailStatusForInvitation(ctx.organizationId, r.id);
+    rows.map((r) => {
         return {
           id: r.id,
           email: r.email,
@@ -161,11 +159,9 @@ router.get("/team/invitations", async (req, res) => {
           groupKey: r.groupKey ?? null,
           status: r.status,
           createdAt: r.createdAt.toISOString(),
-          emailStatus: email.status,
-          emailEnrollmentId: email.enrollmentId,
+          emailStatus: r.emailStatus,
         };
       }),
-    ),
   );
 });
 
@@ -271,10 +267,11 @@ router.post("/team/invitations", async (req, res) => {
   if (result.created && result.onboardingCreated) {
     void maintainEmailOnboarding().catch(() => undefined);
   }
-  const emailStatus = await emailStatusForInvitation(
-    ctx.organizationId,
-    row!.id,
-  );
+  await sendInvitationEmail(ctx.organizationId, row!.id);
+  const [delivered] = await db
+    .select()
+    .from(invitationsTable)
+    .where(eq(invitationsTable.id, row!.id));
   res.status(201).json({
     id: row!.id,
     email: row!.email,
@@ -282,8 +279,48 @@ router.post("/team/invitations", async (req, res) => {
     groupKey: row!.groupKey ?? null,
     status: row!.status,
     createdAt: row!.createdAt.toISOString(),
-    emailStatus: emailStatus.status,
-    emailEnrollmentId: emailStatus.enrollmentId,
+    emailStatus: delivered!.emailStatus,
+  });
+});
+
+router.post("/team/invitations/:id/resend", async (req, res) => {
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") {
+    res.status(403).json({ error: "Only owners can manage invitations" });
+    return;
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid id parameter" });
+    return;
+  }
+  const [invitation] = await db
+    .select()
+    .from(invitationsTable)
+    .where(
+      and(
+        eq(invitationsTable.id, id),
+        eq(invitationsTable.organizationId, ctx.organizationId),
+        eq(invitationsTable.status, "pending"),
+      ),
+    );
+  if (!invitation) {
+    res.status(404).json({ error: "Invitation not found" });
+    return;
+  }
+  await sendInvitationEmail(ctx.organizationId, invitation.id);
+  const [updated] = await db
+    .select()
+    .from(invitationsTable)
+    .where(eq(invitationsTable.id, invitation.id));
+  res.json({
+    id: updated!.id,
+    email: updated!.email,
+    role: updated!.role,
+    groupKey: updated!.groupKey ?? null,
+    status: updated!.status,
+    createdAt: updated!.createdAt.toISOString(),
+    emailStatus: updated!.emailStatus,
   });
 });
 

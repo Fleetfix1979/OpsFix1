@@ -5,6 +5,7 @@ import {
   useListInvitations,
   useCreateInvitation,
   useDeleteInvitation,
+  useResendInvitation,
   useUpdateMemberRole,
   useUpdateMemberGroup,
   useRemoveMember,
@@ -28,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Trash2, UserPlus, Users } from "lucide-react";
+import { Mail, RefreshCw, Trash2, UserPlus, Users } from "lucide-react";
 import EmailOnboardingPanel from "@/components/EmailOnboardingPanel";
 import {
   AlertDialog,
@@ -85,11 +86,11 @@ export default function Members() {
         invalidateInvitations();
         const emailStatus = invitation.emailStatus.toLowerCase();
         const statusDescription =
-          emailStatus === "simulated"
-            ? "Development mode: this email was simulated and not sent."
-            : emailStatus === "not_eligible"
-              ? "Email onboarding is not enabled for this organization or address."
-              : `Email status: ${invitation.emailStatus}. Delivery is not implied; monitor Email onboarding for updates.`;
+          emailStatus === "sent"
+            ? "The invitation email was accepted for delivery."
+            : emailStatus === "simulated"
+              ? "Development mode: the invitation was saved but no email was sent."
+              : "The invitation was saved, but the email could not be sent. You can resend it below.";
         toast({
           title: "Invitation created",
           description: statusDescription,
@@ -110,6 +111,33 @@ export default function Members() {
       onSuccess: () => {
         invalidateInvitations();
         toast({ title: "Invitation revoked" });
+      },
+    },
+  });
+
+  const resendInvitation = useResendInvitation({
+    mutation: {
+      onSuccess: (invitation) => {
+        invalidateInvitations();
+        toast({
+          title:
+            invitation.emailStatus === "failed"
+              ? "Invitation still not sent"
+              : "Invitation resent",
+          description:
+            invitation.emailStatus === "failed"
+              ? "The invitation remains active. Try resending again later."
+              : "The invitation email was accepted for delivery.",
+          variant:
+            invitation.emailStatus === "failed" ? "destructive" : "default",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Could not resend invitation",
+          description: "Please try again.",
+          variant: "destructive",
+        });
       },
     },
   });
@@ -416,7 +444,19 @@ export default function Members() {
                     <div className="text-sm text-muted-foreground">
                       Invited as {roleLabel(inv.role)}
                     </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      Email: {inv.emailStatus === "sent" ? "sent" : inv.emailStatus}
+                    </div>
                   </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={resendInvitation.isPending}
+                    onClick={() => resendInvitation.mutate({ id: inv.id })}
+                  >
+                    <RefreshCw className="h-4 w-4 mr-1.5" />
+                    Resend
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

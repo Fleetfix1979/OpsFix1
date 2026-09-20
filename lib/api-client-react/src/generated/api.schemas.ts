@@ -367,10 +367,8 @@ export interface Invitation {
   groupKey: InvitationGroupKey;
   status: string;
   createdAt: string;
-  /** queued, scheduled, delivered, simulated, cancelled, or not_eligible */
+  /** pending, sent, simulated, or failed */
   emailStatus: string;
-  /** @nullable */
-  emailEnrollmentId: number | null;
 }
 
 export type EmailOnboardingMessageStep = typeof EmailOnboardingMessageStep[keyof typeof EmailOnboardingMessageStep];

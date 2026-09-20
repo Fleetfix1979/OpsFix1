@@ -73,6 +73,14 @@ export const invitationsTable = pgTable("invitations", {
     () => usersTable.id,
     { onDelete: "set null" },
   ),
+  // Dedicated team-invitation delivery state. This is separate from the
+  // optional multi-step email onboarding campaign.
+  emailStatus: text("email_status").notNull().default("pending"),
+  emailProviderMessageId: text("email_provider_message_id"),
+  emailAttempts: integer("email_attempts").notNull().default(0),
+  emailLastAttemptAt: timestamp("email_last_attempt_at"),
+  emailSentAt: timestamp("email_sent_at"),
+  emailError: text("email_error"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
