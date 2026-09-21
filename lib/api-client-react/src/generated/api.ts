@@ -40,6 +40,7 @@ import type {
   EmailOnboardingTemplatePreview,
   EmailOnboardingTemplateResetInput,
   EmailOnboardingTemplateRestoreInput,
+  EmailOnboardingTemplateRevision,
   EmailOnboardingTemplateRevisions,
   EmailOnboardingTemplateSaveInput,
   EmailOnboardingTemplates,
@@ -50,6 +51,7 @@ import type {
   EmailTemplateResetInput,
   EmailTemplateSaveInput,
   EmailTemplatesResponse,
+  GetEmailOnboardingTemplateRevisionsParams,
   GetPlatformEmail200,
   GetPlatformEmailAccess200,
   GetPlatformEmailPreferencesParams,
@@ -6134,20 +6136,29 @@ export const usePreviewEmailOnboardingTemplate = <TError = ErrorType<void>,
       return useMutation(getPreviewEmailOnboardingTemplateMutationOptions(options));
     }
 
-export const getGetEmailOnboardingTemplateRevisionsUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',) => {
+export const getGetEmailOnboardingTemplateRevisionsUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    params?: GetEmailOnboardingTemplateRevisionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/team/email-onboarding/templates/${step}/revisions`
+  return stringifiedParams.length > 0 ? `/api/team/email-onboarding/templates/${step}/revisions?${stringifiedParams}` : `/api/team/email-onboarding/templates/${step}/revisions`
 }
 
 /**
  * @summary List immutable revisions for one onboarding template (owners only)
  */
-export const getEmailOnboardingTemplateRevisions = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30', options?: RequestInit): Promise<EmailOnboardingTemplateRevisions> => {
+export const getEmailOnboardingTemplateRevisions = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    params?: GetEmailOnboardingTemplateRevisionsParams, options?: RequestInit): Promise<EmailOnboardingTemplateRevisions> => {
 
-  return customFetch<EmailOnboardingTemplateRevisions>(getGetEmailOnboardingTemplateRevisionsUrl(step),
+  return customFetch<EmailOnboardingTemplateRevisions>(getGetEmailOnboardingTemplateRevisionsUrl(step,params),
   {
     ...options,
     method: 'GET'
@@ -6160,23 +6171,25 @@ export const getEmailOnboardingTemplateRevisions = async (step: 'welcome' | 'day
 
 
 
-export const getGetEmailOnboardingTemplateRevisionsQueryKey = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',) => {
+export const getGetEmailOnboardingTemplateRevisionsQueryKey = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    params?: GetEmailOnboardingTemplateRevisionsParams,) => {
     return [
-    `/api/team/email-onboarding/templates/${step}/revisions`
+    `/api/team/email-onboarding/templates/${step}/revisions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetEmailOnboardingTemplateRevisionsQueryOptions = <TData = Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError = ErrorType<void>>(step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetEmailOnboardingTemplateRevisionsQueryOptions = <TData = Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError = ErrorType<void>>(step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    params?: GetEmailOnboardingTemplateRevisionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetEmailOnboardingTemplateRevisionsQueryKey(step);
+  const queryKey =  queryOptions?.queryKey ?? getGetEmailOnboardingTemplateRevisionsQueryKey(step,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>> = ({ signal }) => getEmailOnboardingTemplateRevisions(step, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>> = ({ signal }) => getEmailOnboardingTemplateRevisions(step,params, { signal, ...requestOptions });
 
 
 
@@ -6194,11 +6207,94 @@ export type GetEmailOnboardingTemplateRevisionsQueryError = ErrorType<void>
  */
 
 export function useGetEmailOnboardingTemplateRevisions<TData = Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError = ErrorType<void>>(
- step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    params?: GetEmailOnboardingTemplateRevisionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetEmailOnboardingTemplateRevisionsQueryOptions(step,options)
+  const queryOptions = getGetEmailOnboardingTemplateRevisionsQueryOptions(step,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetEmailOnboardingTemplateRevisionUrl = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    revisionId: number,) => {
+
+
+
+
+  return `/api/team/email-onboarding/templates/${step}/revisions/${revisionId}`
+}
+
+/**
+ * @summary Get one immutable onboarding template revision (owners only)
+ */
+export const getEmailOnboardingTemplateRevision = async (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    revisionId: number, options?: RequestInit): Promise<EmailOnboardingTemplateRevision> => {
+
+  return customFetch<EmailOnboardingTemplateRevision>(getGetEmailOnboardingTemplateRevisionUrl(step,revisionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEmailOnboardingTemplateRevisionQueryKey = (step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    revisionId: number,) => {
+    return [
+    `/api/team/email-onboarding/templates/${step}/revisions/${revisionId}`
+    ] as const;
+    }
+
+
+export const getGetEmailOnboardingTemplateRevisionQueryOptions = <TData = Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>, TError = ErrorType<void>>(step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    revisionId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEmailOnboardingTemplateRevisionQueryKey(step,revisionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>> = ({ signal }) => getEmailOnboardingTemplateRevision(step,revisionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(step && revisionId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEmailOnboardingTemplateRevisionQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>>
+export type GetEmailOnboardingTemplateRevisionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get one immutable onboarding template revision (owners only)
+ */
+
+export function useGetEmailOnboardingTemplateRevision<TData = Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>, TError = ErrorType<void>>(
+ step: 'welcome' | 'day2' | 'day7' | 'day14' | 'day30',
+    revisionId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEmailOnboardingTemplateRevision>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEmailOnboardingTemplateRevisionQueryOptions(step,revisionId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

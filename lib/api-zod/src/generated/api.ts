@@ -1680,8 +1680,42 @@ export const GetEmailOnboardingTemplateRevisionsParams = zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
 })
 
+export const getEmailOnboardingTemplateRevisionsQueryLimitDefault = 25;
+export const getEmailOnboardingTemplateRevisionsQueryLimitMax = 100;
+
+
+
+
+export const GetEmailOnboardingTemplateRevisionsQueryParams = zod.object({
+  "limit": zod.coerce.number().min(1).max(getEmailOnboardingTemplateRevisionsQueryLimitMax).default(getEmailOnboardingTemplateRevisionsQueryLimitDefault),
+  "cursor": zod.coerce.string().min(1).optional()
+})
+
 export const GetEmailOnboardingTemplateRevisionsResponse = zod.object({
   "revisions": zod.array(zod.object({
+  "id": zod.number(),
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "subject": zod.string(),
+  "action": zod.string(),
+  "actorName": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * @summary Get one immutable onboarding template revision (owners only)
+ */
+
+
+
+export const GetEmailOnboardingTemplateRevisionParams = zod.object({
+  "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
+  "revisionId": zod.coerce.number().min(1)
+})
+
+export const GetEmailOnboardingTemplateRevisionResponse = zod.object({
   "id": zod.number(),
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
   "subject": zod.string(),
@@ -1689,7 +1723,6 @@ export const GetEmailOnboardingTemplateRevisionsResponse = zod.object({
   "action": zod.string(),
   "actorName": zod.string(),
   "createdAt": zod.coerce.date()
-}))
 })
 
 

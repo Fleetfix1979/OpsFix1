@@ -10,13 +10,18 @@ import {
   ResetEmailOnboardingTemplateResponse,
   PreviewEmailOnboardingTemplateResponse,
   GetEmailOnboardingTemplateRevisionsParams,
+  GetEmailOnboardingTemplateRevisionsQueryParams,
   GetEmailOnboardingTemplateRevisionsResponse,
+  GetEmailOnboardingTemplateRevisionParams,
+  GetEmailOnboardingTemplateRevisionResponse,
   RestoreEmailOnboardingTemplateRevisionParams,
   RestoreEmailOnboardingTemplateRevisionResponse,
 } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
 import {
   EmailOnboardingTemplateConflictError,
+  InvalidEmailOnboardingTemplateRevisionCursorError,
+  getEmailOnboardingTemplateRevision,
   getEmailOnboardingTemplates,
   getEmailOnboardingTemplateRevisions,
   resetEmailOnboardingTemplate,
@@ -68,11 +73,19 @@ function parseTemplateBody(
     | typeof SaveEmailOnboardingTemplateBody
     | typeof PreviewEmailOnboardingTemplateBody,
 ): ParseResult<{ subject: string; body: string; expectedRevision?: number }> {
-  const allowedKeys = schema === SaveEmailOnboardingTemplateBody
-    ? ["subject", "body", "expectedRevision"]
-    : ["subject", "body"];
-  if (body && typeof body === "object" && Object.keys(body).some(key => !allowedKeys.includes(key))) {
-    return { ok: false, error: { status: 400, payload: { error: "Unexpected template fields" } } };
+  const allowedKeys =
+    schema === SaveEmailOnboardingTemplateBody
+      ? ["subject", "body", "expectedRevision"]
+      : ["subject", "body"];
+  if (
+    body &&
+    typeof body === "object" &&
+    Object.keys(body).some((key) => !allowedKeys.includes(key))
+  ) {
+    return {
+      ok: false,
+      error: { status: 400, payload: { error: "Unexpected template fields" } },
+    };
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
@@ -88,7 +101,10 @@ function parseTemplateBody(
     return {
       ok: true,
       value: {
-        ...validateEmailTemplate({ subject: parsed.data.subject, body: parsed.data.body }),
+        ...validateEmailTemplate({
+          subject: parsed.data.subject,
+          body: parsed.data.body,
+        }),
         ...("expectedRevision" in parsed.data
           ? { expectedRevision: parsed.data.expectedRevision as number }
           : {}),
@@ -229,11 +245,54 @@ router.get(
       res.status(400).json({ error: "Invalid email onboarding template step" });
       return;
     }
-    const revisions = await getEmailOnboardingTemplateRevisions(
+    const query = GetEmailOnboardingTemplateRevisionsQueryParams.safeParse(
+      req.query,
+    );
+    if (!query.success || !Number.isInteger(query.data.limit)) {
+      res.status(400).json({ error: "Invalid revision pagination" });
+      return;
+    }
+    try {
+      const page = await getEmailOnboardingTemplateRevisions(
+        ctx.organizationId,
+        params.data.step as Step,
+        query.data,
+      );
+      res.json(GetEmailOnboardingTemplateRevisionsResponse.parse(page));
+    } catch (error) {
+      if (error instanceof InvalidEmailOnboardingTemplateRevisionCursorError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      throw error;
+    }
+  },
+);
+
+router.get(
+  "/team/email-onboarding/templates/:step/revisions/:revisionId",
+  async (req, res): Promise<void> => {
+    const ctx = requireOwner(req, res);
+    if (!ctx) return;
+    const params = GetEmailOnboardingTemplateRevisionParams.safeParse(
+      req.params,
+    );
+    if (!params.success || !Number.isInteger(params.data.revisionId)) {
+      res.status(400).json({ error: "Invalid template step or revision id" });
+      return;
+    }
+    const revision = await getEmailOnboardingTemplateRevision(
       ctx.organizationId,
       params.data.step as Step,
+      params.data.revisionId,
     );
-    res.json(GetEmailOnboardingTemplateRevisionsResponse.parse({ revisions }));
+    if (!revision) {
+      res
+        .status(404)
+        .json({ error: "Email onboarding template revision not found" });
+      return;
+    }
+    res.json(GetEmailOnboardingTemplateRevisionResponse.parse(revision));
   },
 );
 

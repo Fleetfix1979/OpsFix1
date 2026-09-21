@@ -21,7 +21,10 @@ export type EmailOnboardingTemplateItem = {
   revision: number;
 };
 
-type EmailTemplateContent = Pick<EmailOnboardingTemplateItem, "subject" | "body">;
+type EmailTemplateContent = Pick<
+  EmailOnboardingTemplateItem,
+  "subject" | "body"
+>;
 
 export type EmailTemplateRevisionActor = {
   userId: number | null;
@@ -38,6 +41,94 @@ export type EmailOnboardingTemplateRevisionItem = {
   createdAt: Date;
 };
 
+export type EmailOnboardingTemplateRevisionSummary = Omit<
+  EmailOnboardingTemplateRevisionItem,
+  "body"
+>;
+
+export type EmailOnboardingTemplateRevisionPage = {
+  revisions: EmailOnboardingTemplateRevisionSummary[];
+  nextCursor: string | null;
+};
+
+export class InvalidEmailOnboardingTemplateRevisionCursorError extends Error {
+  constructor() {
+    super("Invalid email onboarding template revision cursor");
+    this.name = "InvalidEmailOnboardingTemplateRevisionCursorError";
+  }
+}
+
+type RevisionCursor = {
+  version: 1;
+  organizationId: number;
+  step: Step;
+  createdAt: string;
+  id: number;
+};
+
+const REVISION_CURSOR_TIMESTAMP =
+  /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?$/;
+
+function isValidRevisionCursorTimestamp(value: string): boolean {
+  const match = REVISION_CURSOR_TIMESTAMP.exec(value);
+  if (!match) return false;
+  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
+  if (
+    year! < 1 ||
+    month! < 1 ||
+    month! > 12 ||
+    day! < 1 ||
+    hour! > 23 ||
+    minute! > 59 ||
+    second! > 59
+  ) {
+    return false;
+  }
+  const daysInMonth = new Date(Date.UTC(year!, month!, 0)).getUTCDate();
+  return day! <= daysInMonth;
+}
+
+function encodeRevisionCursor(cursor: RevisionCursor): string {
+  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
+}
+
+function decodeRevisionCursor(
+  value: string,
+  organizationId: number,
+  step: Step,
+): RevisionCursor {
+  try {
+    if (!/^[A-Za-z0-9_-]+$/.test(value)) {
+      throw new Error("Malformed base64url");
+    }
+    const decoded = Buffer.from(value, "base64url");
+    if (decoded.toString("base64url") !== value) {
+      throw new Error("Non-canonical base64url");
+    }
+    const cursor = JSON.parse(decoded.toString("utf8")) as unknown;
+    if (!cursor || typeof cursor !== "object" || Array.isArray(cursor)) {
+      throw new Error("Malformed cursor");
+    }
+    const record = cursor as Record<string, unknown>;
+    const keys = Object.keys(record).sort();
+    if (
+      keys.join(",") !== "createdAt,id,organizationId,step,version" ||
+      record.version !== 1 ||
+      record.organizationId !== organizationId ||
+      record.step !== step ||
+      typeof record.createdAt !== "string" ||
+      !isValidRevisionCursorTimestamp(record.createdAt) ||
+      !Number.isSafeInteger(record.id) ||
+      (record.id as number) < 1
+    ) {
+      throw new Error("Invalid cursor scope or values");
+    }
+    return record as RevisionCursor;
+  } catch {
+    throw new InvalidEmailOnboardingTemplateRevisionCursorError();
+  }
+}
+
 const SYSTEM_ACTOR: EmailTemplateRevisionActor = {
   userId: null,
   name: "System",
@@ -45,10 +136,7 @@ const SYSTEM_ACTOR: EmailTemplateRevisionActor = {
 
 type TemplateTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-function itemForDefault(
-  step: Step,
-  revision = 0,
-): EmailOnboardingTemplateItem {
+function itemForDefault(step: Step, revision = 0): EmailOnboardingTemplateItem {
   return {
     step,
     ...getDefaultEmailTemplate(step),
@@ -253,10 +341,7 @@ async function mutateEmailOnboardingTemplate(
                     organizationId,
                   ),
                   eq(emailOnboardingTemplatesTable.step, step),
-                  eq(
-                    emailOnboardingTemplatesTable.revision,
-                    expectedRevision,
-                  ),
+                  eq(emailOnboardingTemplatesTable.revision, expectedRevision),
                 ),
               )
               .returning();
@@ -316,8 +401,68 @@ export async function resetEmailOnboardingTemplate(
 export async function getEmailOnboardingTemplateRevisions(
   organizationId: number,
   step: Step,
-): Promise<EmailOnboardingTemplateRevisionItem[]> {
+  options: { limit?: number; cursor?: string } = {},
+): Promise<EmailOnboardingTemplateRevisionPage> {
+  const limit = options.limit ?? 25;
+  const cursor = options.cursor
+    ? decodeRevisionCursor(options.cursor, organizationId, step)
+    : null;
   const rows = await db
+    .select({
+      id: emailOnboardingTemplateRevisionsTable.id,
+      step: emailOnboardingTemplateRevisionsTable.step,
+      subject: emailOnboardingTemplateRevisionsTable.subject,
+      action: emailOnboardingTemplateRevisionsTable.action,
+      actorName: emailOnboardingTemplateRevisionsTable.actorName,
+      createdAt: emailOnboardingTemplateRevisionsTable.createdAt,
+      cursorCreatedAt: sql<string>`${emailOnboardingTemplateRevisionsTable.createdAt}::text`,
+    })
+    .from(emailOnboardingTemplateRevisionsTable)
+    .where(
+      and(
+        eq(
+          emailOnboardingTemplateRevisionsTable.organizationId,
+          organizationId,
+        ),
+        eq(emailOnboardingTemplateRevisionsTable.step, step),
+        cursor
+          ? sql`(${emailOnboardingTemplateRevisionsTable.createdAt}, ${emailOnboardingTemplateRevisionsTable.id}) < (${cursor.createdAt}::timestamp, ${cursor.id})`
+          : undefined,
+      ),
+    )
+    .orderBy(
+      desc(emailOnboardingTemplateRevisionsTable.createdAt),
+      desc(emailOnboardingTemplateRevisionsTable.id),
+    )
+    .limit(limit + 1);
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit);
+  const revisions = page.map(({ cursorCreatedAt: _, ...row }) => ({
+    ...row,
+    step: row.step as Step,
+  }));
+  const last = page.at(-1);
+  return {
+    revisions,
+    nextCursor:
+      hasMore && last
+        ? encodeRevisionCursor({
+            version: 1,
+            organizationId,
+            step,
+            createdAt: last.cursorCreatedAt,
+            id: last.id,
+          })
+        : null,
+  };
+}
+
+export async function getEmailOnboardingTemplateRevision(
+  organizationId: number,
+  step: Step,
+  revisionId: number,
+): Promise<EmailOnboardingTemplateRevisionItem | null> {
+  const [row] = await db
     .select({
       id: emailOnboardingTemplateRevisionsTable.id,
       step: emailOnboardingTemplateRevisionsTable.step,
@@ -330,6 +475,7 @@ export async function getEmailOnboardingTemplateRevisions(
     .from(emailOnboardingTemplateRevisionsTable)
     .where(
       and(
+        eq(emailOnboardingTemplateRevisionsTable.id, revisionId),
         eq(
           emailOnboardingTemplateRevisionsTable.organizationId,
           organizationId,
@@ -337,11 +483,8 @@ export async function getEmailOnboardingTemplateRevisions(
         eq(emailOnboardingTemplateRevisionsTable.step, step),
       ),
     )
-    .orderBy(
-      desc(emailOnboardingTemplateRevisionsTable.createdAt),
-      desc(emailOnboardingTemplateRevisionsTable.id),
-    );
-  return rows.map((row) => ({ ...row, step: row.step as Step }));
+    .limit(1);
+  return row ? { ...row, step: row.step as Step } : null;
 }
 
 export async function restoreEmailOnboardingTemplateRevision(

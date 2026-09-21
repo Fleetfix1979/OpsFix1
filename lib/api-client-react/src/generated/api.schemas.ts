@@ -547,8 +547,30 @@ export interface EmailOnboardingTemplateRevision {
   createdAt: string;
 }
 
+export type EmailOnboardingTemplateRevisionSummaryStep = typeof EmailOnboardingTemplateRevisionSummaryStep[keyof typeof EmailOnboardingTemplateRevisionSummaryStep];
+
+
+export const EmailOnboardingTemplateRevisionSummaryStep = {
+  welcome: 'welcome',
+  day2: 'day2',
+  day7: 'day7',
+  day14: 'day14',
+  day30: 'day30',
+} as const;
+
+export interface EmailOnboardingTemplateRevisionSummary {
+  id: number;
+  step: EmailOnboardingTemplateRevisionSummaryStep;
+  subject: string;
+  action: string;
+  actorName: string;
+  createdAt: string;
+}
+
 export interface EmailOnboardingTemplateRevisions {
-  revisions: EmailOnboardingTemplateRevision[];
+  revisions: EmailOnboardingTemplateRevisionSummary[];
+  /** @nullable */
+  nextCursor: string | null;
 }
 
 export interface SuccessResponse {
@@ -1136,5 +1158,17 @@ token: string;
 
 export type UpdatePlatformEmailPreferencesParams = {
 token: string;
+};
+
+export type GetEmailOnboardingTemplateRevisionsParams = {
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
+ * @minLength 1
+ */
+cursor?: string;
 };
 

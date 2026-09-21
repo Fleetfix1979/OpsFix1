@@ -76,6 +76,7 @@ test("template routes reject non-owners, including preview, and reject cross-org
         { method: "POST", body: JSON.stringify(makeTemplate("Denied")) },
       ],
       ["/team/email-onboarding/templates/day2/revisions", { method: "GET" }],
+      ["/team/email-onboarding/templates/day2/revisions/1", { method: "GET" }],
       [
         "/team/email-onboarding/templates/day2/revisions/1/restore",
         { method: "POST" },
@@ -131,6 +132,17 @@ test("template routes reject non-owners, including preview, and reject cross-org
     assert.equal(previewBody.subject, "Preview only");
     assert.match(previewBody.text, /new\.teammate@example\.com/);
     assert.match(previewBody.text, /https:\/\/opsfix\.solutions\/sign-in/);
+
+    for (const path of [
+      "/team/email-onboarding/templates/day2/revisions?limit=0",
+      "/team/email-onboarding/templates/day2/revisions?limit=1.5",
+      "/team/email-onboarding/templates/day2/revisions?limit=101",
+      "/team/email-onboarding/templates/day2/revisions?cursor=not%20base64url",
+      "/team/email-onboarding/templates/day2/revisions/1.5",
+    ]) {
+      const response = await request(path, {}, "owner", 1);
+      assert.equal(response.status, 400, path);
+    }
   } finally {
     await close(server);
   }
@@ -158,6 +170,8 @@ test("template overrides and revision history are tenant-isolated and restorable
   databasePool = pool;
   const {
     EmailOnboardingTemplateConflictError,
+    InvalidEmailOnboardingTemplateRevisionCursorError,
+    getEmailOnboardingTemplateRevision,
     getEmailOnboardingTemplateRevisions,
     getEmailOnboardingTemplates,
     resetEmailOnboardingTemplate,
@@ -256,9 +270,69 @@ test("template overrides and revision history are tenant-isolated and restorable
       false,
     );
 
-    const revisions = await getEmailOnboardingTemplateRevisions(
+    const tiedCreatedAt = new Date("2025-01-02T03:04:05.678Z");
+    await db
+      .update(emailOnboardingTemplateRevisionsTable)
+      .set({ createdAt: tiedCreatedAt })
+      .where(
+        eq(
+          emailOnboardingTemplateRevisionsTable.organizationId,
+          organizationAId,
+        ),
+      );
+    const firstPage = await getEmailOnboardingTemplateRevisions(
       organizationAId,
       "welcome",
+      { limit: 1 },
+    );
+    const { revisions } = await getEmailOnboardingTemplateRevisions(
+      organizationAId,
+      "welcome",
+    );
+    assert.equal(firstPage.revisions.length, 1);
+    assert.ok(firstPage.nextCursor);
+    assert.equal("body" in firstPage.revisions[0]!, false);
+    assert.equal(firstPage.revisions[0]!.id, revisions[0]!.id);
+    const secondPage = await getEmailOnboardingTemplateRevisions(
+      organizationAId,
+      "welcome",
+      { limit: 1, cursor: firstPage.nextCursor },
+    );
+    assert.equal(secondPage.revisions[0]!.id, revisions[1]!.id);
+    assert.equal(secondPage.nextCursor, null);
+    await assert.rejects(
+      getEmailOnboardingTemplateRevisions(organizationBId, "welcome", {
+        cursor: firstPage.nextCursor,
+      }),
+      InvalidEmailOnboardingTemplateRevisionCursorError,
+    );
+    await assert.rejects(
+      getEmailOnboardingTemplateRevisions(organizationAId, "day2", {
+        cursor: firstPage.nextCursor,
+      }),
+      InvalidEmailOnboardingTemplateRevisionCursorError,
+    );
+    const fullRevision = await getEmailOnboardingTemplateRevision(
+      organizationAId,
+      "welcome",
+      revisions[1]!.id,
+    );
+    assert.equal(fullRevision?.body, "Owner-authored {{email}}");
+    assert.equal(
+      await getEmailOnboardingTemplateRevision(
+        organizationBId,
+        "welcome",
+        revisions[1]!.id,
+      ),
+      null,
+    );
+    assert.equal(
+      await getEmailOnboardingTemplateRevision(
+        organizationAId,
+        "welcome",
+        2_147_483_647,
+      ),
+      null,
     );
     assert.deepEqual(
       revisions.map(({ action, subject }) => ({ action, subject })),
@@ -269,7 +343,7 @@ test("template overrides and revision history are tenant-isolated and restorable
     );
     assert.deepEqual(
       await getEmailOnboardingTemplateRevisions(organizationBId, "welcome"),
-      [],
+      { revisions: [], nextCursor: null },
     );
     const restored = await restoreEmailOnboardingTemplateRevision(
       organizationAId,
@@ -289,9 +363,8 @@ test("template overrides and revision history are tenant-isolated and restorable
       EmailOnboardingTemplateConflictError,
     );
     assert.equal(
-      (
-        await getEmailOnboardingTemplateRevisions(organizationAId, "welcome")
-      )[0]?.action,
+      (await getEmailOnboardingTemplateRevisions(organizationAId, "welcome"))
+        .revisions[0]?.action,
       "restore",
     );
     assert.equal(
@@ -354,22 +427,25 @@ test("two owner sessions cannot overwrite concurrent template mutations", async 
 
   try {
     for (const session of [1, 2]) {
-      const [user] = await db.insert(usersTable).values({
-        clerkUserId: `${marker}-${session}`,
-        email: `${marker}-${session}@example.com`,
-        name: `Synthetic owner ${session}`,
-      }).returning();
+      const [user] = await db
+        .insert(usersTable)
+        .values({
+          clerkUserId: `${marker}-${session}`,
+          email: `${marker}-${session}@example.com`,
+          name: `Synthetic owner ${session}`,
+        })
+        .returning();
       userIds.push(user!.id);
     }
     for (const suffix of ["a", "b"]) {
-    const [organization] = await db
-      .insert(organizationsTable)
-      .values({
-        name: marker,
-        domain: "obryanautorepair.com",
-        accessStatus: "free_domain",
-      })
-      .returning();
+      const [organization] = await db
+        .insert(organizationsTable)
+        .values({
+          name: marker,
+          domain: "obryanautorepair.com",
+          accessStatus: "free_domain",
+        })
+        .returning();
       organizationIds.push(organization!.id);
     }
     const [organizationAId, organizationBId] = organizationIds;

@@ -71,6 +71,9 @@ export const emailOnboardingTemplateRevisionsTable = pgTable(
       table.step,
       table.id,
     ),
+    index(
+      "email_onboarding_template_revisions_org_step_created_at_id_idx",
+    ).on(table.organizationId, table.step, table.createdAt, table.id),
   ],
 );
 
