@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm";
 import { db, invitationsTable, organizationsTable } from "@workspace/db";
 import { OPSFIX_FROM, simulated } from "./emailOnboardingRuntime";
 import {
@@ -53,6 +53,7 @@ export async function sendInvitationEmail(
         and(
           eq(invitationsTable.id, invitationId),
           eq(invitationsTable.organizationId, organizationId),
+          gt(invitationsTable.expiresAt, new Date()),
         ),
       )
       .for("update");
@@ -197,6 +198,7 @@ export async function maintainInvitationEmails(): Promise<void> {
     .where(
       and(
         eq(invitationsTable.status, "pending"),
+        gt(invitationsTable.expiresAt, new Date()),
         eq(invitationsTable.emailStatus, "sending"),
         lte(invitationsTable.emailLastAttemptAt, staleBefore),
       ),
@@ -230,6 +232,7 @@ export async function maintainInvitationEmails(): Promise<void> {
     .where(
       and(
         eq(invitationsTable.status, "pending"),
+        gt(invitationsTable.expiresAt, new Date()),
         inArray(invitationsTable.emailStatus, ["retryable"]),
         or(
           isNull(invitationsTable.emailNextAttemptAt),

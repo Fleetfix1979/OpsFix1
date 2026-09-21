@@ -10,7 +10,7 @@ import {
   onboardingAssignmentsTable,
   type Organization,
 } from "@workspace/db";
-import { eq, and, or, asc } from "drizzle-orm";
+import { eq, and, or, asc, gt } from "drizzle-orm";
 import { reconcileOrgAccess } from "../lib/billing";
 import {
   decideAutomaticAssignment,
@@ -22,7 +22,6 @@ import {
   createEmailOnboardingEnrollment,
   markFirstSignIn,
 } from "../lib/emailOnboarding";
-
 const TRIAL_DAYS = 10;
 
 export interface OrgContext {
@@ -68,7 +67,10 @@ function requestedOrganizationId(req: Request): number | null {
 function emailDomain(email: string): string | null {
   const at = email.lastIndexOf("@");
   if (at < 0) return null;
-  const domain = email.slice(at + 1).trim().toLowerCase();
+  const domain = email
+    .slice(at + 1)
+    .trim()
+    .toLowerCase();
   return domain || null;
 }
 
@@ -151,6 +153,7 @@ async function resolveOrganization(
       and(
         eq(invitationsTable.email, normalizedEmail),
         eq(invitationsTable.status, "pending"),
+        gt(invitationsTable.expiresAt, new Date()),
       ),
     );
   for (const invite of invites) {
@@ -318,32 +321,42 @@ export async function requireAuthAndOrg(
     } else {
       const resolved = await resolveOrganization(user.id, user.email);
       if ("blocked" in resolved) {
-        res.status(403).json({ error: "Access to this organization was removed" });
+        res
+          .status(403)
+          .json({ error: "Access to this organization was removed" });
         return;
       }
       organization = resolved.organization;
       onboardingSource = resolved.onboardingSource;
       await db.transaction(async (tx) => {
-      await tx
-        .insert(membershipsTable)
-        .values({
-          userId: user.id,
-          organizationId: resolved.organization.id,
-          role: resolved.role,
-          groupKey: resolved.groupKey,
-          onboardingSourceEventKey: resolved.onboardingSource.sourceEventKey,
-        })
-        .onConflictDoNothing({
-          target: [membershipsTable.userId, membershipsTable.organizationId],
-        });
-      if (resolved.invitationId !== null) {
-        await tx.update(invitationsTable)
-          .set({ status: "accepted" })
-          .where(and(
-            eq(invitationsTable.id, resolved.invitationId),
-            eq(invitationsTable.status, "pending"),
-          ));
-      }
+        if (resolved.invitationId !== null) {
+          const [acceptedInvitation] = await tx
+            .update(invitationsTable)
+            .set({ status: "accepted" })
+            .where(
+              and(
+                eq(invitationsTable.id, resolved.invitationId),
+                eq(invitationsTable.status, "pending"),
+                gt(invitationsTable.expiresAt, new Date()),
+              ),
+            )
+            .returning({ id: invitationsTable.id });
+          if (!acceptedInvitation) {
+            throw new Error("Invitation expired before it could be accepted");
+          }
+        }
+        await tx
+          .insert(membershipsTable)
+          .values({
+            userId: user.id,
+            organizationId: resolved.organization.id,
+            role: resolved.role,
+            groupKey: resolved.groupKey,
+            onboardingSourceEventKey: resolved.onboardingSource.sourceEventKey,
+          })
+          .onConflictDoNothing({
+            target: [membershipsTable.userId, membershipsTable.organizationId],
+          });
       });
       [membership] = await db
         .select()
@@ -389,7 +402,11 @@ export async function requireAuthAndOrg(
     // Membership creation and this marker are committed together. If the
     // request died before the email outbox transaction completed, a later
     // authenticated request retries only this explicit new-event marker.
-    if (!onboardingSource && membership?.onboardingSourceEventKey && organization) {
+    if (
+      !onboardingSource &&
+      membership?.onboardingSourceEventKey &&
+      organization
+    ) {
       const sourceEventKey = membership.onboardingSourceEventKey;
       const source = sourceEventKey.startsWith("invite:")
         ? ("invite" as const)
@@ -402,7 +419,11 @@ export async function requireAuthAndOrg(
         sourceEventKey,
       });
       if (source === "invite") {
-        await attachEmailOnboardingUser(organization.id, sourceEventKey, user.id);
+        await attachEmailOnboardingUser(
+          organization.id,
+          sourceEventKey,
+          user.id,
+        );
       }
       await db
         .update(membershipsTable)

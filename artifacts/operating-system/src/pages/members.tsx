@@ -151,8 +151,7 @@ export default function Members() {
         toast({ title: "Role updated" });
       },
       onError: (error) => {
-        const isLastOwner =
-          (error as { status?: number })?.status === 409;
+        const isLastOwner = (error as { status?: number })?.status === 409;
         toast({
           title: "Could not update role",
           description: isLastOwner
@@ -226,7 +225,8 @@ export default function Members() {
           Team
         </h1>
         <p className="text-muted-foreground mt-1">
-          People with access to {meQuery.data?.organization.name ?? "your workspace"}.
+          People with access to{" "}
+          {meQuery.data?.organization.name ?? "your workspace"}.
         </p>
       </div>
 
@@ -244,7 +244,9 @@ export default function Members() {
               className="flex flex-col sm:flex-row gap-3 sm:items-end"
             >
               <div className="flex-1">
-                <label className="text-sm font-medium mb-1.5 block">Email</label>
+                <label className="text-sm font-medium mb-1.5 block">
+                  Email
+                </label>
                 <Input
                   type="email"
                   required
@@ -279,7 +281,11 @@ export default function Members() {
                 <Select
                   value={groupKey ?? "none"}
                   onValueChange={(value) =>
-                    setGroupKey(value === "none" ? null : value as InvitationInputGroupKey)
+                    setGroupKey(
+                      value === "none"
+                        ? null
+                        : (value as InvitationInputGroupKey),
+                    )
                   }
                 >
                   <SelectTrigger>
@@ -317,9 +323,9 @@ export default function Members() {
           ) : (
             <ul className="divide-y">
               {members.map((m) => (
-                  <li
+                <li
                   key={m.id}
-                    className="flex flex-wrap items-center gap-4 px-6 py-4"
+                  className="flex flex-wrap items-center gap-4 px-6 py-4"
                 >
                   <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm shrink-0">
                     {initials(m.name, m.email)}
@@ -348,7 +354,11 @@ export default function Members() {
                             groupKey:
                               v === "none"
                                 ? null
-                                : (v as "leadership" | "management" | "sales" | "technicians"),
+                                : (v as
+                                    | "leadership"
+                                    | "management"
+                                    | "sales"
+                                    | "technicians"),
                           },
                         })
                       }
@@ -429,44 +439,70 @@ export default function Members() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Mail className="h-5 w-5 text-primary" />
-              Pending invitations
+              Invitations
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <ul className="divide-y">
               {invitations.map((inv) => (
-                <li
-                  key={inv.id}
-                  className="flex items-center gap-4 px-6 py-4"
-                >
+                <li key={inv.id} className="flex items-center gap-4 px-6 py-4">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium truncate">{inv.email}</div>
                     <div className="text-sm text-muted-foreground">
                       Invited as {roleLabel(inv.role)}
                     </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge
+                        variant={
+                          inv.status === "pending"
+                            ? "secondary"
+                            : inv.status === "expired"
+                              ? "destructive"
+                              : "outline"
+                        }
+                        data-testid={`status-invitation-${inv.id}`}
+                      >
+                        {roleLabel(inv.status)}
+                      </Badge>
+                      <span
+                        className="text-xs text-muted-foreground"
+                        data-testid={`text-invitation-expiration-${inv.id}`}
+                      >
+                        {inv.status === "pending"
+                          ? `Expires ${new Date(inv.expiresAt).toLocaleDateString()}`
+                          : `Expired ${new Date(inv.expiresAt).toLocaleDateString()}`}
+                      </span>
+                    </div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      Email: {inv.emailStatus === "sent" ? "sent" : inv.emailStatus}
+                      Email:{" "}
+                      {inv.emailStatus === "sent" ? "sent" : inv.emailStatus}
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={resendInvitation.isPending}
-                    onClick={() => resendInvitation.mutate({ id: inv.id })}
-                  >
-                    <RefreshCw className="h-4 w-4 mr-1.5" />
-                    Resend
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:text-destructive"
-                    disabled={deleteInvitation.isPending}
-                    onClick={() => deleteInvitation.mutate({ id: inv.id })}
-                  >
-                    <Trash2 className="h-4 w-4 mr-1.5" />
-                    Revoke
-                  </Button>
+                  {inv.status !== "revoked" && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid={`button-resend-invitation-${inv.id}`}
+                        disabled={resendInvitation.isPending}
+                        onClick={() => resendInvitation.mutate({ id: inv.id })}
+                      >
+                        <RefreshCw className="h-4 w-4 mr-1.5" />
+                        {inv.status === "expired" ? "Renew & resend" : "Resend"}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        data-testid={`button-revoke-invitation-${inv.id}`}
+                        className="text-destructive hover:text-destructive"
+                        disabled={deleteInvitation.isPending}
+                        onClick={() => deleteInvitation.mutate({ id: inv.id })}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1.5" />
+                        Revoke
+                      </Button>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

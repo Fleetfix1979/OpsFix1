@@ -24,10 +24,13 @@ test(
         });
       }
       if ((init?.method ?? "GET") === "POST" && url.endsWith("/emails")) {
-        return new Response(JSON.stringify({ id: "synthetic-invite-handoff" }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ id: "synthetic-invite-handoff" }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
       return new Response(JSON.stringify({}), {
         status: 200,
@@ -45,15 +48,17 @@ test(
     } = await import("@workspace/db");
 
     try {
-      await db.select({ id: organizationsTable.id }).from(organizationsTable).limit(1);
+      await db
+        .select({ id: organizationsTable.id })
+        .from(organizationsTable)
+        .limit(1);
     } catch {
       globalThis.fetch = previousFetch;
       t.skip("development database is unavailable");
       return;
     }
 
-    const { requireAuthAndOrg } =
-      await import("../src/middlewares/tenancy.ts");
+    const { requireAuthAndOrg } = await import("../src/middlewares/tenancy.ts");
     const marker = `invite-handoff-${Date.now()}-${Math.random()}`;
     const organizationIds: number[] = [];
     const userIds: number[] = [];
@@ -114,9 +119,7 @@ test(
           })
           .returning();
 
-        const response = await previousFetch(
-          `http://127.0.0.1:${port}/whoami`,
-        );
+        const response = await previousFetch(`http://127.0.0.1:${port}/whoami`);
         assert.equal(response.status, 200);
         const context = (await response.json()) as {
           organizationId: number;
@@ -145,6 +148,64 @@ test(
           .where(eq(invitationsTable.id, invitation!.id));
         assert.equal(acceptedInvitation?.status, "accepted");
       }
+
+      const expiredEmail = `${marker}-expired@example.test`;
+      clerkUserId = `${marker}-clerk-expired`;
+      const [invitedOrganization] = await db
+        .insert(organizationsTable)
+        .values({
+          name: `${marker}-expired-org`,
+          accessStatus: "free_domain",
+        })
+        .returning();
+      organizationIds.push(invitedOrganization!.id);
+      const [expiredUser] = await db
+        .insert(usersTable)
+        .values({
+          clerkUserId,
+          email: expiredEmail,
+          name: "Expired Invite",
+        })
+        .returning();
+      userIds.push(expiredUser!.id);
+      const [expiredInvitation] = await db
+        .insert(invitationsTable)
+        .values({
+          organizationId: invitedOrganization!.id,
+          email: expiredEmail,
+          role: "member",
+          status: "pending",
+          expiresAt: new Date(Date.now() - 60_000),
+        })
+        .returning();
+
+      const expiredResponse = await previousFetch(
+        `http://127.0.0.1:${port}/whoami`,
+      );
+      assert.equal(expiredResponse.status, 200);
+      const expiredContext = (await expiredResponse.json()) as {
+        organizationId: number;
+        role: string;
+      };
+      assert.notEqual(expiredContext.organizationId, invitedOrganization!.id);
+      assert.equal(expiredContext.role, "owner");
+      organizationIds.push(expiredContext.organizationId);
+
+      const [membershipFromExpiredInvite] = await db
+        .select()
+        .from(membershipsTable)
+        .where(
+          and(
+            eq(membershipsTable.organizationId, invitedOrganization!.id),
+            eq(membershipsTable.userId, expiredUser!.id),
+          ),
+        );
+      assert.equal(membershipFromExpiredInvite, undefined);
+      const [stillExpiredInvitation] = await db
+        .select()
+        .from(invitationsTable)
+        .where(eq(invitationsTable.id, expiredInvitation!.id));
+      assert.equal(stillExpiredInvitation?.status, "pending");
     } finally {
       await new Promise<void>((resolve, reject) =>
         server.close((error) => (error ? reject(error) : resolve())),

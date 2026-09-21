@@ -124,6 +124,33 @@ test("database-backed HTTP routes isolate organizations", { timeout: 30_000 }, a
       "/knowledge", "/team/members", "/team/invitations", "/dashboard/summary"]) {
       const result = await request(path); assert.equal(result.status, 200, path); noSentinel(result.body);
     }
+    await db.update(invitationsTable)
+      .set({ expiresAt: new Date(Date.now() - 60_000) })
+      .where(eq(invitationsTable.id, inviteA!.id));
+    const expiredInvitations = await request("/team/invitations");
+    assert.equal(expiredInvitations.status, 200);
+    const expiredInvite = (expiredInvitations.body as Array<{
+      id: number; status: string; expiresAt: string;
+    }>).find((invitation) => invitation.id === inviteA!.id);
+    assert.equal(expiredInvite?.status, "expired");
+    assert.ok(expiredInvite?.expiresAt);
+
+    const renewed = await request(`/team/invitations/${inviteA!.id}/resend`, {
+      method: "POST",
+    });
+    assert.equal(renewed.status, 200);
+    assert.equal((renewed.body as { status: string }).status, "pending");
+    assert.ok(new Date((renewed.body as { expiresAt: string }).expiresAt).getTime() > Date.now());
+
+    const revoked = await request(`/team/invitations/${inviteA!.id}`, {
+      method: "DELETE",
+    });
+    assert.equal(revoked.status, 204);
+    const revokedInvitations = await request("/team/invitations");
+    const revokedInvite = (revokedInvitations.body as Array<{
+      id: number; status: string;
+    }>).find((invitation) => invitation.id === inviteA!.id);
+    assert.equal(revokedInvite?.status, "revoked");
     for (const path of [`/memos/${memoB!.id}`, `/roles/${roleB!.id}`,
       `/playbooks/${bookB!.id}`, `/projects/${projectB!.id}`,
       `/knowledge/${articleB!.id}`]) {

@@ -52,7 +52,8 @@ paths:
           description: Global summary without recipient data
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryAlerts"}
+              schema:
+                { $ref: "#/components/schemas/PlatformEmailDeliveryAlerts" }
         "403":
           description: Designated platform administrator required
   /platform-email/delivery-alerts/acknowledge:
@@ -63,13 +64,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailAlertAcknowledgement"}
+            schema:
+              { $ref: "#/components/schemas/PlatformEmailAlertAcknowledgement" }
       responses:
         "200":
           description: Updated attention summary
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryAlerts"}
+              schema:
+                { $ref: "#/components/schemas/PlatformEmailDeliveryAlerts" }
         "400":
           description: Invalid job identifiers
         "403":
@@ -86,10 +89,10 @@ paths:
           schema: {type: string, pattern: '^[1-9]\d*(,[1-9]\d*)*$'}
         - in: query
           name: before
-          schema: {type: integer, minimum: 1, maximum: 2147483647}
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
         - in: query
           name: limit
-          schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
         "200":
           description: Sanitized delivery page
@@ -101,8 +104,9 @@ paths:
                 properties:
                   deliveries:
                     type: array
-                    items: {$ref: "#/components/schemas/PlatformEmailDelivery"}
-                  nextCursor: {type: [integer, "null"]}
+                    items:
+                      { $ref: "#/components/schemas/PlatformEmailDelivery" }
+                  nextCursor: { type: [integer, "null"] }
         "400":
           description: Invalid pagination
         "403":
@@ -112,7 +116,7 @@ paths:
       - in: path
         name: id
         required: true
-        schema: {type: integer, minimum: 1}
+        schema: { type: integer, minimum: 1 }
     post:
       operationId: reconcilePlatformEmailDelivery
       summary: Platform-admin-only audited read-only provider reconciliation
@@ -122,7 +126,8 @@ paths:
           description: Reconciled delivery including sanitized reconciliation outcome
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryResult"}
+              schema:
+                { $ref: "#/components/schemas/PlatformEmailDeliveryResult" }
         "400":
           description: Invalid identifier
         "403":
@@ -136,7 +141,7 @@ paths:
       - in: path
         name: id
         required: true
-        schema: {type: integer, minimum: 1}
+        schema: { type: integer, minimum: 1 }
     post:
       operationId: retryPlatformEmailDelivery
       summary: Confirm and audit a safe production-only retry
@@ -145,13 +150,14 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailRetryRequest"}
+            schema: { $ref: "#/components/schemas/PlatformEmailRetryRequest" }
       responses:
         "200":
           description: Retry queued and audited
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailDeliveryResult"}
+              schema:
+                { $ref: "#/components/schemas/PlatformEmailDeliveryResult" }
         "400":
           description: Explicit confirmation required or invalid identifier
         "403":
@@ -172,7 +178,7 @@ paths:
                 type: object
                 required: [allowed]
                 properties:
-                  allowed: {type: boolean}
+                  allowed: { type: boolean }
   /platform-email:
     get:
       operationId: getPlatformEmail
@@ -185,22 +191,24 @@ paths:
                 type: object
                 required: [settings, tips, announcements, audienceCount, counts]
                 properties:
-                  settings: {$ref: "#/components/schemas/PlatformEmailSettings"}
+                  settings:
+                    { $ref: "#/components/schemas/PlatformEmailSettings" }
                   tips:
                     type: array
-                    items: {$ref: "#/components/schemas/PlatformEmailTip"}
+                    items: { $ref: "#/components/schemas/PlatformEmailTip" }
                   announcements:
                     type: array
-                    items: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
-                  audienceCount: {type: integer}
+                    items:
+                      { $ref: "#/components/schemas/PlatformEmailAnnouncement" }
+                  audienceCount: { type: integer }
                   counts:
                     type: object
                     required: [scheduled, sent, failed, cancelPending]
                     properties:
-                      scheduled: {type: integer}
-                      sent: {type: integer}
-                      failed: {type: integer}
-                      cancelPending: {type: integer}
+                      scheduled: { type: integer }
+                      sent: { type: integer }
+                      failed: { type: integer }
+                      cancelPending: { type: integer }
   /platform-email/settings:
     patch:
       operationId: updatePlatformEmailSettings
@@ -208,13 +216,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailSettingsPatch"}
+            schema: { $ref: "#/components/schemas/PlatformEmailSettingsPatch" }
       responses:
         "200":
           description: Updated settings
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailSettings"}
+              schema: { $ref: "#/components/schemas/PlatformEmailSettings" }
   /platform-email/tips:
     post:
       operationId: createPlatformEmailTip
@@ -222,33 +230,33 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailTipCreate"}
+            schema: { $ref: "#/components/schemas/PlatformEmailTipCreate" }
       responses:
         "201":
           description: Created tip
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailTip"}
+              schema: { $ref: "#/components/schemas/PlatformEmailTip" }
   /platform-email/tips/{id}:
     parameters:
-      - {$ref: "#/components/parameters/IdParam"}
+      - { $ref: "#/components/parameters/IdParam" }
     patch:
       operationId: updatePlatformEmailTip
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailTipPatch"}
+            schema: { $ref: "#/components/schemas/PlatformEmailTipPatch" }
       responses:
         "200":
           description: Updated tip
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailTip"}
+              schema: { $ref: "#/components/schemas/PlatformEmailTip" }
     delete:
       operationId: deletePlatformEmailTip
       responses:
-        "204": {description: Deleted tip}
+        "204": { description: Deleted tip }
   /platform-email/announcements:
     post:
       operationId: createPlatformEmailAnnouncement
@@ -256,43 +264,44 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+            schema: { $ref: "#/components/schemas/PlatformEmailContent" }
       responses:
         "201":
           description: Created draft
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
+              schema: { $ref: "#/components/schemas/PlatformEmailAnnouncement" }
   /platform-email/announcements/{id}:
     parameters:
-      - {$ref: "#/components/parameters/IdParam"}
+      - { $ref: "#/components/parameters/IdParam" }
     patch:
       operationId: updatePlatformEmailAnnouncement
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+            schema: { $ref: "#/components/schemas/PlatformEmailContent" }
       responses:
         "200":
           description: Updated draft
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailAnnouncement"}
+              schema: { $ref: "#/components/schemas/PlatformEmailAnnouncement" }
     delete:
       operationId: deletePlatformEmailAnnouncement
       responses:
-        "204": {description: Deleted draft}
+        "204": { description: Deleted draft }
   /platform-email/announcements/{id}/schedule:
     parameters:
-      - {$ref: "#/components/parameters/IdParam"}
+      - { $ref: "#/components/parameters/IdParam" }
     post:
       operationId: schedulePlatformEmailAnnouncement
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailScheduleRequest"}
+            schema:
+              { $ref: "#/components/schemas/PlatformEmailScheduleRequest" }
       responses:
         "200":
           description: Explicitly confirmed delivery queued
@@ -302,10 +311,10 @@ paths:
                 type: object
                 required: [status]
                 properties:
-                  status: {type: string, enum: [scheduled]}
+                  status: { type: string, enum: [scheduled] }
   /platform-email/announcements/{id}/cancel:
     parameters:
-      - {$ref: "#/components/parameters/IdParam"}
+      - { $ref: "#/components/parameters/IdParam" }
     post:
       operationId: cancelPlatformEmailAnnouncement
       responses:
@@ -317,7 +326,7 @@ paths:
                 type: object
                 required: [status]
                 properties:
-                  status: {type: string, enum: [cancelled]}
+                  status: { type: string, enum: [cancelled] }
   /platform-email/preview:
     post:
       operationId: previewPlatformEmail
@@ -325,7 +334,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailContent"}
+            schema: { $ref: "#/components/schemas/PlatformEmailContent" }
       responses:
         "200":
           description: Escaped email preview
@@ -335,14 +344,14 @@ paths:
                 type: object
                 required: [html, text]
                 properties:
-                  html: {type: string}
-                  text: {type: string}
+                  html: { type: string }
+                  text: { type: string }
   /platform-email/preferences:
     parameters:
       - name: token
         in: query
         required: true
-        schema: {type: string}
+        schema: { type: string }
     get:
       operationId: getPlatformEmailPreferences
       responses:
@@ -350,20 +359,20 @@ paths:
           description: Global preferences without recipient PII
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+              schema: { $ref: "#/components/schemas/PlatformEmailPreferences" }
     patch:
       operationId: updatePlatformEmailPreferences
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+            schema: { $ref: "#/components/schemas/PlatformEmailPreferences" }
       responses:
         "200":
           description: Updated independent global opt-outs
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/PlatformEmailPreferences"}
+              schema: { $ref: "#/components/schemas/PlatformEmailPreferences" }
   /platform-email/webhook:
     post:
       operationId: receivePlatformEmailWebhook
@@ -372,11 +381,11 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/PlatformEmailWebhookEvent"}
+            schema: { $ref: "#/components/schemas/PlatformEmailWebhookEvent" }
       responses:
-        "200": {description: Verified event processed}
-        "401": {description: Invalid signature}
-        "503": {description: Durable processing pending; retry required}
+        "200": { description: Verified event processed }
+        "401": { description: Invalid signature }
+        "503": { description: Durable processing pending; retry required }
   /healthz:
     get:
       operationId: healthCheck
@@ -1168,10 +1177,10 @@ paths:
     get:
       operationId: listInvitations
       tags: [team]
-      summary: List pending invitations for the current organization
+      summary: List pending, expired, and revoked invitations for the current organization
       responses:
         "200":
-          description: Pending invitations
+          description: Invitation history requiring owner attention
           content:
             application/json:
               schema:
@@ -1200,7 +1209,7 @@ paths:
     post:
       operationId: resendInvitation
       tags: [team]
-      summary: Resend a pending teammate invitation (owners only)
+      summary: Resend or renew a teammate invitation (owners only)
       parameters:
         - in: path
           name: id
@@ -1215,7 +1224,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Invitation"
         "404":
-          description: Pending invitation not found
+          description: Invitation not found or cannot be renewed
 
   /team/email-onboarding:
     get:
@@ -1582,7 +1591,7 @@ paths:
     delete:
       operationId: deleteInvitation
       tags: [team]
-      summary: Revoke a pending invitation (owners only)
+      summary: Revoke a pending or expired invitation (owners only)
       parameters:
         - $ref: "#/components/parameters/IdParam"
       responses:
@@ -1830,17 +1839,17 @@ components:
       type: object
       required: [confirm]
       properties:
-        confirm: {type: boolean, enum: [true]}
+        confirm: { type: boolean, enum: [true] }
     PlatformEmailDeliveryAlerts:
       type: object
       required: [count, jobIds, oldestAt]
       properties:
-        count: {type: integer}
+        count: { type: integer }
         jobIds:
           type: array
           maxItems: 100
-          items: {type: integer}
-        oldestAt: {type: [string, "null"], format: date-time}
+          items: { type: integer }
+        oldestAt: { type: [string, "null"], format: date-time }
     PlatformEmailAlertAcknowledgement:
       type: object
       required: [jobIds]
@@ -1849,119 +1858,150 @@ components:
           type: array
           minItems: 1
           maxItems: 100
-          items: {type: integer, minimum: 1, maximum: 2147483647}
+          items: { type: integer, minimum: 1, maximum: 2147483647 }
     PlatformEmailDeliveryResult:
       type: object
       required: [delivery]
       properties:
-        delivery: {$ref: "#/components/schemas/PlatformEmailDelivery"}
+        delivery: { $ref: "#/components/schemas/PlatformEmailDelivery" }
     PlatformEmailDelivery:
       type: object
-      required: [id, recipientId, kind, announcementId, status, scheduledAt, attempts, firstAttempt, cancelIntent, hasProviderId, failureCategory, reconciliation, reconciledAt, acceptance, retryAllowed, retryBlockedReason, audit]
+      required:
+        [
+          id,
+          recipientId,
+          kind,
+          announcementId,
+          status,
+          scheduledAt,
+          attempts,
+          firstAttempt,
+          cancelIntent,
+          hasProviderId,
+          failureCategory,
+          reconciliation,
+          reconciledAt,
+          acceptance,
+          retryAllowed,
+          retryBlockedReason,
+          audit,
+        ]
       properties:
-        id: {type: integer}
-        recipientId: {type: integer}
-        kind: {type: string}
-        announcementId: {type: [integer, "null"]}
-        status: {type: string}
-        scheduledAt: {type: string, format: date-time}
-        attempts: {type: integer}
-        firstAttempt: {type: [string, "null"], format: date-time}
-        cancelIntent: {type: boolean}
-        hasProviderId: {type: boolean}
+        id: { type: integer }
+        recipientId: { type: integer }
+        kind: { type: string }
+        announcementId: { type: [integer, "null"] }
+        status: { type: string }
+        scheduledAt: { type: string, format: date-time }
+        attempts: { type: integer }
+        firstAttempt: { type: [string, "null"], format: date-time }
+        cancelIntent: { type: boolean }
+        hasProviderId: { type: boolean }
         failureCategory:
           type: [string, "null"]
-          enum: [provider_rejected, acceptance_unresolved, provider_failure, null]
+          enum:
+            [provider_rejected, acceptance_unresolved, provider_failure, null]
         reconciliation:
           type: string
-          enum: [not_checked, no_provider_id, provider_unavailable, unknown, scheduled, sent, failed, cancelled]
-        reconciledAt: {type: [string, "null"], format: date-time}
+          enum:
+            [
+              not_checked,
+              no_provider_id,
+              provider_unavailable,
+              unknown,
+              scheduled,
+              sent,
+              failed,
+              cancelled,
+            ]
+        reconciledAt: { type: [string, "null"], format: date-time }
         acceptance:
           type: string
           enum: [unknown, not_accepted, accepted, ambiguous]
-        retryAllowed: {type: boolean}
-        retryBlockedReason: {type: [string, "null"]}
+        retryAllowed: { type: boolean }
+        retryBlockedReason: { type: [string, "null"] }
         audit:
           type: array
           items:
             type: object
             required: [action, outcome, confirmed, createdAt]
             properties:
-              action: {type: string}
-              outcome: {type: string}
-              confirmed: {type: boolean}
-              createdAt: {type: string, format: date-time}
+              action: { type: string }
+              outcome: { type: string }
+              confirmed: { type: boolean }
+              createdAt: { type: string, format: date-time }
     PlatformEmailContent:
       type: object
       required: [subject, body]
       properties:
-        subject: {type: string, minLength: 1, maxLength: 200}
-        body: {type: string, minLength: 1, maxLength: 20000}
+        subject: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, minLength: 1, maxLength: 20000 }
     PlatformEmailSettingsPatch:
       type: object
       properties:
-        weeklyEnabled: {type: boolean}
-        weekday: {type: integer, minimum: 0, maximum: 6}
-        hour: {type: integer, minimum: 0, maximum: 23}
-        timeZone: {type: string}
+        weeklyEnabled: { type: boolean }
+        weekday: { type: integer, minimum: 0, maximum: 6 }
+        hour: { type: integer, minimum: 0, maximum: 23 }
+        timeZone: { type: string }
     PlatformEmailTipCreate:
       allOf:
-        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - { $ref: "#/components/schemas/PlatformEmailContent" }
         - type: object
           properties:
-            sortOrder: {type: integer}
-            enabled: {type: boolean}
+            sortOrder: { type: integer }
+            enabled: { type: boolean }
     PlatformEmailTipPatch:
       type: object
       properties:
-        subject: {type: string, minLength: 1, maxLength: 200}
-        body: {type: string, minLength: 1, maxLength: 20000}
-        sortOrder: {type: integer}
-        enabled: {type: boolean}
+        subject: { type: string, minLength: 1, maxLength: 200 }
+        body: { type: string, minLength: 1, maxLength: 20000 }
+        sortOrder: { type: integer }
+        enabled: { type: boolean }
     PlatformEmailScheduleRequest:
       type: object
       required: [scheduledAt, confirm]
       properties:
-        scheduledAt: {type: ["string", "null"], format: date-time}
-        confirm: {type: boolean, enum: [true]}
+        scheduledAt: { type: ["string", "null"], format: date-time }
+        confirm: { type: boolean, enum: [true] }
     PlatformEmailWebhookEvent:
       type: object
       additionalProperties: true
     PlatformEmailSettings:
       type: object
-      required: [weeklyEnabled, weekday, hour, timeZone, deliveryReady, deliveryProblem]
+      required:
+        [weeklyEnabled, weekday, hour, timeZone, deliveryReady, deliveryProblem]
       properties:
-        weeklyEnabled: {type: boolean}
-        weekday: {type: integer, minimum: 0, maximum: 6}
-        hour: {type: integer, minimum: 0, maximum: 23}
-        timeZone: {type: string}
-        deliveryReady: {type: boolean}
-        deliveryProblem: {type: ["string", "null"]}
+        weeklyEnabled: { type: boolean }
+        weekday: { type: integer, minimum: 0, maximum: 6 }
+        hour: { type: integer, minimum: 0, maximum: 23 }
+        timeZone: { type: string }
+        deliveryReady: { type: boolean }
+        deliveryProblem: { type: ["string", "null"] }
     PlatformEmailTip:
       allOf:
-        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - { $ref: "#/components/schemas/PlatformEmailContent" }
         - type: object
           required: [id, sortOrder, enabled]
           properties:
-            id: {type: integer}
-            sortOrder: {type: integer}
-            enabled: {type: boolean}
+            id: { type: integer }
+            sortOrder: { type: integer }
+            enabled: { type: boolean }
     PlatformEmailAnnouncement:
       allOf:
-        - {$ref: "#/components/schemas/PlatformEmailContent"}
+        - { $ref: "#/components/schemas/PlatformEmailContent" }
         - type: object
           required: [id, status, scheduledAt, createdAt]
           properties:
-            id: {type: integer}
-            status: {type: string, enum: [draft, scheduled, sent, cancelled]}
-            scheduledAt: {type: ["string", "null"], format: date-time}
-            createdAt: {type: string, format: date-time}
+            id: { type: integer }
+            status: { type: string, enum: [draft, scheduled, sent, cancelled] }
+            scheduledAt: { type: ["string", "null"], format: date-time }
+            createdAt: { type: string, format: date-time }
     PlatformEmailPreferences:
       type: object
       required: [weeklyTips, announcements]
       properties:
-        weeklyTips: {type: boolean}
-        announcements: {type: boolean}
+        weeklyTips: { type: boolean }
+        announcements: { type: boolean }
     OnboardingQuestion:
       type: object
       required:
@@ -2273,6 +2313,7 @@ components:
         - groupKey
         - status
         - createdAt
+        - expiresAt
         - emailStatus
       properties:
         id:
@@ -2286,8 +2327,13 @@ components:
           enum: [leadership, management, sales, technicians, null]
         status:
           type: string
+          enum: [pending, expired, revoked, accepted]
         createdAt:
           type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
         emailStatus:
           type: string
           description: "pending, sent, simulated, or failed"
@@ -3784,6 +3830,7 @@ x-task-stage-components:
         - role
         - status
         - createdAt
+        - expiresAt
         - emailStatus
         - emailEnrollmentId
       properties:
@@ -3795,8 +3842,13 @@ x-task-stage-components:
           type: string
         status:
           type: string
+          enum: [pending, expired, revoked, accepted]
         createdAt:
           type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
         emailStatus:
           type: string
           description: "queued, scheduled, delivered, simulated, cancelled, or not_eligible"

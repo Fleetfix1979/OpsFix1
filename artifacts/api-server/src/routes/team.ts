@@ -8,7 +8,7 @@ import {
   membershipRemovalsTable,
   onboardingAssignmentsTable,
 } from "@workspace/db";
-import { eq, and, desc, inArray, or } from "drizzle-orm";
+import { eq, and, desc, inArray, or, ne, gt } from "drizzle-orm";
 import {
   CreateInvitationBody,
   RemoveMemberParams,
@@ -17,10 +17,7 @@ import {
   UpdateMemberGroupParams,
 } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
-import {
-  canRemoveMember,
-  normalizeMemberEmail,
-} from "../lib/membershipAccess";
+import { canRemoveMember, normalizeMemberEmail } from "../lib/membershipAccess";
 import {
   createEmailOnboardingEnrollmentInTransaction,
   maintainEmailOnboarding,
@@ -34,6 +31,28 @@ import {
 import { sendInvitationEmail } from "../lib/invitationEmail";
 
 const router: IRouter = Router();
+const INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+
+function invitationExpiresAt() {
+  return new Date(Date.now() + INVITATION_LIFETIME_MS);
+}
+
+function invitationResponse(row: typeof invitationsTable.$inferSelect) {
+  const status =
+    row.status === "pending" && row.expiresAt.getTime() <= Date.now()
+      ? "expired"
+      : row.status;
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role,
+    groupKey: row.groupKey ?? null,
+    status,
+    createdAt: row.createdAt.toISOString(),
+    expiresAt: row.expiresAt.toISOString(),
+    emailStatus: row.emailStatus,
+  };
+}
 
 router.get("/team/members", async (req, res) => {
   const ctx = getOrg(req);
@@ -146,23 +165,11 @@ router.get("/team/invitations", async (req, res) => {
     .where(
       and(
         eq(invitationsTable.organizationId, ctx.organizationId),
-        eq(invitationsTable.status, "pending"),
+        ne(invitationsTable.status, "accepted"),
       ),
     )
     .orderBy(desc(invitationsTable.createdAt));
-  res.json(
-    rows.map((r) => {
-        return {
-          id: r.id,
-          email: r.email,
-          role: r.role,
-          groupKey: r.groupKey ?? null,
-          status: r.status,
-          createdAt: r.createdAt.toISOString(),
-          emailStatus: r.emailStatus,
-        };
-      }),
-  );
+  res.json(rows.map(invitationResponse));
 });
 
 router.post("/team/invitations", async (req, res) => {
@@ -229,6 +236,7 @@ router.post("/team/invitations", async (req, res) => {
           eq(invitationsTable.organizationId, ctx.organizationId),
           eq(invitationsTable.email, email),
           eq(invitationsTable.status, "pending"),
+          gt(invitationsTable.expiresAt, new Date()),
         ),
       );
     if (existingInvite)
@@ -243,6 +251,7 @@ router.post("/team/invitations", async (req, res) => {
         groupKey,
         status: "pending",
         invitedByUserId: ctx.userId,
+        expiresAt: invitationExpiresAt(),
       })
       .returning();
     const onboarding = await createEmailOnboardingEnrollmentInTransaction(tx, {
@@ -274,15 +283,7 @@ router.post("/team/invitations", async (req, res) => {
     .select()
     .from(invitationsTable)
     .where(eq(invitationsTable.id, row!.id));
-  res.status(201).json({
-    id: row!.id,
-    email: row!.email,
-    role: row!.role,
-    groupKey: row!.groupKey ?? null,
-    status: row!.status,
-    createdAt: row!.createdAt.toISOString(),
-    emailStatus: delivered!.emailStatus,
-  });
+  res.status(201).json(invitationResponse(delivered!));
 });
 
 router.post("/team/invitations/:id/resend", async (req, res) => {
@@ -297,15 +298,21 @@ router.post("/team/invitations/:id/resend", async (req, res) => {
     return;
   }
   const [invitation] = await db
-    .select()
-    .from(invitationsTable)
+    .update(invitationsTable)
+    .set({
+      status: "pending",
+      expiresAt: invitationExpiresAt(),
+      emailStatus: "pending",
+      emailError: null,
+    })
     .where(
       and(
         eq(invitationsTable.id, id),
         eq(invitationsTable.organizationId, ctx.organizationId),
-        eq(invitationsTable.status, "pending"),
+        inArray(invitationsTable.status, ["pending", "expired"]),
       ),
-    );
+    )
+    .returning();
   if (!invitation) {
     res.status(404).json({ error: "Invitation not found" });
     return;
@@ -317,15 +324,7 @@ router.post("/team/invitations/:id/resend", async (req, res) => {
     .select()
     .from(invitationsTable)
     .where(eq(invitationsTable.id, invitation.id));
-  res.json({
-    id: updated!.id,
-    email: updated!.email,
-    role: updated!.role,
-    groupKey: updated!.groupKey ?? null,
-    status: updated!.status,
-    createdAt: updated!.createdAt.toISOString(),
-    emailStatus: updated!.emailStatus,
-  });
+  res.json(invitationResponse(updated!));
 });
 
 router.delete("/team/invitations/:id", async (req, res) => {
@@ -351,8 +350,12 @@ router.delete("/team/invitations/:id", async (req, res) => {
       )
       .for("update");
     if (!invitation) return null;
+    if (invitation.status === "accepted" || invitation.status === "revoked") {
+      return null;
+    }
     await tx
-      .delete(invitationsTable)
+      .update(invitationsTable)
+      .set({ status: "revoked" })
       .where(
         and(
           eq(invitationsTable.id, invitation.id),
@@ -529,7 +532,10 @@ router.delete("/team/members/:userId", async (req, res) => {
     .from(usersTable)
     .where(eq(usersTable.id, userId));
   if (removedUser) {
-    await stopEmailOnboardingForRecipient(ctx.organizationId, removedUser.email);
+    await stopEmailOnboardingForRecipient(
+      ctx.organizationId,
+      removedUser.email,
+    );
   }
   await maintainEmailOnboarding().catch(() => undefined);
   res.status(204).end();
@@ -547,10 +553,10 @@ router.get("/team/email-onboarding", async (req, res) => {
     enabled,
     ...(enabled
       ? {}
-      : { reason: "Email onboarding is only enabled for obryanautorepair.com" }),
-    enrollments: enabled
-      ? await listEmailOnboarding(ctx.organizationId)
-      : [],
+      : {
+          reason: "Email onboarding is only enabled for obryanautorepair.com",
+        }),
+    enrollments: enabled ? await listEmailOnboarding(ctx.organizationId) : [],
   });
 });
 

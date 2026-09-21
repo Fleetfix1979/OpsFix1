@@ -366,14 +366,16 @@ export const InvitationGroupKey = {
   technicians: 'technicians',
 } as const;
 
+export type InvitationStatus = typeof InvitationStatus[keyof typeof InvitationStatus];
 export interface Invitation {
   id: number;
   email: string;
   role: string;
   /** @nullable */
   groupKey: InvitationGroupKey;
-  status: string;
+  status: InvitationStatus;
   createdAt: string;
+  expiresAt: string;
   /** pending, sent, simulated, or failed */
   emailStatus: string;
 }
@@ -1184,3 +1186,9 @@ limit?: number;
 cursor?: string;
 };
 
+export const InvitationStatus = {
+  pending: 'pending',
+  expired: 'expired',
+  revoked: 'revoked',
+  accepted: 'accepted',
+} as const;

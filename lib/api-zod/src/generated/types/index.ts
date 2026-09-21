@@ -71,6 +71,7 @@ export * from './invitationGroupKey';
 export * from './invitationInput';
 export * from './invitationInputGroupKey';
 export * from './invitationInputRole';
+export * from './invitationStatus';
 export * from './knowledgeArticle';
 export * from './knowledgeArticleInput';
 export * from './knowledgeArticleSummary';

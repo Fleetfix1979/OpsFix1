@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { InvitationGroupKey } from './invitationGroupKey';
+import type { InvitationStatus } from './invitationStatus';
 
 export interface Invitation {
   id: number;
@@ -13,8 +14,9 @@ export interface Invitation {
   role: string;
   /** @nullable */
   groupKey: InvitationGroupKey;
-  status: string;
-  createdAt: string;
+  status: InvitationStatus;
+  createdAt: Date;
+  expiresAt: Date;
   /** pending, sent, simulated, or failed */
   emailStatus: string;
 }

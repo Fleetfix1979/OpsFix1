@@ -7,6 +7,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 
 export const organizationsTable = pgTable("organizations", {
@@ -67,7 +68,7 @@ export const invitationsTable = pgTable("invitations", {
   role: text("role").notNull().default("member"),
   // Optional role group assigned when the invitation is accepted.
   groupKey: text("group_key"),
-  // "pending" | "accepted"
+  // "pending" | "accepted" | "expired" | "revoked"
   status: text("status").notNull().default("pending"),
   invitedByUserId: integer("invited_by_user_id").references(
     () => usersTable.id,
@@ -87,6 +88,11 @@ export const invitationsTable = pgTable("invitations", {
   emailNextAttemptAt: timestamp("email_next_attempt_at"),
   emailSentAt: timestamp("email_sent_at"),
   emailError: text("email_error"),
+  // Invitations grant access for seven days. This database default also gives
+  // invitations created outside the HTTP route the same bounded lifetime.
+  expiresAt: timestamp("expires_at", { withTimezone: true })
+    .notNull()
+    .default(sql`now() + interval '7 days'`),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -170,9 +176,7 @@ export const emailOnboardingEnrollmentsTable = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [
-    unique().on(table.organizationId, table.sourceEventKey),
-  ],
+  (table) => [unique().on(table.organizationId, table.sourceEventKey)],
 );
 
 export const emailOnboardingMessagesTable = pgTable(
@@ -215,7 +219,9 @@ export type User = typeof usersTable.$inferSelect;
 export type Membership = typeof membershipsTable.$inferSelect;
 export type Invitation = typeof invitationsTable.$inferSelect;
 export type MembershipRemoval = typeof membershipRemovalsTable.$inferSelect;
-export type OnboardingAssignment = typeof onboardingAssignmentsTable.$inferSelect;
+export type OnboardingAssignment =
+  typeof onboardingAssignmentsTable.$inferSelect;
 export type EmailOnboardingEnrollment =
   typeof emailOnboardingEnrollmentsTable.$inferSelect;
-export type EmailOnboardingMessage = typeof emailOnboardingMessagesTable.$inferSelect;
+export type EmailOnboardingMessage =
+  typeof emailOnboardingMessagesTable.$inferSelect;

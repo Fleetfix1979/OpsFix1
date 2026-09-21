@@ -14,7 +14,6 @@ import * as zod from 'zod';
 export const getPlatformEmailDeliveryAlertsResponseJobIdsMax = 100;
 
 
-
 export const GetPlatformEmailDeliveryAlertsResponse = zod.object({
   "count": zod.number(),
   "jobIds": zod.array(zod.number()).max(getPlatformEmailDeliveryAlertsResponseJobIdsMax),
@@ -30,13 +29,11 @@ export const acknowledgePlatformEmailDeliveryAlertsBodyJobIdsItemMax = 214748364
 export const acknowledgePlatformEmailDeliveryAlertsBodyJobIdsMax = 100;
 
 
-
 export const AcknowledgePlatformEmailDeliveryAlertsBody = zod.object({
   "jobIds": zod.array(zod.number().min(1).max(acknowledgePlatformEmailDeliveryAlertsBodyJobIdsItemMax)).min(1).max(acknowledgePlatformEmailDeliveryAlertsBodyJobIdsMax)
 })
 
 export const acknowledgePlatformEmailDeliveryAlertsResponseJobIdsMax = 100;
-
 
 
 export const AcknowledgePlatformEmailDeliveryAlertsResponse = zod.object({
@@ -55,7 +52,6 @@ export const listPlatformEmailDeliveriesQueryBeforeMax = 2147483647;
 
 export const listPlatformEmailDeliveriesQueryLimitDefault = 50;
 export const listPlatformEmailDeliveriesQueryLimitMax = 100;
-
 
 
 export const ListPlatformEmailDeliveriesQueryParams = zod.object({
@@ -99,7 +95,6 @@ export const ListPlatformEmailDeliveriesResponse = zod.object({
  */
 
 
-
 export const ReconcilePlatformEmailDeliveryParams = zod.object({
   "id": zod.coerce.number().min(1)
 })
@@ -136,7 +131,6 @@ export const ReconcilePlatformEmailDeliveryResponse = zod.object({
  * Requires durable non-acceptance, future immutable schedule and an unexpired 23-hour safety window. Rechecks membership, consent, permanent suppression, active source and cancellation intent. Queues the existing job without changing payload, key or first-attempt time. Provider-accepted and ambiguous messages cannot be retried.
  * @summary Confirm and audit a safe production-only retry
  */
-
 
 
 export const RetryPlatformEmailDeliveryParams = zod.object({
@@ -195,7 +189,6 @@ export const getPlatformEmailResponseAnnouncementsItemOneSubjectMax = 200;
 export const getPlatformEmailResponseAnnouncementsItemOneBodyMax = 20000;
 
 
-
 export const GetPlatformEmailResponse = zod.object({
   "settings": zod.object({
   "weeklyEnabled": zod.boolean(),
@@ -239,7 +232,6 @@ export const updatePlatformEmailSettingsBodyHourMin = 0;
 export const updatePlatformEmailSettingsBodyHourMax = 23;
 
 
-
 export const UpdatePlatformEmailSettingsBody = zod.object({
   "weeklyEnabled": zod.boolean().optional(),
   "weekday": zod.number().min(updatePlatformEmailSettingsBodyWeekdayMin).max(updatePlatformEmailSettingsBodyWeekdayMax).optional(),
@@ -252,7 +244,6 @@ export const updatePlatformEmailSettingsResponseWeekdayMax = 6;
 
 export const updatePlatformEmailSettingsResponseHourMin = 0;
 export const updatePlatformEmailSettingsResponseHourMax = 23;
-
 
 
 export const UpdatePlatformEmailSettingsResponse = zod.object({
@@ -268,7 +259,6 @@ export const UpdatePlatformEmailSettingsResponse = zod.object({
 export const createPlatformEmailTipBodyOneSubjectMax = 200;
 
 export const createPlatformEmailTipBodyOneBodyMax = 20000;
-
 
 
 export const CreatePlatformEmailTipBody = zod.object({
@@ -289,7 +279,6 @@ export const updatePlatformEmailTipBodySubjectMax = 200;
 export const updatePlatformEmailTipBodyBodyMax = 20000;
 
 
-
 export const UpdatePlatformEmailTipBody = zod.object({
   "subject": zod.string().min(1).max(updatePlatformEmailTipBodySubjectMax).optional(),
   "body": zod.string().min(1).max(updatePlatformEmailTipBodyBodyMax).optional(),
@@ -300,7 +289,6 @@ export const UpdatePlatformEmailTipBody = zod.object({
 export const updatePlatformEmailTipResponseOneSubjectMax = 200;
 
 export const updatePlatformEmailTipResponseOneBodyMax = 20000;
-
 
 
 export const UpdatePlatformEmailTipResponse = zod.object({
@@ -323,7 +311,6 @@ export const createPlatformEmailAnnouncementBodySubjectMax = 200;
 export const createPlatformEmailAnnouncementBodyBodyMax = 20000;
 
 
-
 export const CreatePlatformEmailAnnouncementBody = zod.object({
   "subject": zod.string().min(1).max(createPlatformEmailAnnouncementBodySubjectMax),
   "body": zod.string().min(1).max(createPlatformEmailAnnouncementBodyBodyMax)
@@ -339,7 +326,6 @@ export const updatePlatformEmailAnnouncementBodySubjectMax = 200;
 export const updatePlatformEmailAnnouncementBodyBodyMax = 20000;
 
 
-
 export const UpdatePlatformEmailAnnouncementBody = zod.object({
   "subject": zod.string().min(1).max(updatePlatformEmailAnnouncementBodySubjectMax),
   "body": zod.string().min(1).max(updatePlatformEmailAnnouncementBodyBodyMax)
@@ -348,7 +334,6 @@ export const UpdatePlatformEmailAnnouncementBody = zod.object({
 export const updatePlatformEmailAnnouncementResponseOneSubjectMax = 200;
 
 export const updatePlatformEmailAnnouncementResponseOneBodyMax = 20000;
-
 
 
 export const UpdatePlatformEmailAnnouncementResponse = zod.object({
@@ -393,7 +378,6 @@ export const CancelPlatformEmailAnnouncementResponse = zod.object({
 export const previewPlatformEmailBodySubjectMax = 200;
 
 export const previewPlatformEmailBodyBodyMax = 20000;
-
 
 
 export const PreviewPlatformEmailBody = zod.object({
@@ -507,7 +491,6 @@ export const GetCompanyProfileResponse = zod.object({
  */
 
 
-
 export const UpdateCompanyProfileBody = zod.object({
   "name": zod.string().min(1),
   "mission": zod.string(),
@@ -546,7 +529,6 @@ export const ListMemosResponse = zod.array(ListMemosResponseItem)
  */
 
 
-
 export const CreateMemoBody = zod.object({
   "title": zod.string().min(1),
   "body": zod.string(),
@@ -580,8 +562,6 @@ export const GetMemoResponse = zod.object({
 export const UpdateMemoParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateMemoBody = zod.object({
@@ -633,7 +613,6 @@ export const ListPlaybooksResponse = zod.array(ListPlaybooksResponseItem)
  */
 
 
-
 export const CreatePlaybookBody = zod.object({
   "title": zod.string().min(1),
   "category": zod.string(),
@@ -671,8 +650,6 @@ export const GetPlaybookResponse = zod.object({
 export const UpdatePlaybookParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdatePlaybookBody = zod.object({
@@ -730,7 +707,6 @@ export const ListRolesResponse = zod.array(ListRolesResponseItem)
  */
 
 
-
 export const CreateRoleBody = zod.object({
   "title": zod.string().min(1),
   "holder": zod.string(),
@@ -773,8 +749,6 @@ export const GetRoleResponse = zod.object({
 export const UpdateRoleParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateRoleBody = zod.object({
@@ -829,7 +803,6 @@ export const ListValuesResponse = zod.array(ListValuesResponseItem)
  */
 
 
-
 export const CreateValueBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string()
@@ -842,8 +815,6 @@ export const CreateValueBody = zod.object({
 export const UpdateValueParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateValueBody = zod.object({
@@ -885,7 +856,6 @@ export const ListGoalsResponse = zod.array(ListGoalsResponseItem)
  */
 
 
-
 export const CreateGoalBody = zod.object({
   "title": zod.string().min(1),
   "description": zod.string(),
@@ -901,8 +871,6 @@ export const CreateGoalBody = zod.object({
 export const UpdateGoalParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateGoalBody = zod.object({
@@ -951,7 +919,6 @@ export const ListMeetingsResponse = zod.array(ListMeetingsResponseItem)
  */
 
 
-
 export const CreateMeetingBody = zod.object({
   "title": zod.string().min(1),
   "cadence": zod.string(),
@@ -986,8 +953,6 @@ export const GetMeetingResponse = zod.object({
 export const UpdateMeetingParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateMeetingBody = zod.object({
@@ -1039,7 +1004,6 @@ export const ListProjectsResponse = zod.array(ListProjectsResponseItem)
  */
 
 
-
 export const CreateProjectBody = zod.object({
   "name": zod.string().min(1),
   "description": zod.string(),
@@ -1081,8 +1045,6 @@ export const UpdateProjectParams = zod.object({
 })
 
 
-
-
 export const UpdateProjectBody = zod.object({
   "name": zod.string().min(1).optional(),
   "description": zod.string().optional(),
@@ -1119,8 +1081,6 @@ export const CreateTaskParams = zod.object({
 })
 
 
-
-
 export const CreateTaskBody = zod.object({
   "title": zod.string().min(1),
   "done": zod.boolean().optional(),
@@ -1134,8 +1094,6 @@ export const CreateTaskBody = zod.object({
 export const UpdateTaskParams = zod.object({
   "id": zod.coerce.number()
 })
-
-
 
 
 export const UpdateTaskBody = zod.object({
@@ -1181,10 +1139,6 @@ export const ListKnowledgeResponse = zod.array(ListKnowledgeResponseItem)
  */
 
 
-
-
-
-
 export const CreateKnowledgeBody = zod.object({
   "title": zod.string().min(1),
   "category": zod.string().min(1),
@@ -1221,11 +1175,6 @@ export const UpdateKnowledgeParams = zod.object({
 })
 
 
-
-
-
-
-
 export const UpdateKnowledgeBody = zod.object({
   "title": zod.string().min(1).optional(),
   "category": zod.string().min(1).optional(),
@@ -1257,7 +1206,6 @@ export const DeleteKnowledgeParams = zod.object({
 /**
  * @summary Ask the playbook assistant a question
  */
-
 
 
 export const AskAssistantBody = zod.object({
@@ -1365,15 +1313,16 @@ export const ListTeamMembersResponse = zod.array(ListTeamMembersResponseItem)
 
 
 /**
- * @summary List pending invitations for the current organization
+ * @summary List pending, expired, and revoked invitations for the current organization
  */
 export const ListInvitationsResponseItem = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "role": zod.string(),
   "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable(),
-  "status": zod.string(),
-  "createdAt": zod.string(),
+  "status": zod.enum(['pending', 'expired', 'revoked', 'accepted']),
+  "createdAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
   "emailStatus": zod.string().describe('pending, sent, simulated, or failed')
 })
 export const ListInvitationsResponse = zod.array(ListInvitationsResponseItem)
@@ -1390,7 +1339,7 @@ export const CreateInvitationBody = zod.object({
 
 
 /**
- * @summary Resend a pending teammate invitation (owners only)
+ * @summary Resend or renew a teammate invitation (owners only)
  */
 export const ResendInvitationParams = zod.object({
   "id": zod.coerce.number()
@@ -1401,8 +1350,9 @@ export const ResendInvitationResponse = zod.object({
   "email": zod.string(),
   "role": zod.string(),
   "groupKey": zod.union([zod.literal('leadership'),zod.literal('management'),zod.literal('sales'),zod.literal('technicians'),zod.literal(null)]).nullable(),
-  "status": zod.string(),
-  "createdAt": zod.string(),
+  "status": zod.enum(['pending', 'expired', 'revoked', 'accepted']),
+  "createdAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date(),
   "emailStatus": zod.string().describe('pending, sent, simulated, or failed')
 })
 
@@ -1440,7 +1390,6 @@ export const getEmailTemplatesResponseTemplatesItemBodyMax = 12000;
 export const getEmailTemplatesResponseTemplatesItemRevisionMin = 0;
 
 
-
 export const GetEmailTemplatesResponse = zod.object({
   "templates": zod.array(zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
@@ -1469,7 +1418,6 @@ export const updateEmailTemplateBodyOneBodyMax = 12000;
 export const updateEmailTemplateBodyTwoExpectedRevisionMin = 0;
 
 
-
 export const UpdateEmailTemplateBody = zod.object({
   "subject": zod.string().min(1).max(updateEmailTemplateBodyOneSubjectMax).regex(updateEmailTemplateBodyOneSubjectRegExp),
   "body": zod.string().min(1).max(updateEmailTemplateBodyOneBodyMax)
@@ -1482,7 +1430,6 @@ export const updateEmailTemplateResponseSubjectMax = 200;
 export const updateEmailTemplateResponseBodyMax = 12000;
 
 export const updateEmailTemplateResponseRevisionMin = 0;
-
 
 
 export const UpdateEmailTemplateResponse = zod.object({
@@ -1505,7 +1452,6 @@ export const ResetEmailTemplateParams = zod.object({
 export const resetEmailTemplateBodyExpectedRevisionMin = 0;
 
 
-
 export const ResetEmailTemplateBody = zod.object({
   "expectedRevision": zod.number().min(resetEmailTemplateBodyExpectedRevisionMin)
 })
@@ -1515,7 +1461,6 @@ export const resetEmailTemplateResponseSubjectMax = 200;
 export const resetEmailTemplateResponseBodyMax = 12000;
 
 export const resetEmailTemplateResponseRevisionMin = 0;
-
 
 
 export const ResetEmailTemplateResponse = zod.object({
@@ -1540,7 +1485,6 @@ export const previewEmailTemplateBodySubjectMax = 200;
 
 export const previewEmailTemplateBodySubjectRegExp = new RegExp('^[^\\r\\n]\*$');
 export const previewEmailTemplateBodyBodyMax = 12000;
-
 
 
 export const PreviewEmailTemplateBody = zod.object({
@@ -1584,7 +1528,6 @@ export const RetryEmailOnboardingResponse = zod.object({
 export const getEmailOnboardingTemplatesResponseTemplatesItemRevisionMin = 0;
 
 
-
 export const GetEmailOnboardingTemplatesResponse = zod.object({
   "templates": zod.array(zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
@@ -1604,9 +1547,7 @@ export const SaveEmailOnboardingTemplateParams = zod.object({
 })
 
 
-
 export const saveEmailOnboardingTemplateBodyTwoExpectedRevisionMin = 0;
-
 
 
 export const SaveEmailOnboardingTemplateBody = zod.object({
@@ -1617,7 +1558,6 @@ export const SaveEmailOnboardingTemplateBody = zod.object({
 }))
 
 export const saveEmailOnboardingTemplateResponseRevisionMin = 0;
-
 
 
 export const SaveEmailOnboardingTemplateResponse = zod.object({
@@ -1639,13 +1579,11 @@ export const ResetEmailOnboardingTemplateParams = zod.object({
 export const resetEmailOnboardingTemplateBodyExpectedRevisionMin = 0;
 
 
-
 export const ResetEmailOnboardingTemplateBody = zod.object({
   "expectedRevision": zod.number().min(resetEmailOnboardingTemplateBodyExpectedRevisionMin)
 })
 
 export const resetEmailOnboardingTemplateResponseRevisionMin = 0;
-
 
 
 export const ResetEmailOnboardingTemplateResponse = zod.object({
@@ -1663,9 +1601,6 @@ export const ResetEmailOnboardingTemplateResponse = zod.object({
 export const PreviewEmailOnboardingTemplateParams = zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30'])
 })
-
-
-
 
 
 export const PreviewEmailOnboardingTemplateBody = zod.object({
@@ -1691,8 +1626,6 @@ export const getEmailOnboardingTemplateRevisionsQueryLimitDefault = 25;
 export const getEmailOnboardingTemplateRevisionsQueryLimitMax = 100;
 
 
-
-
 export const GetEmailOnboardingTemplateRevisionsQueryParams = zod.object({
   "limit": zod.coerce.number().min(1).max(getEmailOnboardingTemplateRevisionsQueryLimitMax).default(getEmailOnboardingTemplateRevisionsQueryLimitDefault),
   "cursor": zod.coerce.string().min(1).optional()
@@ -1716,7 +1649,6 @@ export const GetEmailOnboardingTemplateRevisionsResponse = zod.object({
  */
 
 
-
 export const GetEmailOnboardingTemplateRevisionParams = zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
   "revisionId": zod.coerce.number().min(1)
@@ -1738,7 +1670,6 @@ export const GetEmailOnboardingTemplateRevisionResponse = zod.object({
  */
 
 
-
 export const RestoreEmailOnboardingTemplateRevisionParams = zod.object({
   "step": zod.enum(['welcome', 'day2', 'day7', 'day14', 'day30']),
   "revisionId": zod.coerce.number().min(1)
@@ -1747,13 +1678,11 @@ export const RestoreEmailOnboardingTemplateRevisionParams = zod.object({
 export const restoreEmailOnboardingTemplateRevisionBodyExpectedRevisionMin = 0;
 
 
-
 export const RestoreEmailOnboardingTemplateRevisionBody = zod.object({
   "expectedRevision": zod.number().min(restoreEmailOnboardingTemplateRevisionBodyExpectedRevisionMin)
 })
 
 export const restoreEmailOnboardingTemplateRevisionResponseRevisionMin = 0;
-
 
 
 export const RestoreEmailOnboardingTemplateRevisionResponse = zod.object({
@@ -1771,7 +1700,6 @@ export const RestoreEmailOnboardingTemplateRevisionResponse = zod.object({
 export const unsubscribeEmailOnboardingBodyTokenMin = 32;
 
 
-
 export const UnsubscribeEmailOnboardingBody = zod.object({
   "token": zod.string().min(unsubscribeEmailOnboardingBodyTokenMin)
 })
@@ -1782,7 +1710,7 @@ export const UnsubscribeEmailOnboardingResponse = zod.object({
 
 
 /**
- * @summary Revoke a pending invitation (owners only)
+ * @summary Revoke a pending or expired invitation (owners only)
  */
 export const DeleteInvitationParams = zod.object({
   "id": zod.coerce.number()
@@ -1876,7 +1804,6 @@ export const GetOnboardingResponse = zod.object({
 /**
  * @summary Submit industry and basics; generate the tailored questionnaire
  */
-
 
 
 export const SubmitOnboardingBasicsBody = zod.object({
@@ -2025,5 +1952,3 @@ export const RequestUploadUrlResponse = zod.object({
   "uploadUrl": zod.string().describe('Presigned PUT URL to upload the file bytes to.'),
   "objectPath": zod.string().describe('App path used to serve the uploaded object (e.g. \/storage\/objects\/...).')
 })
-
-
