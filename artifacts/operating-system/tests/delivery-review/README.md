@@ -25,3 +25,12 @@ Failure traces are retained in `test-results/`.
 Covered: explicit retry confirmation payload, cancellation, pending duplicate
 prevention, server-blocked retry explanations, reconcile result/cache/toast/audit
 updates, failed-action audit refresh, cursor history, and denied access.
+
+`revisions.spec.ts` also renders the actual onboarding template editor at the
+fixture-only `/revisions` route. It covers three pages of revision summaries,
+newest-first ordering and uniqueness after save/restore invalidation, lazy detail
+loading, delayed selection responses, older-page/detail failures and retries,
+restore confirmation/cancellation, and exact restore revision/payload matching.
+The `/revision-baseline` fixture changes the parent's expected revision while
+confirmation is open to ensure the original baseline is sent. All responses are
+local fixtures; these tests do not exercise server authorization or persistence.
