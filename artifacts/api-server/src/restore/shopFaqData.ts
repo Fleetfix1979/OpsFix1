@@ -3636,6 +3636,29 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
+    "title": "O'Bryan — Service Call Billing and Customer Flag Time",
+    "category": "Shop Floor FAQ",
+    "summary": "Quick, direct answers about o'bryan — service call billing and customer flag time for the shop floor and field crews.",
+    "qa": [
+      {
+        "q": "Do we charge the customer for the total time a service-call technician is on site, including time waiting on parts?",
+        "a": "Yes. Charge the customer for the total time the service-call technician is at the job, including time spent waiting on parts delivery. The technician's on-site time remains customer-billable while the technician is assigned to and present for the service call. Record the arrival time, work time, parts-wait time, departure or clear time, and the reason for the delay accurately on the ticket. Do not automatically remove the technician's on-site time just because the technician is waiting on parts."
+      },
+      {
+        "q": "When do we not charge the customer for technician time during a service call?",
+        "a": "The exception is time caused by our own error. If the delay or extra time is caused by an O'Brien error, do not charge the customer for that error-related time. Notify the appropriate manager, document what happened and the affected time on the ticket, and correct the billing before the invoice is finalized. Do not label a normal parts-delivery wait as our error without confirming the cause."
+      },
+      {
+        "q": "Do we charge additional time when a service-call technician is waiting for payment?",
+        "a": "Yes. Charge additional billable waiting time when the technician must remain at the service call while waiting for payment or payment authorization. Record when the payment wait begins and ends and identify it clearly on the ticket or invoice. This additional payment-wait charge is separate from the technician's regular service-call time. The only exception remains time caused by our own error; that error-related time is not charged to the customer."
+      },
+      {
+        "q": "How should a technician or advisor document service-call time when parts or payment cause a delay?",
+        "a": "Keep the service-call ticket current with the technician's arrival time, hands-on work, time waiting on parts, time waiting on payment, departure or clear time, and the reason for each delay. Charge the total technician on-site time, including parts waiting, plus any additional payment-wait time when applicable. If the delay is caused by our error, identify the error and remove that error-related time from the customer charge. Do not hide waiting time in another labor line or omit it from the record."
+      }
+    ]
+  },
+  {
     "title": "O'Bryan — Service Call Customer Intake and Job Information Template",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan — service call customer intake and job information template for the shop floor and field crews.",
