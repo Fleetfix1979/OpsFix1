@@ -47,6 +47,7 @@ import { maybeApplyMitchellAdditionalAccountNumber } from "./restore/applyMitche
 import { maybeApplyJustinOnboarding } from "./restore/applyJustinOnboarding";
 import { maybeApplyLegacyCheckInTimingAmendment } from "./restore/applyLegacyCheckInTimingAmendment";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
+import { startInvitationEmailMaintenance } from "./lib/invitationEmail";
 
 /**
  * Sets up the local `stripe` schema, registers the managed webhook, and
@@ -164,6 +165,7 @@ await maybeApplyLegacyCheckInTimingAmendment();
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
 startEmailOnboardingMaintenance();
+startInvitationEmailMaintenance();
 // No registration or sends at startup; durable maintenance begins on the next tick.
 startPlatformEmailMaintenance();
 

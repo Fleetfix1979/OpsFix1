@@ -1,9 +1,19 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import { db, invitationsTable, organizationsTable } from "@workspace/db";
 import { OPSFIX_FROM, simulated } from "./emailOnboardingRuntime";
-import { resendProvider, providerErrorMessage } from "./resendProvider";
+import {
+  classifyProviderFailure,
+  resendProvider,
+  providerErrorMessage,
+} from "./resendProvider";
+import { logger } from "./logger";
 
 const PUBLIC_URL = "https://opsfix.solutions";
+const MAX_AUTOMATIC_DELIVERY_ATTEMPTS = 5;
+const RETRY_BASE_DELAY_MS = 30_000;
+const RETRY_MAX_DELAY_MS = 60 * 60 * 1000;
+const MAINTENANCE_INTERVAL_MS = 60_000;
+const DELIVERY_LEASE_TIMEOUT_MS = 5 * 60 * 1000;
 
 function escapeHtml(value: string): string {
   return value
@@ -21,40 +31,91 @@ function signupUrl(email: string): string {
 export async function sendInvitationEmail(
   organizationId: number,
   invitationId: number,
+  options: { newDelivery?: boolean } = {},
 ): Promise<void> {
-  const [row] = await db
-    .select({
-      id: invitationsTable.id,
-      email: invitationsTable.email,
-      status: invitationsTable.status,
-      attempts: invitationsTable.emailAttempts,
-      organizationName: organizationsTable.name,
-    })
-    .from(invitationsTable)
-    .innerJoin(
-      organizationsTable,
-      eq(invitationsTable.organizationId, organizationsTable.id),
-    )
-    .where(
-      and(
-        eq(invitationsTable.id, invitationId),
-        eq(invitationsTable.organizationId, organizationId),
-      ),
-    );
-  if (!row || row.status !== "pending") return;
+  const row = await db.transaction(async (tx) => {
+    const [invitation] = await tx
+      .select({
+        id: invitationsTable.id,
+        email: invitationsTable.email,
+        status: invitationsTable.status,
+        attempts: invitationsTable.emailAttempts,
+        deliveryAttempts: invitationsTable.emailDeliveryAttempts,
+        deliveryGeneration: invitationsTable.emailDeliveryGeneration,
+        organizationName: organizationsTable.name,
+      })
+      .from(invitationsTable)
+      .innerJoin(
+        organizationsTable,
+        eq(invitationsTable.organizationId, organizationsTable.id),
+      )
+      .where(
+        and(
+          eq(invitationsTable.id, invitationId),
+          eq(invitationsTable.organizationId, organizationId),
+        ),
+      )
+      .for("update");
+    if (!invitation || invitation.status !== "pending") return null;
 
-  const attempt = row.attempts + 1;
-  const attemptedAt = new Date();
+    const newDelivery =
+      options.newDelivery ?? invitation.deliveryGeneration === 0;
+    const deliveryGeneration = newDelivery
+      ? invitation.deliveryGeneration + 1
+      : invitation.deliveryGeneration;
+    const deliveryAttempts = newDelivery ? 1 : invitation.deliveryAttempts + 1;
+    if (
+      !newDelivery &&
+      invitation.deliveryAttempts >= MAX_AUTOMATIC_DELIVERY_ATTEMPTS
+    ) {
+      return null;
+    }
+    const attemptedAt = new Date();
+    await tx
+      .update(invitationsTable)
+      .set({
+        emailStatus: "sending",
+        emailDeliveryGeneration: deliveryGeneration,
+        emailAttempts: invitation.attempts + 1,
+        emailDeliveryAttempts: deliveryAttempts,
+        emailFirstAttemptAt: newDelivery ? attemptedAt : undefined,
+        emailLastAttemptAt: attemptedAt,
+        emailNextAttemptAt: null,
+        emailError: null,
+      })
+      .where(
+        and(
+          eq(invitationsTable.id, invitation.id),
+          eq(invitationsTable.status, "pending"),
+        ),
+      );
+    return {
+      ...invitation,
+      attempt: invitation.attempts + 1,
+      deliveryAttempts,
+      deliveryGeneration,
+      attemptedAt,
+    };
+  });
+  if (!row) return;
+
+  const attemptedAt = row.attemptedAt;
   if (simulated()) {
     await db
       .update(invitationsTable)
       .set({
         emailStatus: "simulated",
-        emailAttempts: attempt,
         emailLastAttemptAt: attemptedAt,
+        emailNextAttemptAt: null,
         emailError: null,
       })
-      .where(eq(invitationsTable.id, row.id));
+      .where(
+        and(
+          eq(invitationsTable.id, row.id),
+          eq(invitationsTable.status, "pending"),
+          eq(invitationsTable.emailDeliveryGeneration, row.deliveryGeneration),
+        ),
+      );
     return;
   }
 
@@ -77,15 +138,14 @@ export async function sendInvitationEmail(
       subject,
       html,
       text,
-      idempotencyKey: `team-invitation-${row.id}-attempt-${attempt}`,
+      idempotencyKey: `team-invitation-${row.id}-delivery-${row.deliveryGeneration}`,
     });
     await db
       .update(invitationsTable)
       .set({
         emailStatus: "sent",
         emailProviderMessageId: result.id,
-        emailAttempts: attempt,
-        emailLastAttemptAt: attemptedAt,
+        emailNextAttemptAt: null,
         emailSentAt: new Date(),
         emailError: null,
       })
@@ -93,22 +153,105 @@ export async function sendInvitationEmail(
         and(
           eq(invitationsTable.id, row.id),
           eq(invitationsTable.status, "pending"),
+          eq(invitationsTable.emailDeliveryGeneration, row.deliveryGeneration),
         ),
       );
   } catch (error) {
+    const failure = classifyProviderFailure(error);
+    const retryable =
+      failure !== "definite" &&
+      row.deliveryAttempts < MAX_AUTOMATIC_DELIVERY_ATTEMPTS;
+    const retryDelay = Math.min(
+      RETRY_MAX_DELAY_MS,
+      RETRY_BASE_DELAY_MS * 2 ** Math.max(0, row.deliveryAttempts - 1),
+    );
     await db
       .update(invitationsTable)
       .set({
-        emailStatus: "failed",
-        emailAttempts: attempt,
-        emailLastAttemptAt: attemptedAt,
+        emailStatus: retryable ? "retryable" : "failed",
+        emailNextAttemptAt: retryable
+          ? new Date(Date.now() + retryDelay)
+          : null,
         emailError: providerErrorMessage(error).slice(0, 1000),
       })
       .where(
         and(
           eq(invitationsTable.id, row.id),
           eq(invitationsTable.status, "pending"),
+          eq(invitationsTable.emailDeliveryGeneration, row.deliveryGeneration),
+          eq(invitationsTable.emailStatus, "sending"),
         ),
       );
   }
+}
+
+export async function maintainInvitationEmails(): Promise<void> {
+  if (simulated()) return;
+  const staleBefore = new Date(Date.now() - DELIVERY_LEASE_TIMEOUT_MS);
+  const staleClaims = await db
+    .select({
+      id: invitationsTable.id,
+      deliveryAttempts: invitationsTable.emailDeliveryAttempts,
+    })
+    .from(invitationsTable)
+    .where(
+      and(
+        eq(invitationsTable.status, "pending"),
+        eq(invitationsTable.emailStatus, "sending"),
+        lte(invitationsTable.emailLastAttemptAt, staleBefore),
+      ),
+    );
+  for (const invitation of staleClaims) {
+    const retryable =
+      invitation.deliveryAttempts < MAX_AUTOMATIC_DELIVERY_ATTEMPTS;
+    await db
+      .update(invitationsTable)
+      .set({
+        emailStatus: retryable ? "retryable" : "failed",
+        emailNextAttemptAt: retryable ? new Date() : null,
+        emailError: retryable
+          ? "Recovered an interrupted invitation delivery with the same idempotency key."
+          : "Invitation delivery stopped after the maximum number of attempts.",
+      })
+      .where(
+        and(
+          eq(invitationsTable.id, invitation.id),
+          eq(invitationsTable.status, "pending"),
+          eq(invitationsTable.emailStatus, "sending"),
+        ),
+      );
+  }
+  const due = await db
+    .select({
+      id: invitationsTable.id,
+      organizationId: invitationsTable.organizationId,
+    })
+    .from(invitationsTable)
+    .where(
+      and(
+        eq(invitationsTable.status, "pending"),
+        inArray(invitationsTable.emailStatus, ["retryable"]),
+        or(
+          isNull(invitationsTable.emailNextAttemptAt),
+          lte(invitationsTable.emailNextAttemptAt, new Date()),
+        ),
+      ),
+    )
+    .orderBy(asc(invitationsTable.emailNextAttemptAt));
+  for (const invitation of due) {
+    await sendInvitationEmail(invitation.organizationId, invitation.id);
+  }
+}
+
+export function startInvitationEmailMaintenance(): NodeJS.Timeout {
+  const timer = setInterval(() => {
+    void maintainInvitationEmails().catch((error) =>
+      logger.warn({ err: error }, "Invitation email maintenance failed"),
+    );
+  }, MAINTENANCE_INTERVAL_MS);
+  timer.unref();
+  void maintainInvitationEmails().catch((error) =>
+    logger.warn({ err: error }, "Invitation email maintenance startup failed"),
+  );
+  return timer;
 }

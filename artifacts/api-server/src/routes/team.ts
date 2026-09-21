@@ -267,7 +267,9 @@ router.post("/team/invitations", async (req, res) => {
   if (result.created && result.onboardingCreated) {
     void maintainEmailOnboarding().catch(() => undefined);
   }
-  await sendInvitationEmail(ctx.organizationId, row!.id);
+  await sendInvitationEmail(ctx.organizationId, row!.id, {
+    newDelivery: !result.created,
+  });
   const [delivered] = await db
     .select()
     .from(invitationsTable)
@@ -308,7 +310,9 @@ router.post("/team/invitations/:id/resend", async (req, res) => {
     res.status(404).json({ error: "Invitation not found" });
     return;
   }
-  await sendInvitationEmail(ctx.organizationId, invitation.id);
+  await sendInvitationEmail(ctx.organizationId, invitation.id, {
+    newDelivery: true,
+  });
   const [updated] = await db
     .select()
     .from(invitationsTable)

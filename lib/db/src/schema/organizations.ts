@@ -77,8 +77,14 @@ export const invitationsTable = pgTable("invitations", {
   // optional multi-step email onboarding campaign.
   emailStatus: text("email_status").notNull().default("pending"),
   emailProviderMessageId: text("email_provider_message_id"),
+  // Incremented only for an owner-triggered delivery. Automatic retries keep
+  // the same generation so the provider idempotency key remains stable.
+  emailDeliveryGeneration: integer("email_delivery_generation").notNull().default(0),
   emailAttempts: integer("email_attempts").notNull().default(0),
+  emailDeliveryAttempts: integer("email_delivery_attempts").notNull().default(0),
+  emailFirstAttemptAt: timestamp("email_first_attempt_at"),
   emailLastAttemptAt: timestamp("email_last_attempt_at"),
+  emailNextAttemptAt: timestamp("email_next_attempt_at"),
   emailSentAt: timestamp("email_sent_at"),
   emailError: text("email_error"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
