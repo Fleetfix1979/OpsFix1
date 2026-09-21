@@ -1,7 +1,6 @@
 import { logger } from "../lib/logger";
 import { seedArticleByDomain } from "../lib/knowledgeIngest";
 
-
 const ORG_DOMAIN = "obryanautorepair.com";
 
 const ARTICLE = {

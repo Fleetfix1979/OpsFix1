@@ -1,8 +1,6 @@
 import { logger } from "../lib/logger";
 import { seedArticleByDomain } from "../lib/knowledgeIngest";
 
-
-
 const ARTICLE = {
   title: "How to Generate a PO Number",
   source: "Standard",

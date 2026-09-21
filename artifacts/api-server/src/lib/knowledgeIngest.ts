@@ -4,7 +4,7 @@ import {
   knowledgeArticlesTable,
   knowledgeChunksTable,
 } from "@workspace/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -25,6 +25,7 @@ export interface SeedArticleResult {
 
 export interface SeedArticleOptions {
   chunks?: { heading: string; content: string }[];
+  existingTitles?: string[];
 }
 
 // Installs a boot article only when the organization does not already have an
@@ -41,21 +42,14 @@ export async function seedArticleByDomain(
     .where(eq(organizationsTable.domain, domain));
   if (!organization) return null;
 
-  const [existing] = await db
-    .select({ id: knowledgeArticlesTable.id })
-    .from(knowledgeArticlesTable)
-    .where(
-      and(
-        eq(knowledgeArticlesTable.organizationId, organization.id),
-        eq(knowledgeArticlesTable.title, article.title),
-      ),
-    );
-  if (existing) {
-    return { organizationId: organization.id, created: false, articleId: existing.id };
-  }
-
   const articleId = await db.transaction((tx) =>
-    ingestArticle(tx, organization.id, article, options.chunks),
+    ingestSeedArticleIfAbsent(
+      tx,
+      organization.id,
+      article,
+      options.existingTitles,
+      options.chunks,
+    ),
   );
   return {
     organizationId: organization.id,
@@ -135,8 +129,31 @@ export async function ingestArticle(
   return created.id;
 }
 
-// Updates an article's fields and re-chunks the body so the assistant's
-// knowledge_chunks stay in sync with what readers see.
+export async function ingestSeedArticleIfAbsent(
+  tx: Tx,
+  organizationId: number,
+  article: ArticleInput,
+  existingTitles: string[] = [article.title],
+  providedChunks?: { heading: string; content: string }[],
+): Promise<number | null> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(${organizationId}, hashtext(${article.title}))`,
+  );
+
+  const [existing] = await tx
+    .select({ id: knowledgeArticlesTable.id })
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.organizationId, organizationId),
+        inArray(knowledgeArticlesTable.title, existingTitles),
+      ),
+    )
+    .limit(1);
+  if (existing) return null;
+
+  return ingestArticle(tx, organizationId, article, providedChunks);
+}
 export async function updateArticle(
   tx: Tx,
   organizationId: number,

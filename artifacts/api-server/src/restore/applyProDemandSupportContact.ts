@@ -1,7 +1,6 @@
 import { logger } from "../lib/logger";
 import { seedArticleByDomain } from "../lib/knowledgeIngest";
 
-
 const OLD_TITLE = "ProDemand Problems — Olivia Lawson Support Contact";
 
 const ARTICLE = {
@@ -28,7 +27,9 @@ Search reference: ProDemand help, ProDemand problems, ProDemand support, Mitchel
 export async function maybeApplyProDemandSupportContact(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const seeded = await seedArticleByDomain("obryanautorepair.com", ARTICLE);
+    const seeded = await seedArticleByDomain("obryanautorepair.com", ARTICLE, {
+      existingTitles: [ARTICLE.title, OLD_TITLE],
+    });
     if (!seeded) return;
     const orgId = seeded.organizationId;
     logger.info({ orgId }, "Desiree ProDemand support contact available");
