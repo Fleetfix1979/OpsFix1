@@ -135,6 +135,22 @@ test("cursor pagination moves forward and back without mixing rows", async ({ pa
   ]);
 });
 
+test("empty later cursor page keeps Previous available", async ({ page, mock }) => {
+  mock.pages.first.nextCursor = 101;
+  mock.pages["101"] = { deliveries: [], nextCursor: null };
+  await openReview(page);
+
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByText("No deliveries found", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+
+  const previous = page.getByRole("button", { name: "Previous", exact: true });
+  await expect(previous).toBeEnabled();
+  await previous.click();
+  await expect(row(page, 101)).toBeVisible();
+  await expect(previous).toBeDisabled();
+});
+
 for (const status of [200, 403]) {
   test(`non-admin access denied (${status}) without loading delivery data`, async ({ page, mock }) => {
     mock.allowed = false;

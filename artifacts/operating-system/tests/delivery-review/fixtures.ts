@@ -59,6 +59,8 @@ export const test = base.extend<{ mock: Mock }>({
           tips: [], announcements: [], audienceCount: 0,
           counts: { scheduled: 0, sent: 0, failed: 1, cancelPending: 0 },
         });
+      if (req.method() === "GET" && url.pathname === "/api/platform-email/delivery-alerts")
+        return json({ count: 0, jobIds: [], oldestAt: null });
       if (req.method() === "GET" && url.pathname === "/api/platform-email/deliveries")
         return json(mock.listStatus === 200
           ? mock.pages[url.searchParams.get("before") || "first"]

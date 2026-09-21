@@ -138,46 +138,46 @@ export function DeliveryReviewTab() {
             <p className="text-sm">There are no delivery records matching this query.</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[80px]">ID</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Acceptance</TableHead>
-                    <TableHead>Reconciliation</TableHead>
-                    <TableHead>Schedule / Attempts</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data?.deliveries.map((delivery) => (
-                    <DeliveryRow key={delivery.id} delivery={delivery} />
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            
-            <div className="flex items-center justify-between px-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrevPage}
-                disabled={history.length === 0}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleNextPage}
-                disabled={!data?.nextCursor}
-              >
-                Next
-              </Button>
-            </div>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[80px]">ID</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Acceptance</TableHead>
+                  <TableHead>Reconciliation</TableHead>
+                  <TableHead>Schedule / Attempts</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data?.deliveries.map((delivery) => (
+                  <DeliveryRow key={delivery.id} delivery={delivery} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {data && (
+          <div className="mt-4 flex items-center justify-between px-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePrevPage}
+              disabled={history.length === 0}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleNextPage}
+              disabled={!data.nextCursor}
+            >
+              Next
+            </Button>
           </div>
         )}
       </CardContent>
