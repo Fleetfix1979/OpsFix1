@@ -1,12 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-  knowledgeChunksTable,
-} from "@workspace/db";
-import { chunkBody } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
@@ -43,54 +37,10 @@ To shut down the shop lights at the end of the day, there are three light switch
 export async function maybeApplyShopLightsStandard(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
-    const orgId = org.id;
-
-    const [existing] = await db
-      .select()
-      .from(knowledgeArticlesTable)
-      .where(
-        and(
-          eq(knowledgeArticlesTable.organizationId, orgId),
-          eq(knowledgeArticlesTable.title, ARTICLE.title),
-        ),
-      );
-
-    if (existing) return;
-
-    await db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(knowledgeArticlesTable)
-        .values({
-          organizationId: orgId,
-          title: ARTICLE.title,
-          source: ARTICLE.source,
-          category: ARTICLE.category,
-          groupKey: ARTICLE.groupKey,
-          summary: ARTICLE.summary,
-          body: ARTICLE.body,
-        })
-        .returning();
-      if (!created) return;
-      const articleId = created.id;
-
-      const chunks = chunkBody(ARTICLE.body);
-      if (chunks.length) {
-        await tx.insert(knowledgeChunksTable).values(
-          chunks.map((c, i) => ({
-            organizationId: orgId,
-            articleId,
-            heading: c.heading,
-            content: c.content,
-            ordinal: i,
-          })),
-        );
-      }
-    });
+    const seeded = await seedArticleByDomain(ORG_DOMAIN, ARTICLE);
+    if (!seeded) return;
+    const orgId = seeded.organizationId;
+    if (!seeded.created) return;
 
     logger.info({ orgId }, "Applied shop-lights standard");
   } catch (err) {

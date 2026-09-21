@@ -1,12 +1,6 @@
-import { and, eq, inArray } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-  knowledgeChunksTable,
-} from "@workspace/db";
-import { chunkBody } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
@@ -135,61 +129,12 @@ ${TRAINING}`,
 export async function maybeApplyProDemandAccess(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
-    const orgId = org.id;
-
-    const existingRows = await db
-      .select()
-      .from(knowledgeArticlesTable)
-      .where(
-        and(
-          eq(knowledgeArticlesTable.organizationId, orgId),
-          inArray(
-            knowledgeArticlesTable.title,
-            ARTICLES.map((a) => a.title),
-          ),
-        ),
-      );
-
+    let orgId = 0;
     for (const article of ARTICLES) {
-      const existing = existingRows.find((r) => r.title === article.title);
-      // Never overwrite an existing article: it may have been edited in-app
-      // (e.g. a rotated password) and those edits must win.
-      if (existing) continue;
-
-      await db.transaction(async (tx) => {
-        const [created] = await tx
-          .insert(knowledgeArticlesTable)
-          .values({
-            organizationId: orgId,
-            title: article.title,
-            source: article.source,
-            category: article.category,
-            groupKey: article.groupKey,
-            summary: article.summary,
-            body: article.body,
-          })
-          .returning();
-        if (!created) return;
-        const articleId = created.id;
-
-        const chunks = chunkBody(article.body);
-        if (chunks.length) {
-          await tx.insert(knowledgeChunksTable).values(
-            chunks.map((c, i) => ({
-              organizationId: orgId,
-              articleId,
-              heading: c.heading,
-              content: c.content,
-              ordinal: i,
-            })),
-          );
-        }
-      });
+      const seeded = await seedArticleByDomain(ORG_DOMAIN, article);
+      if (!seeded) return;
+      orgId = seeded.organizationId;
+      if (!seeded.created) continue;
 
       logger.info({ orgId, title: article.title }, "Applied ProDemand access article");
     }

@@ -1,11 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-  knowledgeChunksTable,
-} from "@workspace/db";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
@@ -142,55 +137,14 @@ Document everything in the 3Cs: what you pried on, what moved, and what you foun
 export async function maybeApplyHeavyDutyDrivelineStandards(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
-    const orgId = org.id;
-
+    let orgId = 0;
     for (const article of ARTICLES) {
-      const [existing] = await db
-        .select()
-        .from(knowledgeArticlesTable)
-        .where(
-          and(
-            eq(knowledgeArticlesTable.organizationId, orgId),
-            eq(knowledgeArticlesTable.title, article.title),
-          ),
-        );
-
-      if (existing) continue;
-
-      await db.transaction(async (tx) => {
-        const [created] = await tx
-            .insert(knowledgeArticlesTable)
-            .values({
-              organizationId: orgId,
-              title: article.title,
-              source: article.source,
-              category: article.category,
-              groupKey: article.groupKey,
-              summary: article.summary,
-              body: article.body,
-            })
-            .returning();
-        if (!created) return;
-        const articleId = created.id;
-
-        const chunks = chunkByHeading(article.body);
-        if (chunks.length) {
-          await tx.insert(knowledgeChunksTable).values(
-            chunks.map((c, i) => ({
-              organizationId: orgId,
-              articleId,
-              heading: c.heading,
-              content: c.content,
-              ordinal: i,
-            })),
-          );
-        }
+      const seeded = await seedArticleByDomain(ORG_DOMAIN, article, {
+        chunks: chunkByHeading(article.body),
       });
+      if (!seeded) return;
+      orgId = seeded.organizationId;
+      if (!seeded.created) continue;
 
       logger.info(
         { orgId, title: article.title },

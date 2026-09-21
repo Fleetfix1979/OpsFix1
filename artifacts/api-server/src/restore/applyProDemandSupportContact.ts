@@ -1,11 +1,6 @@
-import { and, eq, or } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-} from "@workspace/db";
-import { ingestArticle } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 
 const OLD_TITLE = "ProDemand Problems — Olivia Lawson Support Contact";
 
@@ -33,37 +28,10 @@ Search reference: ProDemand help, ProDemand problems, ProDemand support, Mitchel
 export async function maybeApplyProDemandSupportContact(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, "obryanautorepair.com"));
-    if (!org) return;
-
-    await db.transaction(async (tx) => {
-      const existing = await tx
-        .select({
-          id: knowledgeArticlesTable.id,
-          title: knowledgeArticlesTable.title,
-        })
-        .from(knowledgeArticlesTable)
-        .where(
-          and(
-            eq(knowledgeArticlesTable.organizationId, org.id),
-            or(
-              eq(knowledgeArticlesTable.title, ARTICLE.title),
-              eq(knowledgeArticlesTable.title, OLD_TITLE),
-            ),
-          ),
-        );
-
-      // Either title may have been edited in-app. Treat both as an existing
-      // seeded article and never migrate or overwrite it during boot.
-      if (existing.length > 0) return;
-
-      await ingestArticle(tx, org.id, ARTICLE);
-    });
-
-    logger.info({ orgId: org.id }, "Desiree ProDemand support contact available");
+    const seeded = await seedArticleByDomain("obryanautorepair.com", ARTICLE);
+    if (!seeded) return;
+    const orgId = seeded.organizationId;
+    logger.info({ orgId }, "Desiree ProDemand support contact available");
   } catch (err) {
     logger.error({ err }, "maybeApplyProDemandSupportContact failed");
   }

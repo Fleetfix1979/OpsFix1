@@ -1,11 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-} from "@workspace/db";
-import { ingestArticle } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 
 const ORG_DOMAIN = "obryanautorepair.com";
 
@@ -44,28 +39,11 @@ export async function maybeApplyTechnicianIncentivePlan(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
 
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
+    const seeded = await seedArticleByDomain(ORG_DOMAIN, ARTICLE);
+    if (!seeded) return;
+    const orgId = seeded.organizationId;
 
-    await db.transaction(async (tx) => {
-      const [existing] = await tx
-        .select({ id: knowledgeArticlesTable.id })
-        .from(knowledgeArticlesTable)
-        .where(
-          and(
-            eq(knowledgeArticlesTable.organizationId, org.id),
-            eq(knowledgeArticlesTable.title, ARTICLE.title),
-          ),
-        );
-      if (existing) return;
-
-      await ingestArticle(tx, org.id, ARTICLE);
-    });
-
-    logger.info({ orgId: org.id }, "Technician incentive plan available");
+    logger.info({ orgId }, "Technician incentive plan available");
   } catch (err) {
     logger.error({ err }, "maybeApplyTechnicianIncentivePlan failed");
   }

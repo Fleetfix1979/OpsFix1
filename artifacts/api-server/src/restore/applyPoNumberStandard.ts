@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
-import { db, organizationsTable, knowledgeArticlesTable } from "@workspace/db";
-import { ingestArticle } from "../lib/knowledgeIngest";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
+
 
 const ARTICLE = {
   title: "How to Generate a PO Number",
@@ -41,20 +41,10 @@ Search reference: PO number, purchase order number, generate a PO, employee init
 export async function maybeApplyPoNumberStandard(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db.select().from(organizationsTable)
-      .where(eq(organizationsTable.domain, "obryanautorepair.com"));
-    if (!org) return;
-    await db.transaction(async (tx) => {
-      const [existing] = await tx.select({ id: knowledgeArticlesTable.id })
-        .from(knowledgeArticlesTable)
-        .where(and(
-          eq(knowledgeArticlesTable.organizationId, org.id),
-          eq(knowledgeArticlesTable.title, ARTICLE.title),
-        ));
-      if (existing) return;
-      await ingestArticle(tx, org.id, ARTICLE);
-    });
-    logger.info({ orgId: org.id }, "PO number standard available");
+    const seeded = await seedArticleByDomain("obryanautorepair.com", ARTICLE);
+    if (!seeded) return;
+    const orgId = seeded.organizationId;
+    logger.info({ orgId }, "PO number standard available");
   } catch (err) {
     logger.error({ err }, "maybeApplyPoNumberStandard failed");
   }

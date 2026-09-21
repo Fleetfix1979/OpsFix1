@@ -26,6 +26,20 @@ test("knowledge article boot seeders never overwrite or delete existing articles
     const bootHook = bootHookSource(source);
     if (!bootHook) continue;
 
+    if (
+      file !== "applyPlaybookVideos.ts" &&
+      file !== "applyLegacyCheckInTimingAmendment.ts" &&
+      !source.includes("seedArticleByDomain(")
+    ) {
+      violations.push(`${file}: does not use the shared insert-only seeder`);
+    }
+    if (
+      source.includes("seedArticleByDomain(") &&
+      /(?:organizationsTable|\.from\(organizationsTable\))/.test(bootHook)
+    ) {
+      violations.push(`${file}: performs a direct organization lookup in boot`);
+    }
+
     if (/\.update\(knowledgeArticlesTable\)/.test(bootHook)) {
       violations.push(`${file}: updates an existing knowledge article`);
     }

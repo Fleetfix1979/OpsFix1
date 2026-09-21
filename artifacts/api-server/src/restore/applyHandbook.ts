@@ -1,11 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import {
-  db,
-  organizationsTable,
-  knowledgeArticlesTable,
-  knowledgeChunksTable,
-} from "@workspace/db";
 import { logger } from "../lib/logger";
+import { seedArticleByDomain } from "../lib/knowledgeIngest";
+
 import { HANDBOOK_ARTICLES } from "./handbookData";
 
 const ORG_DOMAIN = "obryanautorepair.com";
@@ -32,58 +27,32 @@ function buildBody(sections: { heading: string; content: string }[]): string {
 export async function maybeApplyHandbook(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
-    const [org] = await db
-      .select()
-      .from(organizationsTable)
-      .where(eq(organizationsTable.domain, ORG_DOMAIN));
-    if (!org) return;
-    const orgId = org.id;
-
+    let orgId: number | null = null;
     let created = 0;
     for (const article of HANDBOOK_ARTICLES) {
       const body = buildBody(article.sections);
 
-      const [existing] = await db
-        .select()
-        .from(knowledgeArticlesTable)
-        .where(
-          and(
-            eq(knowledgeArticlesTable.organizationId, orgId),
-            eq(knowledgeArticlesTable.title, article.title),
-          ),
-        );
+      const seeded = await seedArticleByDomain(
+        ORG_DOMAIN,
+        {
+          title: article.title,
+          source: SOURCE,
+          category: article.category,
+          groupKey: GROUP_KEY,
+          summary: article.summary,
+          body,
+        },
+        {
+          chunks: article.sections.map((section) => ({
+            heading: section.heading,
+            content: section.content,
+          })),
+        },
+      );
+      if (!seeded) return;
+      orgId = seeded.organizationId;
+      if (seeded.created) created++;
 
-      if (existing) continue;
-
-      await db.transaction(async (tx) => {
-        const [inserted] = await tx
-          .insert(knowledgeArticlesTable)
-          .values({
-            organizationId: orgId,
-            title: article.title,
-            source: SOURCE,
-            category: article.category,
-            groupKey: GROUP_KEY,
-            summary: article.summary,
-            body,
-          })
-          .returning();
-        if (!inserted) return;
-        const articleId = inserted.id;
-
-        if (article.sections.length) {
-          await tx.insert(knowledgeChunksTable).values(
-            article.sections.map((s, i) => ({
-              organizationId: orgId,
-              articleId,
-              heading: s.heading,
-              content: s.content,
-              ordinal: i,
-            })),
-          );
-        }
-      });
-      created++;
     }
 
     if (created) {

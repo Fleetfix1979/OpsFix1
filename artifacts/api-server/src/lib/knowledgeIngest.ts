@@ -1,5 +1,6 @@
 import {
   db,
+  organizationsTable,
   knowledgeArticlesTable,
   knowledgeChunksTable,
 } from "@workspace/db";
@@ -14,6 +15,53 @@ export interface ArticleInput {
   groupKey?: string | null;
   summary: string;
   body: string;
+}
+
+export interface SeedArticleResult {
+  organizationId: number;
+  created: boolean;
+  articleId: number | null;
+}
+
+export interface SeedArticleOptions {
+  chunks?: { heading: string; content: string }[];
+}
+
+// Installs a boot article only when the organization does not already have an
+// article with the seeded title. This is intentionally insert-only: managers
+// may edit seeded articles, so startup must never reconcile their contents.
+export async function seedArticleByDomain(
+  domain: string,
+  article: ArticleInput,
+  options: SeedArticleOptions = {},
+): Promise<SeedArticleResult | null> {
+  const [organization] = await db
+    .select({ id: organizationsTable.id })
+    .from(organizationsTable)
+    .where(eq(organizationsTable.domain, domain));
+  if (!organization) return null;
+
+  const [existing] = await db
+    .select({ id: knowledgeArticlesTable.id })
+    .from(knowledgeArticlesTable)
+    .where(
+      and(
+        eq(knowledgeArticlesTable.organizationId, organization.id),
+        eq(knowledgeArticlesTable.title, article.title),
+      ),
+    );
+  if (existing) {
+    return { organizationId: organization.id, created: false, articleId: existing.id };
+  }
+
+  const articleId = await db.transaction((tx) =>
+    ingestArticle(tx, organization.id, article, options.chunks),
+  );
+  return {
+    organizationId: organization.id,
+    created: articleId !== null,
+    articleId,
+  };
 }
 
 // Splits article body text into reasonably sized chunks for the knowledge base.
@@ -57,6 +105,7 @@ export async function ingestArticle(
   tx: Tx,
   organizationId: number,
   article: ArticleInput,
+  providedChunks?: { heading: string; content: string }[],
 ): Promise<number | null> {
   const [created] = await tx
     .insert(knowledgeArticlesTable)
@@ -71,7 +120,7 @@ export async function ingestArticle(
     })
     .returning();
   if (!created) return null;
-  const chunks = chunkBody(article.body);
+  const chunks = providedChunks ?? chunkBody(article.body);
   if (chunks.length) {
     await tx.insert(knowledgeChunksTable).values(
       chunks.map((c, i) => ({
