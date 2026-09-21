@@ -8,7 +8,8 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test test/*.test.ts src/**/*.test.ts",
+    "test": "node ../../lib/db/scripts/run-isolated-api-test.mjs $(find test src -name '*.test.ts' -print)",
+    "test:organization-isolation": "node ../../lib/db/scripts/run-isolated-api-test.mjs test/organization-isolation-db.test.ts",
     "eval:assistant:live": "tsx eval/assistant/run.ts"
   },
   "dependencies": {

@@ -6,15 +6,25 @@ import { eq, sql } from "drizzle-orm";
 
 test("database-backed HTTP routes isolate organizations", { timeout: 30_000 }, async (t) => {
   const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl || /localhost\/opsfix_test/.test(databaseUrl)) {
-    t.skip("DATABASE_URL for the development database is required");
+  const isCi = process.env.CI === "true" || process.env.CI === "1";
+  if (!databaseUrl) {
+    if (isCi) {
+      throw new Error("DATABASE_URL is required for organization isolation tests in CI");
+    }
+    t.skip("DATABASE_URL for an isolated test database is required locally");
     return;
+  }
+  if (isCi && !process.env.TEST_DATABASE_URL) {
+    throw new Error("organization isolation tests must use TEST_DATABASE_URL in CI");
   }
   const { db, organizationsTable, usersTable, membershipsTable, invitationsTable,
     memosTable, rolesTable, playbooksTable, projectsTable, tasksTable, goalsTable,
     meetingsTable, knowledgeArticlesTable, knowledgeChunksTable } = await import("@workspace/db");
-  try { await db.execute(sql`select 1`); } catch {
-    t.skip("development database is unavailable"); return;
+  try { await db.execute(sql`select 1`); } catch (error) {
+    if (isCi) {
+      throw new Error("organization isolation test database is unavailable in CI", { cause: error });
+    }
+    t.skip("isolated test database is unavailable locally"); return;
   }
   const marker = `isolation-${Date.now()}-${Math.random()}`;
   const orgIds: number[] = [];
