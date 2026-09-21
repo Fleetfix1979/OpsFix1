@@ -7,10 +7,12 @@
  */
 import type { MeOrganization } from './meOrganization';
 import type { MeUser } from './meUser';
+import type { OrganizationMembership } from './organizationMembership';
 
 export interface Me {
   user: MeUser;
   organization: MeOrganization;
+  organizations: OrganizationMembership[];
   role: string;
   /** @nullable */
   groupKey: string | null;

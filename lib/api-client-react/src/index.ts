@@ -1,4 +1,9 @@
 export * from "./generated/api";
 export * from "./generated/api.schemas";
-export { setBaseUrl, setAuthTokenGetter, ApiError } from "./custom-fetch";
-export type { AuthTokenGetter } from "./custom-fetch";
+export {
+  setBaseUrl,
+  setAuthTokenGetter,
+  setOrganizationIdGetter,
+  ApiError,
+} from "./custom-fetch";
+export type { AuthTokenGetter, OrganizationIdGetter } from "./custom-fetch";

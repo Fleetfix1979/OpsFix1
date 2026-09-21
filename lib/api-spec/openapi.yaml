@@ -2110,6 +2110,7 @@ components:
       required:
         - user
         - organization
+        - organizations
         - role
         - groupKey
       properties:
@@ -2148,10 +2149,27 @@ components:
               type: string
             trialEndsAt:
               type: ["string", "null"]
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
         role:
           type: string
         groupKey:
           type: ["string", "null"]
+    OrganizationMembership:
+      type: object
+      required:
+        - id
+        - name
+        - role
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
     BillingPlan:
       type: object
       required:
@@ -3604,6 +3622,7 @@ x-task-stage-components:
       required:
         - user
         - organization
+        - organizations
         - role
         - groupKey
       properties:
@@ -3642,10 +3661,27 @@ x-task-stage-components:
               type: string
             trialEndsAt:
               type: ["string", "null"]
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
         role:
           type: string
         groupKey:
           type: ["string", "null"]
+    OrganizationMembership:
+      type: object
+      required:
+        - id
+        - name
+        - role
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
     BillingPlan:
       type: object
       required:

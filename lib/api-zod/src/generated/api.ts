@@ -1339,6 +1339,11 @@ export const GetMeResponse = zod.object({
   "onboardingStatus": zod.string(),
   "trialEndsAt": zod.string().nullable()
 }),
+  "organizations": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string()
+})),
   "role": zod.string(),
   "groupKey": zod.string().nullable()
 })

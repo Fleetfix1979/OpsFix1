@@ -106,6 +106,7 @@ export * from './onboardingState';
 export * from './onboardingStateAnswers';
 export * from './onboardingStateRoleAnswers';
 export * from './onboardingStateRoleQuestions';
+export * from './organizationMembership';
 export * from './platformEmailAlertAcknowledgement';
 export * from './platformEmailAnnouncement';
 export * from './platformEmailAnnouncementStatus';

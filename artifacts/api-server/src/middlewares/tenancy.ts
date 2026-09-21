@@ -10,7 +10,7 @@ import {
   onboardingAssignmentsTable,
   type Organization,
 } from "@workspace/db";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, asc } from "drizzle-orm";
 import { reconcileOrgAccess } from "../lib/billing";
 import {
   decideAutomaticAssignment,
@@ -56,6 +56,13 @@ export function getOrg(req: Request): OrgContext {
     throw new Error("Tenant context missing; requireAuthAndOrg must run first");
   }
   return req.orgContext;
+}
+
+function requestedOrganizationId(req: Request): number | null {
+  const raw = req.get("x-organization-id");
+  if (!raw) return null;
+  if (!/^[1-9]\d*$/.test(raw)) return Number.NaN;
+  return Number(raw);
 }
 
 function emailDomain(email: string): string | null {
@@ -273,10 +280,30 @@ export async function requireAuthAndOrg(
 
     const user = await ensureUser(clerkUserId);
 
+    const requestedOrgId = requestedOrganizationId(req);
+    if (Number.isNaN(requestedOrgId)) {
+      res.status(400).json({ error: "Invalid organization selection" });
+      return;
+    }
+
     let [membership] = await db
       .select()
       .from(membershipsTable)
-      .where(eq(membershipsTable.userId, user.id));
+      .where(
+        requestedOrgId === null
+          ? eq(membershipsTable.userId, user.id)
+          : and(
+              eq(membershipsTable.userId, user.id),
+              eq(membershipsTable.organizationId, requestedOrgId),
+            ),
+      )
+      .orderBy(asc(membershipsTable.organizationId))
+      .limit(1);
+
+    if (requestedOrgId !== null && !membership) {
+      res.status(403).json({ error: "You are not a member of that organization" });
+      return;
+    }
 
     let organization: Organization | undefined;
     let onboardingSource:
@@ -321,7 +348,9 @@ export async function requireAuthAndOrg(
       [membership] = await db
         .select()
         .from(membershipsTable)
-        .where(eq(membershipsTable.userId, user.id));
+        .where(eq(membershipsTable.userId, user.id))
+        .orderBy(asc(membershipsTable.organizationId))
+        .limit(1);
       // Re-load org in case a concurrent request resolved a different one.
       [organization] = await db
         .select()

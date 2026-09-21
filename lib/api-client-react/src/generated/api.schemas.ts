@@ -292,9 +292,16 @@ export type MeOrganization = {
   trialEndsAt: string | null;
 };
 
+export interface OrganizationMembership {
+  id: number;
+  name: string;
+  role: string;
+}
+
 export interface Me {
   user: MeUser;
   organization: MeOrganization;
+  organizations: OrganizationMembership[];
   role: string;
   /** @nullable */
   groupKey: string | null;

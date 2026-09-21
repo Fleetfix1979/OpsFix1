@@ -41,7 +41,7 @@ import GettingStarted from "@/pages/getting-started";
 import EmailPreferences from "@/pages/email-preferences";
 import PublicEmailPreferences from "@/pages/public-email-preferences";
 import PlatformEmails from "@/pages/platform-emails";
-import { useGetMe } from "@workspace/api-client-react";
+import { useGetMe, type Me } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
 
@@ -196,11 +196,58 @@ function AccessRemoved() {
   );
 }
 
+function OrganizationSwitcher({
+  me,
+}: {
+  me: Me;
+}) {
+  if (me.organizations.length < 2) return null;
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)] rounded-xl border bg-card p-2 shadow-lg">
+      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <span className="shrink-0">Company</span>
+        <select
+          aria-label="Active company"
+          className="h-9 max-w-[min(18rem,60vw)] rounded-md border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
+          value={String(me.organization.id)}
+          onChange={(event) => {
+            window.localStorage.setItem(
+              "activeOrganizationId",
+              event.currentTarget.value,
+            );
+            queryClient.clear();
+            window.location.reload();
+          }}
+        >
+          {me.organizations.map((organization) => (
+            <option key={organization.id} value={organization.id}>
+              {organization.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
 // Decides whether a signed-in user sees the onboarding wizard or the full app.
 function AppOrOnboarding() {
   const { data, error, isLoading } = useGetMe();
+  const invalidOrganizationSelection =
+    (error as { status?: number; data?: { error?: string } } | null)?.status ===
+      403 &&
+    (error as { data?: { error?: string } } | null)?.data?.error ===
+      "You are not a member of that organization";
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!invalidOrganizationSelection) return;
+    window.localStorage.removeItem("activeOrganizationId");
+    queryClient.clear();
+    window.location.reload();
+  }, [invalidOrganizationSelection]);
+
+  if (isLoading || invalidOrganizationSelection) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-background">
         <Spinner className="h-8 w-8 text-primary" />
@@ -217,15 +264,19 @@ function AppOrOnboarding() {
   // Check access gating BEFORE onboarding: a trial-expired / unpaid org must
   // always reach the upgrade screen to restore access, even if it never
   // finished onboarding (otherwise it gets stuck — onboarding APIs are gated).
+  let content = <AppShell />;
   if (data && isOrgGated(data.organization)) {
-    return <Billing gated />;
+    content = <Billing gated />;
+  } else if (data && data.organization.onboardingStatus !== "complete") {
+    content = <Onboarding role={data.role} />;
   }
 
-  if (data && data.organization.onboardingStatus !== "complete") {
-    return <Onboarding role={data.role} />;
-  }
-
-  return <AppShell />;
+  return (
+    <>
+      {data && <OrganizationSwitcher me={data} />}
+      {content}
+    </>
+  );
 }
 
 // Chrome-less full-screen Ask the Playbook view. Used by the browser extension,
