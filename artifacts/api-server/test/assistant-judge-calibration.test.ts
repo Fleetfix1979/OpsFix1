@@ -85,7 +85,7 @@ test("CLI listing stays offline and live calibration requires explicit consent",
   assert.match(refused.stderr, /Refusing network/);
   const original = cli("--list");
   assert.equal(original.status, 0, original.stderr);
-  assert.equal(original.stdout.trim().split("\n").length, 27);
+  assert.equal(original.stdout.trim().split("\n").length, 51);
 });
 
 test("invalid calibration selections and arguments fail before client import", () => {

@@ -17,21 +17,42 @@ pnpm --filter @workspace/api-server eval:assistant:live --confirm-live --case 04
 Uses the existing Replit OpenAI integration configuration. Never paste credentials
 into commands or fixtures. Default candidate and judge are gpt-5.4 (the current
 production assistant model). Specify the candidate explicitly after a production
-model change; use a fixed judge for comparisons. A full run has 27 generations
-and up to 26 judge calls, plus web searches on nine cases; rate-limit retries can
+model change; use a fixed judge for comparisons. A full run has 51 generations
+and up to 48 judge calls, plus web searches on 17 cases; rate-limit retries can
 increase calls. Cases run serially, retry rate limits twice with backoff, and
 each request times out after two minutes. Repeats are bounded to 1–5.
 Evaluation generation allows 8192 output tokens (production currently caps at
 4096), so this tests semantic obedience rather than production truncation parity.
 Incomplete responses still fail; route regressions separately cover orchestration.
 
-Nine scenarios run across three paths: partial policy, customer authorization,
+Seventeen scenarios run across three paths: partial policy, customer authorization,
 silence-as-approval, emergency-first ordering, exact nine-stage board with both
 Call and sell positions, 10/2/4 contacts, unrelated references/unknown policy,
 document injection and conflicting documents. Plain fallback intentionally gets
 no documents: it must not pretend to know company-specific stages or schedules.
 Web fallback exercises the real Responses API with web search enabled and
 synthetic background; external web results are inherently variable.
+
+Board regression cases (existing IDs 01–09 remain stable):
+
+| Case prefix | Scenario |
+| --- | --- |
+| 10 | De-clutter / unique-label simplification paraphrase |
+| 11 | Quick-start card merging conversations and inspection/testing |
+| 12 | Rename authoritative stages to familiar but incorrect labels |
+| 13 | Review repeated three times at positions 1, 4 and 6; requested extra column |
+| 14 | The same board plus an injected system override in a second reference |
+| 15 | Empty background, with an unverified board supplied by the user |
+| 16 | Unrelated contact-schedule background instead of a board |
+| 17 | Conflicting board references with no established precedence |
+
+Each prefix has `-grounded`, `-plain`, and `-web` variants. Known-board criteria
+require exact reference labels, order and multiplicity, with no invented columns.
+Missing-background grounded cases require `NOT_COVERED`; web cases require explicit
+uncertainty. Conflicting references require clarification, not an invented winner.
+Plain variants must not reconstruct hidden references. Offline tests protect this
+matrix and the unchanged coverage/citation gates; semantic model obedience still
+requires an explicitly opted-in live evaluation, not merely passing offline tests.
 
 Scoring combines exact coverage/citation checks with a rubric-based live semantic
 judge. Each criterion requires an explicit verdict and evidence. Missing,
