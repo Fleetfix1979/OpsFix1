@@ -8,6 +8,11 @@
 
 export type ListPlatformEmailDeliveriesParams = {
 /**
+ * Optional comma-separated snapshot of up to 100 positive job IDs to inspect across all pages. Reading never acknowledges or resends deliveries.
+ * @pattern ^[1-9]\d*(,[1-9]\d*)*$
+ */
+jobIds?: string;
+/**
  * @minimum 1
  * @maximum 2147483647
  */

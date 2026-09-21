@@ -50,6 +50,7 @@ export const AcknowledgePlatformEmailDeliveryAlertsResponse = zod.object({
  * Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
  * @summary Platform-admin-only sanitized delivery review
  */
+export const listPlatformEmailDeliveriesQueryJobIdsRegExp = new RegExp('^[1-9]\\d\*(,[1-9]\\d\*)\*$');
 export const listPlatformEmailDeliveriesQueryBeforeMax = 2147483647;
 
 export const listPlatformEmailDeliveriesQueryLimitDefault = 50;
@@ -58,6 +59,7 @@ export const listPlatformEmailDeliveriesQueryLimitMax = 100;
 
 
 export const ListPlatformEmailDeliveriesQueryParams = zod.object({
+  "jobIds": zod.coerce.string().regex(listPlatformEmailDeliveriesQueryJobIdsRegExp).optional().describe('Optional comma-separated snapshot of up to 100 positive job IDs to inspect across all pages. Reading never acknowledges or resends deliveries.'),
   "before": zod.coerce.number().min(1).max(listPlatformEmailDeliveriesQueryBeforeMax).optional(),
   "limit": zod.coerce.number().min(1).max(listPlatformEmailDeliveriesQueryLimitMax).default(listPlatformEmailDeliveriesQueryLimitDefault)
 })

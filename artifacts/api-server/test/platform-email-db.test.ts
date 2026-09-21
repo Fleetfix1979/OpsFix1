@@ -242,6 +242,21 @@ test("platform email isolated DB + mock provider: audience, immutable snapshots,
     assert.ok(page.nextCursor);
     const secondPage = await listPlatformDeliveries(2, page.nextCursor!);
     assert.ok(secondPage.deliveries.every(j => j.id < page.nextCursor!));
+    const selectedIds = secondPage.deliveries.map(j => j.id);
+    const stateBeforeLookup = (await pool.query("SELECT * FROM platform_email_jobs ORDER BY id")).rows;
+    const auditBeforeLookup = (await pool.query("SELECT * FROM platform_email_recovery_audit ORDER BY id")).rows;
+    const focused = await listPlatformDeliveries(1, undefined, selectedIds);
+    assert.deepEqual(focused.deliveries.map(j => j.id), selectedIds.slice(0, 1));
+    assert.ok(focused.nextCursor);
+    const focusedNext = await listPlatformDeliveries(1, focused.nextCursor!, selectedIds);
+    assert.deepEqual(focusedNext.deliveries.map(j => j.id), selectedIds.slice(1));
+    assert.equal(focusedNext.nextCursor, null);
+    assert.deepEqual((await listPlatformDeliveries(50, undefined, [2147483647])).deliveries, []);
+    assert.deepEqual((await pool.query("SELECT * FROM platform_email_jobs ORDER BY id")).rows, stateBeforeLookup);
+    assert.deepEqual((await pool.query("SELECT * FROM platform_email_recovery_audit ORDER BY id")).rows, auditBeforeLookup);
+    for (const secretValue of ["example.test", "sensitive provider", "secret body", '"payload"', '"key"', '"provider_id"', '"token"']) {
+      assert.ok(!JSON.stringify(focused).includes(secretValue), secretValue);
+    }
     const serialized = JSON.stringify(await listPlatformDeliveries(100));
     for (const secretValue of ["example.test", "sensitive provider", "secret body", '"payload"', '"key"', '"provider_id"', '"token"']) assert.ok(!serialized.includes(secretValue), secretValue);
     const auditRows = (await pool.query("SELECT * FROM platform_email_recovery_audit WHERE job_id=$1", [recoverable.id])).rows;
@@ -366,12 +381,19 @@ test("platform email isolated DB + mock provider: audience, immutable snapshots,
       for (const who of ["anonymous", "owner", "unverified"] as const) {
         identity = who;
         assert.equal((await route("/deliveries")).status, 403);
+        assert.equal((await route(`/deliveries?jobIds=${legacy}`)).status, 403);
         assert.equal((await route(`/deliveries/${legacy}/reconcile`, "POST", {})).status, 403);
         assert.equal((await route(`/deliveries/${legacy}/retry`, "POST", { confirm: true })).status, 403);
       }
       identity = "admin";
       assert.equal((await route("/deliveries")).status, 200);
       assert.equal((await route("/deliveries?limit=101")).status, 400);
+      const lookup = await route(`/deliveries?jobIds=${legacy}`);
+      assert.equal(lookup.status, 200);
+      assert.deepEqual(lookup.body.deliveries.map((j: { id: number }) => j.id), [legacy]);
+      for (const ids of ["", "0", "-1", "1.5", "1,,2", "2147483648", "1&jobIds=2", Array(101).fill("1").join(",")]) {
+        assert.equal((await route(`/deliveries?jobIds=${ids}`)).status, 400, ids);
+      }
       assert.equal((await route("/deliveries/not-an-id/reconcile", "POST", {})).status, 400);
       assert.equal((await route("/deliveries/2147483647/reconcile", "POST", {})).status, 404);
       assert.equal((await route(`/deliveries/${legacy}/retry`, "POST", { confirm: "true" })).status, 400);

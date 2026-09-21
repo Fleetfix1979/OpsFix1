@@ -269,13 +269,18 @@ export function useUpdatePublicEmailPreferences() {
   });
 }
 
-export function usePlatformDeliveries(before: number | null) {
+export function usePlatformDeliveries(before: number | null, jobIds: number[] | null = null) {
   const { fetchApi } = usePlatformEmailApi();
   const { userId, isLoaded, isSignedIn } = useAuth();
   
   return useQuery<PlatformDeliveriesResponse>({
-    queryKey: ["platform-email-deliveries", userId, before],
-    queryFn: () => fetchApi(`/api/platform-email/deliveries${before ? `?before=${before}` : ''}`),
+    queryKey: ["platform-email-deliveries", userId, before, jobIds],
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (before) params.set("before", String(before));
+      if (jobIds) params.set("jobIds", jobIds.join(","));
+      return fetchApi(`/api/platform-email/deliveries?${params}`);
+    },
     enabled: isLoaded && !!isSignedIn,
     staleTime: 15_000,
     refetchInterval: 30_000,

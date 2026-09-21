@@ -95,7 +95,14 @@ router.get("/deliveries", run(async (req, res) => {
   const before = req.query.before === undefined ? undefined : Number(req.query.before);
   input(Number.isSafeInteger(limit) && limit > 0 && limit <= 100, "Invalid page size");
   input(before === undefined || (Number.isSafeInteger(before) && before > 0 && before <= 2147483647), "Invalid cursor");
-  res.set("Cache-Control", "no-store").json(await listPlatformDeliveries(limit, before));
+  const rawIds = req.query.jobIds;
+  let jobIds: number[] | undefined;
+  if (rawIds !== undefined) {
+    input(typeof rawIds === "string" && /^[1-9]\d*(,[1-9]\d*)*$/.test(rawIds), "Invalid job identifiers");
+    jobIds = (rawIds as string).split(",").map(Number);
+    input(jobIds.length <= 100 && jobIds.every(n => Number.isSafeInteger(n) && n <= 2147483647), "Invalid job identifiers");
+  }
+  res.set("Cache-Control", "no-store").json(await listPlatformDeliveries(limit, before, jobIds));
 }));
 router.post("/deliveries/:id/reconcile", run(async (req, res) => {
   res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), getAuth(req).userId!, "reconcile"));

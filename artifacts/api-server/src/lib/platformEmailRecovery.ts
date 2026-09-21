@@ -84,9 +84,10 @@ async function view(j: Record<string, any>) {
   };
 }
 
-export async function listPlatformDeliveries(limit = 50, before?: number) {
+export async function listPlatformDeliveries(limit = 50, before?: number, jobIds?: number[]) {
   const { rows } = await pool.query(`${reviewSql} WHERE ($1::integer IS NULL OR j.id<$1)
-    ORDER BY j.id DESC LIMIT $2`, [before ?? null, limit + 1]);
+    AND ($3::integer[] IS NULL OR j.id=ANY($3::integer[]))
+    ORDER BY j.id DESC LIMIT $2`, [before ?? null, limit + 1, jobIds ?? null]);
   const hasMore = rows.length > limit;
   const page = rows.slice(0, limit);
   return { deliveries: await Promise.all(page.map(view)), nextCursor: hasMore ? page.at(-1)!.id as number : null };

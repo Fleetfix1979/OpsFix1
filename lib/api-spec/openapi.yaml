@@ -81,6 +81,10 @@ paths:
       description: Descending ID pagination. Excludes addresses, payloads, preference tokens, provider IDs and raw errors. Retry eligibility is advisory and checked again transactionally.
       parameters:
         - in: query
+          name: jobIds
+          description: Optional comma-separated snapshot of up to 100 positive job IDs to inspect across all pages. Reading never acknowledges or resends deliveries.
+          schema: {type: string, pattern: '^[1-9]\d*(,[1-9]\d*)*$'}
+        - in: query
           name: before
           schema: {type: integer, minimum: 1, maximum: 2147483647}
         - in: query

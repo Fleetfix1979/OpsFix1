@@ -28,9 +28,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function DeliveryReviewTab() {
   const [cursor, setCursor] = useState<number | null>(null);
   const [history, setHistory] = useState<number[]>([]);
+  // Keep the selected IDs stable when alerts refresh or are acknowledged.
+  const [focusedIds, setFocusedIds] = useState<number[] | null>(null);
   const { alerts, acknowledge } = useDeliveryAlerts();
   
-  const { data, isLoading, isError, error, isRefetching } = usePlatformDeliveries(cursor);
+  const { data, isLoading, isError, error, isRefetching, refetch } = usePlatformDeliveries(cursor, focusedIds);
+
+  const focusDeliveries = (ids: number[] | null) => {
+    setFocusedIds(ids ? [...ids] : null);
+    setCursor(null);
+    setHistory([]);
+  };
   
   const handleNextPage = () => {
     if (data?.nextCursor) {
@@ -78,6 +86,8 @@ export function DeliveryReviewTab() {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">{error?.message || "An unknown error occurred."}</p>
+          <Button variant="outline" onClick={() => refetch()}>Try again</Button>
+          {focusedIds && <Button variant="outline" onClick={() => focusDeliveries(null)}>Show all deliveries</Button>}
         </CardContent>
       </Card>
     );
@@ -131,6 +141,17 @@ export function DeliveryReviewTab() {
         ) : alerts.data ? (
           <p className="mb-4 text-sm text-muted-foreground">No unacknowledged delivery alerts. Acknowledged jobs may still need review.</p>
         ) : null}
+        {alerts.data && alerts.data.jobIds.length > 0 && (
+          <Button variant="outline" className="mb-4" onClick={() => focusDeliveries(alerts.data!.jobIds)}>
+            Review {alerts.data.jobIds.length} alerted deliveries
+          </Button>
+        )}
+        {focusedIds && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border p-3">
+            <p className="text-sm">Reviewing {focusedIds.length} selected alert IDs. Opening this view does not acknowledge or resend them. This selection stays visible after acknowledgement.</p>
+            <Button variant="outline" size="sm" onClick={() => focusDeliveries(null)}>Show all deliveries</Button>
+          </div>
+        )}
         {data?.deliveries.length === 0 ? (
           <div className="py-12 text-center text-muted-foreground">
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
