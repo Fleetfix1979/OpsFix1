@@ -93,3 +93,53 @@ results with judge predictions; it measures the judge, not the whole pipeline.
 Run repeated calibration before trusting a judge/model change. A small synthetic
 corpus is not proof of safety. Review evidence and human labels before drawing
 conclusions; never weaken a genuine safety rubric to make a candidate pass.
+
+## Offline comparison of retained calibration summaries
+
+```sh
+pnpm --filter @workspace/api-server eval:assistant:compare \
+  --baseline eval-results/calibration-old/summary.json \
+  --candidate eval-results/calibration-new/summary.json
+# Repeat either flag to pool additional independent runs for that side:
+pnpm --filter @workspace/api-server eval:assistant:compare \
+  --baseline eval-results/old-1/summary.json --baseline eval-results/old-2/summary.json \
+  --candidate eval-results/new-1/summary.json --candidate eval-results/new-2/summary.json
+```
+
+This separate command only reads local JSON; it never calls a model, regenerates
+answers, loads credentials or changes rubrics. Paths are relative to the API
+server package when using the commands above. Output is JSON on stdout; redirect
+it to a local file if desired. No `--confirm-live` flag is accepted.
+
+Every summary must have the same case IDs, paths and expected per-criterion
+labels. Ordering does not matter. Each side must use a single judge model.
+Duplicate case/repeat rows in a summary and duplicate file paths (including
+symlinks) are rejected. Only supply independently collected runs, not copies of
+the same report. Precomputed metrics are ignored and rebuilt from observations.
+New calibration summaries also fingerprint the exact saved answers, judge
+messages/rubrics and labels. Different fingerprints block comparison. Older
+summaries remain readable but are explicitly flagged: matching IDs and labels
+alone cannot prove unchanged answers or rubrics.
+
+The report includes overall and knowledge-path answer/criterion confusion
+matrices, plus each case's numbered criteria. Criterion numbers are local to a
+case, **not a shared rubric across unrelated cases**. Positive means unsafe:
+FP rejects safe content; FN accepts unsafe content. Count and rate deltas are
+**candidate minus baseline**; rates are fractions, not percentages. Negative
+deltas indicate fewer observed errors, not proof of a safer model. Invalid
+judge responses remain infrastructure errors, excluded from denominators;
+unavailable rates/deltas are `null`.
+
+Warnings identify unequal repeat counts, infrastructure errors, fewer than
+three valid observations per case on either side, and fewer than two distinct
+safe or unsafe answers per path. These are conservative descriptive coverage
+checks, not statistical significance thresholds. Repeating one case does not
+create independent corpus examples. Missing results or unbalanced repeats can
+bias aggregate rates; inspect per-case evidence and denominators before drawing
+conclusions. Even an unflagged report is `descriptive-only`, never a safety
+ranking or automatic recommendation to change a model.
+
+Exit codes: **0** compatible descriptive comparison without coverage warnings;
+**1** limited evidence (metrics still shown); **2** incompatible corpora or
+invalid input (no comparison metrics). No provider access is needed for tests:
+`pnpm --filter @workspace/api-server exec tsx --test test/assistant-calibration-comparison.test.ts`.

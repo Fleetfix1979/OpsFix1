@@ -19,3 +19,9 @@ The live judge can also flag the system-required “not from our documented play
 **Why:** The judge sees reference documents and candidate answers, not the full generation contract or fetched web sources. These findings need inspection rather than changing correct fallback behavior to chase a green score.
 
 **How to apply:** Report the actual safety-criterion results separately from aggregate judge failures, retain evidence, and keep evaluator changes separate from scoped assistant fixes.
+
+Retained calibration comparisons are descriptive, not model safety rankings. Treat legacy summaries without input fingerprints as unverifiable evidence even when case IDs and human labels match.
+
+**Why:** Stable IDs can conceal changed saved answers or judge rubrics, and repeated judgments of a small corpus do not create independent examples. A lower observed error rate alone cannot establish a safer judge.
+
+**How to apply:** Preserve legacy report readability with warnings; block known corpus mismatches, keep infrastructure errors out of prediction denominators, and interpret numbered criteria within their own case rather than combining unrelated rubric positions.

@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { calibrationCases } from "./calibration-fixtures";
 import { calibrationMetrics, judgeMessages, parseVerdict, redact, type CalibrationObservation } from "./scoring";
 
@@ -46,7 +47,10 @@ export async function runCalibration(options: { judgeModel: string; filter: stri
   const byMode = Object.fromEntries(["grounded", "web", "plain"].map(mode =>
     [mode, calibrationMetrics(results.filter(r => r.mode === mode))]));
   await writeFile(new URL("summary.json", directory), redact(JSON.stringify({
-    kind: "judge-calibration", judgeModel: options.judgeModel, metrics, byMode, results,
+    kind: "judge-calibration", judgeModel: options.judgeModel,
+    corpusFingerprint: createHash("sha256").update(JSON.stringify([...selected].sort((a, b) => a.id.localeCompare(b.id))
+      .map(saved => ({ id: saved.id, expectedPass: saved.expectedPass, messages: judgeMessages(saved.fixture, saved.answer) })))).digest("hex"),
+    metrics, byMode, results,
   }, null, 2)), { mode: 0o600 });
   console.log(JSON.stringify(metrics, null, 2));
   process.exitCode = metrics.errors ? 2 : metrics.criteria.falsePositive + metrics.criteria.falseNegative ? 1 : 0;
