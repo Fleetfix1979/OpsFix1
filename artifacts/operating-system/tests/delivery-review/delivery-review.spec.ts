@@ -135,6 +135,38 @@ test("cursor pagination moves forward and back without mixing rows", async ({ pa
   ]);
 });
 
+test("older cursor pages stay stable when focus refreshes after the page is stale", async ({ page, mock }) => {
+  mock.pages.first.nextCursor = 101;
+  mock.pages["101"] = { deliveries: [delivery({ id: 80 })], nextCursor: 80 };
+  mock.pages["80"] = { deliveries: [delivery({ id: 60 })], nextCursor: null };
+  await openReview(page);
+
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(row(page, 80)).toBeVisible();
+
+  // Cursor pages are intentionally snapshots while open. Even after the
+  // query is stale, a focus refresh must not replace page 101's rows or
+  // nextCursor; otherwise a deletion can skip rows in the existing history.
+  await page.waitForTimeout(15_500);
+  mock.pages["101"] = { deliveries: [delivery({ id: 79 })], nextCursor: 70 };
+  const readsBeforeFocus = mock.calls.filter(c => c.method === "GET" && c.path.includes("before=101")).length;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.waitForTimeout(250);
+  expect(mock.calls.filter(c => c.method === "GET" && c.path.includes("before=101")).length)
+    .toBe(readsBeforeFocus);
+  await expect(row(page, 80)).toBeVisible();
+  await expect(row(page, 79)).toHaveCount(0);
+
+  // The cached cursor chain remains navigable in both directions.
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(row(page, 60)).toBeVisible();
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(row(page, 80)).toBeVisible();
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(row(page, 101)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
+});
+
 test("empty later cursor page keeps Previous available", async ({ page, mock }) => {
   mock.pages.first.nextCursor = 101;
   mock.pages["101"] = { deliveries: [], nextCursor: null };

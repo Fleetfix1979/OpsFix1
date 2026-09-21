@@ -272,6 +272,7 @@ export function useUpdatePublicEmailPreferences() {
 export function usePlatformDeliveries(before: number | null, jobIds: number[] | null = null) {
   const { fetchApi } = usePlatformEmailApi();
   const { userId, isLoaded, isSignedIn } = useAuth();
+  const isFirstPage = before === null;
   
   return useQuery<PlatformDeliveriesResponse>({
     queryKey: ["platform-email-deliveries", userId, before, jobIds],
@@ -282,9 +283,12 @@ export function usePlatformDeliveries(before: number | null, jobIds: number[] | 
       return fetchApi(`/api/platform-email/deliveries?${params}`);
     },
     enabled: isLoaded && !!isSignedIn,
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
+    // Cursor pages are snapshots while they are open. Refetching an older
+    // page after rows are deleted can replace its next cursor and strand rows
+    // behind the cursor chain the admin already traversed.
+    staleTime: isFirstPage ? 15_000 : Infinity,
+    refetchInterval: isFirstPage ? 30_000 : false,
+    refetchOnWindowFocus: isFirstPage,
   });
 }
 
