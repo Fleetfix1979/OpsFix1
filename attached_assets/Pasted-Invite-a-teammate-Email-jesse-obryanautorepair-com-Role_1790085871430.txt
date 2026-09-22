@@ -1,0 +1,94 @@
+Invite a teammate
+Email
+jesse@obryanautorepair.com
+Role
+
+Member
+
+Member
+Team group
+
+Sales
+
+Sales
+Send invite
+Members
+SO
+Sean OBryan (you)
+sean@obryanautorepair.com
+
+Leadership
+
+Owner
+PP
+Pitt Parts
+pittparts@obryanautorepair.com
+
+Managers
+
+Owner
+Remove access
+SA
+Service Advisor
+service@obryanautorepair.com
+
+Managers
+
+Member
+Remove access
+DS
+David Slifka
+davids@obryanautorepair.com
+
+Technicians
+
+Member
+Remove access
+RB
+Ryan Brown
+fireinjune717@obryanautorepair.com
+
+No team group
+
+Member
+Remove access
+Email onboarding
+Edit email content
+Monitor automated welcomes and Day 2, 7, 14, and 30 check-ins. Provider statuses are shown as returned; simulated messages never leave the development environment.
+
+fireinjune717@obryanautorepair.com
+Started Sep 20, 2026, 9:18 PM
+Active
+Stop check-ins
+Welcome
+Accepted
+Provider status: accepted
+Retry
+Scheduled: Sep 20, 2026, 9:18 PM
+Status refresh failed: Resend GET /emails/01a0c1c1-d8da-755e-9271-34e2031183d6 failed (401): {"error":{"message":"No connection found for replid: f7795498-4b60-41ee-9b3a-0d7b505da721 or user: 60126003 with connector: resend"}}
+Day 2 check-in
+Skipped
+Provider status: skipped
+Scheduled: Sep 22, 2026, 9:18 PM
+Day 7 check-in
+Accepted
+Provider status: accepted
+Retry
+Scheduled: Sep 27, 2026, 9:18 PM
+Status refresh failed: Resend GET /emails/01a0c1c1-daaa-7640-abbc-43d105b87cb8 failed (401): {"error":{"message":"No connection found for replid: f7795498-4b60-41ee-9b3a-0d7b505da721 or user: 60126003 with connector: resend"}}
+Day 14 check-in
+Accepted
+Provider status: accepted
+Retry
+Scheduled: Oct 4, 2026, 9:18 PM
+Status refresh failed: Resend GET /emails/01a0c1c1-dc4e-72b8-a9d1-4a92676f884b failed (401): {"error":{"message":"No connection found for replid: f7795498-4b60-41ee-9b3a-0d7b505da721 or user: 60126003 with connector: resend"}}
+Day 30 check-in
+Accepted
+Provider status: accepted
+Retry
+Scheduled: Oct 20, 2026, 9:18 PM
+Status refresh failed: Resend GET /emails/01a0c1c1-dd5d-724e-bc0b-5733a07b55de failed (401): {"error":{"message":"No connection found for replid: f7795498-4b60-41ee-9b3a-0d7b505da721 or user: 60126003 with connector: resend"}}
+Email templates
+Customize the onboarding emails sent to your team. Saves and resets affect future enrollments only. Existing queued, provider-scheduled, and retry emails keep their original content. This editor does not send emails, add recipients, or change who is eligible for the sequence.
+Could not load email templates. Refresh and try again.
+Try again
