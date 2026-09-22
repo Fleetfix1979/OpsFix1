@@ -21,8 +21,8 @@ test("team invitation email keeps automatic retry idempotent and supports manual
   const { maintainInvitationEmails, sendInvitationEmail } = await import(
     "../src/lib/invitationEmail.ts"
   );
-  const { ResendHttpError, setResendProviderForTests } = await import(
-    "../src/lib/resendProvider.ts"
+  const { GmailHttpError, setGmailProviderForTests } = await import(
+    "../src/lib/gmailProvider.ts"
   );
 
   const sends: Array<{
@@ -32,7 +32,7 @@ test("team invitation email keeps automatic retry idempotent and supports manual
     idempotencyKey: string;
   }> = [];
   let failure: Error | null = new Error("temporary network failure");
-  setResendProviderForTests({
+  setGmailProviderForTests({
     async send(input) {
       sends.push(input);
       if (failure) {
@@ -42,10 +42,6 @@ test("team invitation email keeps automatic retry idempotent and supports manual
       }
       return { id: `provider-${sends.length}` };
     },
-    async get() {
-      return {};
-    },
-    async cancel() {},
   });
 
   const marker = `invitation-email-${Date.now()}-${Math.random()}`;
@@ -107,7 +103,7 @@ test("team invitation email keeps automatic retry idempotent and supports manual
     assert.equal(updated!.emailProviderMessageId, "provider-3");
     assert.ok(updated!.emailSentAt);
 
-    failure = new ResendHttpError(400, "invalid recipient");
+    failure = new GmailHttpError(400, "invalid recipient");
     await sendInvitationEmail(organizationId, invitation!.id, {
       newDelivery: true,
     });
@@ -127,7 +123,7 @@ test("team invitation email keeps automatic retry idempotent and supports manual
     });
     assert.equal(sends.length, 4);
   } finally {
-    setResendProviderForTests(null);
+    setGmailProviderForTests(null);
     if (organizationId !== null) {
       await db
         .delete(organizationsTable)

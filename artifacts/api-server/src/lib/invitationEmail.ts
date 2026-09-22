@@ -2,10 +2,9 @@ import { and, asc, eq, gt, inArray, isNull, lte, or } from "drizzle-orm";
 import { db, invitationsTable, organizationsTable } from "@workspace/db";
 import { OPSFIX_FROM, simulated } from "./emailOnboardingRuntime";
 import {
-  classifyProviderFailure,
-  resendProvider,
   providerErrorMessage,
 } from "./resendProvider";
+import { classifyGmailFailure, gmailProvider } from "./gmailProvider";
 import { logger } from "./logger";
 
 const PUBLIC_URL = "https://opsfix.solutions";
@@ -133,7 +132,7 @@ export async function sendInvitationEmail(
   const html = `<div style="font-family:Arial,sans-serif;line-height:1.5;max-width:620px"><h2>${escapeHtml(subject)}</h2><p>You’ve been invited to join ${escapeHtml(organizationName)} on OpsFix.</p><p><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 18px;background:#1f6f5f;color:#fff;text-decoration:none;border-radius:6px">Create account and join</a></p><p>Use <strong>${escapeHtml(row.email)}</strong> when signing up.</p><p style="color:#666">If you were not expecting this invitation, you can ignore this email.</p></div>`;
 
   try {
-    const result = await resendProvider().send({
+    const result = await gmailProvider().send({
       from: OPSFIX_FROM,
       to: row.email,
       subject,
@@ -158,7 +157,7 @@ export async function sendInvitationEmail(
         ),
       );
   } catch (error) {
-    const failure = classifyProviderFailure(error);
+    const failure = classifyGmailFailure(error);
     const retryable =
       failure !== "definite" &&
       row.deliveryAttempts < MAX_AUTOMATIC_DELIVERY_ATTEMPTS;
