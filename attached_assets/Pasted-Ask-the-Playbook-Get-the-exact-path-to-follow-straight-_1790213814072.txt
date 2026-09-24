@@ -1,0 +1,77 @@
+Ask the Playbook
+Get the exact path to follow, straight from O'Bryan's own standards. Answers are grounded in our documents only.
+
+WHATS OUR POLICY ON TAKING NO WRENCH INSPECTIONS AT THE SHOP, DO WE TAKE THEM ALL DAY
+
+
+All teams
+Leadership
+Managers
+Sales
+Technicians
+Ask
+General AI guidance — we don't have a documented company standard for this yet, so this is an educated answer drawn from general best practices and outside web sources, not official O'Bryan policy. Please confirm with your manager before acting on it.
+Sean — here’s the practical answer I’d give the team member:
+
+Short answer: No, don’t treat “no-wrench” inspections as unlimited walk-ins all day. Take them only when the shop has counter time and technician capacity to do them correctly without disrupting scheduled production, safety work, or approved paying work already in process. Shop production starts at 8:00 AM CST, Monday through Friday, so these need to fit around the live schedule, not overrun it. (es.ase.com)
+
+What to tell the team
+Use this wording:
+
+“We do take no-wrench inspections, but not as an unlimited all-day walk-in service. We fit them in based on shop capacity. If we can inspect it properly without delaying scheduled work, we’ll take it. If not, we schedule it for the next available opening.”
+
+Practical operating rule
+Handle them like this:
+
+Check capacity first. Before saying yes, confirm there is:
+an available advisor/counter slot,
+an available bay or staging area if needed,
+and technician bandwidth for the inspection write-up and findings review. Since your company uses Tekmetric for shop management and workflow, log it there instead of treating it informally. (es.ase.com)
+Do not bump committed work. Do not let no-wrench inspections delay:
+safety-related jobs,
+vehicles already promised that day,
+diagnostics already approved,
+or scheduled production work. A courtesy/inspection service is lower priority than work already sold and authorized. That’s standard service-lane best practice, and ASE guidance for service consultants emphasizes documenting the vehicle condition, explaining inspection results, and prioritizing recommendations properly. (es.ase.com)
+Set clear expectations up front. At intake, tell the customer:
+what the inspection includes,
+whether there is a charge or not,
+whether it is a visual/no-disassembly inspection only,
+and when results will be ready. If there may be diagnostic time beyond the initial inspection, say that before the vehicle is checked in. The FTC notes customers should know about diagnostic charges and should get a written estimate before repair work proceeds. (consumer.ftc.gov)
+Document it on an RO. Even for a no-wrench inspection:
+open it properly,
+note customer concern/request,
+note that it is a visual/no-wrench inspection,
+and document findings, recommendations, and declines. ASE service-consultant guidance specifically calls for documenting vehicle condition at drop-off, providing and explaining inspection results, and obtaining authorization for repair/service. (es.ase.com)
+No repairs without approval. If the inspection finds needed work, present the estimate and get customer authorization before any repair begins. Federal consumer guidance and FTC enforcement both stress written estimates and clear approval before exceeding authorized work. (consumer.ftc.gov)
+
+Use a simple triage decision.
+
+Take it now if the team can inspect it promptly without affecting scheduled work.
+Schedule it later today if same-day capacity opens up.
+Book another day/time if the shop is already full.
+Escalate immediately if the vehicle has an obvious safety issue and should not be driven.
+Good guardrails for the front counter
+A solid shop-standard answer is:
+
+Yes to no-wrench inspections when capacity allows.
+No to “drop it off anytime, all day, no matter what.”
+Always write it up and document it.
+Always set a completion expectation.
+Never promise diagnosis or repair from a no-wrench check without proper approval.
+Suggested customer-facing script
+“Absolutely, we can look at it. We handle no-wrench inspections based on current shop capacity, so let me check today’s schedule. If we can fit it in without delaying scheduled work, we’ll get it checked in now; otherwise, I’ll get you the next available time.”
+
+What is actually documented vs. not documented
+From your background, the documented facts I can rely on are:
+
+standard operation is Monday through Friday,
+shop production begins at 8:00 AM CST,
+and Tekmetric is the required workflow system. What is not documented here is any company-specific cutoff time, maximum daily count, free-vs-paid rule, or specific approval limit for these inspections. So I would not tell the team “we take them all day” or invent a hard cutoff that isn’t documented.
+Bottom line: Take no-wrench inspections by capacity, not all day by default. Write every one up in Tekmetric, don’t disrupt sold/scheduled work, set expectations clearly, and get approval before any repair work. This is general best practice, not from our documented playbook.
+
+Web sources
+Test Specifications and Task List
+https://es.ase.com/uploads/ASE_ServiceConsult_Study_Guide_2025_250109_230523.pdf?utm_source=openai
+Auto Repair Basics | Consumer Advice
+https://consumer.ftc.gov/articles/0211-auto-repair-basics?utm_source=openai
+Ask another question

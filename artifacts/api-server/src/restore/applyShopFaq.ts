@@ -2,6 +2,7 @@ import { logger } from "../lib/logger";
 import { seedArticleByDomain } from "../lib/knowledgeIngest";
 
 import { SHOP_FAQ_ARTICLES } from "./shopFaqData";
+import { correctNoWrenchFaqAnswer } from "./applyNoWrenchWalkInPolicy";
 
 const ORG_DOMAIN = "obryanautorepair.com";
 const SOURCE = "FAQ";
@@ -29,7 +30,11 @@ export async function maybeApplyShopFaq(): Promise<void> {
     let orgId: number | null = null;
     let changed = 0;
     for (const article of SHOP_FAQ_ARTICLES) {
-      const body = buildBody(article.qa);
+      const qa = article.qa.map(({ q, a }) => ({
+        q,
+        a: correctNoWrenchFaqAnswer(article.title, a),
+      }));
+      const body = buildBody(qa);
 
       const seeded = await seedArticleByDomain(
         ORG_DOMAIN,
@@ -42,7 +47,7 @@ export async function maybeApplyShopFaq(): Promise<void> {
           body,
         },
         {
-          chunks: article.qa.map((p) => ({
+          chunks: qa.map((p) => ({
             heading: p.q,
             content: p.a,
           })),
