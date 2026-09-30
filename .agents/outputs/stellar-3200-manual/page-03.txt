@@ -1,0 +1,46 @@
+3
+SPECIFICATION SHEET
+Crane Rating
+32,000 foot/pounds
+Standard Boom Length
+11 foot-from CL of Crane
+14 foot-from CL of Truck
+Boom Extension
+Hydraulic 32 inches
+Maximum Horizontal Reach
+14 foot-from CL of Crane
+17 foot-from CL of Truck
+Maximum Vertical Lift
+18 foot
+(from truck frame)
+Inner Lift Cylinder
+4 ½ inch bore with integral pilot
+ operated counterbalance valves.
+Outer Lift Cylinder
+4 ½ inch bore with integral pilot
+ operated counterbalance valves.
+Extension Cylinder
+2 ½ inch bore with integral pilot
+ operated counterbalance valves.
+Rotation
+290 degree power
+(hourglass worm gear)
+Lifting Capacities
+5,000 pounds @ 9 foot
+4,000 pounds @ 11 foot
+2,900 pounds @ 14 foot
+2,200 pounds @ 17 foot
+Power Supply Required
+PTO & Pump
+(4 gpm @ 2800 psi)
+Controls
+25 foot cord with hand held
+control for all functions.
+(2-speed control standard)
+Stowed Height
+60 inches
+(above truck frame)
+Mounting Space Required
+24 inches
+Approximate Shipping Weight
+1900 pounds
