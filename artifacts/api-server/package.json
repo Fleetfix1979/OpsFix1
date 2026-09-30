@@ -11,7 +11,8 @@
     "test": "node ../../lib/db/scripts/run-isolated-api-test.mjs $(find test src -name '*.test.ts' -print)",
     "test:organization-isolation": "node ../../lib/db/scripts/run-isolated-api-test.mjs test/organization-isolation-db.test.ts",
     "eval:assistant:live": "tsx eval/assistant/run.ts",
-    "eval:assistant:compare": "tsx eval/assistant/compare-cli.ts"
+    "eval:assistant:compare": "tsx eval/assistant/compare-cli.ts",
+    "upgrade:ec-manuals": "tsx src/restore/upgradeStellarEcCraneManuals.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.29",
