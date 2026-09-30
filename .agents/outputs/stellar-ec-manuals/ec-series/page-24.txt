@@ -1,0 +1,50 @@
+Page 20 | Stellar® EC Series Telescopic Crane Owner’s Manual
+Lubrication Recommendations
+Component
+Location
+Recommendation
+Reservoir
+Below –5˚F High VI, low pour, ISO 22, AW hydraulic oil
+  -5˚F to 90˚F High VI, low pour, ISO 32, AW hydraulic oil
+Above 90˚F ISO 46, AW hydraulic oil
+Open Gear Teeth
+Crane Rotation Gear
+Moly Grease 936SF Heavy (Stellar PN 4460)
+Worm Drive Bearings 
+(including turntable 
+bearing inner race)
+Crane Rotation Gear, 
+Inside Crane 
+Compartment
+EP2 Lithium Complex Grease (Stellar PN 78090)
+Cylinders
+Crane Pivot Areas
+EP2 Lithium Complex Grease (Stellar PN 78090)
+Crane Pins & Bushings
+Crane Pivot Points
+EP2 Lithium Complex Grease (Stellar PN 78090)
+Component
+Location
+Recommendation
+Reciprocating Single 
+Stage
+Compressor Crankcase
+ISO 100 compresser oil
+Reciprocating Double 
+Stage
+Compressor Crankcase
+ISO 100 compresser oil
+Compressor Crankcase
+-15˚F to 86˚F Synthetic performing ISO 32 compresser oil
+-23˚F to 100˚F Synthetic performing ISO 46 compresser oil
+ 32˚F to 113˚F Synthetic performing ISO 68 compresser oil
+Compressor Lubrication
+Crane Lubrication
+Hydraulic System
+Screw Compressor
+Wear Pad Lubrication
+Extension Booms
+Synthetic lubricant containing Teflon®
+Greasing the Crane
+Lubricate all grease gun points with 
+Extreme Pressure Grease - Stellar P/N: 22059.

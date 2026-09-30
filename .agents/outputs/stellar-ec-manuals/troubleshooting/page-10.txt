@@ -1,0 +1,15 @@
+Page 4 | Stellar® EC Series Troubleshooting Manual PN 125131
+Crane Hydraulic Power Unit
+Crane Hydraulic Power Unit Will Not Operate Manually or Remotely:
+1.	 Make sure the emergency brake is engaged.
+2.	 If the emergency brake is engaged, test the brake switch to assure it is sending brake switch 
+ground to relay.
+3.	 Faulty safety brake relay.
+4.	 Master switch is not turned on or is faulty.
+5.	 Check for blown fuses
+6.	 Faulty start motor solenoid. Check power at small terminal, green wire.
+7.	 Poor ground (loose or corroded connection).                                   
+8.	 Check for switch12-volt power going to #3 safety brake relay.
+9.	 Check 12-volt power at relay going to crane power at the harness.
+8
+9

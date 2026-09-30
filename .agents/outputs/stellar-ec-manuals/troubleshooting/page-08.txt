@@ -1,0 +1,29 @@
+Page 2 | Stellar® EC Series Troubleshooting Manual PN 125131
+EC Series Cranes - Lifting Capacities
+EC3200 / EC3200LW*
+LIFTING CAPACITIES:
+1625 LB @ 7’ (737 kg @ 2.1 m)
+905 LB @ 11’ (410 kg @ 3.35 m)
+640 LB @ 15’ (290 kg @ 4.6 m)
+EC4000-16
+LIFTING CAPACITIES:
+4000 LB @ 4’ (1814 kg @ 1.22 m)
+1265 LB @ 12’ (570 kg @ 3.66 m)
+935 LB @ 16’ (420 kg @ 4.88 m)
+EC4000-20
+LIFTING CAPACITIES:
+4000 LB @ 4’ (1814 kg @ 1.22 m)
+1065 LB @ 15’ (480 kg @ 4.57 m)
+800 LB @ 20’ (360 kg @ 6.1 m)
+EC5000
+LIFTING CAPACITIES:
+5000 LB @ 5’ (2270 kg @ 1.5 m)
+1665 LB @15’ (760 kg @ 4.57m)
+1250 LB @ 20’ (565 kg @ 6.1 m)
+EC6000
+LIFTING CAPACITIES:
+6000 LB @ 6’4” (2720 kg @ 1.9 m)
+2375 LB @ 16’ (1075 kg @ 4.87 m)
+1810 LB @ 21’ (820 kg @ 6.4 m)
+NOTES:
+* FOR REVIEW ONLY.

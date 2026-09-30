@@ -1,0 +1,10 @@
+Page 6 | Stellar® EC Series Troubleshooting Manual PN 125131
+Elec / Hyd Pump Assembly
+Electric/Hydraulic Pump Assembly Operates But Some Crane Functions Do Not
+Operate:
+1.	 Faulty solenoid valve coil(s). Check for continuity.
+2.	 Crane harness coil connections partially connected or broken. Check for 12V 
+power at the plugs.
+3.	 Bent or contaminated solenoid valve.
+4.	 Broken or corroded wires on transmitter toggle switches, faulty toggle switch.
+5.	 (See Section on, Boom Down, Extend Out, Winch Up not Operating)

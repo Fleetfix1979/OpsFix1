@@ -1,0 +1,10 @@
+Page 14 | Stellar® EC Series Troubleshooting Manual PN 125131
+Gear Bearing Functions
+Noisy or Jerking Rotation
+1.	 Lack of worm to gear lubrication, or improper grease used.
+2.	 Worm drive bearing dry or needs replacing.
+3.	 Worm moves back and forth excessively: Replace worm drive bearings.
+4.	 Open teeth gear noisy when rotating: Apply grease.
+5.	 Open teeth gear has tilting movement when operating: Replace rotation assembly. Consult 
+operation’s manual to perform Tilt Test.
+PN: 4460

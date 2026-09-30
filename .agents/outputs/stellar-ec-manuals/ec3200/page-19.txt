@@ -1,0 +1,466 @@
+Stellar® EC3200 Telescopic Crane Owner’s Manual  |  Page 15
+EC3200
+EC3200
+WARNING
+25159
+After stowing the crane, always return the valve 
+bank manual overrides to the neutral position.
+Failure to return the manual overrides to the neutral 
+position can result in death or serious injury.
+Movement Hazard
+NOTICE
+9188
+Damage may occur if worm gear runs 
+dry. Keep worm gear lubricated with 
+Stellar® grease (PN 4460).
+WARNING
+Misuse Hazard
+Two blocking the crane can result in death
+or serious injury.
+Never allow the hook block to contact the
+boom tip by hoisting up, extending or
+lowering the boom.
+12300
+Winch Pull
+Boom Extending
+Boom
+Down
+03
+04
+07
+09
+21
+14
+19
+12
+3’
+.914 M
+0’
+6’
+1.83 M
+7’
+2.13 M
+11’
+3.35 M
+15’
+4.57 M
+0’
+3’
+.914 M
+6’
+1.83 M
+9’
+2.74 M
+12’
+3.66 M
+15’
+4.57 M
+16’2”
+4.92 M
+Reach in Feet/Meters
+Capacity in Pounds/Kilograms
+Weight of load handling devices are 
+part of the load lifted and must be 
+deducted from the capacity.
+PN 42817
+Maximum 1 - part line capacity is 
+1600lbs (725kg). For greater loads, 
+use 2 - part line.
+15º
+30º
+45º
+60º
+75º
+80º
+410 kg
+905 lbs
+1490 lbs
+3200 lbs
+1710 lbs
+775 kg
+3200 lbs
+1450 kg
+1450 kg
+2415 lbs
+862 kg
+1095 kg
+1900 lbs
+3200 lbs
+1450 kg
+675 kg
+1372 kg
+1450 kg
+3200 lbs
+1450 kg
+3200 lbs
+973 kg
+2145 lbs
+703 KG 
+1550 lbs
+3200 lbs
+1450 kg
+3025 lbs
+890 lbs
+290 kg
+640 lbs
+550 kg
+353 kg
+780 lbs
+492 kg
+1085 lbs
+404 kg
+1215 lbs
+1090 lbs
+495 kg
+83.69
+710 kg
+1565 lbs
+EC3200
+02
+01
+05
+24
+06
+13819
+20
+0
+10
+30
+80
+70
+50
+40
+60
+Angle Indicator
+13820
+20
+0
+10
+30
+40
+60
+70
+80
+50
+Angle Indicator
+GREASE every 3 months.
+Apply 3 ‘pumps’ of EP2
+(extreme pressure grease)
+then rotate crane fully.
+15171
+NOTICE
+12924
+This crane has been designed and 
+manufactured to ASME/ANSI B30.22 
+and/or B30.5 specifications.
+HOLD BUTTON TO
+OPERATE CRANE
+MANUALLY.
+18472
+WARNING
+24712
+Do not use stow hook for any lifting applications.
+Using the stow hook for anything other than hook
+stowage can result in death or serious injury.
+Misuse Hazard
+WARNING
+28256
+Overload Hazard
+Bypassing the overload condition
+by tampering with the overload 
+device can result in death or 
+serious injury.
+Never tamper with overload 
+device.
+35234
+Proudly Designed
+and Manufactured
+in the USA by
+08
+3 Tons
+(2,721 KG)
+LOAD BLOCK RATING
+SNATCH BLOCK WEIGHT: 15 LBS (6.80 KG)
+42819
+12452
+WARNING
+Free falling manual boom 
+extensions can result in death or 
+serious injury.
+• Properly install retention pins
+  prior to operation.
+• Do not stand in front of 
+  extension when removing
+  retention pin.
+• Do not allow extensions to 
+  free fall.
+Free Falling Boom Hazard
+42820
+PULL
+PUSH
+OUT
+IN
+EXTENSION
+UP
+DOWN
+MAIN
+CCW
+CW
+ROTATION
+3’
+.914 M
+0’
+6’
+1.83 M
+7’
+2.13 M
+11’
+3.35 M
+15’
+4.57 M
+0’
+3’
+.914 M
+6’
+1.83 M
+9’
+2.74 M
+12’
+3.66 M
+15’
+4.57 M
+16’2”
+4.92 M
+Reach in Feet/Meters
+Capacity in Pounds/Kilograms
+Weight of load handling devices are 
+part of the load lifted and must be 
+deducted from the capacity.
+PN 42817
+Maximum 1 - part line capacity is 
+1600lbs (725kg). For greater loads, 
+use 2 - part line.
+15º
+30º
+45º
+60º
+75º
+80º
+410 kg
+905 lbs
+1490 lbs
+3200 lbs
+1710 lbs
+775 kg
+3200 lbs
+1450 kg
+1450 kg
+2415 lbs
+862 kg
+1095 kg
+1900 lbs
+3200 lbs
+1450 kg
+675 kg
+1372 kg
+1450 kg
+3200 lbs
+1450 kg
+3200 lbs
+973 kg
+2145 lbs
+703 KG 
+1550 lbs
+3200 lbs
+1450 kg
+3025 lbs
+890 lbs
+290 kg
+640 lbs
+550 kg
+353 kg
+780 lbs
+492 kg
+1085 lbs
+404 kg
+1215 lbs
+1090 lbs
+495 kg
+83.69
+710 kg
+1565 lbs
+EC3200
+DANGER
+Electrocution Hazard
+Death or serious injury will result from 
+inadequate clearance if crane, load, 
+or vehicle becomes electrically 
+charged.
+• Maintain safe clearance from high 
+  voltage power sources.
+• Never approach vehicle or load if
+  equipment is near a high voltage 
+  power source.
+C1179
+12451
+WARNING
+Hoisting personnel on boom, 
+hook, load, or loadline can result 
+in death or serious injury.
+• Never use crane to hoist 
+  personnel.
+• Never ride the boom, hook,
+  load, or any device attached
+  to crane boom or load line.
+Fall Hazard
+10
+Crane Compartment Inner Door
+Suggested Placement
+NOTICE
+73929
+11
+13
+20
+15
+21
+22
+23
+EC GENERAL DECAL KIT - PN 90471
+ITEM
+PN
+DESCRIPTION
+LOCATION
+QTY
+01
+12451
+DECAL WARNING HOISTING PERSONNEL
+Main Boom
+1
+02
+12452
+DECAL WARNING MANUAL EXT
+Main Boom
+1
+03
+13819
+DECAL ANGLE INDICATOR SS
+Main Boom
+1
+04
+13820
+DECAL ANGLE INDICATOR CS
+Main Boom
+1
+05
+15171
+DECAL GREASE WORM
+Crane Base
+1
+06
+18472
+DECAL MANUAL OPERATION
+Power unit cover
+1
+07
+24712
+DECAL WARNING STOW HOOK
+Crane Boom above stow hook
+1
+08
+25159
+DECAL WARNING MANUAL OVERRIDES
+Valve Bank
+1
+09
+28256
+DECAL WARNING OVERLOAD DEVICE
+Main Cylinder
+1
+10
+35234
+DECAL STELLAR MADE IN THE USA
+Main Boom
+1
+11
+93936
+DECAL SAFETY & SERVICE MECH BODY 
+DOOR
+Crane Compartment
+1
+12
+42819
+DECAL SNATCH BLOCK 3 TON
+Snatch Block
+1
+13
+42820
+DECAL VB CONTROL  ECSERIES
+On top of valve bank
+1
+14
+73929
+DECAL PRESSURE WASH
+Main Boom
+1
+15
+C1179
+DECAL DANGER ELECTROCUTION SMALL
+Main Boom
+1
+16*
+C4545
+DECAL DANGER ELECTROCUTION LARGE
+Four corners of the body/chassis
+4
+17*
+C5910
+DECAL STELLAR 4x9.5
+Suggested: Rear body/tailgate
+1
+18*
+C5911
+DECAL STELLAR 2x4.5
+Suggested: Side corners of body
+3
+EC3200 DECAL KIT - PN 90484
+ITEM
+PN
+DESCRIPTION
+LOCATION
+QTY
+19
+12300
+DECAL WARNING TWO BLOCKING
+Crane Horse Head
+1
+20
+15172
+DECAL ASME/ANSI B30.22/B30.5
+Main Boom
+1
+21
+42817
+DECAL CAPACITY EC3200
+Main Boom and Crane Compartment
+2
+22
+101061 DECAL IDENTIFICATION EC3200 Left
+Main Boom
+1
+23
+101061 DECAL IDENTIFICATION EC3200 Right
+Main Boom
+1
+24
+9188
+DECAL ROTATE/GREASE
+Crane Base
+1
+*Not Shown
+Kit PN 42816
+(Rev H - 03/20/19)
+Updated BOMs & added decal
+Serial
+Tag
+Location
+Decal Kit Placement - PN 42816

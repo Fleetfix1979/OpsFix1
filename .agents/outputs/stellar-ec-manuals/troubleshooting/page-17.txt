@@ -1,0 +1,19 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page 11
+Boom Down, Extend Out, Winch Up Does Not Function
+Boom Down, Extend Out, And Winch Up Functions Do Not Operate:
+Load Lift Exceeds Crane Capacity: (See “Lifting Capacities:” on page 2)
+NOTE: THESE THREE FUNCTIONS INDICATE LIFTING ERROR OR LOAD BLOCK HAS REACHED 
+ITS MAXIMUM RAISED POSITION. IF NEITHER OF THESE ERRORS ARE PRESENT, THE ISSUE 
+WILL BE RELATED SENSOR FAILURE.
+1.	 Limit Switch is damaged or mis-adjusted.
+2.	 Cord Reel is open and not transferring the ground to affected coils.
+3.	 Pressure switch is faulty, has an open circuit.
+4.	 Circuit 30 (B7 ground, see bubble 4 on PN 42806 on next page) transfers cord reel, pressure 
+switch, and provides ground to winch relay.
+ 
+1
+2
+3
+LIMIT SWITCH
+CORD REEL
+PRESSURE SWITCH

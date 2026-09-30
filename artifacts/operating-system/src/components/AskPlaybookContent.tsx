@@ -17,8 +17,8 @@ import {
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 import { ExtensionInstallCard } from "./ExtensionInstallCard";
 
-// Image attachments (diagrams) are rendered inline; other files (PDF forms)
-// are listed as downloads.
+// Image attachments (diagrams) are rendered inline; other files (manuals,
+// forms, etc.) are listed as downloads.
 function isImageUrl(url: string): boolean {
   return /\.(png|jpe?g|webp|gif)$/i.test(url);
 }
@@ -318,7 +318,7 @@ export function AskPlaybookContent({
           {result.attachments.filter((a) => !isImageUrl(a.url)).length > 0 && (
             <div className="space-y-2">
               <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Forms
+                Reference files
               </div>
               <div className="space-y-1.5">
                 {result.attachments

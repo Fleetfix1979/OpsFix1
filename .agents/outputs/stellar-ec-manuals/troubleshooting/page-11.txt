@@ -1,0 +1,17 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page 5
+Elec / Hyd Pump Motor
+Electric / Hydraulic Pump Motor Operates Manually not Remotely:
+1.	 Verify 12-volt power is present at Pin 6 of black receiver plug. Verify ground is present at Pin 7.
+2.	 Verify receiver has an orange light flashing in the address / learn window. Orange light should 
+flash green when using controller. If light is flashing red (not green) either receiver has failed or 
+power is reversed at bubble 4.
+3.	 Transmitter will have a green light flashing when toggling functions. A red light means low battery 
+or a non-operating controller.
+4.	 B6: Power from brake relay. B7: If not adequately ground, could cause the pump to cycle on and 
+off.
+5.	 Check continuity of A1 pin: Grey plug to A1 of crane harness.
+2
+1
+5
+4
+Electric / Hydraulic Pump Assembly:

@@ -1,0 +1,14 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page 7
+Elec / Hyd Pump Assembly - Continued
+Electric / Hydraulic Pump Assembly Is Noisy When Operating The Crane:
+1.	 Electric Motor Brushes are worn.
+2.	 Power unit pump bearings worn.
+3.	 Oil level low.
+Electric / Hydraulic Pump Is Pumping Oil Slower Than Normal:
+1.	 Cold Weather. Oil viscosity incorrect for environment. (Temperatures below 
+freezing) See Cold Weather Notice: “Serial Tag Location/Warning/Notice” on page 
+B
+2.	 Moisture mixed in with the hydraulic oil.
+3.	 Poor grounding to the power unit assembly. (Loose or Corroded Connection)
+4.	 Hydraulic reservoir suction screen plugged from contamination.
+ 

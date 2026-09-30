@@ -1,0 +1,35 @@
+Page 14 | Stellar® EC Series Telescopic Crane Owner’s Manual
+While operating the crane, extend and retract the extension booms.  If the extension weldments 
+are noisy during operation, it is necessary to lubricate the booms.  Stellar® Model Cranes feature a 
+metal coating which will require an aerosol lubricant.  Stellar Industries recommends aerosol style 
+lubricant Stellar PN 44512.
+Extension Boom Maintenance
+Refer to winch manual supplied with crane.
+Winch Maintenance
+Proper maintenance is key in ensuring a long lasting rope. Refer to ANSI B30.5 for details on 
+maintaining your wire rope.
+Wire Rope Maintenance
+Washing the Crane
+Important: Prior to washing the Stellar crane, the radio remote receiver located on the crane mast 
+must be covered to prevent any water from entering the plastic housing. Avoid any direct water 
+pressure to the radio remote receiver.
+Add hydraulic oil as needed.  Stellar Industries recommends the hydraulic oil be changed after 
+6,500 hours.
+• Label or tag parts when disassembling.
+• Immediately repair or have repaired any components found to be inadequate.
+Hydraulic Oil Maintenance
+Recharging the Auxiliary Battery
+To recharge the auxiliary battery, engage the battery charge switch (located in the truck cab or 
+the crane box) while the truck is running.  When operating the crane while the truck is not running, 
+disengage the battery charge switch to prevent the crane from draining the main truck battery.
+Fully extend a load (65-70% of crane’s rated capacity) at a boom angle of approximately 60º.  
+With the load at 3-5 inches off the ground, use a tape measure to mark the load from a specific 
+flat/level spot on the ground (Note: Use a board/pad if necessary). Also at this time, use a grease 
+pen to make a temporary mark on the main cylinder rod and another mark on the winch drum in 
+reference to the housing.  Finally, measure the stabilizer legs from the ground.  
+After waiting five minutes, measure the load from the same specific spot on the ground.  If the load 
+movement is within 1/4”, the test has passed.  If the load has moved more than 1/4”, wait another 
+five minutes and re-measure.  If the load continues to move, check the other marks (main cylinder 
+rod, winch drum) and re-measure the stabilizers to narrow down the potential drifting issue.  Please 
+refer to the troubleshooting section at the end of this manual for further detailed instructions.
+Load Hold Test Procedure

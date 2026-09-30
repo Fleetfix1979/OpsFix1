@@ -1,0 +1,25 @@
+Page ii | Stellar® EC Series Troubleshooting Manual PN 125131
+Introduction - How to Operate the Crane Manually
+Important:
+Prior to troubleshooting problems with your Stellar Equipment, make sure the following
+steps are done.
+1.	 Emergency Brake is applied.
+2.	 Main Control Panel power switch or Crane power switch is in the “On” Position.
+Manually Operate The Crane To Determine If The Issue Is A Hydraulic Or Electrical 
+Issue:
+1.	 If the crane operates manually the problem usually will be within the electrical circuit.
+2.	 If the crane does not operate manually the problem will be a hydraulic circuit issue.
+How To Operate The Crane Manually:
+Stellar Models: EC3200 / EC4000 / EC5000 / EC6000 Crane manual override steps EC – (Electric 
+Hydraulic Crane)
+1.	 Press and hold the manual override switch. The hydraulic power unit motor will begin to
+operate. 
+2.	 While pressing on the override switch, push or pull the override stems at the end of
+the coiled solenoid valves depending on the hydraulic function you choose to operate. When
+finished operating the crane manually, make sure the stems are placed back to the neutral
+positions.
+WARNING   Failure to return the valve bank manual overrides to the neutral
+position can result in unexpected crane movement, and multiple functions could operate.
+Manual Override
+Hyd Motor
+Button

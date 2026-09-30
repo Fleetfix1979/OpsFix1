@@ -1,0 +1,19 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page iii
+Introduction - How to Operate the Crane Winch Manually
+How To Operate The Crane Winch Manually:
+To manually operate the winch, lift the red switch cover up, then toggle the winch switch up or
+down depending on the direction you want to operate the winch. Winch override toggle switch
+shown below:
+Auxiliary 12V Battery:
+Test Auxiliary battery to assure the battery voltage is adequate to power up and operate the
+crane. If the battery voltage is below 12 volts the crane will not operate to the rated capacity and
+will cause several different electrical issues.
+Manual Override 
+Winch Switch
+Manual Winch Up / Winch Down
+Push the manual winch switch up to raise the cable and 
+hook. Push down to lower.
+Switch Power
+Manual Override
+Hydraulic Motor
+Button

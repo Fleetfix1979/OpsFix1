@@ -1,0 +1,32 @@
+Page 8 | Stellar® EC Series Troubleshooting Manual PN 125131
+Hydraulic Power Functions
+IMPORTANT: The EC Series electrical cranes are classified as a 50% duty cycle type crane. If the 
+crane is operated for 20 minutes, the crane must NOT be operated for an additional 15-20 minutes. 
+This allows the power unit assembly to cool down in order to operate to full capacity and efficiently.
+Crane Operates Intermittently Or Stalls During Operation
+1. Operating the crane on an uneven surface or failure to level truck with stabilizers.
+NOTE: If the truck or crane is not level, the hydraulic oil inside the reservoir will not be 
+leveled and possibly cavitate or starve the cylinders of oil. Thus, creating air within the 
+hydraulic circuit.
+2. Insufficient hydraulic oil in the power unit assembly reservoir.
+3. Radio Transmitter not sending a strong signal to the radio receiver mounted on the crane. (Refer 
+to the 916 Radio System Troubleshooting Guide.)
+4. Auxiliary 12V Battery voltage getting low.
+5. Loose or corroded ground terminal or connection.
+              HYDRAULIC FLUID HAZARDS
+• High pressure fluid leak will pierce skin.
+• Release pressure before working on system.
+      STAND CLEAR OF POTENTIAL HIGH 
+      PRESSURE HYDRAULIC FLUID LEAKS
+• Wear sturdy gloves and goggles. Detect leaks
+with wood or cardboard. NEVER use fingers.
+• Fluid injected in skin will injure or kill and
+must be surgically removed by trained doctor
+immediately or gangrene will result.
+                         BURN HAZARD
+• Oil temperatures may exceed 120°F (35°C).
+• Do not touch hydraulic system.
+• Hot surface can burn.
+CHECK HYDRAULIC HOSES, TUBES, AND PIPES DAILY.
+ 
+WARNING

@@ -1,0 +1,12 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page 9
+Elec / Hyd Motor Functions
+Electric / Hydraulic Motor Runs Slow:
+1.	 Poor grounding to the power unit assembly (loose or corroded connection).
+2.	 Chassis or auxiliary battery voltage low.
+3.	 Bad motor shaft bearing.
+ 
+ 
+ 
+ 
+ 
+GROUND CONNECTIONS

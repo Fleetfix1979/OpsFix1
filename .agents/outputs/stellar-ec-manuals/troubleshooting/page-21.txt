@@ -1,0 +1,19 @@
+Stellar® EC Series Troubleshooting Manual PN 125131  |  Page 15
+Hydraulic Cylinder Issues
+Hydraulic Oil Pushing Up Through Vented Fill Cap.
+1.	 Reservoir filled with hydraulic oil while a cylinder was partially extended.
+2.	 Operating the crane on an uneven surface allowing the hydraulic oil to fill to one side of the 
+reservoir and push the oil up through the fill cap.
+3.	 Moisture/water entering the hydraulic reservoir increasing the capacity level. This could happen 
+if the fill cap is cracked or damaged allowing the moisture/water to enter the reservoir by down 
+pouring rain or the customer washing the crane and directly points the pressure washer wand on 
+top of the reservoir.
+  EC3200 THROUGH EC6000
+PROBLEM
+POSSIBLE CAUSE
+CYLINDER DRIFTS 
+DOWNWARD
+MALADJUSTED OR WEAK COUNTERBALANCE / HOLDING VALVES.
+HYDRAULIC FLUID LEAKING PAST SOLENOID OR SPOOL VALVE
+HYDRAULIC FLUID LEAKING THROUGH THE CYLINDER ROD WIPER SEAL 
+CAUSE FROM AGE, HEAT, WEAR OR SIDE LOADING THE CYLINDER.

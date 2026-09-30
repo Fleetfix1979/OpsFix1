@@ -1,0 +1,125 @@
+Stellar® EC3200 Telescopic Crane Owner’s Manual  |  Page 1
+Chapter 1 - Specifications
+Model EC3200 Crane
+SPECIFICATION SHEET
+Crane Rating:	
+    	
+	
+	
+11,500 ft-lb (1.59 TM)
+Standard Boom Length:	
+	
+	
+7’ (2.13 m) from CL of Crane
+Boom Extension:	
+	
+	
+	
+1st stage: Hydraulic 48” (121.9 cm)
+	
+	
+	
+	
+	
+	
+2nd stage: Manual 48” (121.9 cm)
+Maximum Horizontal Reach:	
+	
+15’ (4.57 m) from CL of Crane
+Maximum Vertical Lift:	
+	
+	
+16’ 2” (4.93 m)
+(from crane base)
+Boom Elevation:	
+	
+	
+	
+-5 to +80 degrees
+Stowed Height:	
+	
+	
+	
+24” (61.0 cm)
+(crane only)
+Mounting Space Required:		
+	
+18” x 15” (45.7 x 38.1 cm)
+Approximate Crane Weight:	
+	
+730 lbs (331 kg)
+Controls:	
+	
+	
+	
+	
+Radio control standard for all functions.
+Winch Specifications
+	
+Rope Length:	
+	
+	
+65 ft (19.8 m)
+	
+Rope Diameter:	
+	
+	
+7/32” (.56 cm)
+	
+Line pull speed:	
+	
+	
+15 ft/min (4.6 m/min)
+	
+Max. single part line:	
+	
+1600 lbs (725 kg)
+	
+Max. double part line:	
+	
+3200 lbs (1450 kg)
+Rotation:	
+	
+	
+	
+	
+410 degree power 
+(worm gear)
+Lifting Capacities:	
+	
+	
+	
+1625 lbs @ 7’ (737 kg @ 2.1 m)
+	
+	
+	
+	
+	
+	
+905 lbs @ 11’ (410 kg @ 3.35 m)
+	
+	
+	
+	
+	
+	
+640 lbs @ 15’ (290 kg @ 4.6 m)
+Power Supply Required:	
+	
+	
+12 volt power unit
+	
+	
+	
+	
+	
+	
+(2.0 gpm @ 2600 psi)
+	
+	
+	
+	
+	
+	
+(7.57 lpm @ 179 bar)
+*Subject to change without notification

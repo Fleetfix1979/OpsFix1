@@ -49,6 +49,7 @@ import { maybeApplyLegacyCheckInTimingAmendment } from "./restore/applyLegacyChe
 import { maybeApplyUpdatedCheckInOutWorkflows } from "./restore/applyUpdatedCheckInOutWorkflows";
 import { maybeApplyNoWrenchWalkInPolicy } from "./restore/applyNoWrenchWalkInPolicy";
 import { maybeApplyStellar3200CraneManual } from "./restore/applyStellar3200CraneManual";
+import { maybeApplyStellarEcCraneManuals } from "./restore/applyStellarEcCraneManuals";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 import { startInvitationEmailMaintenance } from "./lib/invitationEmail";
 
@@ -167,6 +168,7 @@ await maybeApplyLegacyCheckInTimingAmendment();
 await maybeApplyUpdatedCheckInOutWorkflows();
 await maybeApplyNoWrenchWalkInPolicy();
 await maybeApplyStellar3200CraneManual();
+await maybeApplyStellarEcCraneManuals();
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
