@@ -3156,17 +3156,6 @@ export const SHOP_FAQ_ARTICLES: ShopFaqArticle[] = [
     ]
   },
   {
-    "title": "O'Bryan Auto Repair - Parts Compensation",
-    "category": "Shop Floor FAQ",
-    "summary": "Quick, direct answers about o'bryan auto repair - parts compensation for the shop floor and field crews.",
-    "qa": [
-      {
-        "q": "How is the Parts Manager compensated at O'Bryan?",
-        "a": "Pay for Performance While Protecting Profit. We align the Parts Manager's income directly with the shop's efficiency and bottom line. Base + Performance: hourly plus $100 for each 1% gain in Net Profit dollars. The 25% Rule: we target a parts cost of 25% of the total sales for the month. The Math of Success: every 1% the Parts Manager reduces the cost (for example, from 25% to 24%) through better negotiation or sourcing raises the Net Profit, which rewards the Parts Manager for \"Hunting\" for better deals without sacrificing the quality of the \"Steak Dinner.\""
-      }
-    ]
-  },
-  {
     "title": "O'Bryan Auto Repair - Service Strategy",
     "category": "Shop Floor FAQ",
     "summary": "Quick, direct answers about o'bryan auto repair - service strategy for the shop floor and field crews.",
