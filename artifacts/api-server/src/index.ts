@@ -53,6 +53,7 @@ import { maybeApplyStellarEcCraneManuals } from "./restore/applyStellarEcCraneMa
 import { maybeApplyPhoneOutageSupport } from "./restore/applyPhoneOutageSupport";
 import { maybeApplyPartsCommissionStandard } from "./restore/applyPartsCommissionStandard";
 import { maybeApplyCylinderLeakDownTraining } from "./restore/applyCylinderLeakDownTraining";
+import { maybeApplyDiagnosticTestTraining } from "./restore/applyDiagnosticTestTraining";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 import { startInvitationEmailMaintenance } from "./lib/invitationEmail";
 
@@ -175,6 +176,7 @@ await maybeApplyStellarEcCraneManuals();
 await maybeApplyPhoneOutageSupport();
 await maybeApplyPartsCommissionStandard();
 await maybeApplyCylinderLeakDownTraining();
+await maybeApplyDiagnosticTestTraining();
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
