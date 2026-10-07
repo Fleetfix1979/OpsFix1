@@ -45,6 +45,7 @@ import { defQualityTraining } from "./diagnosticTraining/defQuality";
 import { acPerformanceTraining } from "./diagnosticTraining/acPerformance";
 import { cabinBlowerTraining } from "./diagnosticTraining/cabinBlower";
 import { trailerLightingTraining } from "./diagnosticTraining/trailerLighting";
+import { fuelMechanicalAndSupportTraining } from "./diagnosticTraining/fuelMechanicalAndSupportBatch";
 
 const referenceStatus = `**Training reference, not a vehicle-specific service procedure or a new company pay/operating policy.** These general guides are based on the linked technical references. The exact vehicle/engine service information and the equipment instructions take priority. If specifications, compatible equipment, or safe setup cannot be confirmed, stop and obtain them before testing.`;
 
@@ -118,6 +119,9 @@ export const ENGINE_EMISSIONS_AND_ACCESSORY_DIAGNOSTIC_TRAINING_ARTICLES: Articl
   trailerLightingTraining,
 ].map(asTrainingArticle);
 
+export const FUEL_MECHANICAL_AND_SUPPORT_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] =
+  fuelMechanicalAndSupportTraining.map(asTrainingArticle);
+
 // Each reference is inserted once for O'Bryan; later manager edits survive
 // startup and repeated publishing without rechunking or content resets.
 export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
@@ -130,6 +134,7 @@ export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
       ...ELECTRICAL_AND_FUEL_DIAGNOSTIC_TRAINING_ARTICLES,
       ...COOLING_AND_SENSOR_DIAGNOSTIC_TRAINING_ARTICLES,
       ...ENGINE_EMISSIONS_AND_ACCESSORY_DIAGNOSTIC_TRAINING_ARTICLES,
+      ...FUEL_MECHANICAL_AND_SUPPORT_DIAGNOSTIC_TRAINING_ARTICLES,
     ]) {
       const seeded = await seedArticleByDomain("obryanautorepair.com", article);
       if (!seeded) return;
