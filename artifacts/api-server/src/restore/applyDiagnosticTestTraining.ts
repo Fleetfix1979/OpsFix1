@@ -5,8 +5,23 @@ import { voltageDropTraining } from "./diagnosticTraining/voltageDrop";
 import { coolingPressureTraining } from "./diagnosticTraining/coolingPressure";
 import { parasiticDrawTraining } from "./diagnosticTraining/parasiticDraw";
 import { injectorReturnTraining } from "./diagnosticTraining/injectorReturn";
+import { boostLeakTraining } from "./diagnosticTraining/boostLeak";
+import { oilPressureTraining } from "./diagnosticTraining/oilPressure";
+import { crankcasePressureTraining } from "./diagnosticTraining/crankcasePressure";
+import { exhaustBackpressureTraining } from "./diagnosticTraining/exhaustBackpressure";
+import { airBrakeTraining } from "./diagnosticTraining/airBrakes";
 
-const referenceStatus = `**Training reference, not a vehicle-specific service procedure or a new company pay/operating policy.** These general guides are based on the linked tool-manufacturer references. The exact vehicle/engine service information and the equipment instructions take priority. If specifications, compatible equipment, or safe setup cannot be confirmed, stop and obtain them before testing.`;
+const referenceStatus = `**Training reference, not a vehicle-specific service procedure or a new company pay/operating policy.** These general guides are based on the linked technical references. The exact vehicle/engine service information and the equipment instructions take priority. If specifications, compatible equipment, or safe setup cannot be confirmed, stop and obtain them before testing.`;
+
+function asTrainingArticle(article: { title: string; summary: string; body: string }): ArticleInput {
+  return {
+    ...article,
+    source: "Training Reference",
+    category: "Technical",
+    groupKey: "technicians",
+    body: `# ${article.title}\n\n${referenceStatus}\n\n${article.body}`,
+  };
+}
 
 export const DIAGNOSTIC_TEST_TRAINING_ARTICLES: ArticleInput[] = [
   compressionTraining,
@@ -14,13 +29,15 @@ export const DIAGNOSTIC_TEST_TRAINING_ARTICLES: ArticleInput[] = [
   coolingPressureTraining,
   parasiticDrawTraining,
   injectorReturnTraining,
-].map((article) => ({
-  ...article,
-  source: "Training Reference",
-  category: "Technical",
-  groupKey: "technicians",
-  body: `# ${article.title}\n\n${referenceStatus}\n\n${article.body}`,
-}));
+].map(asTrainingArticle);
+
+export const ADDITIONAL_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] = [
+  boostLeakTraining,
+  oilPressureTraining,
+  crankcasePressureTraining,
+  exhaustBackpressureTraining,
+  airBrakeTraining,
+].map(asTrainingArticle);
 
 // Each reference is inserted once for O'Bryan; later manager edits survive
 // startup and repeated publishing without rechunking or content resets.
@@ -28,7 +45,10 @@ export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
   if (!process.env.DATABASE_URL) return;
   try {
     let created = 0;
-    for (const article of DIAGNOSTIC_TEST_TRAINING_ARTICLES) {
+    for (const article of [
+      ...DIAGNOSTIC_TEST_TRAINING_ARTICLES,
+      ...ADDITIONAL_DIAGNOSTIC_TRAINING_ARTICLES,
+    ]) {
       const seeded = await seedArticleByDomain("obryanautorepair.com", article);
       if (!seeded) return;
       if (seeded.created) created++;
