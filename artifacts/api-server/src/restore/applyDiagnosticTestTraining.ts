@@ -15,6 +15,16 @@ import { chargingOutputTraining } from "./diagnosticTraining/chargingOutput";
 import { starterCurrentTraining } from "./diagnosticTraining/starterCurrent";
 import { fuelSupplyTraining } from "./diagnosticTraining/fuelSupply";
 import { manifoldVacuumTraining } from "./diagnosticTraining/manifoldVacuum";
+import { intakeSmokeTraining } from "./diagnosticTraining/intakeSmoke";
+import { coolantCombustionTraining } from "./diagnosticTraining/coolantCombustion";
+import { radiatorCapTraining } from "./diagnosticTraining/radiatorCap";
+import { thermostatTraining } from "./diagnosticTraining/thermostat";
+import { coolingFanTraining } from "./diagnosticTraining/coolingFan";
+import { glowPlugTraining } from "./diagnosticTraining/glowPlugs";
+import { sensorReferenceTraining } from "./diagnosticTraining/sensorReference";
+import { crankCamSignalTraining } from "./diagnosticTraining/crankCamSignals";
+import { wheelSpeedTraining } from "./diagnosticTraining/wheelSpeed";
+import { dpfPressureTraining } from "./diagnosticTraining/dpfPressure";
 
 const referenceStatus = `**Training reference, not a vehicle-specific service procedure or a new company pay/operating policy.** These general guides are based on the linked technical references. The exact vehicle/engine service information and the equipment instructions take priority. If specifications, compatible equipment, or safe setup cannot be confirmed, stop and obtain them before testing.`;
 
@@ -52,6 +62,19 @@ export const ELECTRICAL_AND_FUEL_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] = 
   manifoldVacuumTraining,
 ].map(asTrainingArticle);
 
+export const COOLING_AND_SENSOR_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] = [
+  intakeSmokeTraining,
+  coolantCombustionTraining,
+  radiatorCapTraining,
+  thermostatTraining,
+  coolingFanTraining,
+  glowPlugTraining,
+  sensorReferenceTraining,
+  crankCamSignalTraining,
+  wheelSpeedTraining,
+  dpfPressureTraining,
+].map(asTrainingArticle);
+
 // Each reference is inserted once for O'Bryan; later manager edits survive
 // startup and repeated publishing without rechunking or content resets.
 export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
@@ -62,6 +85,7 @@ export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
       ...DIAGNOSTIC_TEST_TRAINING_ARTICLES,
       ...ADDITIONAL_DIAGNOSTIC_TRAINING_ARTICLES,
       ...ELECTRICAL_AND_FUEL_DIAGNOSTIC_TRAINING_ARTICLES,
+      ...COOLING_AND_SENSOR_DIAGNOSTIC_TRAINING_ARTICLES,
     ]) {
       const seeded = await seedArticleByDomain("obryanautorepair.com", article);
       if (!seeded) return;
