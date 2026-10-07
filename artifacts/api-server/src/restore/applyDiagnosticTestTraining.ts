@@ -25,6 +25,26 @@ import { sensorReferenceTraining } from "./diagnosticTraining/sensorReference";
 import { crankCamSignalTraining } from "./diagnosticTraining/crankCamSignals";
 import { wheelSpeedTraining } from "./diagnosticTraining/wheelSpeed";
 import { dpfPressureTraining } from "./diagnosticTraining/dpfPressure";
+import { massAirFlowTraining } from "./diagnosticTraining/massAirFlow";
+import { manifoldPressureSensorTraining } from "./diagnosticTraining/manifoldPressureSensor";
+import { intakeAirTemperatureTraining } from "./diagnosticTraining/intakeAirTemperature";
+import { coolantTemperatureSensorTraining } from "./diagnosticTraining/coolantTemperatureSensor";
+import { acceleratorPedalTraining } from "./diagnosticTraining/acceleratorPedal";
+import { throttlePositionTraining } from "./diagnosticTraining/throttlePosition";
+import { narrowbandOxygenTraining } from "./diagnosticTraining/narrowbandOxygen";
+import { widebandAirFuelTraining } from "./diagnosticTraining/widebandAirFuel";
+import { gasolineFuelTrimTraining } from "./diagnosticTraining/gasolineFuelTrim";
+import { gasolineInjectorElectricalTraining } from "./diagnosticTraining/gasolineInjectorElectrical";
+import { ignitionPrimaryTraining } from "./diagnosticTraining/ignitionPrimary";
+import { ignitionSecondaryTraining } from "./diagnosticTraining/ignitionSecondary";
+import { egrFlowTraining } from "./diagnosticTraining/egrFlow";
+import { turboActuatorTraining } from "./diagnosticTraining/turboActuator";
+import { exhaustTemperatureTraining } from "./diagnosticTraining/exhaustTemperature";
+import { noxSensorTraining } from "./diagnosticTraining/noxSensor";
+import { defQualityTraining } from "./diagnosticTraining/defQuality";
+import { acPerformanceTraining } from "./diagnosticTraining/acPerformance";
+import { cabinBlowerTraining } from "./diagnosticTraining/cabinBlower";
+import { trailerLightingTraining } from "./diagnosticTraining/trailerLighting";
 
 const referenceStatus = `**Training reference, not a vehicle-specific service procedure or a new company pay/operating policy.** These general guides are based on the linked technical references. The exact vehicle/engine service information and the equipment instructions take priority. If specifications, compatible equipment, or safe setup cannot be confirmed, stop and obtain them before testing.`;
 
@@ -75,6 +95,29 @@ export const COOLING_AND_SENSOR_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] = [
   dpfPressureTraining,
 ].map(asTrainingArticle);
 
+export const ENGINE_EMISSIONS_AND_ACCESSORY_DIAGNOSTIC_TRAINING_ARTICLES: ArticleInput[] = [
+  massAirFlowTraining,
+  manifoldPressureSensorTraining,
+  intakeAirTemperatureTraining,
+  coolantTemperatureSensorTraining,
+  acceleratorPedalTraining,
+  throttlePositionTraining,
+  narrowbandOxygenTraining,
+  widebandAirFuelTraining,
+  gasolineFuelTrimTraining,
+  gasolineInjectorElectricalTraining,
+  ignitionPrimaryTraining,
+  ignitionSecondaryTraining,
+  egrFlowTraining,
+  turboActuatorTraining,
+  exhaustTemperatureTraining,
+  noxSensorTraining,
+  defQualityTraining,
+  acPerformanceTraining,
+  cabinBlowerTraining,
+  trailerLightingTraining,
+].map(asTrainingArticle);
+
 // Each reference is inserted once for O'Bryan; later manager edits survive
 // startup and repeated publishing without rechunking or content resets.
 export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
@@ -86,6 +129,7 @@ export async function maybeApplyDiagnosticTestTraining(): Promise<void> {
       ...ADDITIONAL_DIAGNOSTIC_TRAINING_ARTICLES,
       ...ELECTRICAL_AND_FUEL_DIAGNOSTIC_TRAINING_ARTICLES,
       ...COOLING_AND_SENSOR_DIAGNOSTIC_TRAINING_ARTICLES,
+      ...ENGINE_EMISSIONS_AND_ACCESSORY_DIAGNOSTIC_TRAINING_ARTICLES,
     ]) {
       const seeded = await seedArticleByDomain("obryanautorepair.com", article);
       if (!seeded) return;
