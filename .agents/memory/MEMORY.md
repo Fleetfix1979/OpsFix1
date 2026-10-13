@@ -19,3 +19,4 @@
 - [Boot knowledge seeders](boot-knowledge-seeders.md) — boot-time standards are insert-only; never update, rechunk, rename, or prune existing articles because managers may have edited them.
 - [Email template concurrency](email-template-concurrency.md) — resets retain version history; conflicted drafts adopt newer revisions only after an explicit owner choice.
 - [Drizzle constraint names](drizzle-constraint-names.md) — keep generated PostgreSQL constraint names under 63 bytes or schema push may report permanent false drift and unsafe truncation prompts.
+- [Synchrony processing fees](synchrony-fee-rule.md) — O'Bryan must charge the listed processing fee for terms longer than six months; retain promo-code leading zeros.
