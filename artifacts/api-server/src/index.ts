@@ -56,6 +56,7 @@ import { maybeApplyCylinderLeakDownTraining } from "./restore/applyCylinderLeakD
 import { maybeApplyDiagnosticTestTraining } from "./restore/applyDiagnosticTestTraining";
 import { maybeApplySynchronyProcessingStandard } from "./restore/applySynchronyProcessingStandard";
 import { maybeApplyCustomerMakeItHappenPolicy } from "./restore/applyCustomerMakeItHappenPolicy";
+import { maybeApplyServiceCallDistancePolicy } from "./restore/applyServiceCallDistancePolicy";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 import { startInvitationEmailMaintenance } from "./lib/invitationEmail";
 
@@ -181,6 +182,7 @@ await maybeApplyCylinderLeakDownTraining();
 await maybeApplyDiagnosticTestTraining();
 await maybeApplySynchronyProcessingStandard();
 await maybeApplyCustomerMakeItHappenPolicy();
+await maybeApplyServiceCallDistancePolicy();
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
