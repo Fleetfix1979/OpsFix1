@@ -57,6 +57,7 @@ import { maybeApplyDiagnosticTestTraining } from "./restore/applyDiagnosticTestT
 import { maybeApplySynchronyProcessingStandard } from "./restore/applySynchronyProcessingStandard";
 import { maybeApplyCustomerMakeItHappenPolicy } from "./restore/applyCustomerMakeItHappenPolicy";
 import { maybeApplyServiceCallDistancePolicy } from "./restore/applyServiceCallDistancePolicy";
+import { maybeApplyMissionVisionValues } from "./restore/applyMissionVisionValues";
 import { startEmailOnboardingMaintenance } from "./lib/emailOnboarding";
 import { startInvitationEmailMaintenance } from "./lib/invitationEmail";
 
@@ -183,6 +184,7 @@ await maybeApplyDiagnosticTestTraining();
 await maybeApplySynchronyProcessingStandard();
 await maybeApplyCustomerMakeItHappenPolicy();
 await maybeApplyServiceCallDistancePolicy();
+await maybeApplyMissionVisionValues();
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.

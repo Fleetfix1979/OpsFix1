@@ -22,3 +22,4 @@
 - [Synchrony processing fees](synchrony-fee-rule.md) — O'Bryan must charge the listed processing fee for terms longer than six months; retain promo-code leading zeros.
 - [Customer recovery allowance](customer-make-it-happen-policy.md) — Make It Happen permits up to $350 per customer for service problems; staff must explain why.
 - [Distant service calls](service-call-distance-policy.md) — more than 60 miles from Pittsburg, KS or Joplin: refer customers to nttsbreakdown.com, not staff-led facility searches.
+- [Mission and values authority](mission-vision-authority.md) — owner-approved PDF supersedes older mission, vision and core values; retain unrelated operating standards.
