@@ -24,3 +24,4 @@
 - [Distant service calls](service-call-distance-policy.md) — more than 60 miles from Pittsburg, KS or Joplin: refer customers to nttsbreakdown.com, not staff-led facility searches.
 - [Mission and values authority](mission-vision-authority.md) — owner-approved PDF supersedes older mission, vision and core values; retain unrelated operating standards.
 - [Company audit bot access](company-audit-bot-access.md) — audit bot uses username/password without email and company-only admin access, not a separate company or platform authority.
+- [Out-of-town parts policy](out-of-town-parts-policy.md) — use couriers or Uber instead of employee parts runs; internal delivery costs do not replace customer-facing fees.
