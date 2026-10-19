@@ -14,6 +14,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { watchSignInIdentifier } from "@/lib/signInIdentifier";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -120,8 +121,12 @@ function safeRedirectTarget(): string | undefined {
 
 function SignInPage() {
   const redirectTarget = safeRedirectTarget();
+  const signInRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    return signInRoot.current ? watchSignInIdentifier(signInRoot.current) : undefined;
+  }, []);
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <div ref={signInRoot} className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}

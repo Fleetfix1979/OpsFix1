@@ -13,6 +13,7 @@ import { knowledgeScopeFilter, visibleKnowledgeArticles } from "../lib/knowledge
 import { rankAssistantChunks, tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
 import { buildGroundedMessages, groundedReferences } from "../lib/assistantAnswerContract";
 import { buildFallbackMessages, buildWebFallbackMessages } from "../lib/assistantFallbackContract";
+import { AssistantTiming } from "../lib/assistantTiming";
 
 const router: IRouter = Router();
 
@@ -40,11 +41,22 @@ router.post("/assistant/ask", async (req, res) => {
   const ctx = getOrg(req);
   const { organizationId, name, userId } = ctx;
   const { question, groupKey } = AskAssistantBody.parse(req.body);
+  const timing = new AssistantTiming();
+  let answerOutcome = "incomplete";
+  res.once("finish", () => {
+    req.log?.info({
+      organizationId,
+      outcome: answerOutcome,
+      statusCode: res.statusCode,
+      ...timing.snapshot(),
+    }, "Assistant response timing");
+  });
 
   // Usage logging for the owner report. Fire-and-forget: a logging failure
   // (e.g. the table missing in an un-migrated environment) must never break
   // the assistant itself.
   const logOutcome = (outcome: string) => {
+    answerOutcome = outcome;
     void (async () => {
       try {
         await db.insert(assistantQueriesTable).values({
@@ -55,12 +67,12 @@ router.post("/assistant/ask", async (req, res) => {
           outcome,
         });
       } catch (err) {
-        console.error("assistant usage log failed", err);
+        req.log?.error({ err }, "Assistant usage log failed");
       }
     })();
   };
 
-  const retrievedRows = await db
+  const retrievedRows = await timing.measure("retrieval", async () => db
     .select({
       articleId: knowledgeChunksTable.articleId,
       heading: knowledgeChunksTable.heading,
@@ -82,12 +94,12 @@ router.post("/assistant/ask", async (req, res) => {
         knowledgeScopeFilter(ctx),
       ),
     )
-    .where(eq(knowledgeChunksTable.organizationId, organizationId));
+    .where(eq(knowledgeChunksTable.organizationId, organizationId)));
   // Defense in depth: restricted text must never enter ranking or model prompts,
   // even if a future retrieval query accidentally omits the SQL scope clause.
   const rows = visibleKnowledgeArticles(ctx, retrievedRows);
 
-  const { top, hasRealMatch } = rankAssistantChunks(rows, question, groupKey);
+  const { top, hasRealMatch } = timing.measureSync("ranking", () => rankAssistantChunks(rows, question, groupKey));
 
   // Sanitize the profile name before placing it in any prompt: take the first
   // token, keep only name characters, and cap length so a crafted display name
@@ -107,7 +119,7 @@ router.post("/assistant/ask", async (req, res) => {
   // policy, with no company citations, so it can never be mistaken for a
   // documented standard.
   const respondUnanswered = async (reason: string) => {
-    console.log(`assistant: web fallback (${reason}) q=${JSON.stringify(question.slice(0, 120))}`);
+    req.log?.info({ reason }, "Assistant web fallback");
     const personalization = personalizationFor(firstName, roleLabel);
     const webMessages = buildWebFallbackMessages(question, top, personalization);
 
@@ -124,12 +136,12 @@ router.post("/assistant/ask", async (req, res) => {
 
     // Preferred path: web-augmented answer via the Responses API + web_search.
     try {
-      const resp = (await openai.responses.create({
+      const resp = (await timing.measure("webGeneration", () => openai.responses.create({
         model: "gpt-5.4",
         max_output_tokens: 4096,
         tools: [{ type: "web_search" }],
         input: webMessages,
-      })) as {
+      }))) as {
         output_text?: string;
         output?: Array<{
           type?: string;
@@ -171,18 +183,18 @@ router.post("/assistant/ask", async (req, res) => {
         return;
       }
     } catch (err) {
-      console.error("assistant web fallback error", err);
+      req.log?.error({ err }, "Assistant web fallback error");
     }
 
     // Secondary path: plain general AI guidance (no web) if web search failed.
     const fallbackMessages = buildFallbackMessages(question, personalization);
 
     try {
-      const completion = await openai.chat.completions.create({
+      const completion = await timing.measure("generalGeneration", () => openai.chat.completions.create({
         model: "gpt-5.4",
         max_completion_tokens: 4096,
         messages: fallbackMessages,
-      });
+      }));
       const aiAnswer = completion.choices[0]?.message?.content?.trim();
       if (aiAnswer) {
         logOutcome("general_ai");
@@ -195,7 +207,7 @@ router.post("/assistant/ask", async (req, res) => {
         return;
       }
     } catch (err) {
-      console.error("assistant fallback error", err);
+      req.log?.error({ err }, "Assistant fallback error");
     }
 
     deadEnd();
@@ -208,11 +220,11 @@ router.post("/assistant/ask", async (req, res) => {
 
   const used = top;
   try {
-    const completion = await openai.chat.completions.create({
+    const completion = await timing.measure("groundedGeneration", () => openai.chat.completions.create({
       model: "gpt-5.4",
       max_completion_tokens: 4096,
       messages: buildGroundedMessages(question, used, personalizationFor(firstName, roleLabel)),
-    });
+    }));
     const answer =
       completion.choices[0]?.message?.content?.trim() ||
       "I hit a technical problem generating an answer for that one — please try asking again in a moment.";
@@ -246,7 +258,7 @@ router.post("/assistant/ask", async (req, res) => {
     );
     const attachments: { name: string; url: string }[] = [];
     if (citedArticleIds.length) {
-      const articleRows = await db
+      const articleRows = await timing.measure("attachments", async () => db
         .select({
           id: knowledgeArticlesTable.id,
           body: knowledgeArticlesTable.body,
@@ -257,7 +269,7 @@ router.post("/assistant/ask", async (req, res) => {
             inArray(knowledgeArticlesTable.id, citedArticleIds),
             eq(knowledgeArticlesTable.organizationId, organizationId),
           ),
-        );
+        ));
       const seen = new Set<string>();
       const linkPattern = /\[([^\]]+)\]\((\S+?\.(?:pdf|png|jpe?g|webp|gif))\)/gi;
       for (const a of articleRows) {
@@ -275,7 +287,7 @@ router.post("/assistant/ask", async (req, res) => {
     logOutcome("grounded");
     res.json({ answer, citations, attachments });
   } catch (err) {
-    console.error("assistant error", err);
+    req.log?.error({ err }, "Assistant error");
     logOutcome("error");
     res
       .status(502)

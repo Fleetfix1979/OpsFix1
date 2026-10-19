@@ -13,10 +13,10 @@ const ARTICLE = {
   category: "Operations",
   groupKey: null as string | null,
   summary:
-    "The shop opening procedure: open by 7:15 am, disarm the alarm, turn on lights, open up the shop, turn on the PCs, turn on shop lights and breakers (air compressor, balancer, alignment lift), prepare for appointments, morning meeting at 7:30 am, production work at 8:00 am.",
+    "The shop opening procedure: open by 7:00 am, disarm the alarm, turn on lights, open up the shop, turn on the PCs, turn on shop lights and breakers (air compressor, balancer, alignment lift), prepare for appointments, Advisor & Sales meeting at 7:15 am, Technician meeting at 7:30 am, production work at 8:00 am.",
   body: `## Shop opening procedure
 
-The store must be open no later than **7:15 am**. Follow the opening checklist in order:
+The store must be open no later than **7:00 am**. Follow the opening checklist in order:
 
 1. Disarm the alarm.
 2. Turn on the lights.
@@ -30,8 +30,9 @@ The store must be open no later than **7:15 am**. Follow the opening checklist i
 
 ## Opening morning schedule
 
-- **7:15 am** — store open (no later than this).
-- **7:30 am** — start the morning meeting.
+- **7:00 am** — store open (no later than this).
+- **7:15 am** — Advisor & Sales meeting starts.
+- **7:30 am** — Technician meeting starts.
 - **8:00 am** — start production work.`,
 };
 
