@@ -59,6 +59,7 @@ packages = ["freetype", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "mupdf
 
 [userenv.production]
 RESTORE_OBRYAN = "true"
+COMPANY_ACCOUNT_LINK = "{\"username\":\"george\",\"expectedClerkUserId\":\"user_3KtQeTQuDOGI4nzoNUCTj73YKUe\",\"sourceMembershipId\":8,\"sourceOrganizationId\":3,\"targetDomain\":\"obryanautorepair.com\",\"approvingOwnerEmail\":\"sean@obryanautorepair.com\"}"
 
 [userenv.shared]
 OPSFIX_PLATFORM_ADMIN_EMAILS = "sean@obryanautorepair.com"
