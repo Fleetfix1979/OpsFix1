@@ -12,4 +12,5 @@ export * from "./meetings";
 export * from "./projects";
 export * from "./tasks";
 export * from "./knowledge";
+export * from "./assistantDailyReports";
 export * from "./emailOnboardingTemplates";
