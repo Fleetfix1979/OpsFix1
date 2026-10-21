@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import {
   useGetDashboardSummary,
+  useGetMe,
   useListRoles,
   useGetCompanyProfile,
   useRequestUploadUrl,
@@ -189,6 +190,7 @@ function RoleWheel({
 }
 
 export default function Dashboard() {
+  const { data: me } = useGetMe();
   const { data: summary, isLoading } = useGetDashboardSummary();
   const { data: roles } = useListRoles();
   const { data: company } = useGetCompanyProfile();
@@ -252,6 +254,11 @@ export default function Dashboard() {
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center">
         <h1 className="text-3xl font-serif font-bold tracking-tight text-foreground">Command Center</h1>
+        {(me?.role === "owner" || me?.role === "admin") && (
+          <Link href="/feedback" className="mt-3 inline-flex rounded-md border bg-card px-3 py-2 text-sm font-medium text-primary hover:bg-muted">
+            Feedback inbox
+          </Link>
+        )}
         <p className="text-muted-foreground mt-2">
           {company?.name ? `${company.name} — ` : ""}choose a team to see exactly what they should be doing today.
         </p>

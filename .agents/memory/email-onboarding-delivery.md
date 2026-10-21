@@ -14,11 +14,7 @@ Resend cancellation is eventually consistent immediately after scheduling. A rea
 
 **How to apply:** Keep cancellation intent and the provider message ID durable until cancellation is confirmed. A lost send/cancel race must retain the returned provider ID for retry. Never let a stale status refresh erase pending cancellation.
 
-The live feedback widget can be injected by Replit rather than appearing in app source.
-
-**Why:** Code search found no widget, while a production screenshot showed “Share your feedback” in the lower-right.
-
-**How to apply:** Check the published page before concluding feedback is missing or building a duplicate widget; feedback may ask visitors to sign in separately.
+Feedback must now stay native to OpsFix; see [Native feedback boundary](native-feedback-boundary.md) for the owner's identity rule and the separate Publishing switch required to remove platform injection.
 
 Treat company template revisions as future-enrollment changes, even for existing messages that have not yet been sent.
 

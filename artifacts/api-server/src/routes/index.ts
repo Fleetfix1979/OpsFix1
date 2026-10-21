@@ -12,6 +12,7 @@ import projectsRouter from "./projects";
 import tasksRouter from "./tasks";
 import knowledgeRouter from "./knowledge";
 import assistantRouter from "./assistant";
+import feedbackRouter from "./feedback";
 import teamRouter from "./team";
 import meRouter from "./me";
 import onboardingRouter from "./onboarding";
@@ -37,6 +38,8 @@ router.use(requireAuthAndOrg);
 
 // Reachable even when the subscription has lapsed, so the upgrade screen works.
 router.use(meRouter);
+// Signed-in staff can submit feedback even if onboarding/subscription is gated.
+router.use(feedbackRouter);
 router.use(billingRouter);
 
 // Gate the rest of the app for trial-expired / unpaid self-serve orgs.

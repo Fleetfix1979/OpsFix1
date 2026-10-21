@@ -18,6 +18,7 @@ import {
   Volume2,
   BarChart3,
   Mail,
+  MessageSquare,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
 import { useGetMe } from "@workspace/api-client-react";
@@ -236,6 +237,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { name: "Team", href: "/members", icon: UserPlus },
     ...(me?.role === "owner"
       ? [{ name: "Usage", href: "/usage", icon: BarChart3 }]
+      : []),
+    ...(me?.role === "owner" || me?.role === "admin"
+      ? [{ name: "Feedback inbox", href: "/feedback", icon: MessageSquare }]
       : []),
     ...(platformAccess?.allowed
       ? [{ name: "Platform Emails", href: "/platform/emails", icon: Mail }]

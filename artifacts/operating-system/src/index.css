@@ -7,6 +7,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Hide obsolete injected controls before the app's removal observer runs. */
+#replit-agent-inbox-widget,
+#replit-agent-inbox-i18n-mirror,
+[id^="replit-agent-inbox-widget-"] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

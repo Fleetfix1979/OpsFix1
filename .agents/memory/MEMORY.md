@@ -1,5 +1,6 @@
 - [Membership removal](member-removal.md) — block self-serve fallback for removed identities, not only domain auto-joining; preserve legitimate other-org access.
 - [Email onboarding delivery](email-onboarding-delivery.md) — provider scheduling survives autoscale sleep; immediate cancel may need retry; feedback widget can be platform-injected.
+- [Native feedback boundary](native-feedback-boundary.md) — staff feedback uses OpsFix identity only; platform widget injection must be disabled separately in Publishing.
 - [Platform email boundaries](platform-email-decisions.md) — cross-company campaigns need separate admin authority, production-only activation, and provider-driven weekly recurrence.
 - [Service-call billing](service-call-billing.md) — bill total on-site time including parts wait, add payment-wait time, and waive only confirmed O'Brien-error time.
 - [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.

@@ -38,6 +38,8 @@ import AskEmbed from "@/pages/ask-embed";
 import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
+import Feedback from "@/pages/feedback";
+import NativeFeedback from "@/components/NativeFeedback";
 import GettingStarted from "@/pages/getting-started";
 import EmailPreferences from "@/pages/email-preferences";
 import PublicEmailPreferences from "@/pages/public-email-preferences";
@@ -168,6 +170,7 @@ function AppShell() {
         <Route path="/meetings" component={Meetings} />
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
+        <Route path="/feedback" component={Feedback} />
         <Route path="/platform/emails" component={PlatformEmails} />
         <Route path="/billing">
           <Billing />
@@ -209,7 +212,7 @@ function OrganizationSwitcher({
   if (me.organizations.length < 2) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)] rounded-xl border bg-card p-2 shadow-lg">
+    <div className="fixed bottom-20 right-4 z-30 max-w-[calc(100vw-2rem)] rounded-xl border bg-card p-2 shadow-lg">
       <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <span className="shrink-0">Company</span>
         <select
@@ -395,6 +398,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/email-updates/preferences" component={PublicEmailPreferences} />
             <Route component={ProtectedRoutes} />
           </Switch>
+          <NativeFeedback />
           <Toaster />
         </TooltipProvider>
       </QueryClientProvider>

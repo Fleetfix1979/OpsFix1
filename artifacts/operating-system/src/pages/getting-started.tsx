@@ -1,4 +1,4 @@
-import { Chrome, Download, ExternalLink, HelpCircle, MessageSquare, Play, Settings, Link as LinkIcon, AlertCircle } from "lucide-react";
+import { Chrome, Download, ExternalLink, HelpCircle, MessageSquare, Play, Settings, Link as LinkIcon } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 
@@ -137,7 +137,7 @@ export default function GettingStarted() {
 
           <hr className="border-border" />
 
-          {/* Feedback Widget Section */}
+          {/* Native OpsFix feedback */}
           <section id="feedback" className="scroll-mt-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
@@ -148,24 +148,18 @@ export default function GettingStarted() {
 
             <div className="prose prose-slate dark:prose-invert max-w-none text-muted-foreground">
               <p>
-                In the bottom right corner of this website, you'll see a widget titled <strong>Share your feedback</strong>. 
-                This tool connects you directly with the app's creator to report bugs, suggest improvements, or ask questions.
+                While signed into OpsFix, select <strong>Feedback</strong> in the bottom-right corner.
+                Describe a bug, suggest an improvement, or report missing or outdated playbook content.
+                Your OpsFix identity is attached automatically. No separate account or sign-in is needed.
               </p>
 
-              <div className="my-6 rounded-xl border bg-card p-5">
-                <div className="flex items-start gap-4">
-                  <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="mt-0 text-foreground font-semibold">Important Authentication Note</h3>
-                    <p className="text-sm mb-0">
-                      If you are not signed into the feedback tool, you will see a <strong>Sign in</strong> button. 
-                      This sign-in process is separate from your OpsFix workspace login. If prompted, please follow the sign-in steps within the widget to submit your feedback.
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <p>
+                Enter your feedback, optionally choose a category, and select <strong>Send feedback</strong>.
+                A <strong>Feedback received — thank you</strong> confirmation means it has been saved.
+                Company owners and admins review submissions in the <strong>Feedback inbox</strong>.
+              </p>
 
-              <h3 className="text-foreground font-semibold text-lg mt-8 mb-4">When to use the feedback widget:</h3>
+              <h3 className="text-foreground font-semibold text-lg mt-8 mb-4">When to send feedback:</h3>
               <ul className="space-y-2 mt-4">
                 <li><strong>Bugs & Glitches:</strong> Something isn't working as expected.</li>
                 <li><strong>Missing Standards:</strong> You noticed outdated or missing operational standards.</li>
@@ -176,12 +170,12 @@ export default function GettingStarted() {
               <h3 className="text-foreground font-semibold text-lg mt-8 mb-4">How to write great feedback:</h3>
               <ul className="space-y-2 mt-4">
                 <li><strong>Be specific:</strong> Describe what you actually saw versus what you expected to see.</li>
-                <li><strong>Include screenshots:</strong> Visuals help us understand the issue much faster.</li>
+                <li><strong>Name the screen:</strong> Include enough detail to reproduce the issue. OpsFix attaches the page automatically.</li>
                 <li><strong>Protect privacy:</strong> Never include passwords, sensitive business information, or customer private data in your feedback.</li>
               </ul>
 
               <p className="mt-8 text-sm italic">
-                If the feedback widget is not visible on your screen, please contact your manager directly.
+                If a submission fails, your draft stays in the form so you can try again.
               </p>
             </div>
           </section>

@@ -5,6 +5,84 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+/**
+ * @nullable
+ */
+export type UserFeedbackInputCategory = typeof UserFeedbackInputCategory[keyof typeof UserFeedbackInputCategory] | null;
+
+
+export const UserFeedbackInputCategory = {
+  bug: 'bug',
+  idea: 'idea',
+  playbook: 'playbook',
+  other: 'other',
+} as const;
+
+export interface UserFeedbackInput {
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  text: string;
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  page: string;
+  /** @nullable */
+  category?: UserFeedbackInputCategory;
+}
+
+export type UserFeedbackUpdateStatus = typeof UserFeedbackUpdateStatus[keyof typeof UserFeedbackUpdateStatus];
+
+
+export const UserFeedbackUpdateStatus = {
+  new: 'new',
+  reviewed: 'reviewed',
+  resolved: 'resolved',
+} as const;
+
+export interface UserFeedbackUpdate {
+  status: UserFeedbackUpdateStatus;
+}
+
+/**
+ * @nullable
+ */
+export type UserFeedbackCategory = typeof UserFeedbackCategory[keyof typeof UserFeedbackCategory] | null;
+
+
+export const UserFeedbackCategory = {
+  bug: 'bug',
+  idea: 'idea',
+  playbook: 'playbook',
+  other: 'other',
+} as const;
+
+export type UserFeedbackStatus = typeof UserFeedbackStatus[keyof typeof UserFeedbackStatus];
+
+
+export const UserFeedbackStatus = {
+  new: 'new',
+  reviewed: 'reviewed',
+  resolved: 'resolved',
+} as const;
+
+export interface UserFeedback {
+  id: number;
+  username: string;
+  role: string;
+  /** @nullable */
+  groupKey: string | null;
+  page: string;
+  /** @nullable */
+  category: UserFeedbackCategory;
+  text: string;
+  status: UserFeedbackStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PlatformEmailRetryRequest {
   confirm: true;
 }
@@ -367,6 +445,15 @@ export const InvitationGroupKey = {
 } as const;
 
 export type InvitationStatus = typeof InvitationStatus[keyof typeof InvitationStatus];
+
+
+export const InvitationStatus = {
+  pending: 'pending',
+  expired: 'expired',
+  revoked: 'revoked',
+  accepted: 'accepted',
+} as const;
+
 export interface Invitation {
   id: number;
   email: string;
@@ -1186,9 +1273,3 @@ limit?: number;
 cursor?: string;
 };
 
-export const InvitationStatus = {
-  pending: 'pending',
-  expired: 'expired',
-  revoked: 'revoked',
-  accepted: 'accepted',
-} as const;

@@ -43,6 +43,58 @@ tags:
   - name: billing
     description: Subscription, trial, and access status (Stripe)
 paths:
+  /feedback:
+    post:
+      operationId: createUserFeedback
+      summary: Submit feedback using the signed-in OpsFix identity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFeedbackInput"
+      responses:
+        "201":
+          description: Feedback saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserFeedback"
+    get:
+      operationId: listUserFeedback
+      summary: Owner or admin company feedback inbox, newest first
+      responses:
+        "200":
+          description: Company feedback submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFeedback"
+  /feedback/{id}:
+    patch:
+      operationId: updateUserFeedback
+      summary: Owner or admin updates a company feedback status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserFeedbackUpdate"
+      responses:
+        "200":
+          description: Feedback status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserFeedback"
   /platform-email/delivery-alerts:
     get:
       operationId: getPlatformEmailDeliveryAlerts
@@ -1835,6 +1887,58 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    UserFeedbackInput:
+      type: object
+      required: [text, page]
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 10000
+        page:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        category:
+          type: [string, "null"]
+          enum: [bug, idea, playbook, other, null]
+    UserFeedbackUpdate:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [new, reviewed, resolved]
+    UserFeedback:
+      type: object
+      required: [id, username, role, groupKey, page, category, text, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        groupKey:
+          type: [string, "null"]
+        page:
+          type: string
+        category:
+          type: [string, "null"]
+          enum: [bug, idea, playbook, other, null]
+        text:
+          type: string
+        status:
+          type: string
+          enum: [new, reviewed, resolved]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     PlatformEmailRetryRequest:
       type: object
       required: [confirm]

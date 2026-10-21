@@ -102,29 +102,29 @@ export function getDefaultEmailTemplate(step: Step): EmailTemplate {
     "Chrome extension: download the ZIP from the Getting Started page, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked, and select the unzipped folder containing manifest.json. Keep that folder in place. A managed computer may require IT to approve it. Configure the extension to use https://opsfix.solutions.",
     `Extension instructions: ${extensionUrl}`,
     "",
-    "Feedback: choose Share your feedback in the lower-right of OpsFix to report bugs, missing or outdated documentation, and improvements. Follow the sign-in prompt if one appears; the feedback platform may require its own sign-in. Include a screenshot when useful and describe the expected result. Never include passwords or customer-sensitive data. If the widget is not visible, ask your manager for the fallback process.",
+    "Feedback: choose Feedback in the lower-right of OpsFix to report bugs, missing or outdated documentation, and improvements. Your OpsFix identity is attached automatically; no separate account or sign-in is needed. Enter your feedback, optionally choose a category, and select Send feedback. Feedback received — thank you confirms it was saved. Never include passwords or customer-sensitive data.",
     `Feedback instructions: ${feedbackUrl}`,
   ].join("\n");
   const checkins: Record<Exclude<Step, "welcome">, string> = {
     day2: [
       "This is a quick OpsFix check-in. If you have not signed in yet, use your exact work email and create your own password—no password is sent by email.",
        "Sign in: {{signInUrl}}",
-      "Try Ask assistant and check the cited company standard before acting. If anything is confusing or missing, choose Share your feedback in the lower-right of OpsFix and follow its sign-in prompt if shown.",
+      "Try Ask assistant and check the cited company standard before acting. If anything is confusing or missing, choose Feedback in the lower-right of OpsFix. Your OpsFix identity is attached automatically; no separate sign-in is needed.",
     ].join("\n"),
     day7: [
       "How is OpsFix fitting into your work? We welcome general feedback about what is useful, confusing, missing, outdated, or worth improving.",
       `Share feedback: ${feedbackUrl}`,
-      "Choose Share your feedback in the lower-right of OpsFix and follow its sign-in prompt if shown. Include a screenshot when useful and the expected result. Do not include passwords or customer-sensitive data. If the widget is not visible, ask your manager for the fallback process.",
+      "Choose Feedback in the lower-right of OpsFix and describe what you expected to happen. No separate sign-in is needed. Do not include passwords or customer-sensitive data.",
     ].join("\n"),
     day14: [
       "Help us improve OpsFix. Please share general feedback about the product, its documentation, and the clarity of the standards it helps you find.",
       `Share feedback: ${feedbackUrl}`,
-      "Choose Share your feedback in the lower-right of OpsFix and follow its sign-in prompt if shown. Include a screenshot when useful and the expected result. Do not include passwords or customer-sensitive data. If the widget is not visible, ask your manager for the fallback process.",
+      "Choose Feedback in the lower-right of OpsFix and describe what you expected to happen. No separate sign-in is needed. Do not include passwords or customer-sensitive data.",
     ].join("\n"),
     day30: [
       "A final onboarding check-in: what should OpsFix make easier for your team next?",
       `Share feedback: ${feedbackUrl}`,
-      "Tell us about bugs, missing or outdated documentation, or improvements through Share your feedback in the lower-right of OpsFix; follow its sign-in prompt if shown. Include a screenshot when useful and the expected result. Do not include passwords or customer-sensitive data. If the widget is not visible, ask your manager for the fallback process.",
+      "Tell us about bugs, missing or outdated documentation, or improvements through Feedback in the lower-right of OpsFix. No separate sign-in is needed. Describe the issue and expected result. Do not include passwords or customer-sensitive data.",
     ].join("\n"),
   };
   return { subject: SUBJECTS[step], body: step === "welcome" ? welcome : checkins[step] };

@@ -2,6 +2,9 @@ import { createRoot } from "react-dom/client";
 import { setOrganizationIdGetter } from "@workspace/api-client-react";
 import App from "./App";
 import "./index.css";
+import { removeInjectedFeedback } from "./lib/removeInjectedFeedback";
+
+removeInjectedFeedback();
 
 setOrganizationIdGetter(() => {
   const raw = window.localStorage.getItem("activeOrganizationId");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("built-in onboarding templates keep the established subjects and copy", async () => {
+test("built-in onboarding templates retain subjects and describe native OpsFix feedback", async () => {
   const { getDefaultEmailTemplate } =
     await import("../src/lib/emailOnboardingTemplates.ts");
 
@@ -19,6 +19,8 @@ test("built-in onboarding templates keep the established subjects and copy", asy
     assert.ok(template.body.length > 0);
     assert.match(template.body, /OpsFix/);
     assert.match(template.body, /feedback/i);
+    assert.match(template.body, /no separate (?:account or )?sign-in is needed/i);
+    assert.doesNotMatch(template.body, /Share your feedback|feedback widget|follow its sign-in prompt|feedback platform/i);
   }
 
   const welcome = getDefaultEmailTemplate("welcome");
@@ -32,7 +34,7 @@ test("built-in onboarding templates keep the established subjects and copy", asy
 
   const day2 = getDefaultEmailTemplate("day2");
   assert.match(day2.body, /Sign in: \{\{signInUrl\}\}/);
-  assert.match(day2.body, /Share your feedback/);
+  assert.match(day2.body, /choose Feedback in the lower-right/);
 });
 
 test("template validation accepts only editable plain text and supported body tokens", async () => {
