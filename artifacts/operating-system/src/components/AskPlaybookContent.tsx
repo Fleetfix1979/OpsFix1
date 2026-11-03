@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { useAskAssistant, ApiError } from "@workspace/api-client-react";
+import { ApiError } from "@workspace/api-client-react";
 import type { AssistantAnswer } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 import { ExtensionInstallCard } from "./ExtensionInstallCard";
+import { usePlaybookConversation } from "@/hooks/usePlaybookConversation";
 
 // Image attachments (diagrams) are rendered inline; other files (manuals,
 // forms, etc.) are listed as downloads.
@@ -109,17 +110,13 @@ export function AskPlaybookContent({
 }) {
   const [question, setQuestion] = useState(initialQuestion ?? "");
   const [groupKey, setGroupKey] = useState<string | null>(null);
-  const [result, setResult] = useState<AssistantAnswer | null>(null);
-  const ask = useAskAssistant();
+  const ask = usePlaybookConversation(groupKey);
+  const { result, turns } = ask;
 
   const submit = async (q: string) => {
     const trimmed = q.trim();
-    if (!trimmed || ask.isPending) return;
-    setResult(null);
-    const data = await ask.mutateAsync({
-      data: { question: trimmed, groupKey: groupKey ?? undefined },
-    });
-    setResult(data);
+    if (!trimmed || ask.isPending || !ask.ready) return;
+    await ask.submit(trimmed);
   };
 
   // When opened with a prefilled question (e.g. from the browser extension's
@@ -128,28 +125,30 @@ export function AskPlaybookContent({
   useEffect(() => {
     if (autoRan.current) return;
     const q = (initialQuestion ?? "").trim();
-    if (q) {
+    if (q && ask.ready) {
       autoRan.current = true;
       submit(q);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuestion]);
+  }, [initialQuestion, ask.ready]);
 
   const reset = () => {
     setQuestion("");
-    setResult(null);
-    ask.reset();
+    inputRef.current?.focus();
   };
-
-  const cleanAnswer = useMemo(
-    () => (result ? stripCitationMarkers(result.answer) : ""),
-    [result],
-  );
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   return (
     <div className="space-y-4 overflow-y-auto pr-1">
+      {turns.map((turn, index) => (
+        <section key={index} className="space-y-3 border-b pb-4">
+          <div className="rounded-lg bg-muted px-4 py-3 text-sm font-medium">{turn.question}</div>
+          <PlaybookAnswer result={turn.result} onCitationClick={onCitationClick} />
+        </section>
+      ))}
       <div className="space-y-3">
         <Textarea
+          ref={inputRef}
           autoFocus
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
@@ -194,7 +193,7 @@ export function AskPlaybookContent({
             size="sm"
             className="ml-auto"
             onClick={() => submit(question)}
-            disabled={ask.isPending || !question.trim()}
+            disabled={ask.isPending || !ask.ready || !question.trim()}
           >
             {ask.isPending ? (
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -206,7 +205,7 @@ export function AskPlaybookContent({
         </div>
       </div>
 
-      {!result && !ask.isPending && (
+      {!result && !ask.isPending && turns.length === 0 && ask.ready && (
         <div className="space-y-2">
           <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             Try asking
@@ -230,10 +229,10 @@ export function AskPlaybookContent({
         </div>
       )}
 
-      {ask.isPending && (
+      {(!ask.ready && !ask.isError || ask.isPending) && (
         <div className="flex items-center gap-3 text-sm text-muted-foreground py-6">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Searching our standards and writing the path...
+          {!ask.ready ? "Restoring conversation..." : result?.answer ? "Writing answer..." : "Searching our standards and writing the path..."}
         </div>
       )}
 
@@ -258,7 +257,20 @@ export function AskPlaybookContent({
           </div>
         ))}
 
-      {result && (
+      {result && <PlaybookAnswer result={result} onCitationClick={onCitationClick} />}
+      {turns.length > 0 && !ask.isPending && (
+        <Button variant="outline" size="sm" onClick={reset}>Ask a follow-up</Button>
+      )}
+    </div>
+  );
+}
+
+function PlaybookAnswer({ result, onCitationClick }: {
+  result: AssistantAnswer;
+  onCitationClick?: () => void;
+}) {
+  const cleanAnswer = stripCitationMarkers(result.answer);
+  return (
         <div className="space-y-4">
           {result.aiAssisted && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -412,11 +424,6 @@ export function AskPlaybookContent({
             </div>
           )}
 
-          <Button variant="outline" size="sm" onClick={reset}>
-            Ask another question
-          </Button>
         </div>
-      )}
-    </div>
   );
 }

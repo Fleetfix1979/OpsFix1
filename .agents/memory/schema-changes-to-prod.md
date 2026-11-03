@@ -35,3 +35,16 @@ Do not trust the exit code alone when Drizzle encounters an interactive schema p
 **Why:** In this workspace a push printed “Interactive prompts require a TTY” while returning success, so a chained test command ran even though the new table was absent. The prompt offered to truncate an existing onboarding table.
 
 **How to apply:** Inspect push output and confirm the intended schema exists. Never force a truncation to unblock an additive feature; use a reviewed additive development-only schema change when unrelated prompts block the normal push.
+
+## PostgreSQL extension prerequisite
+
+Publish does not automatically install PostgreSQL extensions. Extension-dependent
+indexes require the extension to be enabled in the production database first.
+
+**Why:** official documentation excludes extensions from schema synchronization;
+the assistant search work found pg_trgm installed in development but absent in
+production. Publishing the expression indexes alone is insufficient.
+
+**How to apply:** check extension existence read-only in each target. Explain
+the production SQL-console prerequisite to the user; do not add startup or
+deploy-time DDL or bypass the production write restriction.

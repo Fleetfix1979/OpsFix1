@@ -785,6 +785,50 @@ export interface KnowledgeArticleUpdate {
   body?: string;
 }
 
+export interface AssistantCitation {
+  articleId: number;
+  title: string;
+  source: string;
+  heading: string;
+}
+
+export interface AssistantAttachment {
+  name: string;
+  url: string;
+}
+
+export interface AssistantWebSource {
+  title: string;
+  url: string;
+}
+
+export interface AssistantAnswer {
+  answer: string;
+  citations: AssistantCitation[];
+  attachments: AssistantAttachment[];
+  /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
+  aiAssisted?: boolean;
+  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
+  webSources?: AssistantWebSource[];
+}
+
+export interface AssistantConversationTurn {
+  question: string;
+  result: AssistantAnswer;
+}
+
+export interface AssistantPerformance {
+  question: string;
+  createdAt: string;
+  retrievalMs: number;
+  generationMs: number;
+  totalMs: number;
+  /** @nullable */
+  firstTextMs?: number | null;
+  documentsRetrieved: number;
+  cacheHit: boolean;
+}
+
 export interface AssistantUsageTotals {
   total: number;
   /** Answered from documented company standards with citations */
@@ -824,6 +868,7 @@ export interface AssistantUsageEntry {
 }
 
 export interface AssistantUsage {
+  performance?: AssistantPerformance[];
   totals: AssistantUsageTotals;
   topQuestions: AssistantUsageQuestion[];
   topTerms: AssistantUsageTerm[];
@@ -836,33 +881,6 @@ export interface AssistantAskInput {
   question: string;
   /** @nullable */
   groupKey?: string | null;
-}
-
-export interface AssistantCitation {
-  articleId: number;
-  title: string;
-  source: string;
-  heading: string;
-}
-
-export interface AssistantAttachment {
-  name: string;
-  url: string;
-}
-
-export interface AssistantWebSource {
-  title: string;
-  url: string;
-}
-
-export interface AssistantAnswer {
-  answer: string;
-  citations: AssistantCitation[];
-  attachments: AssistantAttachment[];
-  /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
-  aiAssisted?: boolean;
-  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
-  webSources?: AssistantWebSource[];
 }
 
 export interface HealthStatus {
@@ -1259,6 +1277,14 @@ token: string;
 
 export type UpdatePlatformEmailPreferencesParams = {
 token: string;
+};
+
+export type GetAssistantConversationParams = {
+groupKey?: string;
+};
+
+export type GetAssistantConversation200 = {
+  turns: AssistantConversationTurn[];
 };
 
 export type GetEmailOnboardingTemplateRevisionsParams = {

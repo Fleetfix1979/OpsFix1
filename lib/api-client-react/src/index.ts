@@ -5,5 +5,6 @@ export {
   setAuthTokenGetter,
   setOrganizationIdGetter,
   ApiError,
+  customFetch,
 } from "./custom-fetch";
 export type { AuthTokenGetter, OrganizationIdGetter } from "./custom-fetch";

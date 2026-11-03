@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AssistantPerformance } from './assistantPerformance';
 import type { AssistantUsageEntry } from './assistantUsageEntry';
 import type { AssistantUsageQuestion } from './assistantUsageQuestion';
 import type { AssistantUsageTerm } from './assistantUsageTerm';
@@ -12,6 +13,7 @@ import type { AssistantUsageTotals } from './assistantUsageTotals';
 import type { AssistantUsageUser } from './assistantUsageUser';
 
 export interface AssistantUsage {
+  performance?: AssistantPerformance[];
   totals: AssistantUsageTotals;
   topQuestions: AssistantUsageQuestion[];
   topTerms: AssistantUsageTerm[];

@@ -139,6 +139,34 @@ export default function Usage() {
         ))}
       </div>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Response performance</CardTitle>
+          <p className="text-sm text-muted-foreground">Latest 50 timed questions. Cache hits still count as questions in Usage.</p>
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          {!data.performance?.length ? <p className="text-sm text-muted-foreground">Timing appears after the next question.</p> : (
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-xs text-muted-foreground border-b">
+                <th className="py-2 pr-4">Question</th><th className="pr-4">Retrieval</th>
+                <th className="pr-4">First text</th><th className="pr-4">Generation</th>
+                <th className="pr-4">Total</th><th className="pr-4">Documents</th><th>Cache</th>
+              </tr></thead>
+              <tbody>{data.performance.map((p, i) => (
+                <tr key={`${p.createdAt}-${i}`} className="border-b last:border-0">
+                  <td className="py-2 pr-4 min-w-48">{p.question}</td>
+                  <td className="pr-4 whitespace-nowrap">{p.retrievalMs} ms</td>
+                  <td className="pr-4 whitespace-nowrap">{p.firstTextMs == null ? "—" : `${p.firstTextMs} ms`}</td>
+                  <td className="pr-4 whitespace-nowrap">{p.generationMs} ms</td>
+                  <td className="pr-4 whitespace-nowrap">{p.totalMs} ms</td>
+                  <td className="pr-4">{p.documentsRetrieved}</td><td>{p.cacheHit ? "Hit" : "Miss"}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
+
       {totals.total === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground text-sm">

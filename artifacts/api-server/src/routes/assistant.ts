@@ -2,20 +2,30 @@ import { Router, type IRouter } from "express";
 import {
   db,
   knowledgeArticlesTable,
-  knowledgeChunksTable,
   assistantQueriesTable,
+  type AssistantTurn,
 } from "@workspace/db";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
-import { knowledgeScopeFilter, visibleKnowledgeArticles } from "../lib/knowledgeAccess";
-import { rankAssistantChunks, tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
+import { knowledgeScopeFilter } from "../lib/knowledgeAccess";
+import { tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
 import { buildGroundedMessages, groundedReferences } from "../lib/assistantAnswerContract";
 import { buildFallbackMessages, buildWebFallbackMessages } from "../lib/assistantFallbackContract";
 import { AssistantTiming } from "../lib/assistantTiming";
+import { searchAssistantDocuments } from "../lib/assistantSearch";
+import { loadAssistantSession, answerCacheKey, getCachedAnswer, saveAssistantTurn, cacheAssistantAnswer } from "../lib/assistantSession";
+import { ASSISTANT_MODEL, generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
 
 const router: IRouter = Router();
+
+router.get("/assistant/conversation", async (req, res) => {
+  const groupKey = typeof req.query.groupKey === "string" ? req.query.groupKey : null;
+  const session = await loadAssistantSession(getOrg(req), groupKey);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ turns: session.turns });
+});
 
 const GROUP_LABELS: Record<string, string> = {
   leadership: "Leadership",
@@ -42,12 +52,31 @@ router.post("/assistant/ask", async (req, res) => {
   const { organizationId, name, userId } = ctx;
   const { question, groupKey } = AskAssistantBody.parse(req.body);
   const timing = new AssistantTiming();
+  const streaming = req.get("accept")?.includes("text/event-stream") ?? false;
+  let documentsRetrieved = 0;
+  let cacheHit = false;
+  let logged = false;
+  const event = (type: string, data: object) => {
+    if (!streaming || res.destroyed || res.writableEnded) return;
+    if (!res.headersSent) {
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders();
+    }
+    res.write(`data: ${JSON.stringify({ type, ...data })}\n\n`);
+  };
+  const delta = streaming ? (text: string) => {
+    timing.markFirstText();
+    event("delta", { text });
+  } : undefined;
   let answerOutcome = "incomplete";
   res.once("finish", () => {
     req.log?.info({
       organizationId,
       outcome: answerOutcome,
       statusCode: res.statusCode,
+      documentsRetrieved, cacheHit,
       ...timing.snapshot(),
     }, "Assistant response timing");
   });
@@ -57,6 +86,9 @@ router.post("/assistant/ask", async (req, res) => {
   // the assistant itself.
   const logOutcome = (outcome: string) => {
     answerOutcome = outcome;
+    if (logged) return;
+    logged = true;
+    const snapshot = timing.snapshot();
     void (async () => {
       try {
         await db.insert(assistantQueriesTable).values({
@@ -65,6 +97,12 @@ router.post("/assistant/ask", async (req, res) => {
           userName: name ?? "",
           question: question.slice(0, 500),
           outcome,
+          retrievalMs: snapshot.stagesMs.retrieval ?? 0,
+          generationMs: (snapshot.stagesMs.groundedGeneration ?? 0) +
+            (snapshot.stagesMs.webGeneration ?? 0) + (snapshot.stagesMs.generalGeneration ?? 0),
+          totalMs: snapshot.totalMs,
+          firstTextMs: snapshot.firstTextMs,
+          documentsRetrieved, cacheHit,
         });
       } catch (err) {
         req.log?.error({ err }, "Assistant usage log failed");
@@ -72,34 +110,63 @@ router.post("/assistant/ask", async (req, res) => {
     })();
   };
 
-  const retrievedRows = await timing.measure("retrieval", async () => db
-    .select({
-      articleId: knowledgeChunksTable.articleId,
-      heading: knowledgeChunksTable.heading,
-      content: knowledgeChunksTable.content,
-      title: knowledgeArticlesTable.title,
-      source: knowledgeArticlesTable.source,
-      category: knowledgeArticlesTable.category,
-      groupKey: knowledgeArticlesTable.groupKey,
-    })
-    .from(knowledgeChunksTable)
-    .innerJoin(
-      knowledgeArticlesTable,
-      and(
-        eq(knowledgeChunksTable.articleId, knowledgeArticlesTable.id),
-        eq(knowledgeArticlesTable.organizationId, organizationId),
-        // Role-group scoping: non-owners must never retrieve chunks from
-        // articles scoped to a group they don't belong to. Same rule as the
-        // knowledge list/detail endpoints.
-        knowledgeScopeFilter(ctx),
-      ),
-    )
-    .where(eq(knowledgeChunksTable.organizationId, organizationId)));
-  // Defense in depth: restricted text must never enter ranking or model prompts,
-  // even if a future retrieval query accidentally omits the SQL scope clause.
-  const rows = visibleKnowledgeArticles(ctx, retrievedRows);
-
-  const { top, hasRealMatch } = timing.measureSync("ranking", () => rankAssistantChunks(rows, question, groupKey));
+  let session: Awaited<ReturnType<typeof loadAssistantSession>>;
+  try {
+    session = await timing.measure("retrieval", () => loadAssistantSession(ctx, groupKey));
+  } catch (err) {
+    req.log?.error({ err }, "Assistant session retrieval failed");
+    logOutcome("error");
+    res.status(503).json({ error: "The assistant is temporarily unavailable. Try again." });
+    return;
+  }
+  const cacheKey = answerCacheKey(ctx, groupKey, question, session.turns);
+  const complete = async (result: AssistantTurn["result"], outcome: string) => {
+    try {
+      await saveAssistantTurn(ctx, session.key, session.version, { question, result });
+    } catch (err) {
+      req.log?.error({ err }, "Assistant conversation persistence failed");
+      logOutcome("error");
+      if (streaming) {
+        event("error", { message: "The answer could not be saved. Please try again." });
+        res.end();
+      } else res.status(503).json({ error: "The answer could not be saved. Please try again." });
+      return;
+    }
+    // Cache failures must not discard a successfully persisted answer.
+    if (!cacheHit) {
+      try { await cacheAssistantAnswer(ctx, cacheKey, session.version, result, outcome); }
+      catch (err) { req.log?.error({ err }, "Assistant answer cache write failed"); }
+    }
+    logOutcome(outcome);
+    if (streaming) {
+      event("done", { result });
+      res.end();
+    } else res.json(result);
+  };
+  try {
+    const cached = await timing.measure("retrieval", () => getCachedAnswer(cacheKey, session.version));
+    if (cached) {
+      cacheHit = true;
+      event("reset", { aiAssisted: cached.result.aiAssisted ?? false });
+      delta?.(cached.result.answer);
+      await complete(cached.result, cached.outcome);
+      return;
+    }
+  } catch (err) { req.log?.warn({ err }, "Assistant cache read failed"); }
+  // Follow-ups include just the last three questions for retrieval. Prior
+  // generated answers are NOT indexed or used as company source material.
+  const retrievalQuestion = retrievalQuestionFor(question, session.turns);
+  let top: ScoredChunk[];
+  try {
+    top = await timing.measure("retrieval", () => searchAssistantDocuments(ctx, retrievalQuestion, groupKey));
+  } catch (err) {
+    req.log?.error({ err }, "Assistant indexed retrieval failed");
+    logOutcome("error");
+    res.status(503).json({ error: "The assistant is temporarily unavailable. Try again." });
+    return;
+  }
+  documentsRetrieved = top.length;
+  const hasRealMatch = top.length > 0;
 
   // Sanitize the profile name before placing it in any prompt: take the first
   // token, keep only name characters, and cap length so a crafted display name
@@ -119,29 +186,44 @@ router.post("/assistant/ask", async (req, res) => {
   // policy, with no company citations, so it can never be mistaken for a
   // documented standard.
   const respondUnanswered = async (reason: string) => {
+    event("reset", { aiAssisted: true });
     req.log?.info({ reason }, "Assistant web fallback");
     const personalization = personalizationFor(firstName, roleLabel);
-    const webMessages = buildWebFallbackMessages(question, top, personalization);
+    const webMessages = withConversation(buildWebFallbackMessages(question, top, personalization), session.turns, question);
 
     // Deterministic last-resort message if every AI path fails.
-    const deadEnd = () => {
-      logOutcome("dead_end");
-      res.json({
+    const deadEnd = async () => {
+      await complete({
         answer:
           "I hit a technical problem generating an answer for that one — try asking again in a moment. If it keeps failing, flag it to your manager so we can document the answer in the playbook.",
         citations: [],
         attachments: [],
-      });
+      }, "dead_end");
     };
 
     // Preferred path: web-augmented answer via the Responses API + web_search.
     try {
-      const resp = (await timing.measure("webGeneration", () => openai.responses.create({
-        model: "gpt-5.4",
+      const webRequest = {
+        model: ASSISTANT_MODEL,
+        reasoning: { effort: "low" as const },
         max_output_tokens: 4096,
-        tools: [{ type: "web_search" }],
+        tools: [{ type: "web_search" as const }],
         input: webMessages,
-      }))) as {
+      };
+      const resp = (await timing.measure("webGeneration", async () => {
+        if (!streaming) return openai.responses.create(webRequest);
+        const stream = await openai.responses.create({ ...webRequest, stream: true });
+        let completed;
+        for await (const item of stream) {
+          if (item.type === "response.output_text.delta") delta?.(item.delta);
+          if (item.type === "response.completed") completed = item.response;
+          if (item.type === "response.failed") throw new Error("Web answer generation failed");
+        }
+        if (!completed) throw new Error("Web answer stream did not complete");
+        // SDK streaming completion may omit the convenience output_text.
+        return { ...completed, output_text: completed.output.filter(i => i.type === "message")
+          .flatMap(i => i.content).filter(i => i.type === "output_text").map(i => i.text).join("") };
+      })) as {
         output_text?: string;
         output?: Array<{
           type?: string;
@@ -172,14 +254,13 @@ router.post("/assistant/ask", async (req, res) => {
             }
           }
         }
-        logOutcome("web");
-        res.json({
+        await complete({
           answer: aiAnswer,
           citations: [],
           attachments: [],
           aiAssisted: true,
           webSources: Array.from(webSourcesMap.values()).slice(0, 8),
-        });
+        }, "web");
         return;
       }
     } catch (err) {
@@ -187,30 +268,27 @@ router.post("/assistant/ask", async (req, res) => {
     }
 
     // Secondary path: plain general AI guidance (no web) if web search failed.
-    const fallbackMessages = buildFallbackMessages(question, personalization);
+    event("reset", { aiAssisted: true });
+    const fallbackMessages = withConversation(buildFallbackMessages(question, personalization), session.turns, question);
 
     try {
-      const completion = await timing.measure("generalGeneration", () => openai.chat.completions.create({
-        model: "gpt-5.4",
-        max_completion_tokens: 4096,
-        messages: fallbackMessages,
-      }));
-      const aiAnswer = completion.choices[0]?.message?.content?.trim();
+      const aiAnswer = await timing.measure("generalGeneration", () => generateAssistantText(fallbackMessages, delta,
+        undefined, assistantReasoningEffort(question)));
       if (aiAnswer) {
-        logOutcome("general_ai");
-        res.json({
+        await complete({
           answer: aiAnswer,
           citations: [],
           attachments: [],
           aiAssisted: true,
-        });
+        }, "general_ai");
         return;
       }
     } catch (err) {
       req.log?.error({ err }, "Assistant fallback error");
     }
 
-    deadEnd();
+    event("reset", { aiAssisted: false });
+    await deadEnd();
   };
 
   if (!hasRealMatch) {
@@ -220,13 +298,9 @@ router.post("/assistant/ask", async (req, res) => {
 
   const used = top;
   try {
-    const completion = await timing.measure("groundedGeneration", () => openai.chat.completions.create({
-      model: "gpt-5.4",
-      max_completion_tokens: 4096,
-      messages: buildGroundedMessages(question, used, personalizationFor(firstName, roleLabel)),
-    }));
-    const answer =
-      completion.choices[0]?.message?.content?.trim() ||
+    const answer = await timing.measure("groundedGeneration", () => generateAssistantText(
+      withConversation(buildGroundedMessages(question, used, personalizationFor(firstName, roleLabel)), session.turns, question),
+      delta, used.length, assistantReasoningEffort(question))) ||
       "I hit a technical problem generating an answer for that one — please try asking again in a moment.";
 
     const { reason, references } = groundedReferences(answer, used.length);
@@ -268,6 +342,7 @@ router.post("/assistant/ask", async (req, res) => {
           and(
             inArray(knowledgeArticlesTable.id, citedArticleIds),
             eq(knowledgeArticlesTable.organizationId, organizationId),
+            knowledgeScopeFilter(ctx),
           ),
         ));
       const seen = new Set<string>();
@@ -284,11 +359,15 @@ router.post("/assistant/ask", async (req, res) => {
       }
     }
 
-    logOutcome("grounded");
-    res.json({ answer, citations, attachments });
+    await complete({ answer, citations, attachments }, "grounded");
   } catch (err) {
     req.log?.error({ err }, "Assistant error");
     logOutcome("error");
+    if (streaming) {
+      event("error", { message: "The assistant is temporarily unavailable. Try again." });
+      res.end();
+      return;
+    }
     res
       .status(502)
       .json({ error: "The assistant is temporarily unavailable. Try again." });
@@ -406,7 +485,13 @@ router.get("/assistant/usage", async (req, res) => {
       createdAt: r.createdAt.toISOString(),
     }));
 
-  res.json({ totals, topQuestions, topTerms, perUser, recent });
+  const performance = rows.filter(r => r.totalMs !== null).slice(0, 50).map(r => ({
+    question: r.question, createdAt: r.createdAt.toISOString(),
+    retrievalMs: r.retrievalMs ?? 0, generationMs: r.generationMs ?? 0,
+    totalMs: r.totalMs ?? 0, firstTextMs: r.firstTextMs,
+    documentsRetrieved: r.documentsRetrieved ?? 0, cacheHit: r.cacheHit,
+  }));
+  res.json({ totals, topQuestions, topTerms, perUser, recent, performance });
 });
 
 export default router;

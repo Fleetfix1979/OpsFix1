@@ -1345,9 +1345,51 @@ export const AskAssistantResponse = zod.object({
 
 
 /**
+ * @summary Restore the signed-in person's conversation for the selected team
+ */
+export const GetAssistantConversationQueryParams = zod.object({
+  "groupKey": zod.coerce.string().optional()
+})
+
+export const GetAssistantConversationResponse = zod.object({
+  "turns": zod.array(zod.object({
+  "question": zod.string(),
+  "result": zod.object({
+  "answer": zod.string(),
+  "citations": zod.array(zod.object({
+  "articleId": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "heading": zod.string()
+})),
+  "attachments": zod.array(zod.object({
+  "name": zod.string(),
+  "url": zod.string()
+})),
+  "aiAssisted": zod.boolean().optional().describe('True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations.'),
+  "webSources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string()
+})).optional().describe('Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search.')
+})
+}))
+})
+
+
+/**
  * @summary Assistant usage report (owners only)
  */
 export const GetAssistantUsageResponse = zod.object({
+  "performance": zod.array(zod.object({
+  "question": zod.string(),
+  "createdAt": zod.string(),
+  "retrievalMs": zod.number(),
+  "generationMs": zod.number(),
+  "totalMs": zod.number(),
+  "firstTextMs": zod.number().nullish(),
+  "documentsRetrieved": zod.number(),
+  "cacheHit": zod.boolean()
+})).optional(),
   "totals": zod.object({
   "total": zod.number(),
   "grounded": zod.number().describe('Answered from documented company standards with citations'),

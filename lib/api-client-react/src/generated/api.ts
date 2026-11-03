@@ -51,6 +51,8 @@ import type {
   EmailTemplateResetInput,
   EmailTemplateSaveInput,
   EmailTemplatesResponse,
+  GetAssistantConversation200,
+  GetAssistantConversationParams,
   GetEmailOnboardingTemplateRevisionsParams,
   GetPlatformEmail200,
   GetPlatformEmailAccess200,
@@ -5047,9 +5049,9 @@ export const getAskAssistantUrl = () => {
 /**
  * @summary Ask the playbook assistant a question
  */
-export const askAssistant = async (assistantAskInput: AssistantAskInput, options?: RequestInit): Promise<AssistantAnswer> => {
+export const askAssistant = async (assistantAskInput: AssistantAskInput, options?: RequestInit): Promise<string | AssistantAnswer> => {
 
-  return customFetch<AssistantAnswer>(getAskAssistantUrl(),
+  return customFetch<string | AssistantAnswer>(getAskAssistantUrl(),
   {
     ...options,
     method: 'POST',
@@ -5106,6 +5108,90 @@ export const useAskAssistant = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getAskAssistantMutationOptions(options));
     }
+
+export const getGetAssistantConversationUrl = (params?: GetAssistantConversationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/assistant/conversation?${stringifiedParams}` : `/api/assistant/conversation`
+}
+
+/**
+ * @summary Restore the signed-in person's conversation for the selected team
+ */
+export const getAssistantConversation = async (params?: GetAssistantConversationParams, options?: RequestInit): Promise<GetAssistantConversation200> => {
+
+  return customFetch<GetAssistantConversation200>(getGetAssistantConversationUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAssistantConversationQueryKey = (params?: GetAssistantConversationParams,) => {
+    return [
+    `/api/assistant/conversation`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAssistantConversationQueryOptions = <TData = Awaited<ReturnType<typeof getAssistantConversation>>, TError = ErrorType<unknown>>(params?: GetAssistantConversationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAssistantConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAssistantConversationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAssistantConversation>>> = ({ signal }) => getAssistantConversation(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAssistantConversation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAssistantConversationQueryResult = NonNullable<Awaited<ReturnType<typeof getAssistantConversation>>>
+export type GetAssistantConversationQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Restore the signed-in person's conversation for the selected team
+ */
+
+export function useGetAssistantConversation<TData = Awaited<ReturnType<typeof getAssistantConversation>>, TError = ErrorType<unknown>>(
+ params?: GetAssistantConversationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAssistantConversation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAssistantConversationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetAssistantUsageUrl = () => {
 

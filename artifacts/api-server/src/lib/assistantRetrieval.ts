@@ -10,6 +10,11 @@ export type AssistantChunk = {
 
 export type ScoredChunk = AssistantChunk & { score: number; termScore: number };
 
+export function isReferentialQuestion(question: string) {
+  return /\b(it|that|they|them|those|this|these|same|above|previous|again)\b/i.test(question) ||
+    /^(?:what about|and\b|then\b|why\b|how much\b|who approves\b|tell me more\b)/i.test(question.trim());
+}
+
 const STOPWORDS = new Set([
   "the","a","an","and","or","but","if","then","of","to","in","on","for","with",
   "is","are","was","were","be","been","do","does","did","how","what","when",
@@ -36,7 +41,7 @@ function workflowIntent(question: string): boolean {
     /\b(ship|things|everything|operations)\b/.test(text)));
 }
 
-function retrievalConcepts(question: string): string[] {
+export function retrievalConcepts(question: string): string[] {
   if (workflowIntent(question)) return ["shop", "workflow", "board", "dispatch"];
   if (/\b(fire|trapped|serious injury|(?:lift|vehicle).{0,20}collaps\w*|collaps\w*.{0,20}lift)\b/i.test(question)) {
     return ["emergency", "immediate", "safety", "escalate"];

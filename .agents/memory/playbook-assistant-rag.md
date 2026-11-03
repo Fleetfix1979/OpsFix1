@@ -1,20 +1,25 @@
 ---
 name: Playbook assistant RAG approach
-description: Why the "Ask the Playbook" assistant uses lexical retrieval (not embeddings) and how grounding/citations are enforced.
+description: Retrieval-provider constraints, the speed-change boundaries, and grounding/citation safety requirements.
 ---
 
 # Grounded assistant over company docs
 
-The Replit-managed OpenAI integration proxy does NOT expose an embeddings
-endpoint. So retrieval-augmented features cannot use vector search.
+The configured Replit-managed OpenAI integration does not expose embeddings.
+The user explicitly authorized Postgres full-text plus trigram retrieval instead
+of blocking the speed change on a new embeddings provider.
 
-**Decision:** retrieve with lexical term-overlap scoring over the knowledge
-chunk table (heading match weighted higher than body, group-key match boosted),
-take the top-scoring chunks, and feed them to the chat model with a strict
-grounding system prompt.
+**Why:** the user wants indexed retrieval without another credentials pause.
+**How to apply:** recheck supported provider capabilities before future changes;
+do not try undocumented embeddings endpoints or replace the existing database.
 
-**Why:** embeddings are unavailable on the integration; the doc corpus is small
-(single-shop playbooks), so lexical recall is good enough.
+**Speed-change scope:** "Do not change any document content, the Usage logging
+of questions, or who can access Ask." Preserve the existing documents, answer
+structure, honesty rules, and labeled web/general-AI fallback.
+**Why:** the user explicitly limited this work to speed and retrieval mechanics.
+**How to apply:** missing coverage still uses the existing fallback, not a new
+documents-only refusal. Caches must respect identity/visibility, selected team,
+and referential conversation context, not just question text.
 
 **Broad workflow recall:** use narrowly recognized operational concepts, not
 an unconditional fallback to the workflow article, when everyday phrasing
@@ -28,13 +33,19 @@ keep expansion downstream of tenant/role filtering, and retain the model's
 coverage decision and citation gate. Prompt-contract tests are not proof of
 live model obedience.
 
+**Fast-tier reasoning tradeoff:** minimum reasoning can falsely reject an
+explicitly covered approval question and route it to web guidance. Live checks
+recovered the cited answer with a small reasoning budget.
+**Why:** speed alone is not success if the model stops using relevant standards.
+**How to apply:** preserve the citation/coverage gates and validate contextual
+and approval/safety questions live before reducing reasoning again. Do not
+promise every first token within two seconds, especially on web fallback.
+
 **Grounding rules that must stay in place (trust + safety requirements):**
-- Grounding gate is based on `termScore` (source-text overlap, including narrow
-  operational-concept expansion against titles/headings/content),
-  NOT the ranking `score` — role/company-wide boosts add to `score` for ranking
-  but must never make an unmatched question look "found". `hasRealMatch =
-  some(termScore > 0)`.
-- Lexical overlap alone is NOT coverage: common words ("email", "send") appear
+- Ranking boosts for role/company-wide sources must never make an otherwise
+  unmatched question look "found". Require source-text matches before allowing
+  grounding, and apply access restrictions before ranking.
+- Retrieval overlap alone is NOT coverage: common words ("email", "send") appear
   in many unrelated chunks, so the grounded model itself is the second gate —
   it must reply with a NOT_COVERED sentinel (checked anchored at reply start)
   when the matched standards don't genuinely answer the question, which routes

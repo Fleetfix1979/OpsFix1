@@ -4,6 +4,10 @@ import { performance } from "node:perf_hooks";
 export class AssistantTiming {
   private readonly started = performance.now();
   private readonly durations: Record<string, number> = {};
+  private firstTextMs: number | null = null;
+  markFirstText() {
+    this.firstTextMs ??= Math.round(performance.now() - this.started);
+  }
 
   async measure<T>(stage: string, operation: () => Promise<T>): Promise<T> {
     const started = performance.now();
@@ -30,6 +34,7 @@ export class AssistantTiming {
   snapshot() {
     return {
       totalMs: Math.round(performance.now() - this.started),
+      firstTextMs: this.firstTextMs,
       stagesMs: Object.fromEntries(Object.entries(this.durations).map(([key, value]) => [key, Math.round(value)])),
     };
   }

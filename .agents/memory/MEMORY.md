@@ -3,7 +3,7 @@
 - [Native feedback boundary](native-feedback-boundary.md) — staff feedback uses OpsFix identity only; platform widget injection must be disabled separately in Publishing.
 - [Platform email boundaries](platform-email-decisions.md) — cross-company campaigns need separate admin authority, production-only activation, and provider-driven weekly recurrence.
 - [Service-call billing](service-call-billing.md) — bill total on-site time including parts wait, add payment-wait time, and waive only confirmed O'Brien-error time.
-- [Playbook assistant RAG](playbook-assistant-rag.md) — OpenAI integration has no embeddings; use lexical retrieval + strict grounding gate, [n]-only citations, untrusted-doc prompt framing.
+- [Playbook assistant RAG](playbook-assistant-rag.md) — no proxy embeddings; indexed text search is authorized, with existing fallback, content/access boundaries and strict grounding preserved.
 - [api-spec codegen gotcha](api-spec-codegen-gotcha.md) — `api-spec run codegen` runs a full-monorepo `typecheck:libs`; type errors in ANY lib (incl. integration templates) block codegen.
 - [Public object serving needs ACL gating](public-object-serving-acl.md) — unauth `/storage/objects/*` must gate reads by public ACL stamped at commit time; mounting before auth alone leaks the private bucket.
 - [Schema changes & prod](schema-changes-to-prod.md) — prod schema is applied by the Publish flow diff (never migrate prod yourself); push dev, ship schema+code via one republish.
