@@ -48,3 +48,19 @@ production. Publishing the expression indexes alone is insufficient.
 **How to apply:** check extension existence read-only in each target. Explain
 the production SQL-console prerequisite to the user; do not add startup or
 deploy-time DDL or bypass the production write restriction.
+
+## Search expressions and Publish introspection
+
+Prefer generated search columns with plain-column indexes over complex expression
+indexes when the Publish-generated diff cannot round-trip their definitions.
+
+**Why:** PostgreSQL accepted the weighted full-text and concatenated trigram
+expression indexes, but a freshly recomputed Publish diff truncated both
+expressions, including a quoted `char` cast. Valid development DDL alone did not
+establish that the publish-time SQL was valid.
+
+**How to apply:** compare catalog definitions with the actual Publish diff.
+After changing representation, validate the exact regenerated statements in an
+isolated database, including extension prerequisites, and preserve the original
+ranking expressions and document data. Do not patch deploy-time SQL or migrate
+production directly.

@@ -49,6 +49,23 @@ test("indexed top-six retrieval, scoped cache, persistence, streaming and usage"
       { organizationId: foreign.id, title: "Repair authorization foreign", source: "Standard",
         summary: "Foreign.", body: "FOREIGN_TENANT_SECRET customer authorization." },
     ]).returning();
+    // Publish must see plain-column indexes, not truncated SQL expressions.
+    const searchIndexes = await pool.query(`
+      SELECT c.relname, i.indexprs IS NULL AS plain_column
+      FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+      WHERE c.relname IN ('knowledge_fts_idx', 'knowledge_trgm_idx')`);
+    assert.equal(searchIndexes.rows.length, 2);
+    assert.ok(searchIndexes.rows.every(row => row.plain_column));
+    const generated = await pool.query(`
+      SELECT search_text,
+        search_vector = (
+          setweight(to_tsvector('english', title), 'A') ||
+          setweight(to_tsvector('english', summary), 'B') ||
+          setweight(to_tsvector('english', body), 'C')
+        ) AS matches
+      FROM knowledge_articles WHERE id = $1`, [articles[0]!.id]);
+    assert.equal(generated.rows[0].matches, true);
+    assert.match(generated.rows[0].search_text, /customer authorization/);
     await db.insert(knowledgeChunksTable).values(articles.map(a => ({
       organizationId: a.organizationId, articleId: a.id, heading: a.title, content: a.body,
     })));
@@ -83,6 +100,11 @@ test("indexed top-six retrieval, scoped cache, persistence, streaming and usage"
     await db.update(knowledgeArticlesTable).set({
       body: "Updated authorization requirement.", updatedAt: new Date(Date.now() + 1000),
     }).where(eq(knowledgeArticlesTable.id, top[0]!.articleId));
+    const refreshed = await pool.query(`
+      SELECT search_text, search_vector @@ to_tsquery('english', 'updated') AS matches
+      FROM knowledge_articles WHERE id = $1`, [top[0]!.articleId]);
+    assert.equal(refreshed.rows[0].matches, true, "edits refresh the stored search vector");
+    assert.match(refreshed.rows[0].search_text, /updated authorization requirement/);
     const editedVersion = await assistantCorpusVersion(ctx);
     assert.notEqual(editedVersion, session.version);
     assert.equal(await getCachedAnswer(key, editedVersion), undefined);

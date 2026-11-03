@@ -4,8 +4,8 @@ import { knowledgeScopeFilter, visibleKnowledgeArticles } from "./knowledgeAcces
 import { tokenize, retrievalConcepts, type ScoredChunk } from "./assistantRetrieval";
 import type { OrgContext } from "../middlewares/tenancy";
 
-/** Expression indexes are maintained by PostgreSQL on every document save.
- * Creating them indexes existing documents once, without rewriting any content.
+/** Generated search columns/indexes are maintained on every document save.
+ * Adding them indexes existing documents once, without changing any content.
  * Only six authorized documents, each with its best passage, leave the DB.
  */
 export async function searchAssistantDocuments(ctx: OrgContext, question: string, groupKey?: string | null) {
@@ -13,10 +13,8 @@ export async function searchAssistantDocuments(ctx: OrgContext, question: string
   if (!terms.length) return [];
   const tsQuery = terms.map(t => t.replace(/[^a-z0-9]/g, "")).filter(Boolean).join(" | ");
   const text = question.toLowerCase().slice(0, 1000);
-  const vector = sql`(setweight(to_tsvector('english', title), 'A') ||
-    setweight(to_tsvector('english', summary), 'B') ||
-    setweight(to_tsvector('english', body), 'C'))`;
-  const trigram = sql`lower(title || ' ' || summary || ' ' || body)`;
+  const vector = sql`search_vector`;
+  const trigram = sql`search_text`;
   const scope = knowledgeScopeFilter(ctx) ?? sql`true`;
   const result = await db.execute(sql`
     WITH matched AS MATERIALIZED (

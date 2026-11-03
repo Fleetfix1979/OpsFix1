@@ -1,8 +1,10 @@
-import { pgTable, serial, integer, text, timestamp, index, jsonb, boolean } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, text, timestamp, index, jsonb, boolean, customType } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { organizationsTable } from "./organizations";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 export const knowledgeArticlesTable = pgTable("knowledge_articles", {
   id: serial("id").primaryKey(),
@@ -16,10 +18,18 @@ export const knowledgeArticlesTable = pgTable("knowledge_articles", {
   summary: text("summary").notNull().default(""),
   body: text("body").notNull().default(""),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  // Stored generated columns preserve automatic save/backfill maintenance,
+  // without expression indexes that the Publish introspector truncates.
+  searchVector: tsvector("search_vector").generatedAlwaysAs(sql`(
+    setweight(to_tsvector('english', title), 'A') ||
+    setweight(to_tsvector('english', summary), 'B') ||
+    setweight(to_tsvector('english', body), 'C')
+  )`),
+  searchText: text("search_text").generatedAlwaysAs(sql`lower(title || ' ' || summary || ' ' || body)`),
 }, (t) => [
   index("knowledge_org_search_idx").on(t.organizationId),
-  index("knowledge_fts_idx").using("gin", sql`(setweight(to_tsvector('english', ${t.title}), 'A') || setweight(to_tsvector('english', ${t.summary}), 'B') || setweight(to_tsvector('english', ${t.body}), 'C'))`),
-  index("knowledge_trgm_idx").using("gin", sql`lower(${t.title} || ' ' || ${t.summary} || ' ' || ${t.body}) gin_trgm_ops`),
+  index("knowledge_fts_idx").using("gin", t.searchVector),
+  index("knowledge_trgm_idx").using("gin", t.searchText.op("gin_trgm_ops")),
 ]);
 
 export const knowledgeChunksTable = pgTable("knowledge_chunks", {
