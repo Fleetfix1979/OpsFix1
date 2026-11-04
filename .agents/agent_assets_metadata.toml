@@ -11,63 +11,88 @@ id = "VR5C1S7W-z9DZgPuh4I-g"
 uri = "file://OpsFix-Ask-the-Playbook-extension.zip"
 type = "unspecified"
 title = "OpsFix - Ask the Playbook (draggable button)"
+logical_id = "b3756e56-78b1-4ad9-8562-945086c9ac9b"
 
 [[outputs]]
 id = "ZZN8F5jMOkrdeccHSfcIp"
 uri = "file://artifacts/operating-system/public/greetings/justin-pigtails.mp3"
 type = "audio"
 title = "justin-pigtails"
+logical_id = "51d8b36a-7c5f-4874-837d-7572b044ce5a"
 
 [[outputs]]
 id = "dz5GGiag6hl-gxBr33jZv"
 uri = "file://artifacts/operating-system/public/greetings/ronnie.mp3"
 type = "audio"
 title = "ronnie"
+logical_id = "0460a71d-df74-4cea-ba53-faabe650ad93"
 
 [[outputs]]
 id = "Z6kRWBHKmENqB7Dw-iiNx"
 uri = "file://artifacts/operating-system/public/greetings/sarah.mp3"
 type = "audio"
 title = "sarah"
+logical_id = "8cab6b8c-df34-498f-ac73-043531603c60"
 
 [[outputs]]
 id = "F5NMRX8d9bSvroPsUEuCZ"
 uri = "file://artifacts/operating-system/public/greetings/brittany.mp3"
 type = "audio"
 title = "brittany"
+logical_id = "58f77d33-1a7b-4a2b-a0b5-1617a833eb44"
 
 [[outputs]]
 id = "Nzp8CDPyVRIt0wKcThnWJ"
 uri = "file://artifacts/operating-system/public/greetings/david.mp3"
 type = "audio"
 title = "david"
+logical_id = "033fa1b1-5605-4dea-ab7e-331c39727562"
 
 [[outputs]]
 id = "lxP9bwMBmoBfiSjYUr3KF"
 uri = "file://artifacts/operating-system/public/greetings/jarrod.mp3"
 type = "audio"
 title = "jarrod"
+logical_id = "9d99edd0-07f0-479c-94a9-142ee88c4593"
 
 [[outputs]]
 id = "M-2VHnXjA8ZSYaUPkqyJT"
 uri = "file://artifacts/operating-system/public/greetings/sean.mp3"
 type = "audio"
 title = "sean"
+logical_id = "57276334-f041-4057-8a3a-57453c9f8085"
 
 [[outputs]]
 id = "ERWlJhsagImb1t3tyTQNm"
 uri = "file://attached_assets/Autorewards_plus_flier_1782487217968.pdf"
 type = "pdf"
 title = "AutoRewards Plus Flier (print/email ready)"
+logical_id = "f9044e6d-e5ad-46ec-b405-e7a86a542e60"
 
 [[outputs]]
 id = "jvocoOOZCxbvhPQRv8_xK"
 uri = "file://attached_assets/image_1782487610174.png"
 type = "image"
 title = "AutoRewards Plus Terms & Conditions Flier (print/email ready)"
+logical_id = "419bb268-b031-4ae8-be65-72638dcc5aa7"
 
 [[outputs]]
 id = "heKoc96EPpOdoShAzSuTv"
 uri = "file://artifacts/operating-system/public/photos/packout-air-brake-fittings.png"
 type = "image"
 title = "Milwaukee Packout with air brake fitting assortments"
+logical_id = "ffc0422e-a325-4365-ae7b-507686078425"
+
+[[outputs]]
+id = "iQtGsg_-KK4zoPntT-lcX"
+uri = "file://reports/database-comparison-preservation.csv"
+type = "table"
+title = "Database comparison and content preservation inventory"
+description = "Development-only article/playbook titles and differing O’Bryan article versions. Metadata only; no records were changed. IDs are local to each database."
+logical_id = "39021d46-ffbe-4045-aaec-e383b046a16c"
+content_hash = "sha256:5fd9b63ed15e870301cef336280548ff5ea537e0789669896926cb395d288431"
+size = 11824
+mtime_ms = 1793751599445
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:f7795498-4b60-41ee-9b3a-0d7b505da721/39021d46-ffbe-4045-aaec-e383b046a16c/620e676d-46db-4761-aa15-4cb952a3b765"
+storage_version_token = "1793751600500803"
+content_type = "text/csv"
