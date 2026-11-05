@@ -1324,13 +1324,18 @@ export const AskAssistantBody = zod.object({
   "groupKey": zod.string().nullish()
 })
 
+
+
+
 export const AskAssistantResponse = zod.object({
   "answer": zod.string(),
   "citations": zod.array(zod.object({
   "articleId": zod.number(),
   "title": zod.string(),
   "source": zod.string(),
-  "heading": zod.string()
+  "heading": zod.string(),
+  "pdfPage": zod.number().min(1).optional().describe('One-based PDF page of a verified indexed crane manual citation.'),
+  "pdfPageUrl": zod.string().optional().describe('Relative PDF URL with page fragment for an indexed manual citation.')
 })),
   "attachments": zod.array(zod.object({
   "name": zod.string(),

@@ -11,4 +11,11 @@ export interface AssistantCitation {
   title: string;
   source: string;
   heading: string;
+  /**
+     * One-based PDF page of a verified indexed crane manual citation.
+     * @minimum 1
+     */
+  pdfPage?: number;
+  /** Relative PDF URL with page fragment for an indexed manual citation. */
+  pdfPageUrl?: string;
 }

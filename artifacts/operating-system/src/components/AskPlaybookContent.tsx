@@ -360,14 +360,14 @@ function PlaybookAnswer({ result, onCitationClick }: {
                 {result.citations.map((c, i) => {
                   const color = SOURCE_COLORS[i % SOURCE_COLORS.length];
                   return (
+                    <div key={`${c.articleId}-${i}`} className="h-full">
                     <Link
-                      key={`${c.articleId}-${i}`}
                       href={`/knowledge/${c.articleId}`}
                       onClick={() => onCitationClick?.()}
-                      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 h-full"
+                      className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <div
-                        className={`group flex items-center gap-3 rounded-xl border ${color.border} ${color.bg} px-4 py-3 transition-colors cursor-pointer h-full`}
+                        className={`group flex items-center gap-3 rounded-xl border ${color.border} ${color.bg} px-4 py-3 transition-colors cursor-pointer`}
                       >
                         <FileText
                           className={`h-5 w-5 shrink-0 ${color.icon}`}
@@ -389,6 +389,19 @@ function PlaybookAnswer({ result, onCitationClick }: {
                         />
                       </div>
                     </Link>
+                    {c.pdfPageUrl && c.pdfPage && (
+                      <a
+                        href={`${import.meta.env.BASE_URL}${c.pdfPageUrl}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`Open PDF page ${c.pdfPage} for ${c.heading}`}
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        Open PDF page
+                      </a>
+                    )}
+                    </div>
                   );
                 })}
               </div>

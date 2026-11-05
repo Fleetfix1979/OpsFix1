@@ -17,6 +17,7 @@ import { AssistantTiming } from "../lib/assistantTiming";
 import { searchAssistantDocuments } from "../lib/assistantSearch";
 import { loadAssistantSession, answerCacheKey, getCachedAnswer, saveAssistantTurn, cacheAssistantAnswer } from "../lib/assistantSession";
 import { ASSISTANT_MODEL, generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
+import { citedEcManualPdfPage } from "../restore/applyStellarEcCraneManuals";
 
 const router: IRouter = Router();
 
@@ -320,6 +321,7 @@ router.post("/assistant/ask", async (req, res) => {
       title: c.title,
       source: c.source,
       heading: c.heading,
+      ...citedEcManualPdfPage(c),
     }));
 
     // Surface files attached to the cited articles. Attachments are authored

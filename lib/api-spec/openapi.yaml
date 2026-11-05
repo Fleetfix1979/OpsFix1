@@ -2989,6 +2989,13 @@ components:
           type: string
         heading:
           type: string
+        pdfPage:
+          type: integer
+          minimum: 1
+          description: One-based PDF page of a verified indexed crane manual citation.
+        pdfPageUrl:
+          type: string
+          description: Relative PDF URL with page fragment for an indexed manual citation.
     AssistantAttachment:
       type: object
       required:
@@ -4381,6 +4388,13 @@ x-task-stage-components:
           type: string
         heading:
           type: string
+        pdfPage:
+          type: integer
+          minimum: 1
+          description: One-based PDF page of a verified indexed crane manual citation.
+        pdfPageUrl:
+          type: string
+          description: Relative PDF URL with page fragment for an indexed manual citation.
     AssistantAttachment:
       type: object
       required:

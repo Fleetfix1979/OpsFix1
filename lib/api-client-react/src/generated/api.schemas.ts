@@ -446,14 +446,6 @@ export const InvitationGroupKey = {
 
 export type InvitationStatus = typeof InvitationStatus[keyof typeof InvitationStatus];
 
-
-export const InvitationStatus = {
-  pending: 'pending',
-  expired: 'expired',
-  revoked: 'revoked',
-  accepted: 'accepted',
-} as const;
-
 export interface Invitation {
   id: number;
   email: string;
@@ -785,50 +777,6 @@ export interface KnowledgeArticleUpdate {
   body?: string;
 }
 
-export interface AssistantCitation {
-  articleId: number;
-  title: string;
-  source: string;
-  heading: string;
-}
-
-export interface AssistantAttachment {
-  name: string;
-  url: string;
-}
-
-export interface AssistantWebSource {
-  title: string;
-  url: string;
-}
-
-export interface AssistantAnswer {
-  answer: string;
-  citations: AssistantCitation[];
-  attachments: AssistantAttachment[];
-  /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
-  aiAssisted?: boolean;
-  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
-  webSources?: AssistantWebSource[];
-}
-
-export interface AssistantConversationTurn {
-  question: string;
-  result: AssistantAnswer;
-}
-
-export interface AssistantPerformance {
-  question: string;
-  createdAt: string;
-  retrievalMs: number;
-  generationMs: number;
-  totalMs: number;
-  /** @nullable */
-  firstTextMs?: number | null;
-  documentsRetrieved: number;
-  cacheHit: boolean;
-}
-
 export interface AssistantUsageTotals {
   total: number;
   /** Answered from documented company standards with citations */
@@ -881,6 +829,57 @@ export interface AssistantAskInput {
   question: string;
   /** @nullable */
   groupKey?: string | null;
+}
+
+export interface AssistantCitation {
+  articleId: number;
+  title: string;
+  source: string;
+  heading: string;
+  /**
+     * One-based PDF page of a verified indexed crane manual citation.
+     * @minimum 1
+     */
+  pdfPage?: number;
+  /** Relative PDF URL with page fragment for an indexed manual citation. */
+  pdfPageUrl?: string;
+}
+
+export interface AssistantAttachment {
+  name: string;
+  url: string;
+}
+
+export interface AssistantWebSource {
+  title: string;
+  url: string;
+}
+
+export interface AssistantAnswer {
+  answer: string;
+  citations: AssistantCitation[];
+  attachments: AssistantAttachment[];
+  /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */
+  aiAssisted?: boolean;
+  /** Web pages the AI-assisted answer drew on when no company standard covered the question. Present only on aiAssisted answers that used web search. */
+  webSources?: AssistantWebSource[];
+}
+
+export interface AssistantConversationTurn {
+  question: string;
+  result: AssistantAnswer;
+}
+
+export interface AssistantPerformance {
+  question: string;
+  createdAt: string;
+  retrievalMs: number;
+  generationMs: number;
+  totalMs: number;
+  /** @nullable */
+  firstTextMs?: number | null;
+  documentsRetrieved: number;
+  cacheHit: boolean;
 }
 
 export interface HealthStatus {
@@ -1298,4 +1297,12 @@ limit?: number;
  */
 cursor?: string;
 };
+
+
+export const InvitationStatus = {
+  pending: 'pending',
+  expired: 'expired',
+  revoked: 'revoked',
+  accepted: 'accepted',
+} as const;
 
