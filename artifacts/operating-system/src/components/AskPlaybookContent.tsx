@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   ArrowRight,
   Globe,
+  ChevronDown,
+  History,
 } from "lucide-react";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 import { ExtensionInstallCard } from "./ExtensionInstallCard";
@@ -110,12 +112,24 @@ export function AskPlaybookContent({
 }) {
   const [question, setQuestion] = useState(initialQuestion ?? "");
   const [groupKey, setGroupKey] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
   const ask = usePlaybookConversation(groupKey);
   const { result, turns } = ask;
+  const latestTurn = turns[turns.length - 1];
+  const completedAnswer = !ask.isPending && !ask.isError && submittedQuestion !== null &&
+    latestTurn?.question === submittedQuestion ? latestTurn.result : null;
+
+  useEffect(() => {
+    setHistoryOpen(false);
+    setSubmittedQuestion(null);
+  }, [groupKey]);
 
   const submit = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed || ask.isPending || !ask.ready) return;
+    setSubmittedQuestion(trimmed);
+    setHistoryOpen(false);
     await ask.submit(trimmed);
   };
 
@@ -139,17 +153,12 @@ export function AskPlaybookContent({
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   return (
-    <div className="space-y-4 overflow-y-auto pr-1">
-      {turns.map((turn, index) => (
-        <section key={index} className="space-y-3 border-b pb-4">
-          <div className="rounded-lg bg-muted px-4 py-3 text-sm font-medium">{turn.question}</div>
-          <PlaybookAnswer result={turn.result} onCitationClick={onCitationClick} />
-        </section>
-      ))}
-      <div className="space-y-3">
+    <div className="min-h-0 space-y-4 overflow-y-auto pr-1">
+      <div className="sticky top-0 z-10 space-y-3 bg-background pb-3">
         <Textarea
           ref={inputRef}
           autoFocus
+          aria-label="New question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => {
@@ -257,9 +266,36 @@ export function AskPlaybookContent({
           </div>
         ))}
 
-      {result && <PlaybookAnswer result={result} onCitationClick={onCitationClick} />}
+      {(result || completedAnswer) && (
+        <PlaybookAnswer result={(result || completedAnswer)!} onCitationClick={onCitationClick} />
+      )}
       {turns.length > 0 && !ask.isPending && (
         <Button variant="outline" size="sm" onClick={reset}>Ask a follow-up</Button>
+      )}
+      {turns.length > 0 && (
+        <div className="border-t pt-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={historyOpen}
+            aria-controls="playbook-question-history"
+            onClick={() => setHistoryOpen((open) => !open)}
+          >
+            <History className="mr-2 h-4 w-4" />
+            History ({turns.length})
+            <ChevronDown className={`ml-2 h-4 w-4 transition-transform ${historyOpen ? "rotate-180" : ""}`} />
+          </Button>
+          {historyOpen && (
+            <div id="playbook-question-history" className="mt-3 space-y-4">
+              {turns.map((turn, index) => (
+                <section key={index} className="space-y-3 border-b pb-4">
+                  <div className="rounded-lg bg-muted px-4 py-3 text-sm font-medium">{turn.question}</div>
+                  <PlaybookAnswer result={turn.result} onCitationClick={onCitationClick} />
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
