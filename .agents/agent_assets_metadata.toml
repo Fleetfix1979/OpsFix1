@@ -96,3 +96,31 @@ mtime_ms = 1793751599445
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:f7795498-4b60-41ee-9b3a-0d7b505da721/39021d46-ffbe-4045-aaec-e383b046a16c/620e676d-46db-4761-aa15-4cb952a3b765"
 storage_version_token = "1793751600500803"
 content_type = "text/csv"
+
+[[outputs]]
+id = "m34Vj8-gFB3ARe3aMuCeA"
+uri = "file://generated-artifacts/knowledge-53-full-content.md"
+type = "text"
+title = "Record 53 — full production and development contents"
+description = "Verbatim stored article bodies and metadata from read-only queries at 2026-11-14 01:54:57 UTC."
+logical_id = "b024908f-f858-495d-846c-c08a6da0ff28"
+content_hash = "sha256:9c85e1336d76753af1e5f5c05730e14588313b2a8a591cfb313a40b1a8264072"
+size = 5792
+mtime_ms = 1794621320064
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:f7795498-4b60-41ee-9b3a-0d7b505da721/b024908f-f858-495d-846c-c08a6da0ff28/06a07764-f918-47ea-8028-71f3748e0bdf"
+storage_version_token = "1794621354691802"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "E_AEdSXKG0PxX5POuYa8R"
+uri = "file://generated-artifacts/knowledge-53-database-evidence.json"
+type = "unspecified"
+title = "Record 53 — exact database evidence"
+description = "Machine-readable production and development records, including stored timestamps and body hashes."
+logical_id = "86b07668-ef42-4b01-a11c-2172bf772c5a"
+content_hash = "sha256:2cd9f88e98162777f3efc14434b15bbfeb914206f7929e65836034740bf79507"
+size = 6036
+mtime_ms = 1794621319952
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:f7795498-4b60-41ee-9b3a-0d7b505da721/86b07668-ef42-4b01-a11c-2172bf772c5a/c71e3be8-c471-41f8-b335-6331126911ce"
+storage_version_token = "1794621355302903"
+content_type = "application/octet-stream"

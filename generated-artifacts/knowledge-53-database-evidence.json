@@ -1,0 +1,30 @@
+{
+  "production": {
+    "database": "neondb",
+    "observed_at": "2026-11-14T01:54:57.309991+00:00",
+    "id": 53,
+    "organization_id": 1,
+    "title": "Timeclocks, Pay & HR Rules (Connecteam & QuickBooks)",
+    "source": "FAQ",
+    "category": "Shop Floor FAQ",
+    "audience_group_key": null,
+    "description": "Quick, direct answers about timeclocks, pay & hr rules (connecteam & quickbooks) for the shop floor and field crews.",
+    "updated_at": "2026-06-26T10:13:56.128215",
+    "body_md5": "4fce3e406a953507b49f36b56a85b302",
+    "body": "## Where do I log in and out for my work shift?\n\nOpen the Connecteam app on your mobile phone and tap the \"Start Shift\" button.\n\n## How do I submit a request for a day off next month?\n\nGo to the \"Time Off\" module inside the Connecteam app and submit your dates.\n\n## I forgot my login password for Connecteam. How do I fix it?\n\nClick \"Forgot Password\" on the login screen to get a reset link texted to you.\n\n## Where can I view my digital pay stubs?\n\nLog into your personal QuickBooks Workforce mobile app or online portal.\n\n## What specific day of the week do we get paid?\n\nWe are paid bi-weekly on alternating Fridays.\n\n## How do I view the weekly shop schedule to see my hours?\n\nOpen the Connecteam app and check the \"Schedule\" module feature.\n\n## I accidentally clocked into the wrong job role. How do I fix it?\n\nAdd a note to that shift in Connecteam and request a shift edit from the manager.\n\n## Where is the official company employee handbook stored?\n\nIt is located in the \"Knowledge Base\" document folder inside the Connecteam app.\n\n## How do I report a broken shop tool or equipment failure?\n\nOpen Connecteam, go to forms, and submit an \"Equipment Maintenance Issue\" ticket.\n\n## Who do I talk to if I think my paycheck calculation is wrong?\n\nSpeak to the Shop Manager with your logged Connecteam hours open on your screen.\n\n## What is our shop policy if I am running late for work?\n\nCall or text the shop manager directly at least 30 minutes before your shift starts.\n\n## Can I stay late and work overtime without letting anyone know?\n\nNo. All overtime hours must be approved by the shop manager ahead of time.\n\n## Where do I track my flat-rate flag hours to make sure they match?\n\nWrite them on your physical daily log sheet and verify them inside Tekmetric daily.\n\n## How do I submit a receipt to get reimbursed from my tool allowance?\n\nFill out the \"Tool Allowance Reimbursement\" form and upload a photo of the receipt in Connecteam.\n\n## Am I allowed to wear shorts while working in the shop bays?\n\nYes, but they must be professional, heavy-duty work shorts. No gym shorts allowed.\n\n## Where do I find the Safety Data Sheets (SDS) for shop chemicals?\n\nLook in the physical yellow binder by the parts room or the Safety folder in Connecteam.\n\n## What do I do if I suffer a minor injury while working in a bay?\n\nNotify the manager immediately and complete the digital incident report inside Connecteam.\n\n## Can I use the shop vehicle lifts to fix my personal car after hours?\n\nOnly with direct manager approval and after signing our employee liability waiver.\n\n## How do I change my federal tax withholding (W-4 form) information?\n\nLog into your QuickBooks Workforce profile and update your tax settings.\n\n## Where are the clean shop rags stored?\n\nThey are located in the large red storage bin next to the main roll-up garage door.\n\n## What do I do with greasy, dirty shop rags?\n\nDrop them into the designated red, fire-safe self-closing metal disposal bins.\n\n## How long do I have to finish my mandatory onboarding training modules?\n\nAll new hire onboarding tracks in Connecteam must be finished within your first 7 days.\n\n## Can I wear wireless earbuds to listen to music while working?\n\nNo. Earbuds are a safety hazard. Use a Bluetooth speaker at your toolbox instead.\n\n## Where do I find the Wi-Fi password for the shop floor network?\n\nIt is posted on the bulletin board in the breakroom and in the Connecteam info tab.\n\n## Who is responsible for sweeping and cleaning the shop floor at closing time?\n\nEveryone. Every technician must sweep and clean their own assigned bay before clocking out."
+  },
+  "development": {
+    "database": "heliumdb",
+    "observed_at": "2026-11-14T01:54:57.741483+00:00",
+    "id": 53,
+    "organization_id": 5,
+    "title": "Weekly Owner Performance Review",
+    "source": "Playbook",
+    "category": "Leadership",
+    "audience_group_key": "leadership",
+    "description": "Use a weekly review cadence to monitor agency performance against revenue, retention, profit margin, and utilization targets. This review is the Owner’s primary mechanism for identifying issues early and setting corrective priorities.",
+    "updated_at": "2026-06-20T19:42:03.13761",
+    "body_md5": "1200bd71d9a9ddf75909201a590672c7",
+    "body": "Use a weekly review cadence to monitor agency performance against revenue, retention, profit margin, and utilization targets. This review is the Owner’s primary mechanism for identifying issues early and setting corrective priorities.\n\nSteps:\n1. Collect the current weekly dashboard before the leadership review, including revenue booked, pipeline status, client retention indicators, gross profit margin, and team utilization.\n2. Compare current results against weekly, monthly, and quarterly targets and note any metric that is off track or trending negatively.\n3. Review open risks in sales, delivery, client satisfaction, staffing, and cash flow and identify which items require immediate Owner attention.\n4. Decide the top priorities for the next seven days and assign owners, deadlines, and expected outcomes for each action item.\n5. Document all decisions, escalations, and follow-ups in a shared leadership tracker so progress can be reviewed the following week.\n6. Follow up midweek on any critical item involving major clients, financial risk, or delivery capacity constraints."
+  }
+}
