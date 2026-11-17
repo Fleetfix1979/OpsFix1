@@ -79,7 +79,8 @@ test("indexed top-six retrieval, scoped cache, persistence, streaming and usage"
 
     const session = await loadAssistantSession(ctx);
     const key = answerCacheKey(ctx, null, "Customer repair authorization", []);
-    assert.equal(key, answerCacheKey(ctx, null, "  CUSTOMER   repair authorization ", []));
+    assert.notEqual(key, answerCacheKey(ctx, null, "  CUSTOMER   repair authorization ", []),
+      "the key covers the literal model input, not just a normalized approximation");
     assert.notEqual(key, answerCacheKey(ctx, "sales", "Customer repair authorization", []));
     assert.notEqual(key, answerCacheKey(otherCtx, null, "Customer repair authorization", []));
     assert.notEqual(key, answerCacheKey({ ...ctx, organizationId: foreign.id }, null, "Customer repair authorization", []));
@@ -94,7 +95,7 @@ test("indexed top-six retrieval, scoped cache, persistence, streaming and usage"
     const restored = await loadAssistantSession(ctx);
     assert.equal(restored.turns.length, 5);
     assert.equal((await loadAssistantSession(otherCtx)).turns.length, 0);
-    const messages = withConversation([{ role: "system", content: "Rules" }, { role: "user", content: "Now" }], restored.turns);
+    const messages = withConversation([{ role: "system", content: "Rules" }, { role: "user", content: "Now" }], restored.turns, "What about that?");
     assert.equal(messages.length, 8);
     assert.equal(messages[1]!.content, "Prior 2");
     await db.update(knowledgeArticlesTable).set({

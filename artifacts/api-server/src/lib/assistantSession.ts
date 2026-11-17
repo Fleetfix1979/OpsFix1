@@ -6,6 +6,8 @@ import {
 import type { OrgContext } from "../middlewares/tenancy";
 import { assistantCorpusVersion } from "./assistantSearch";
 import { isReferentialQuestion } from "./assistantRetrieval";
+import { GROUNDING_VERSION } from "./assistantGrounding";
+import { ASSISTANT_MODEL, assistantReasoningEffort } from "./assistantGeneration";
 
 export function digest(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -27,10 +29,12 @@ export async function loadAssistantSession(ctx: OrgContext, groupKey?: string | 
   // Never replay restricted or outdated answers after document/access changes.
   return { key, version, turns: row?.corpusVersion === version ? row.turns : [] };
 }
-export function answerCacheKey(ctx: OrgContext, groupKey: string | null | undefined, question: string, turns: AssistantTurn[]) {
+export function answerCacheKey(ctx: OrgContext, groupKey: string | null | undefined, question: string, turns: AssistantTurn[],
+  inputs: { corpusVersion?: string; sources?: unknown; streaming?: boolean } = {}) {
   // Shared by a team/visibility scope, not across organizations or histories.
-  return digest(["assistant-speed-v1", ctx.organizationId, ctx.userId, ctx.name, ctx.role, ctx.groupKey,
-    groupKey ?? null, normalizeQuestion(question), isReferentialQuestion(question) ? turns.slice(-3) : []]);
+  return digest([GROUNDING_VERSION, ASSISTANT_MODEL, assistantReasoningEffort(question),
+    ctx.organizationId, ctx.userId, ctx.name, ctx.role, ctx.groupKey,
+    groupKey ?? null, question, isReferentialQuestion(question) ? turns.slice(-3) : [], inputs]);
 }
 export async function getCachedAnswer(key: string, version: string) {
   const [row] = await db.select().from(assistantAnswerCacheTable).where(and(
@@ -58,7 +62,9 @@ export async function saveAssistantTurn(ctx: OrgContext, key: string, version: s
   } });
 }
 export async function cacheAssistantAnswer(ctx: OrgContext, key: string, version: string, result: AssistantTurn["result"], outcome: string) {
-  if (!["grounded", "web", "general_ai"].includes(outcome)) return;
+  // Only validated company answers are reusable. Negative coverage is a model
+  // judgment, not an authoritative declaration that documentation is absent.
+  if (outcome !== "grounded" || result.aiAssisted || !result.citations.length) return;
   await db.insert(assistantAnswerCacheTable).values({
     key, organizationId: ctx.organizationId, corpusVersion: version, result, outcome,
   }).onConflictDoUpdate({ target: assistantAnswerCacheTable.key, set: {

@@ -11,7 +11,8 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
 import { knowledgeScopeFilter } from "../lib/knowledgeAccess";
 import { tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
-import { buildGroundedMessages, groundedReferences } from "../lib/assistantAnswerContract";
+import { buildGroundedMessages } from "../lib/assistantAnswerContract";
+import { GROUNDING_VERSION, recoverGroundedAnswer, sourceEvidence } from "../lib/assistantGrounding";
 import { buildFallbackMessages, buildWebFallbackMessages } from "../lib/assistantFallbackContract";
 import { AssistantTiming } from "../lib/assistantTiming";
 import { searchAssistantDocuments } from "../lib/assistantSearch";
@@ -56,6 +57,10 @@ router.post("/assistant/ask", async (req, res) => {
   const streaming = req.get("accept")?.includes("text/event-stream") ?? false;
   let documentsRetrieved = 0;
   let cacheHit = false;
+  let cacheStatus = "not_checked";
+  let fallbackReason: string | null = null;
+  let groundingMode = "pending";
+  let evidence: ReturnType<typeof sourceEvidence> = [];
   let logged = false;
   const event = (type: string, data: object) => {
     if (!streaming || res.destroyed || res.writableEnded) return;
@@ -78,6 +83,8 @@ router.post("/assistant/ask", async (req, res) => {
       outcome: answerOutcome,
       statusCode: res.statusCode,
       documentsRetrieved, cacheHit,
+      cacheStatus, fallbackReason, groundingMode, groundingVersion: GROUNDING_VERSION,
+      sources: evidence,
       ...timing.snapshot(),
     }, "Assistant response timing");
   });
@@ -120,7 +127,7 @@ router.post("/assistant/ask", async (req, res) => {
     res.status(503).json({ error: "The assistant is temporarily unavailable. Try again." });
     return;
   }
-  const cacheKey = answerCacheKey(ctx, groupKey, question, session.turns);
+  let cacheKey = "";
   const complete = async (result: AssistantTurn["result"], outcome: string) => {
     try {
       await saveAssistantTurn(ctx, session.key, session.version, { question, result });
@@ -144,16 +151,6 @@ router.post("/assistant/ask", async (req, res) => {
       res.end();
     } else res.json(result);
   };
-  try {
-    const cached = await timing.measure("retrieval", () => getCachedAnswer(cacheKey, session.version));
-    if (cached) {
-      cacheHit = true;
-      event("reset", { aiAssisted: cached.result.aiAssisted ?? false });
-      delta?.(cached.result.answer);
-      await complete(cached.result, cached.outcome);
-      return;
-    }
-  } catch (err) { req.log?.warn({ err }, "Assistant cache read failed"); }
   // Follow-ups include just the last three questions for retrieval. Prior
   // generated answers are NOT indexed or used as company source material.
   const retrievalQuestion = retrievalQuestionFor(question, session.turns);
@@ -167,6 +164,28 @@ router.post("/assistant/ask", async (req, res) => {
     return;
   }
   documentsRetrieved = top.length;
+  evidence = sourceEvidence(top);
+  // Retrieval is inexpensive and also fingerprints passage/chunk changes that
+  // updated_at alone cannot cover. Cache hits log the exact current sources.
+  cacheKey = answerCacheKey(ctx, groupKey, question, session.turns, {
+    corpusVersion: session.version, sources: evidence, streaming,
+  });
+  try {
+    const cached = await timing.measure("retrieval", () => getCachedAnswer(cacheKey, session.version));
+    cacheStatus = cached ? "hit" : "miss";
+    if (cached && cached.outcome === "grounded" && !cached.result.aiAssisted && cached.result.citations.length) {
+      cacheHit = true;
+      groundingMode = "cached_grounded";
+      event("reset", { aiAssisted: false });
+      delta?.(cached.result.answer);
+      await complete(cached.result, cached.outcome);
+      return;
+    }
+    if (cached) cacheStatus = "rejected_unvalidated";
+  } catch (err) {
+    cacheStatus = "read_error";
+    req.log?.warn({ err }, "Assistant cache read failed");
+  }
   const hasRealMatch = top.length > 0;
 
   // Sanitize the profile name before placing it in any prompt: take the first
@@ -181,16 +200,17 @@ router.post("/assistant/ask", async (req, res) => {
   // corpus genuinely (lexically) matches the question, or (b) the grounded
   // model reviewed the matched standards and cited none of them (incidental
   // word overlap, e.g. "email" appearing somewhere, is not real coverage).
-  // Rather than dead-end the user, produce a web-augmented AI answer: draw on
-  // any related company background we have PLUS live web search for accurate
-  // general/industry facts. It is always clearly flagged as NOT official
-  // policy, with no company citations, so it can never be mistaken for a
-  // documented standard.
+  // Strong unresolved matches never reach this path. Uncited general advice
+  // receives no company background or prior answers, and is labeled non-policy.
   const respondUnanswered = async (reason: string) => {
+    fallbackReason = reason;
+    groundingMode = "general_guidance";
     event("reset", { aiAssisted: true });
-    req.log?.info({ reason }, "Assistant web fallback");
+    req.log?.info({ reason, groundingVersion: GROUNDING_VERSION, sources: evidence, cacheStatus }, "Assistant web fallback");
     const personalization = personalizationFor(firstName, roleLabel);
-    const webMessages = withConversation(buildWebFallbackMessages(question, top, personalization), session.turns, question);
+    // Never feed company procedures/prior generated answers into an uncited
+    // general path. Relevant company facts must take the validated source path.
+    const webMessages = withConversation(buildWebFallbackMessages(question, [], personalization), [], question);
 
     // Deterministic last-resort message if every AI path fails.
     const deadEnd = async () => {
@@ -270,7 +290,7 @@ router.post("/assistant/ask", async (req, res) => {
 
     // Secondary path: plain general AI guidance (no web) if web search failed.
     event("reset", { aiAssisted: true });
-    const fallbackMessages = withConversation(buildFallbackMessages(question, personalization), session.turns, question);
+    const fallbackMessages = withConversation(buildFallbackMessages(question, personalization), [], question);
 
     try {
       const aiAnswer = await timing.measure("generalGeneration", () => generateAssistantText(fallbackMessages, delta,
@@ -297,18 +317,27 @@ router.post("/assistant/ask", async (req, res) => {
     return;
   }
 
-  const used = top;
   try {
-    const answer = await timing.measure("groundedGeneration", () => generateAssistantText(
-      withConversation(buildGroundedMessages(question, used, personalizationFor(firstName, roleLabel)), session.turns, question),
-      delta, used.length, assistantReasoningEffort(question))) ||
-      "I hit a technical problem generating an answer for that one — please try asking again in a moment.";
-
-    const { reason, references } = groundedReferences(answer, used.length);
-    if (reason) {
-      await respondUnanswered(reason);
+    const recovery = await recoverGroundedAnswer(question, top, async (sources, retry) =>
+      timing.measure("groundedGeneration", () => generateAssistantText(
+        withConversation(buildGroundedMessages(question, sources, personalizationFor(firstName, roleLabel)), session.turns, question),
+        // Buffer unvalidated text so a failed attempt cannot leak before reset.
+        streaming ? () => {} : undefined, sources.length,
+        retry ? "medium" : assistantReasoningEffort(question))));
+    fallbackReason = recovery.failure;
+    groundingMode = recovery.mode;
+    if (recovery.mode === "fallback") {
+      if (recovery.failure === "generation_error") throw new Error("Grounded generation failed");
+      await respondUnanswered(recovery.failure ?? "no_matching_standard");
       return;
     }
+    const { answer, sources: used, references } = recovery;
+    req.log?.info({
+      groundingVersion: GROUNDING_VERSION, groundingMode, fallbackReason,
+      sources: evidence, selectedSources: sourceEvidence(used), cacheStatus,
+    }, "Assistant grounding decision");
+    event("reset", { aiAssisted: false });
+    delta?.(answer);
     const citationSource = references.map((n) => used[n - 1]!);
 
     const citationsMap = new Map<string, ScoredChunk>();
@@ -361,7 +390,8 @@ router.post("/assistant/ask", async (req, res) => {
       }
     }
 
-    await complete({ answer, citations, attachments }, "grounded");
+    await complete({ answer, citations, attachments },
+      recovery.mode === "unresolved" ? "grounding_unresolved" : "grounded");
   } catch (err) {
     req.log?.error({ err }, "Assistant error");
     logOutcome("error");
