@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import {
@@ -62,6 +62,18 @@ const clerkPubKey = publishableKeyFromHost(
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+const FIXHQ_HOME = "https://thefixhq.co";
+
+function FixHQReturnBar() {
+  return (
+    <nav aria-label="FixHQ" className="sticky top-0 z-40 flex h-11 items-center border-b bg-background px-4">
+      {/* Only an explicit click leaves the pane. All app routing stays in it. */}
+      <a href={FIXHQ_HOME} target="_top" className="inline-flex h-full items-center text-sm font-semibold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2">
+        ← FixHQ OS
+      </a>
+    </nav>
+  );
+}
 
 // Clerk passes full paths to routerPush/routerReplace, but wouter's
 // setLocation prepends the base — strip it to avoid doubling.
@@ -321,6 +333,34 @@ function HomeRoute() {
   );
 }
 
+function HubHandoff() {
+  // The Hub launch can reach this route with a session that Clerk is still
+  // loading. Do not send the visitor to our standalone sign-in while it loads.
+  const { isLoaded, isSignedIn } = useAuth();
+  if (isLoaded && isSignedIn) {
+    // Replace the launch URL (including its query string) inside this pane.
+    return <Redirect to="/" replace />;
+  }
+
+  return (
+    <main className="flex min-h-[calc(100dvh-2.75rem)] items-center justify-center bg-background px-4 text-center">
+      {isLoaded ? (
+        <div role="alert">
+          <h1 className="text-lg font-semibold">OpsFix couldn’t find your FixHQ session</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Use the FixHQ OS bar above, then launch OpsFix again.
+          </p>
+        </div>
+      ) : (
+        <div role="status" className="flex items-center gap-2 text-sm">
+          <Spinner className="size-5 text-primary" />
+          Opening OpsFix…
+        </div>
+      )}
+    </main>
+  );
+}
+
 function ProtectedRoutes() {
   return (
     <>
@@ -388,7 +428,9 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
         <TooltipProvider>
+          <FixHQReturnBar />
           <Switch>
+            <Route path="/hub-handoff" component={HubHandoff} />
             <Route path="/" component={HomeRoute} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />

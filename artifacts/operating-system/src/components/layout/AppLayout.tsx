@@ -250,7 +250,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-[calc(100dvh-2.75rem)] overflow-hidden bg-background">
       <aside className="w-64 bg-sidebar border-r border-sidebar-border text-sidebar-foreground flex flex-col hidden md:flex">
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
           <div className="font-serif font-bold text-xl tracking-tight text-white">OpsFix</div>
@@ -281,7 +281,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
         <UserFooter />
       </aside>
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
         <TrialBanner />
         <header className="h-16 border-b bg-card flex items-center justify-between px-6 shrink-0 md:hidden">
           <div className="font-serif font-bold text-xl tracking-tight">OpsFix</div>
