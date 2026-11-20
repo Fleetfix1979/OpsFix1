@@ -5,7 +5,8 @@ import {
   type KnowledgeArticle,
 } from "@workspace/db";
 import { eq, and, asc } from "drizzle-orm";
-import { CreateKnowledgeBody, UpdateKnowledgeBody } from "@workspace/api-zod";
+import { CreateKnowledgeBody, SearchKnowledgeQueryParams, SearchKnowledgeResponse, UpdateKnowledgeBody } from "@workspace/api-zod";
+import { searchKnowledgeArticles } from "../lib/knowledgeSearch";
 import { getOrg, type OrgContext } from "../middlewares/tenancy";
 import {
   ingestArticle,
@@ -83,6 +84,18 @@ router.post("/knowledge", async (req, res) => {
       ),
     );
   res.status(201).json(serializeFull(row!));
+});
+
+router.get("/knowledge/search", async (req, res): Promise<void> => {
+  if (typeof req.query.q !== "string" || !req.query.q.trim() ||
+    (req.query.category !== undefined && typeof req.query.category !== "string")) {
+    res.status(400).json({ error: "Enter a single search term and optional category" });
+    return;
+  }
+  const { q, category } = SearchKnowledgeQueryParams.parse(req.query);
+  const result = await searchKnowledgeArticles(getOrg(req), q.trim(), category);
+  res.setHeader("Cache-Control", "no-store");
+  res.json(SearchKnowledgeResponse.parse(result));
 });
 
 router.get("/knowledge/:id", async (req, res) => {

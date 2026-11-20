@@ -11,6 +11,8 @@ import type { AssistantWebSource } from './assistantWebSource';
 
 export interface AssistantAnswer {
   answer: string;
+  /** Corpus spelling corrections used to retrieve sources, if any. */
+  correctedWords?: string;
   citations: AssistantCitation[];
   attachments: AssistantAttachment[];
   /** True when the answer is general AI guidance because no company standard covered the question. Such answers are not official standards and have no citations. */

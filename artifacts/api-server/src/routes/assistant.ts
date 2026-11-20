@@ -15,7 +15,7 @@ import { buildGroundedMessages } from "../lib/assistantAnswerContract";
 import { GROUNDING_VERSION, recoverGroundedAnswer, sourceEvidence } from "../lib/assistantGrounding";
 import { buildFallbackMessages, buildWebFallbackMessages } from "../lib/assistantFallbackContract";
 import { AssistantTiming } from "../lib/assistantTiming";
-import { searchAssistantDocuments } from "../lib/assistantSearch";
+import { retrieveAssistantDocuments } from "../lib/assistantSearch";
 import { loadAssistantSession, answerCacheKey, getCachedAnswer, saveAssistantTurn, cacheAssistantAnswer } from "../lib/assistantSession";
 import { ASSISTANT_MODEL, generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
 import { citedEcManualPdfPage } from "../restore/applyStellarEcCraneManuals";
@@ -128,9 +128,11 @@ router.post("/assistant/ask", async (req, res) => {
     return;
   }
   let cacheKey = "";
+  let correctedWords: string | undefined;
   const complete = async (result: AssistantTurn["result"], outcome: string) => {
+    const displayed = correctedWords ? { ...result, correctedWords } : result;
     try {
-      await saveAssistantTurn(ctx, session.key, session.version, { question, result });
+      await saveAssistantTurn(ctx, session.key, session.version, { question, result: displayed });
     } catch (err) {
       req.log?.error({ err }, "Assistant conversation persistence failed");
       logOutcome("error");
@@ -147,16 +149,19 @@ router.post("/assistant/ask", async (req, res) => {
     }
     logOutcome(outcome);
     if (streaming) {
-      event("done", { result });
+      event("done", { result: displayed });
       res.end();
-    } else res.json(result);
+    } else res.json(displayed);
   };
   // Follow-ups include just the last three questions for retrieval. Prior
   // generated answers are NOT indexed or used as company source material.
   const retrievalQuestion = retrievalQuestionFor(question, session.turns);
   let top: ScoredChunk[];
   try {
-    top = await timing.measure("retrieval", () => searchAssistantDocuments(ctx, retrievalQuestion, groupKey));
+    const { chunks, spelling } = await timing.measure("retrieval", () => retrieveAssistantDocuments(ctx, retrievalQuestion, groupKey));
+    top = chunks;
+    correctedWords = top.length ? spelling.correctedWords : undefined;
+    if (correctedWords) event("correction", { correctedWords });
   } catch (err) {
     req.log?.error({ err }, "Assistant indexed retrieval failed");
     logOutcome("error");

@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { db, knowledgeArticlesTable } from "@workspace/db";
 import { knowledgeScopeFilter, visibleKnowledgeArticles } from "./knowledgeAccess";
-import { tokenize, retrievalConcepts, type ScoredChunk } from "./assistantRetrieval";
+import { retrievalConcepts, type ScoredChunk } from "./assistantRetrieval";
+import { fuzzyBodyMatch, priceEvidenceBoost, resolveKnowledgeSpelling, searchTsQuery } from "./knowledgeSpelling";
 import type { OrgContext } from "../middlewares/tenancy";
 
 /** Generated search columns/indexes are maintained on every document save.
@@ -9,22 +10,31 @@ import type { OrgContext } from "../middlewares/tenancy";
  * Only six authorized documents, each with its best passage, leave the DB.
  */
 export async function searchAssistantDocuments(ctx: OrgContext, question: string, groupKey?: string | null) {
-  const terms = [...new Set([...tokenize(question), ...retrievalConcepts(question)])].slice(0, 40);
-  if (!terms.length) return [];
-  const tsQuery = terms.map(t => t.replace(/[^a-z0-9]/g, "")).filter(Boolean).join(" | ");
-  const text = question.toLowerCase().slice(0, 1000);
+  return (await retrieveAssistantDocuments(ctx, question, groupKey)).chunks;
+}
+
+export async function retrieveAssistantDocuments(ctx: OrgContext, question: string, groupKey?: string | null) {
+  const spelling = await resolveKnowledgeSpelling(ctx, question);
+  const correctedQuestion = spelling.apply(question);
+  const terms = [...new Set([...spelling.terms, ...retrievalConcepts(correctedQuestion)])];
+  if (!terms.length) return { chunks: [], spelling };
+  const tsQuery = searchTsQuery(terms);
+  const correctedBoost = spelling.corrected.length
+    ? sql`CASE WHEN search_vector @@ ${searchTsQuery(spelling.corrected)} THEN 2.0 ELSE 0 END`
+    : sql`0`;
+  const text = correctedQuestion.toLowerCase().slice(0, 1000);
   const vector = sql`search_vector`;
   const trigram = sql`search_text`;
   const scope = knowledgeScopeFilter(ctx) ?? sql`true`;
   const result = await db.execute(sql`
     WITH matched AS MATERIALIZED (
       SELECT id, title, source, category, group_key, body,
-        ts_rank_cd(${vector}, to_tsquery('english', ${tsQuery})) +
+        ts_rank_cd(${vector}, ${tsQuery}) + ${correctedBoost} + ${priceEvidenceBoost(question, terms)} +
         word_similarity(${text}, ${trigram}) * 0.2 +
         CASE WHEN group_key = ${groupKey ?? null} THEN 0.02 ELSE 0 END AS score
       FROM ${knowledgeArticlesTable}
       WHERE organization_id = ${ctx.organizationId} AND ${scope}
-        AND (${vector} @@ to_tsquery('english', ${tsQuery}) OR ${trigram} %> ${text})
+        AND (${vector} @@ ${tsQuery} OR ${trigram} %> ${text} OR ${fuzzyBodyMatch(spelling.fuzzy)})
       ORDER BY score DESC, id ASC LIMIT 6
     )
     SELECT m.id AS "articleId", m.title, m.source, m.category, m.group_key AS "groupKey",
@@ -39,12 +49,12 @@ export async function searchAssistantDocuments(ctx: OrgContext, question: string
         SELECT heading, content, ordinal FROM knowledge_chunks
         WHERE article_id = m.id AND organization_id = ${ctx.organizationId}
         ORDER BY ts_rank_cd(to_tsvector('english', heading || ' ' || content),
-          to_tsquery('english', ${tsQuery})) DESC, ordinal ASC, id ASC LIMIT 3
+          ${tsQuery}) DESC, ordinal ASC, id ASC LIMIT 3
       ) passages
     ) c ON true
     ORDER BY m.score DESC, m.id ASC
   `);
-  return visibleKnowledgeArticles(ctx, result.rows as ScoredChunk[]);
+  return { chunks: visibleKnowledgeArticles(ctx, result.rows as ScoredChunk[]), spelling };
 }
 
 /** Metadata only: edits/deletions/new sources invalidate completed answers and

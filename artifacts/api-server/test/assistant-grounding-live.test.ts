@@ -7,6 +7,7 @@ import { eq, sql } from "drizzle-orm";
 
 // Explicitly opt in: this test makes real model calls. All writes are confined
 // to the runner's disposable database, never development/production articles.
+// Optionally add unchanged courier copies (95/96) from .local/assistant-courier-fixtures.hex.
 test("live development grounding: fresh/cache x empty/populated history and RoadSync", {
   skip: process.env.RUN_ASSISTANT_GROUNDING_LIVE !== "1", timeout: 300_000,
 }, async () => {
@@ -14,9 +15,16 @@ test("live development grounding: fresh/cache x empty/populated history and Road
     assistantAnswerCacheTable, assistantConversationsTable } = await import("@workspace/db");
   const identity = await db.execute(sql`select current_database() AS name`);
   assert.match(String(identity.rows[0]?.name), /^opsfix_test_/, "requires a disposable development test database");
-  const fixtures = JSON.parse(await readFile(new URL("../../../.local/assistant-grounding-fixtures.json", import.meta.url), "utf8")) as
-    Array<{ id: number; title: string; source: string; category: string; summary: string; body: string }>;
+  type Fixture = { id: number; title: string; source: string; category: string; summary: string; body: string };
+  const fixtures = JSON.parse(await readFile(new URL("../../../.local/assistant-grounding-fixtures.json", import.meta.url), "utf8")) as Fixture[];
   assert.deepEqual(fixtures.map(f => f.id).sort(), [341, 342]);
+  const verifyCourier = process.env.RUN_ASSISTANT_SEARCH_LIVE === "1";
+  if (verifyCourier) {
+    const hex = await readFile(new URL("../../../.local/assistant-courier-fixtures.hex", import.meta.url), "utf8");
+    const courier = JSON.parse(Buffer.from(hex, "hex").toString("utf8")) as Fixture[];
+    assert.deepEqual(courier.map(f => f.id), [95, 96]);
+    fixtures.push(...courier);
+  }
   const { default: router } = await import("../src/routes/assistant");
   const { loadAssistantSession, saveAssistantTurn } = await import("../src/lib/assistantSession");
   const [organization] = await db.insert(organizationsTable).values({ name: "Isolated live grounding verification" }).returning();
@@ -76,6 +84,36 @@ test("live development grounding: fresh/cache x empty/populated history and Road
     await ask("RoadSync control / cache / SSE", road, 341, true);
     await ask("time sheet / fresh / JSON", q, 342, false, false);
     await ask("time sheet / cache / JSON", q, 342, true, false);
+    if (verifyCourier) {
+      const { default: knowledge } = await import("../src/routes/knowledge");
+      const { retrieveAssistantDocuments } = await import("../src/lib/assistantSearch");
+      app.use(knowledge);
+      const origin = new URL(url).origin;
+      const typo = "what is the retail for currier";
+      const search = async (q: string) => {
+        const response = await fetch(`${origin}/knowledge/search?q=${encodeURIComponent(q)}`);
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+      const knowledgeResult = await search(typo);
+      assert.equal(knowledgeResult.correctedWords, "courier");
+      assert.ok([95, 96].every(id => knowledgeResult.articles.some((a: { id: number }) => a.id === id)));
+      const number = await search("275");
+      assert.ok(number.articles.some((a: { id: number }) => a.id === 95));
+      const retrieved = await retrieveAssistantDocuments(ctx, typo);
+      assert.ok([95, 96].every(id => retrieved.chunks.some(a => a.articleId === id)));
+      assert.equal(retrieved.chunks[0]?.articleId, 95, "fee standard outranks the objection FAQ");
+      assert.equal((await retrieveAssistantDocuments(ctx, "what is the retail for courier")).chunks[0]?.articleId, 95);
+      const answer = await ask("courier typo / fresh", typo, 95, false);
+      assert.equal(answer.correctedWords, "courier");
+      assert.match(answer.answer, /\$?275\b/);
+      assert.match(answer.answer, /\$?1,?275\b/);
+      const cached = await ask("courier typo / cache", typo, 95, true);
+      assert.equal(cached.correctedWords, "courier");
+      console.log(JSON.stringify({ knowledgeCorrection: knowledgeResult.correctedWords,
+        courierSearch: knowledgeResult.articles.map((a: { id: number }) => a.id),
+        numberSearch: number.articles.map((a: { id: number }) => a.id) }));
+    }
   } finally {
     if (server) await new Promise<void>(resolve => server!.close(() => resolve()));
     await new Promise(resolve => setTimeout(resolve, 100));

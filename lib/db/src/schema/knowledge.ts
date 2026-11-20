@@ -75,6 +75,7 @@ export type AssistantTurn = {
     citations: { articleId: number; title: string; source: string; heading: string }[];
     attachments: { name: string; url: string }[];
     aiAssisted?: boolean;
+    correctedWords?: string;
     webSources?: { title: string; url: string }[];
   };
 };

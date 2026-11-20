@@ -1254,6 +1254,34 @@ export const CreateKnowledgeBody = zod.object({
 
 
 /**
+ * @summary Search visible knowledge article titles and bodies
+ */
+export const searchKnowledgeQueryQMax = 1000;
+
+export const searchKnowledgeQueryCategoryMax = 200;
+
+
+
+export const SearchKnowledgeQueryParams = zod.object({
+  "q": zod.coerce.string().min(1).max(searchKnowledgeQueryQMax),
+  "category": zod.coerce.string().max(searchKnowledgeQueryCategoryMax).optional()
+})
+
+export const SearchKnowledgeResponse = zod.object({
+  "articles": zod.array(zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "source": zod.string(),
+  "category": zod.string(),
+  "groupKey": zod.string().nullable(),
+  "summary": zod.string(),
+  "updatedAt": zod.string()
+})),
+  "correctedWords": zod.string().optional()
+})
+
+
+/**
  * @summary Get a knowledge article
  */
 export const GetKnowledgeParams = zod.object({
@@ -1329,6 +1357,7 @@ export const AskAssistantBody = zod.object({
 
 export const AskAssistantResponse = zod.object({
   "answer": zod.string(),
+  "correctedWords": zod.string().optional().describe('Corpus spelling corrections used to retrieve sources, if any.'),
   "citations": zod.array(zod.object({
   "articleId": zod.number(),
   "title": zod.string(),
@@ -1356,16 +1385,22 @@ export const GetAssistantConversationQueryParams = zod.object({
   "groupKey": zod.coerce.string().optional()
 })
 
+
+
+
 export const GetAssistantConversationResponse = zod.object({
   "turns": zod.array(zod.object({
   "question": zod.string(),
   "result": zod.object({
   "answer": zod.string(),
+  "correctedWords": zod.string().optional().describe('Corpus spelling corrections used to retrieve sources, if any.'),
   "citations": zod.array(zod.object({
   "articleId": zod.number(),
   "title": zod.string(),
   "source": zod.string(),
-  "heading": zod.string()
+  "heading": zod.string(),
+  "pdfPage": zod.number().min(1).optional().describe('One-based PDF page of a verified indexed crane manual citation.'),
+  "pdfPageUrl": zod.string().optional().describe('Relative PDF URL with page fragment for an indexed manual citation.')
 })),
   "attachments": zod.array(zod.object({
   "name": zod.string(),

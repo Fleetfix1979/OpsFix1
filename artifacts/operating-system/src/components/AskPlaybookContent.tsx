@@ -308,6 +308,11 @@ function PlaybookAnswer({ result, onCitationClick }: {
   const cleanAnswer = stripCitationMarkers(result.answer);
   return (
         <div className="space-y-4">
+          {result.correctedWords && (
+            <p className="text-sm text-muted-foreground">
+              Showing results for <strong>“{result.correctedWords}”</strong>.
+            </p>
+          )}
           {result.aiAssisted && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <div className="flex items-start gap-2">
@@ -325,13 +330,13 @@ function PlaybookAnswer({ result, onCitationClick }: {
               </div>
             </div>
           )}
-          <div className="rounded-xl border bg-card p-5">
+          {result.answer && <div className="rounded-xl border bg-card p-5">
             <div className="text-sm text-foreground">
               <ReactMarkdown components={MARKDOWN_COMPONENTS}>
                 {cleanAnswer}
               </ReactMarkdown>
             </div>
-          </div>
+          </div>}
 
           {result.attachments.filter((a) => isImageUrl(a.url)).length > 0 && (
             <div className="space-y-3">

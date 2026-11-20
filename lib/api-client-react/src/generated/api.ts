@@ -67,6 +67,7 @@ import type {
   KnowledgeArticleInput,
   KnowledgeArticleSummary,
   KnowledgeArticleUpdate,
+  KnowledgeSearchResults,
   ListPlatformEmailDeliveries200,
   ListPlatformEmailDeliveriesParams,
   Me,
@@ -110,6 +111,7 @@ import type {
   RoleInput,
   RoleUpdate,
   SchedulePlatformEmailAnnouncement200,
+  SearchKnowledgeParams,
   SuccessResponse,
   Task,
   TaskInput,
@@ -354,8 +356,6 @@ export const useUpdateUserFeedback = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpdateUserFeedbackMutationOptions(options));
     }
-
-
 
 export const getGetPlatformEmailDeliveryAlertsUrl = () => {
 
@@ -4820,6 +4820,90 @@ export const useCreateKnowledge = <TError = ErrorType<void>,
       > => {
       return useMutation(getCreateKnowledgeMutationOptions(options));
     }
+
+export const getSearchKnowledgeUrl = (params: SearchKnowledgeParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/knowledge/search?${stringifiedParams}` : `/api/knowledge/search`
+}
+
+/**
+ * @summary Search visible knowledge article titles and bodies
+ */
+export const searchKnowledge = async (params: SearchKnowledgeParams, options?: RequestInit): Promise<KnowledgeSearchResults> => {
+
+  return customFetch<KnowledgeSearchResults>(getSearchKnowledgeUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchKnowledgeQueryKey = (params?: SearchKnowledgeParams,) => {
+    return [
+    `/api/knowledge/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof searchKnowledge>>, TError = ErrorType<void>>(params: SearchKnowledgeParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchKnowledgeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchKnowledge>>> = ({ signal }) => searchKnowledge(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof searchKnowledge>>>
+export type SearchKnowledgeQueryError = ErrorType<void>
+
+
+/**
+ * @summary Search visible knowledge article titles and bodies
+ */
+
+export function useSearchKnowledge<TData = Awaited<ReturnType<typeof searchKnowledge>>, TError = ErrorType<void>>(
+ params: SearchKnowledgeParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchKnowledgeQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetKnowledgeUrl = (id: number,) => {
 

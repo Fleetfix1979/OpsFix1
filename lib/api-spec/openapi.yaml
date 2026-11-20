@@ -1112,6 +1112,33 @@ paths:
                 $ref: "#/components/schemas/KnowledgeArticle"
         "403":
           description: Only owners can add knowledge articles
+  /knowledge/search:
+    get:
+      operationId: searchKnowledge
+      tags: [knowledge]
+      summary: Search visible knowledge article titles and bodies
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 1000
+        - name: category
+          in: query
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: Ranked search results and any applied spelling correction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeSearchResults"
+        "400":
+          description: Invalid search query
   /knowledge/{id}:
     get:
       operationId: getKnowledge
@@ -2754,6 +2781,16 @@ components:
         groupKey:
           type: ["string", "null"]
           enum: [leadership, management, sales, technicians, null]
+    KnowledgeSearchResults:
+      type: object
+      required: [articles]
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: "#/components/schemas/KnowledgeArticleSummary"
+        correctedWords:
+          type: string
     KnowledgeArticleSummary:
       type: object
       required:
@@ -3015,6 +3052,9 @@ components:
       properties:
         answer:
           type: string
+        correctedWords:
+          type: string
+          description: Corpus spelling corrections used to retrieve sources, if any.
         citations:
           type: array
           items:
@@ -4181,6 +4221,16 @@ x-task-stage-components:
         groupKey:
           type: ["string", "null"]
           enum: [leadership, management, sales, technicians, null]
+    KnowledgeSearchResults:
+      type: object
+      required: [articles]
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: "#/components/schemas/KnowledgeArticleSummary"
+        correctedWords:
+          type: string
     KnowledgeArticleSummary:
       type: object
       required:
@@ -4414,6 +4464,9 @@ x-task-stage-components:
       properties:
         answer:
           type: string
+        correctedWords:
+          type: string
+          description: Corpus spelling corrections used to retrieve sources, if any.
         citations:
           type: array
           items:

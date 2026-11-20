@@ -33,6 +33,19 @@ keep expansion downstream of tenant/role filtering, and retain the model's
 coverage decision and citation gate. Prompt-contract tests are not proof of
 live model obedience.
 
+**Spelling and body search:** Knowledge and Ask share corrections derived only
+from articles the requester can read. Never use a correction to rewrite the
+submitted question for generation or grounding.
+**Why:** A nearest edit can select the wrong policy: `carrier` is closer to
+`currier`, but repeated “courier fee” phrases identify the pricing intent.
+Hyphenated identifiers can also look like several unrelated misspellings.
+**How to apply:** Preserve original search terms, use corpus context to resolve
+ambiguity, and keep numeric and compound identifiers out of automatic rewriting.
+Knowledge previously filtered summary cards in the browser; body and numeric
+queries belong on the existing database index, not on client metadata. When
+checking examples against dev, match articles by title: their IDs can differ
+from production. Verify production IDs with unchanged copies in a disposable DB.
+
 **Fast-tier reasoning tradeoff:** minimum reasoning can falsely reject an
 explicitly covered approval question and route it to web guidance. Live checks
 recovered the cited answer with a small reasoning budget.

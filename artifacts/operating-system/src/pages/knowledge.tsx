@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListKnowledge,
+  useSearchKnowledge,
   useCreateKnowledge,
   useGetMe,
   getListKnowledgeQueryKey,
@@ -200,23 +201,24 @@ export default function Knowledge() {
   const { data: articles, isLoading } = useListKnowledge();
   const { data: me } = useGetMe();
   const [query, setQuery] = useState("");
+  const [settledQuery, setSettledQuery] = useState("");
   const [view, setView] = useState<"all" | "tools">("all");
-
-  const filtered = useMemo(() => {
-    let list = articles ?? [];
-    if (view === "tools") {
-      list = list.filter((a) => a.category === TOOLS_CATEGORY);
-    }
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.source.toLowerCase().includes(q) ||
-        a.summary.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q),
-    );
-  }, [articles, query, view]);
+  const q = query.trim();
+  const category = view === "tools" ? TOOLS_CATEGORY : undefined;
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSettledQuery(q), 250);
+    return () => window.clearTimeout(timeout);
+  }, [q]);
+  const search = useSearchKnowledge({ q: settledQuery, category }, {
+    query: {
+      enabled: Boolean(q) && q === settledQuery,
+      // List invalidation on article create/edit/delete also refreshes search.
+      queryKey: [...getListKnowledgeQueryKey(), "search", settledQuery, category],
+    },
+  });
+  const filtered = q ? search.data?.articles ?? []
+    : (articles ?? []).filter(article => !category || article.category === category);
+  const searching = Boolean(q) && (q !== settledQuery || search.isLoading);
 
   const toolCount = useMemo(
     () => (articles ?? []).filter((a) => a.category === TOOLS_CATEGORY).length,
@@ -243,6 +245,8 @@ export default function Knowledge() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the knowledge base..."
+            aria-label="Search the knowledge base"
+            maxLength={1000}
             className="pl-9"
           />
         </div>
@@ -279,12 +283,20 @@ export default function Knowledge() {
         </p>
       )}
 
-      {isLoading ? (
+      {q && !searching && search.data?.correctedWords && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Showing results for <strong>“{search.data.correctedWords}”</strong>.
+        </p>
+      )}
+
+      {searching || (!q && isLoading) ? (
         <div className="grid md:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-40 w-full" />
           ))}
         </div>
+      ) : q && search.isError ? (
+        <p role="alert" className="text-sm text-destructive">Search is temporarily unavailable. Try again.</p>
       ) : filtered.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {view === "tools" && !query.trim()

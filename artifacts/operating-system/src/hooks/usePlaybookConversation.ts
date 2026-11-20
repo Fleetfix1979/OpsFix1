@@ -71,8 +71,12 @@ export function usePlaybookConversation(groupKey: string | null) {
           const line = frame.split("\n").find(line => line.startsWith("data: "));
           if (!line || epoch.current !== version) continue;
           const event = JSON.parse(line.slice(6));
-          if (event.type === "reset") {
-            draft = { answer: "", citations: [], attachments: [], aiAssisted: event.aiAssisted };
+          if (event.type === "correction") {
+            draft = { ...draft, correctedWords: event.correctedWords };
+            setResult(draft);
+          } else if (event.type === "reset") {
+            draft = { answer: "", citations: [], attachments: [], aiAssisted: event.aiAssisted,
+              correctedWords: draft.correctedWords };
             setResult(draft);
           } else if (event.type === "delta") {
             draft = { ...draft, answer: draft.answer + event.text };
