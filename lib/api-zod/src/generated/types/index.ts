@@ -70,6 +70,8 @@ export * from './goal';
 export * from './goalInput';
 export * from './goalUpdate';
 export * from './healthStatus';
+export * from './hubHandoffInput';
+export * from './hubHandoffResult';
 export * from './invitation';
 export * from './invitationGroupKey';
 export * from './invitationInput';

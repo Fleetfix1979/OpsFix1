@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import {
@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/dashboard";
+import HubHandoff from "@/pages/hub-handoff";
 import NotFound from "@/pages/not-found";
 import Memos from "@/pages/memos";
 import Playbooks from "@/pages/playbooks";
@@ -330,34 +331,6 @@ function HomeRoute() {
         <Landing />
       </Show>
     </>
-  );
-}
-
-function HubHandoff() {
-  // The Hub launch can reach this route with a session that Clerk is still
-  // loading. Do not send the visitor to our standalone sign-in while it loads.
-  const { isLoaded, isSignedIn } = useAuth();
-  if (isLoaded && isSignedIn) {
-    // Replace the launch URL (including its query string) inside this pane.
-    return <Redirect to="/" replace />;
-  }
-
-  return (
-    <main className="flex min-h-[calc(100dvh-2.75rem)] items-center justify-center bg-background px-4 text-center">
-      {isLoaded ? (
-        <div role="alert">
-          <h1 className="text-lg font-semibold">OpsFix couldn’t find your FixHQ session</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Use the FixHQ OS bar above, then launch OpsFix again.
-          </p>
-        </div>
-      ) : (
-        <div role="status" className="flex items-center gap-2 text-sm">
-          <Spinner className="size-5 text-primary" />
-          Opening OpsFix…
-        </div>
-      )}
-    </main>
   );
 }
 

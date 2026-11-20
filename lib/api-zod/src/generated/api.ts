@@ -498,6 +498,22 @@ export const ReceivePlatformEmailWebhookBody = zod.record(zod.string(), zod.unkn
 
 
 /**
+ * @summary Exchange a one-time FixHQ launch token for a Clerk sign-in ticket
+ */
+export const redeemHubHandoffBodyTokenMax = 4096;
+
+
+
+export const RedeemHubHandoffBody = zod.object({
+  "token": zod.string().min(1).max(redeemHubHandoffBodyTokenMax)
+})
+
+export const RedeemHubHandoffResponse = zod.object({
+  "ticket": zod.string().nullable()
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

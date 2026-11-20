@@ -438,6 +438,29 @@ paths:
         "200": { description: Verified event processed }
         "401": { description: Invalid signature }
         "503": { description: Durable processing pending; retry required }
+  /hub-handoff/redeem:
+    post:
+      operationId: redeemHubHandoff
+      tags: [auth]
+      summary: Exchange a one-time FixHQ launch token for a Clerk sign-in ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HubHandoffInput"
+      responses:
+        "200":
+          description: Short-lived ticket, or null when the verified identity is already signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubHandoffResult"
+        "400":
+          description: Handoff rejected
+        "503":
+          description: Handoff temporarily unavailable
+
   /healthz:
     get:
       operationId: healthCheck
@@ -3087,6 +3110,20 @@ components:
           type: string
         url:
           type: string
+    HubHandoffInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    HubHandoffResult:
+      type: object
+      required: [ticket]
+      properties:
+        ticket:
+          type: ["string", "null"]
     HealthStatus:
       type: object
       properties:
@@ -4499,6 +4536,20 @@ x-task-stage-components:
           type: string
         url:
           type: string
+    HubHandoffInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    HubHandoffResult:
+      type: object
+      required: [ticket]
+      properties:
+        ticket:
+          type: ["string", "null"]
     HealthStatus:
       type: object
       properties:

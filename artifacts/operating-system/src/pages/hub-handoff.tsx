@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { useAuth, useClerk } from "@clerk/react";
+import { Redirect } from "wouter";
+import { redeemHubHandoff } from "@workspace/api-client-react";
+import { Spinner } from "@/components/ui/spinner";
+
+const HUB_DASHBOARD = "https://thefixhq.co/dashboard";
+
+function readFragment() {
+  const fragments = new URLSearchParams(window.location.hash.slice(1));
+  const tokens = fragments.getAll("t");
+  return {
+    supplied: tokens.length > 0,
+    token: tokens.length === 1 && tokens[0]!.trim() && tokens[0]!.length <= 4096
+      ? tokens[0]! : null,
+  };
+}
+
+export default function HubHandoff() {
+  const { isLoaded, isSignedIn, sessionId } = useAuth();
+  const clerk = useClerk();
+  const [fragment] = useState(readFragment);
+  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
+  const [activated, setActivated] = useState<string | undefined>();
+
+  useEffect(() => {
+    if (fragment.supplied && window.location.hash) {
+      // Do not leave a single-use credential in history or put it in a URL
+      // sent to either server. This does not navigate the pane.
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", pathname + search);
+    }
+    if (!isLoaded || !fragment.token || started.current) return;
+    started.current = true;
+    void (async () => {
+      try {
+        const { ticket } = await redeemHubHandoff({ token: fragment.token! }, {
+          credentials: "same-origin",
+          redirect: "error",
+          cache: "no-store",
+          signal: AbortSignal.timeout(25_000),
+        });
+        if (ticket === null) {
+          if (!clerk.session?.id) throw new Error("Session unavailable");
+          setActivated(clerk.session.id);
+          return;
+        }
+        const attempt = await clerk.client?.signIn.create({ strategy: "ticket", ticket });
+        if (attempt?.status !== "complete" || !attempt.createdSessionId) throw new Error("Sign-in incomplete");
+        await clerk.setActive({ session: attempt.createdSessionId, navigate: async () => {} });
+        if (clerk.session?.id !== attempt.createdSessionId) throw new Error("Session unavailable");
+        setActivated(attempt.createdSessionId);
+      } catch {
+        // Do not report credential-bearing Clerk or network errors.
+        setFailed(true);
+      }
+    })();
+  }, [clerk, fragment, isLoaded]);
+
+  if (isLoaded && isSignedIn && (!fragment.supplied || (activated && activated === sessionId))) {
+    return <Redirect to="/" replace />;
+  }
+
+  const unavailable = failed || (fragment.supplied ? !fragment.token : isLoaded);
+  return (
+    <main className="flex min-h-[calc(100dvh-2.75rem)] items-center justify-center bg-background px-4 text-center">
+      {unavailable ? (
+        <div role="alert" data-testid="alert-hub-handoff">
+          <p className="text-lg font-semibold">
+            That sign-in link expired. Go back to FixHQ OS and tap the app again.
+          </p>
+          <a href={HUB_DASHBOARD} target="_top" data-testid="link-return-to-fixhq"
+            className="mt-3 inline-block text-sm font-medium text-primary underline">
+            Return to FixHQ OS
+          </a>
+        </div>
+      ) : (
+        <div role="status" className="flex items-center gap-2 text-sm">
+          <Spinner className="size-5 text-primary" />
+          Opening OpsFix…
+        </div>
+      )}
+    </main>
+  );
+}

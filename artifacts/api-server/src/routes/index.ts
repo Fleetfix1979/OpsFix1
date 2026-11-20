@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import hubHandoffRouter from "./hubHandoff";
 import dashboardRouter from "./dashboard";
 import companyRouter from "./company";
 import memosRouter from "./memos";
@@ -27,6 +28,7 @@ import { enforceAccess } from "../middlewares/enforceAccess";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(hubHandoffRouter);
 
 // Public object serving (logos, etc.) must be reachable by browser <img> tags
 // without auth, so it is mounted before requireAuthAndOrg.

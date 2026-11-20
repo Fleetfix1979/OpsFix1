@@ -19,6 +19,7 @@ import { WebhookHandlers } from "./lib/webhookHandlers";
 import platformEmailRouter, { platformEmailWebhook } from "./routes/platformEmail";
 
 const app: Express = express();
+const hubHandoffJson = express.json({ limit: "8kb" });
 
 app.use(
   pinoHttp({
@@ -79,6 +80,15 @@ app.post(
 );
 
 app.use(cors({ credentials: true, origin: true }));
+// Body parser errors can include the raw request body. Keep handoff parse
+// failures out of the generic error logger, even when the JSON is malformed.
+app.post("/api/hub-handoff/redeem", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  hubHandoffJson(req, res, (err?: unknown) => {
+    if (err) res.status(400).json({ error: "Handoff rejected" });
+    else next();
+  });
+});
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

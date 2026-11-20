@@ -897,6 +897,19 @@ export interface AssistantAskInput {
   groupKey?: string | null;
 }
 
+export interface HubHandoffInput {
+  /**
+     * @minLength 1
+     * @maxLength 4096
+     */
+  token: string;
+}
+
+export interface HubHandoffResult {
+  /** @nullable */
+  ticket: string | null;
+}
+
 export interface HealthStatus {
   status: string;
 }

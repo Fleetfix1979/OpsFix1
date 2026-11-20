@@ -61,6 +61,8 @@ import type {
   GoalInput,
   GoalUpdate,
   HealthStatus,
+  HubHandoffInput,
+  HubHandoffResult,
   Invitation,
   InvitationInput,
   KnowledgeArticle,
@@ -1739,6 +1741,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getReceivePlatformEmailWebhookMutationOptions(options));
+    }
+
+export const getRedeemHubHandoffUrl = () => {
+
+
+
+
+  return `/api/hub-handoff/redeem`
+}
+
+/**
+ * @summary Exchange a one-time FixHQ launch token for a Clerk sign-in ticket
+ */
+export const redeemHubHandoff = async (hubHandoffInput: HubHandoffInput, options?: RequestInit): Promise<HubHandoffResult> => {
+
+  return customFetch<HubHandoffResult>(getRedeemHubHandoffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      hubHandoffInput,)
+  }
+);}
+
+
+
+
+export const getRedeemHubHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemHubHandoff>>, TError,{data: BodyType<HubHandoffInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof redeemHubHandoff>>, TError,{data: BodyType<HubHandoffInput>}, TContext> => {
+
+const mutationKey = ['redeemHubHandoff'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof redeemHubHandoff>>, {data: BodyType<HubHandoffInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  redeemHubHandoff(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RedeemHubHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof redeemHubHandoff>>>
+    export type RedeemHubHandoffMutationBody = BodyType<HubHandoffInput>
+    export type RedeemHubHandoffMutationError = ErrorType<void>
+
+    /**
+ * @summary Exchange a one-time FixHQ launch token for a Clerk sign-in ticket
+ */
+export const useRedeemHubHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemHubHandoff>>, TError,{data: BodyType<HubHandoffInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof redeemHubHandoff>>,
+        TError,
+        {data: BodyType<HubHandoffInput>},
+        TContext
+      > => {
+      return useMutation(getRedeemHubHandoffMutationOptions(options));
     }
 
 export const getHealthCheckUrl = () => {
