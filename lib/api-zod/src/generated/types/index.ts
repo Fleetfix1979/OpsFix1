@@ -62,6 +62,8 @@ export * from './error';
 export * from './getAssistantConversation200';
 export * from './getAssistantConversationParams';
 export * from './getEmailOnboardingTemplateRevisionsParams';
+export * from './getOpsFixActivity200';
+export * from './getOpsFixActivityParams';
 export * from './getPlatformEmail200';
 export * from './getPlatformEmail200Counts';
 export * from './getPlatformEmailAccess200';

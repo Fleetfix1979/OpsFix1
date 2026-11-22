@@ -14,6 +14,7 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
+import opsFixActivityRouter from "./routes/opsfixActivity";
 import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./lib/webhookHandlers";
 import platformEmailRouter, { platformEmailWebhook } from "./routes/platformEmail";
@@ -80,6 +81,8 @@ app.post(
 );
 
 app.use(cors({ credentials: true, origin: true }));
+// This single bot endpoint authenticates its own bearer, not a Clerk session.
+app.use("/api", opsFixActivityRouter);
 // Body parser errors can include the raw request body. Keep handoff parse
 // failures out of the generic error logger, even when the JSON is malformed.
 app.post("/api/hub-handoff/redeem", (req, res, next) => {

@@ -498,6 +498,31 @@ export const ReceivePlatformEmailWebhookBody = zod.record(zod.string(), zod.unkn
 
 
 /**
+ * @summary Count logged Assistant questions across all organizations in a Chicago calendar month
+ */
+export const getOpsFixActivityQueryMonthMin = 7;
+export const getOpsFixActivityQueryMonthMax = 7;
+
+
+export const getOpsFixActivityQueryMonthRegExp = new RegExp('^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$');
+
+
+export const GetOpsFixActivityQueryParams = zod.object({
+  "month": zod.coerce.string().min(getOpsFixActivityQueryMonthMin).max(getOpsFixActivityQueryMonthMax).regex(getOpsFixActivityQueryMonthRegExp).optional().describe('Defaults to the current month in America\/Chicago.')
+})
+
+export const getOpsFixActivityResponseAssistantQuestionsMin = 0;
+
+
+
+export const GetOpsFixActivityResponse = zod.object({
+  "month": zod.string(),
+  "timezone": zod.literal("America/Chicago"),
+  "assistantQuestions": zod.number().min(getOpsFixActivityResponseAssistantQuestionsMin)
+})
+
+
+/**
  * @summary Exchange a one-time FixHQ launch token for a Clerk sign-in ticket
  */
 export const redeemHubHandoffBodyTokenMax = 4096;

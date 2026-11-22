@@ -438,6 +438,40 @@ paths:
         "200": { description: Verified event processed }
         "401": { description: Invalid signature }
         "503": { description: Durable processing pending; retry required }
+  /bot/opsfix-activity:
+    get:
+      operationId: getOpsFixActivity
+      tags: [bot]
+      summary: Count logged Assistant questions across all organizations in a Chicago calendar month
+      security:
+        - GeorgeBotBearer: []
+      parameters:
+        - name: month
+          in: query
+          required: false
+          description: Defaults to the current month in America/Chicago.
+          schema:
+            type: string
+            minLength: 7
+            maxLength: 7
+            pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$'
+      responses:
+        "200":
+          description: Aggregate count of logged Playbook Assistant questions only
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [month, timezone, assistantQuestions]
+                properties:
+                  month: { type: string }
+                  timezone: { type: string, const: America/Chicago }
+                  assistantQuestions: { type: integer, minimum: 0 }
+        "400":
+          description: Invalid calendar month
+        "401":
+          description: Missing or invalid bot bearer credential
+
   /hub-handoff/redeem:
     post:
       operationId: redeemHubHandoff
@@ -1935,6 +1969,10 @@ paths:
                 $ref: "#/components/schemas/UploadUrlResponse"
 
 components:
+  securitySchemes:
+    GeorgeBotBearer:
+      type: http
+      scheme: bearer
   parameters:
     IdParam:
       name: id

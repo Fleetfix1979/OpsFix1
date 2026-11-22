@@ -28,3 +28,4 @@
 - [Out-of-town parts policy](out-of-town-parts-policy.md) — use couriers or Uber instead of employee parts runs; internal delivery costs do not replace customer-facing fees.
 - [Daily assistant report boundaries](daily-assistant-report-boundaries.md) — noon-to-noon Central coverage; fresh reports need an independent scheduler, not pre-rendered mail.
 - [FixHQ launch boundaries](fixhq-launch-boundaries.md) — Hub launch must reuse sign-in and stay in ShopOS; full-page views need a pinned FixHQ return; the auth flag flip is separate.
+- [George bot activity scope](george-bot-activity-scope.md) — inbound bearer approval is for one deployment-wide aggregate of logged Assistant questions, not other data or routes.

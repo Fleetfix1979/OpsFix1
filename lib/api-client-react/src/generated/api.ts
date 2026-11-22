@@ -54,6 +54,8 @@ import type {
   GetAssistantConversation200,
   GetAssistantConversationParams,
   GetEmailOnboardingTemplateRevisionsParams,
+  GetOpsFixActivity200,
+  GetOpsFixActivityParams,
   GetPlatformEmail200,
   GetPlatformEmailAccess200,
   GetPlatformEmailPreferencesParams,
@@ -1742,6 +1744,90 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getReceivePlatformEmailWebhookMutationOptions(options));
     }
+
+export const getGetOpsFixActivityUrl = (params?: GetOpsFixActivityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/bot/opsfix-activity?${stringifiedParams}` : `/api/bot/opsfix-activity`
+}
+
+/**
+ * @summary Count logged Assistant questions across all organizations in a Chicago calendar month
+ */
+export const getOpsFixActivity = async (params?: GetOpsFixActivityParams, options?: RequestInit): Promise<GetOpsFixActivity200> => {
+
+  return customFetch<GetOpsFixActivity200>(getGetOpsFixActivityUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpsFixActivityQueryKey = (params?: GetOpsFixActivityParams,) => {
+    return [
+    `/api/bot/opsfix-activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOpsFixActivityQueryOptions = <TData = Awaited<ReturnType<typeof getOpsFixActivity>>, TError = ErrorType<void>>(params?: GetOpsFixActivityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpsFixActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpsFixActivityQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpsFixActivity>>> = ({ signal }) => getOpsFixActivity(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpsFixActivity>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpsFixActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getOpsFixActivity>>>
+export type GetOpsFixActivityQueryError = ErrorType<void>
+
+
+/**
+ * @summary Count logged Assistant questions across all organizations in a Chicago calendar month
+ */
+
+export function useGetOpsFixActivity<TData = Awaited<ReturnType<typeof getOpsFixActivity>>, TError = ErrorType<void>>(
+ params?: GetOpsFixActivityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpsFixActivity>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpsFixActivityQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getRedeemHubHandoffUrl = () => {
 

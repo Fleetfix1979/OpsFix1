@@ -1306,6 +1306,23 @@ export type UpdatePlatformEmailPreferencesParams = {
 token: string;
 };
 
+export type GetOpsFixActivityParams = {
+/**
+ * Defaults to the current month in America/Chicago.
+ * @minLength 7
+ * @maxLength 7
+ * @pattern ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+ */
+month?: string;
+};
+
+export type GetOpsFixActivity200 = {
+  month: string;
+  timezone: 'America/Chicago';
+  /** @minimum 0 */
+  assistantQuestions: number;
+};
+
 export type SearchKnowledgeParams = {
 /**
  * @minLength 1
