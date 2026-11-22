@@ -29,3 +29,4 @@
 - [Daily assistant report boundaries](daily-assistant-report-boundaries.md) — noon-to-noon Central coverage; fresh reports need an independent scheduler, not pre-rendered mail.
 - [FixHQ launch boundaries](fixhq-launch-boundaries.md) — Hub launch must reuse sign-in and stay in ShopOS; full-page views need a pinned FixHQ return; the auth flag flip is separate.
 - [George bot activity scope](george-bot-activity-scope.md) — inbound bearer approval is for one deployment-wide aggregate of logged Assistant questions, not other data or routes.
+- [Shared Clerk coexistence](shared-clerk-coexistence.md) — Phase A bridges verified shared emails to current local memberships, without replacing legacy Clerk IDs or changing bot/content lanes.

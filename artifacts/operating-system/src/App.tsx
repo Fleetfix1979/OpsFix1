@@ -48,11 +48,16 @@ import PlatformEmails from "@/pages/platform-emails";
 import { useGetMe, type Me } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
+import { resolveBrowserClerkConfig } from "@/lib/browserClerkConfig";
 
-// REQUIRED — copy verbatim. Resolves the key from window.location.hostname so the
-// same build serves multiple Clerk custom domains. Do not inline the env var, leave
-// publishableKey undefined, or replace publishableKeyFromHost with anything else.
-const clerkPubKey = publishableKeyFromHost(
+const browserClerk = resolveBrowserClerkConfig(window.location.hostname, {
+  VITE_CLERK_SHARED_APP_HOST: import.meta.env.VITE_CLERK_SHARED_APP_HOST,
+  VITE_CLERK_SHARED_PUBLISHABLE_KEY: import.meta.env.VITE_CLERK_SHARED_PUBLISHABLE_KEY,
+  VITE_CLERK_SHARED_FRONTEND_API: import.meta.env.VITE_CLERK_SHARED_FRONTEND_API,
+});
+// Preserve Replit's host-derived key and managed proxy only on the legacy lane.
+const clerkPubKey = browserClerk.lane === "shared" ? browserClerk.publishableKey :
+  browserClerk.lane === "unavailable" ? undefined : publishableKeyFromHost(
   window.location.hostname,
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
 );
@@ -60,7 +65,7 @@ const clerkPubKey = publishableKeyFromHost(
 // REQUIRED — copy verbatim. Empty in dev (Clerk hits dev FAPI directly), auto-set
 // in prod. Do NOT gate on import.meta.env.PROD / NODE_ENV — the empty dev value
 // is intentional, and any branching breaks the prod proxy.
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const clerkProxyUrl = browserClerk.lane === "legacy" ? import.meta.env.VITE_CLERK_PROXY_URL : undefined;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const FIXHQ_HOME = "https://thefixhq.co";
@@ -84,7 +89,7 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
+if (!clerkPubKey && browserClerk.lane === "legacy") {
   throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
 }
 
@@ -276,6 +281,12 @@ function AppOrOnboarding() {
     );
   }
 
+  if (browserClerk.lane === "shared" && error) {
+    const message = (error as { data?: { error?: string } }).data?.error;
+    return <SharedClerkNotice message={message === "No current OpsFix membership matches your verified email."
+      ? message : "OpsFix could not verify your shared sign-in."} />;
+  }
+
   // A revoked member keeps their Clerk identity/session but must not remain
   // inside the app shell after the next authenticated request.
   if ((error as { status?: number } | null)?.status === 403) {
@@ -371,12 +382,12 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
-function ClerkProviderWithRoutes() {
+function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string }) {
   const [, setLocation] = useLocation();
 
   return (
     <ClerkProvider
-      publishableKey={clerkPubKey}
+      publishableKey={publishableKey}
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
@@ -403,7 +414,9 @@ function ClerkProviderWithRoutes() {
         <TooltipProvider>
           <FixHQReturnBar />
           <Switch>
-            <Route path="/hub-handoff" component={HubHandoff} />
+            <Route path="/hub-handoff">
+              <HubHandoff shared={browserClerk.lane === "shared"} />
+            </Route>
             <Route path="/" component={HomeRoute} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
@@ -422,10 +435,22 @@ function ClerkProviderWithRoutes() {
 }
 
 function App() {
+  if (!clerkPubKey) {
+    return <SharedClerkNotice message="Shared sign-in is not configured." />;
+  }
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
+      <ClerkProviderWithRoutes publishableKey={clerkPubKey} />
     </WouterRouter>
+  );
+}
+
+function SharedClerkNotice({ message }: { message: string }) {
+  return (
+    <>
+      <FixHQReturnBar />
+      <main role="alert" className="p-6 text-center">{message}</main>
+    </>
   );
 }
 

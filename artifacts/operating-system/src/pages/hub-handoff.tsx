@@ -16,12 +16,12 @@ function readFragment() {
   };
 }
 
-export default function HubHandoff() {
+export default function HubHandoff({ shared = false }: { shared?: boolean }) {
   const { isLoaded, isSignedIn, sessionId } = useAuth();
   const clerk = useClerk();
   const [fragment] = useState(readFragment);
   const started = useRef(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"expired" | "membership">();
   const [activated, setActivated] = useState<string | undefined>();
 
   useEffect(() => {
@@ -51,24 +51,27 @@ export default function HubHandoff() {
         await clerk.setActive({ session: attempt.createdSessionId, navigate: async () => {} });
         if (clerk.session?.id !== attempt.createdSessionId) throw new Error("Session unavailable");
         setActivated(attempt.createdSessionId);
-      } catch {
+      } catch (error) {
         // Do not report credential-bearing Clerk or network errors.
-        setFailed(true);
+        const message = (error as { data?: { error?: string } } | null)?.data?.error;
+        setFailure(shared && message === "No current OpsFix membership matches your verified email."
+          ? "membership" : "expired");
       }
     })();
-  }, [clerk, fragment, isLoaded]);
+  }, [clerk, fragment, isLoaded, shared]);
 
   if (isLoaded && isSignedIn && (!fragment.supplied || (activated && activated === sessionId))) {
     return <Redirect to="/" replace />;
   }
 
-  const unavailable = failed || (fragment.supplied ? !fragment.token : isLoaded);
+  const unavailable = failure || (fragment.supplied ? !fragment.token : isLoaded);
   return (
     <main className="flex min-h-[calc(100dvh-2.75rem)] items-center justify-center bg-background px-4 text-center">
       {unavailable ? (
         <div role="alert" data-testid="alert-hub-handoff">
           <p className="text-lg font-semibold">
-            That sign-in link expired. Go back to FixHQ OS and tap the app again.
+            {failure === "membership" ? "No current OpsFix membership matches your verified email."
+              : "That sign-in link expired. Go back to FixHQ OS and tap the app again."}
           </p>
           <a href={HUB_DASHBOARD} target="_top" data-testid="link-return-to-fixhq"
             className="mt-3 inline-block text-sm font-medium text-primary underline">

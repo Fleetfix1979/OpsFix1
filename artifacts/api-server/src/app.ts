@@ -15,6 +15,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import opsFixActivityRouter from "./routes/opsfixActivity";
+import { selectClerkMiddleware, sharedRequestHost } from "./middlewares/sharedClerk";
 import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./lib/webhookHandlers";
 import platformEmailRouter, { platformEmailWebhook } from "./routes/platformEmail";
@@ -43,7 +44,14 @@ app.use(
 );
 
 // Mount the Clerk proxy before body parsers (it streams raw bytes).
-app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+const legacyClerkProxy = clerkProxyMiddleware();
+app.use(CLERK_PROXY_PATH, (req, res, next) => {
+  if (sharedRequestHost(req)) {
+    res.sendStatus(404);
+    return;
+  }
+  legacyClerkProxy(req, res, next);
+});
 app.post("/api/platform-email/webhook", express.raw({ type: "application/json", limit: "256kb" }), platformEmailWebhook);
 
 // Stripe webhook must receive the raw body for signature verification, so it is
@@ -99,12 +107,12 @@ app.use(express.urlencoded({ extended: true }));
 // server can serve multiple Clerk custom domains. Falls back to
 // CLERK_PUBLISHABLE_KEY when the host doesn't map to a custom domain.
 app.use(
-  clerkMiddleware((req) => ({
+  selectClerkMiddleware(clerkMiddleware((req) => ({
     publishableKey: publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
     ),
-  })),
+  }))),
 );
 
 app.use("/api/platform-email", platformEmailRouter);

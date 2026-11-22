@@ -22,6 +22,7 @@ import {
   createEmailOnboardingEnrollment,
   markFirstSignIn,
 } from "../lib/emailOnboarding";
+import { findSharedMember, SHARED_MEMBER_REQUIRED, verifiedPrimaryEmail } from "../lib/sharedClerkIdentity";
 const TRIAL_DAYS = 10;
 
 export interface OrgContext {
@@ -281,7 +282,23 @@ export async function requireAuthAndOrg(
       return;
     }
 
-    const user = await ensureUser(clerkUserId);
+    let user;
+    if (req.sharedClerk) {
+      let email: string | null;
+      try {
+        email = verifiedPrimaryEmail(await req.sharedClerk.client.users.getUser(clerkUserId));
+      } catch {
+        res.status(503).json({ error: "Shared sign-in is temporarily unavailable." });
+        return;
+      }
+      user = email ? await findSharedMember(email) : null;
+      if (!user) {
+        res.status(403).set("Cache-Control", "no-store").json({ error: SHARED_MEMBER_REQUIRED });
+        return;
+      }
+    } else {
+      user = await ensureUser(clerkUserId);
+    }
 
     const requestedOrgId = requestedOrganizationId(req);
     if (Number.isNaN(requestedOrgId)) {
@@ -318,6 +335,9 @@ export async function requireAuthAndOrg(
         .select()
         .from(organizationsTable)
         .where(eq(organizationsTable.id, membership.organizationId));
+    } else if (req.sharedClerk) {
+      res.status(403).set("Cache-Control", "no-store").json({ error: SHARED_MEMBER_REQUIRED });
+      return;
     } else {
       const resolved = await resolveOrganization(user.id, user.email);
       if ("blocked" in resolved) {
@@ -528,7 +548,7 @@ export async function requireAuthAndOrg(
 
     req.orgContext = {
       userId: user.id,
-      clerkUserId,
+      clerkUserId: user.clerkUserId,
       email: user.email,
       name: user.name,
       organizationId: organization.id,

@@ -2,6 +2,7 @@ import { clerkClient, getAuth } from "@clerk/express";
 import { RedeemHubHandoffBody, RedeemHubHandoffResponse } from "@workspace/api-zod";
 import { Router, type IRouter } from "express";
 import { getClerkProxyHost } from "../middlewares/clerkProxyMiddleware";
+import { findSharedMember, SHARED_MEMBER_REQUIRED } from "../lib/sharedClerkIdentity";
 
 const HUB_REDEEM_URL = "https://thefixhq.co/api/hub/handoff/redeem";
 const MODULE_KEY = "opsfix";
@@ -63,7 +64,13 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
       // Only the Hub's verified response supplies identity. An exact verified
       // primary email avoids minting a ticket for a different Clerk account.
       // Shop and role data from the Hub never grant OpsFix membership or roles.
-      const users = await deps.clerk.users.getUserList({ emailAddress: [email], limit: 2 });
+      const sharedClerk = req.sharedClerk;
+      if (sharedClerk && !await findSharedMember(email)) {
+        res.status(400).json({ error: SHARED_MEMBER_REQUIRED });
+        return;
+      }
+      const clerk = sharedClerk?.client ?? deps.clerk;
+      const users = await clerk.users.getUserList({ emailAddress: [email], limit: 2 });
       const user = users.data.length === 1 && users.totalCount === 1 ? users.data[0] : undefined;
       const primary = user?.emailAddresses.find(address => address.id === user.primaryEmailAddressId);
       if (!user || user.banned || user.locked || primary?.verification?.status !== "verified" ||
@@ -77,7 +84,7 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
         return;
       }
       const ticket = current === user.id ? null :
-        (await deps.clerk.signInTokens.createSignInToken({ userId: user.id, expiresInSeconds: 60 })).token;
+        (await clerk.signInTokens.createSignInToken({ userId: user.id, expiresInSeconds: sharedClerk ? 300 : 60 })).token;
       res.json(RedeemHubHandoffResponse.parse({ ticket }));
     } catch {
       // SDK/network errors can contain request bodies and headers. Never log

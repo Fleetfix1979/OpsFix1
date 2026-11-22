@@ -27,6 +27,8 @@ function content(body: any, partial = false): { subject?: string; body?: string 
   return result;
 }
 async function isAdmin(req: Request): Promise<boolean> {
+  // This separate platform-admin lane continues to use legacy Clerk authority.
+  if (req.sharedClerk) return false;
   const { userId } = getAuth(req);
   if (!userId) return false;
   const user = await clerkClient.users.getUser(userId);
