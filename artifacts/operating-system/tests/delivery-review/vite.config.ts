@@ -5,6 +5,7 @@ import path from "node:path";
 // Only this isolated test server substitutes identity. Production auth is untouched.
 export default defineConfig({
   root: import.meta.dirname,
+  cacheDir: path.resolve(import.meta.dirname, "../../node_modules/.vite-delivery-review"),
   plugins: [react()],
   resolve: {
     alias: {

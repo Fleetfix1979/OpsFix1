@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth, useClerk } from "@clerk/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Redirect } from "wouter";
-import { redeemHubHandoff } from "@workspace/api-client-react";
+import { getGetMeQueryKey, getMe, redeemHubHandoff } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 
 const HUB_DASHBOARD = "https://thefixhq.co/dashboard";
+const HANDOFF_TIMEOUT_MS = 40_000;
 
 function readFragment() {
   const fragments = new URLSearchParams(window.location.hash.slice(1));
@@ -19,10 +21,22 @@ function readFragment() {
 export default function HubHandoff({ shared = false }: { shared?: boolean }) {
   const { isLoaded, isSignedIn, sessionId } = useAuth();
   const clerk = useClerk();
+  const queryClient = useQueryClient();
   const [fragment] = useState(readFragment);
+  const [deadline] = useState(() => AbortSignal.timeout(HANDOFF_TIMEOUT_MS));
+  const framed = window.self !== window.top;
   const started = useRef(false);
-  const [failure, setFailure] = useState<"expired" | "membership">();
+  const checkingSession = useRef(false);
+  const [failure, setFailure] = useState<"expired" | "membership" | "session">();
   const [activated, setActivated] = useState<string | undefined>();
+  const [verifiedSession, setVerifiedSession] = useState<string | undefined>();
+
+  useEffect(() => {
+    const onTimeout = () => setFailure(previous => previous ?? "session");
+    if (deadline.aborted) onTimeout();
+    deadline.addEventListener("abort", onTimeout);
+    return () => deadline.removeEventListener("abort", onTimeout);
+  }, [deadline]);
 
   useEffect(() => {
     if (fragment.supplied && window.location.hash) {
@@ -31,16 +45,19 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
       const { pathname, search } = window.location;
       window.history.replaceState(window.history.state, "", pathname + search);
     }
-    if (!isLoaded || !fragment.token || started.current) return;
+    if (!isLoaded || !fragment.token || started.current || deadline.aborted) return;
     started.current = true;
     void (async () => {
+      let redeemed = false;
       try {
         const { ticket } = await redeemHubHandoff({ token: fragment.token! }, {
           credentials: "same-origin",
           redirect: "error",
           cache: "no-store",
-          signal: AbortSignal.timeout(25_000),
+          signal: AbortSignal.any([deadline, AbortSignal.timeout(25_000)]),
         });
+        redeemed = true;
+        deadline.throwIfAborted();
         if (ticket === null) {
           if (!clerk.session?.id) throw new Error("Session unavailable");
           setActivated(clerk.session.id);
@@ -48,19 +65,68 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
         }
         const attempt = await clerk.client?.signIn.create({ strategy: "ticket", ticket });
         if (attempt?.status !== "complete" || !attempt.createdSessionId) throw new Error("Sign-in incomplete");
-        await clerk.setActive({ session: attempt.createdSessionId, navigate: async () => {} });
+        deadline.throwIfAborted();
+        // No redirect destination: Clerk can publish the active session without
+        // entering its navigation transition. Only Wouter changes the pane URL.
+        await clerk.setActive({ session: attempt.createdSessionId });
+        deadline.throwIfAborted();
         if (clerk.session?.id !== attempt.createdSessionId) throw new Error("Session unavailable");
         setActivated(attempt.createdSessionId);
       } catch (error) {
         // Do not report credential-bearing Clerk or network errors.
         const message = (error as { data?: { error?: string } } | null)?.data?.error;
-        setFailure(shared && message === "No current OpsFix membership matches your verified email."
-          ? "membership" : "expired");
+        if (!deadline.aborted) {
+          setFailure(shared && message === "No current OpsFix membership matches your verified email."
+            ? "membership" : redeemed ? "session" : "expired");
+        }
       }
     })();
-  }, [clerk, fragment, isLoaded, shared]);
+  }, [clerk, deadline, fragment, isLoaded, shared]);
 
-  if (isLoaded && isSignedIn && (!fragment.supplied || (activated && activated === sessionId))) {
+  useEffect(() => {
+    if (!framed || !isSignedIn || !activated || activated !== sessionId ||
+        deadline.aborted || checkingSession.current) return;
+    checkingSession.current = true;
+    void (async () => {
+      const readMe = () => getMe({
+        cache: "no-store",
+        credentials: "same-origin",
+        redirect: "manual",
+        signal: deadline,
+      });
+      try {
+        let me;
+        try {
+          me = await readMe();
+        } catch (error) {
+          const { status, data } = (error ?? {}) as { status?: number; data?: { error?: string } };
+          deadline.throwIfAborted();
+          if (status === 403 && data?.error === "You are not a member of that organization") {
+            // Same recovery as the standalone shell, without reloading the pane.
+            window.localStorage.removeItem("activeOrganizationId");
+            queryClient.clear();
+          } else {
+            if ((status !== 401 && status !== 0) || clerk.session?.id !== activated) throw error;
+            // Clerk can publish a session before its cookie is visible to the
+            // framed app's API. Let Clerk refresh its cookie once; never send
+            // the JWT ourselves or repeat the single-use handoff exchange.
+            await clerk.session.getToken({ skipCache: true });
+          }
+          deadline.throwIfAborted();
+          me = await readMe();
+        }
+        deadline.throwIfAborted();
+        if (clerk.session?.id !== activated) throw new Error("Session changed");
+        queryClient.setQueryData(getGetMeQueryKey(), me);
+        setVerifiedSession(activated);
+      } catch {
+        if (!deadline.aborted) setFailure("session");
+      }
+    })();
+  }, [activated, clerk, deadline, framed, isSignedIn, queryClient, sessionId]);
+
+  if (!failure && isLoaded && isSignedIn &&
+      (!fragment.supplied || (activated && activated === sessionId && (!framed || verifiedSession === activated)))) {
     return <Redirect to="/" replace />;
   }
 
@@ -71,6 +137,7 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
         <div role="alert" data-testid="alert-hub-handoff">
           <p className="text-lg font-semibold">
             {failure === "membership" ? "No current OpsFix membership matches your verified email."
+              : failure === "session" ? "OpsFix couldn’t finish signing in. Retry sign-in from FixHQ OS."
               : "That sign-in link expired. Go back to FixHQ OS and tap the app again."}
           </p>
           <a href={HUB_DASHBOARD} target="_top" data-testid="link-return-to-fixhq"
