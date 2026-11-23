@@ -382,11 +382,14 @@ function ClerkQueryClientCacheInvalidator() {
   return null;
 }
 
-function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string }) {
+function ClerkProviderWithRoutes({ publishableKey, clerkJSVersion }: { publishableKey: string; clerkJSVersion: string }) {
   const [, setLocation] = useLocation();
+  // @clerk/react 6.10 exposes the script version to its loader via this internal prop.
+  const clerkScriptOptions = { __internal_clerkJSVersion: clerkJSVersion };
 
   return (
     <ClerkProvider
+      {...clerkScriptOptions}
       publishableKey={publishableKey}
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
@@ -435,12 +438,12 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
 }
 
 function App() {
-  if (!clerkPubKey) {
+  if (!clerkPubKey || browserClerk.lane === "unavailable") {
     return <SharedClerkNotice message="Shared sign-in is not configured." />;
   }
   return (
     <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes publishableKey={clerkPubKey} />
+      <ClerkProviderWithRoutes publishableKey={clerkPubKey} clerkJSVersion={browserClerk.clerkJSVersion} />
     </WouterRouter>
   );
 }
