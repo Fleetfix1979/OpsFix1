@@ -13,13 +13,15 @@ of blocking the speed change on a new embeddings provider.
 **How to apply:** recheck supported provider capabilities before future changes;
 do not try undocumented embeddings endpoints or replace the existing database.
 
-**Speed-change scope:** "Do not change any document content, the Usage logging
-of questions, or who can access Ask." Preserve the existing documents, answer
-structure, honesty rules, and labeled web/general-AI fallback.
-**Why:** the user explicitly limited this work to speed and retrieval mechanics.
-**How to apply:** missing coverage still uses the existing fallback, not a new
-documents-only refusal. Caches must respect identity/visibility, selected team,
-and referential conversation context, not just question text.
+**Ask is Playbook-only:** never use web/external-source or general-AI fallback.
+Insufficient coverage returns “Not in your Playbook” with one line saying
+the question was logged for the owner and directing staff to George through
+Help or their manager. Persist the miss before claiming it was logged.
+**Why:** the user superseded the old fallback requirement after live retrieval
+misses produced invented industry figures despite existing company standards.
+**How to apply:** keep article content untouched; rank derived sections/Q&A
+headings alongside whole entries. Misses are never answer-cache entries.
+Caches must respect identity/visibility, team, and referential context.
 
 **Broad workflow recall:** use narrowly recognized operational concepts, not
 an unconditional fallback to the workflow article, when everyday phrasing
@@ -60,28 +62,17 @@ promise every first token within two seconds, especially on web fallback.
   grounding, and apply access restrictions before ranking.
 - Retrieval overlap alone is NOT coverage: common words ("email", "send") appear
   in many unrelated chunks, so the grounded model itself is the second gate —
-  it must reply with a NOT_COVERED sentinel (checked anchored at reply start)
-  when the matched standards don't genuinely answer the question, which routes
-  to the web fallback. Zero-[n]-citation grounded answers also fall through as
-  a backup. Fallback reason is logged (no_real_match / sentinel /
-  zero_citations).
-- Not-found (no real match) = three-stage fallback, all clearly labeled NOT
-  company policy (`aiAssisted: true`, empty company citations): (1) web-augmented
-  answer via OpenAI **Responses API + `web_search` tool** — the Replit-managed
-  proxy DOES support `web_search`; it returns `web_search_call` + `message`
-  items, and cited pages come from `message.content[].annotations[]` of type
-  `url_citation` ({url, title}). Surface those deduped as optional
-  `webSources[]`. Related company chunks may be passed as background but must be
-  wrapped as untrusted DATA between delimiters. (2) if web call fails/empty →
-  plain general-AI chat answer (no web, no webSources). (3) if that fails →
-  deterministic "ask your manager" message.
-- System prompts forbid claiming it's "our policy" / inventing company-specific
-  names/times/forms, and tell the user to confirm with their manager.
-- Frontend banner text is conditional on `webSources` presence ("outside web
-  sources" only when web was actually used).
-- `aiAssisted` is an OPTIONAL field on AssistantAnswer (omitted on grounded
-  answers). Frontend renders an amber "general AI guidance, not official policy"
-  banner when it's true. Keep it optional so existing clients stay compatible.
+  may reply with a NOT_COVERED sentinel (checked anchored at reply start)
+  for genuinely insufficient coverage. Strong heading/intent matches are
+  binding: retry against the selected source, then serve its verbatim cited
+  excerpt if generation fails or rejects it. Never let a strong match become
+  a miss or an uncited answer. Keep the Playbook badge and citation visible.
+- Insufficient coverage without a strong match is a logged Playbook miss,
+  never a web/general-AI answer. Preserve retrieval evidence and timing logs.
+- New search indexes must be separate derived projections; do not rewrite
+  authored articles or existing chunks to backfill section boundaries.
+- Normalize body-frequency rank so long repetitive documents cannot outweigh
+  an exact authorized title/section-heading match.
 - Attachments (deterministic, not model-generated): parsed from CITED article
   bodies via markdown links — PDFs (`[name](x.pdf)`) render as downloads,
   images (`![alt](x.png)` etc.) render inline as figures. Files live in the web

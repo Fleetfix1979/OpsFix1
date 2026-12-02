@@ -21,7 +21,7 @@ export function sessionKey(ctx: OrgContext, groupKey?: string | null) {
 }
 export async function loadAssistantSession(ctx: OrgContext, groupKey?: string | null) {
   const key = sessionKey(ctx, groupKey);
-  const version = await assistantCorpusVersion(ctx);
+  const version = digest([GROUNDING_VERSION, await assistantCorpusVersion(ctx)]);
   const [row] = await db.select().from(assistantConversationsTable)
     .where(and(eq(assistantConversationsTable.key, key),
       eq(assistantConversationsTable.organizationId, ctx.organizationId),

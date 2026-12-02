@@ -4,7 +4,7 @@ import express, { type Request } from "express";
 import type { AddressInfo } from "node:net";
 import { and, eq, sql } from "drizzle-orm";
 
-test("grounding route recovers, isolates history, logs evidence and never caches unresolved guidance", { timeout: 60_000 }, async () => {
+test("grounding route recovers, isolates history, logs evidence and never caches misses", { timeout: 60_000 }, async () => {
   const { db, pool, organizationsTable, knowledgeArticlesTable, assistantAnswerCacheTable } = await import("@workspace/db");
   const { openai } = await import("@workspace/integrations-openai-ai-server");
   const { default: router } = await import("../src/routes/assistant");
@@ -98,14 +98,16 @@ test("grounding route recovers, isolates history, logs evidence and never caches
     mode = "sentinel";
     const unresolved = await ask("complete time sheet");
     assert.equal(unresolved.aiAssisted, undefined);
-    assert.match(unresolved.answer, /could not generate a validated answer/);
+    assert.match(unresolved.answer, /verbatim source excerpt/);
     assert.equal(unresolved.citations[0].articleId, article.id);
-    assert.ok(logs.some(l => l.groundingMode === "unresolved" && l.fallbackReason === "sentinel:sentinel"));
+    assert.ok(logs.some(l => l.groundingMode === "verbatim" && l.fallbackReason === "sentinel:sentinel"));
     const before = attempts.length;
     await ask("complete time sheet");
-    assert.equal(attempts.length, before + 2, "unresolved strong matches are not cached");
+    assert.equal(attempts.length, before, "validated strong-match excerpts may be cached");
     const general = await ask("astronomy quasars");
-    assert.equal(general.aiAssisted, true);
+    assert.equal(general.aiAssisted, undefined);
+    assert.match(general.answer, /^## Not in your Playbook/);
+    assert.equal(webPrompt, "");
     assert.deepEqual(general.citations, []);
     assert.ok(!webPrompt.includes("HireFix") && !webPrompt.includes("PRIOR_COMPANY_PROCEDURE"));
     const rows = await db.select().from(assistantAnswerCacheTable)

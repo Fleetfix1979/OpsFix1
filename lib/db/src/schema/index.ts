@@ -12,6 +12,7 @@ export * from "./meetings";
 export * from "./projects";
 export * from "./tasks";
 export * from "./knowledge";
+export * from "./knowledge-search-units";
 export * from "./userFeedback";
 export * from "./assistantDailyReports";
 export * from "./emailOnboardingTemplates";

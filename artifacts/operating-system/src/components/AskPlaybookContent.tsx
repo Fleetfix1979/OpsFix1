@@ -10,9 +10,7 @@ import {
   FileText,
   Loader2,
   Download,
-  AlertTriangle,
   ArrowRight,
-  Globe,
   ChevronDown,
   History,
 } from "lucide-react";
@@ -313,24 +311,12 @@ function PlaybookAnswer({ result, onCitationClick }: {
               Showing results for <strong>“{result.correctedWords}”</strong>.
             </p>
           )}
-          {result.aiAssisted && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              <div className="flex items-start gap-2">
-                <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-                <div>
-                  <span className="font-semibold">General AI guidance</span> — we
-                  don't have a documented company standard for this yet, so this
-                  is an educated answer drawn from general best practices
-                  {result.webSources && result.webSources.length > 0
-                    ? " and outside web sources"
-                    : ""}
-                  , not official O'Bryan policy. Please confirm with your manager
-                  before acting on it.
-                </div>
-              </div>
-            </div>
-          )}
           {result.answer && <div className="rounded-xl border bg-card p-5">
+            {result.citations.length > 0 && (
+              <span className="mb-3 inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-900">
+                Playbook
+              </span>
+            )}
             <div className="text-sm text-foreground">
               <ReactMarkdown components={MARKDOWN_COMPONENTS}>
                 {cleanAnswer}
@@ -449,34 +435,6 @@ function PlaybookAnswer({ result, onCitationClick }: {
             </div>
           )}
 
-          {result.webSources && result.webSources.length > 0 && (
-            <div className="space-y-2">
-              <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Web sources
-              </div>
-              <div className="space-y-1.5">
-                {result.webSources.map((s, i) => (
-                  <a
-                    key={`${s.url}-${i}`}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
-                  >
-                    <Globe className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <span className="min-w-0 flex-1">
-                      <span className="font-medium block truncate">
-                        {s.title}
-                      </span>
-                      <span className="text-xs text-muted-foreground block truncate">
-                        {s.url}
-                      </span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
 
         </div>
   );

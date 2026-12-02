@@ -4,6 +4,7 @@ import { knowledgeScopeFilter, visibleKnowledgeArticles } from "./knowledgeAcces
 import { retrievalConcepts, type ScoredChunk } from "./assistantRetrieval";
 import { fuzzyBodyMatch, priceEvidenceBoost, resolveKnowledgeSpelling, searchTsQuery } from "./knowledgeSpelling";
 import type { OrgContext } from "../middlewares/tenancy";
+import { ensureKnowledgeSectionIndex, sectionSearchExpressions } from "./knowledgeSectionIndex";
 
 /** Generated search columns/indexes are maintained on every document save.
  * Adding them indexes existing documents once, without changing any content.
@@ -14,6 +15,7 @@ export async function searchAssistantDocuments(ctx: OrgContext, question: string
 }
 
 export async function retrieveAssistantDocuments(ctx: OrgContext, question: string, groupKey?: string | null) {
+  await ensureKnowledgeSectionIndex(ctx);
   const spelling = await resolveKnowledgeSpelling(ctx, question);
   const correctedQuestion = spelling.apply(question);
   const terms = [...new Set([...spelling.terms, ...retrievalConcepts(correctedQuestion)])];
@@ -26,22 +28,37 @@ export async function retrieveAssistantDocuments(ctx: OrgContext, question: stri
   const vector = sql`search_vector`;
   const trigram = sql`search_text`;
   const scope = knowledgeScopeFilter(ctx) ?? sql`true`;
+  const section = sectionSearchExpressions(
+    spelling.terms.filter(t => !spelling.corrected.length || spelling.apply(t) === t),
+    spelling.fuzzy, text,
+  );
   const result = await db.execute(sql`
     WITH matched AS MATERIALIZED (
       SELECT id, title, source, category, group_key, body,
-        ts_rank_cd(${vector}, ${tsQuery}) + ${correctedBoost} + ${priceEvidenceBoost(question, terms)} +
+        coalesce(s.section_score, 0) +
+        ts_rank_cd(${vector}, ${tsQuery}, 32) + ${correctedBoost} + ${priceEvidenceBoost(question, terms)} +
         word_similarity(${text}, ${trigram}) * 0.2 +
-        CASE WHEN group_key = ${groupKey ?? null} THEN 0.02 ELSE 0 END AS score
+        CASE WHEN group_key = ${groupKey ?? null} THEN 0.02 ELSE 0 END AS score,
+        s.heading, s.content, s.heading_score
       FROM ${knowledgeArticlesTable}
+      LEFT JOIN LATERAL (
+        SELECT u.heading, u.content, ${section.score} AS section_score,
+          ${section.headingScore} AS heading_score
+        FROM knowledge_search_units u
+        WHERE u.article_id = knowledge_articles.id AND u.organization_id = ${ctx.organizationId}
+          AND ${section.match}
+        ORDER BY section_score DESC, u.ordinal ASC LIMIT 1
+      ) s ON true
       WHERE organization_id = ${ctx.organizationId} AND ${scope}
-        AND (${vector} @@ ${tsQuery} OR ${trigram} %> ${text} OR ${fuzzyBodyMatch(spelling.fuzzy)})
+        AND (s.section_score IS NOT NULL OR ${vector} @@ ${tsQuery} OR ${trigram} %> ${text} OR ${fuzzyBodyMatch(spelling.fuzzy)})
       ORDER BY score DESC, id ASC LIMIT 6
     )
     SELECT m.id AS "articleId", m.title, m.source, m.category, m.group_key AS "groupKey",
-      coalesce(c.heading, '') AS heading,
+      coalesce(m.heading, c.heading, '') AS heading,
       CASE WHEN length(m.body) <= 10000 THEN m.body
-        ELSE coalesce(c.content, left(m.body, 10000)) END AS content,
-      m.score, m.score AS "termScore"
+        WHEN m.heading_score >= 27.5 THEN left(m.content, 16000)
+        ELSE coalesce(c.content, left(m.content, 16000), left(m.body, 10000)) END AS content,
+      m.score, m.score AS "termScore", coalesce(m.heading_score, 0) AS "headingScore"
     FROM matched m
     LEFT JOIN LATERAL (
       SELECT string_agg(heading, ' / ' ORDER BY ordinal) AS heading,
@@ -54,7 +71,9 @@ export async function retrieveAssistantDocuments(ctx: OrgContext, question: stri
     ) c ON true
     ORDER BY m.score DESC, m.id ASC
   `);
-  return { chunks: visibleKnowledgeArticles(ctx, result.rows as ScoredChunk[]), spelling };
+  return { chunks: visibleKnowledgeArticles(ctx, result.rows as ScoredChunk[]).map(c => ({
+    ...c, score: Number(c.score), termScore: Number(c.termScore), headingScore: Number(c.headingScore),
+  })), spelling };
 }
 
 /** Metadata only: edits/deletions/new sources invalidate completed answers and

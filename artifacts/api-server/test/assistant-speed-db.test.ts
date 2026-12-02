@@ -168,9 +168,9 @@ test("indexed top-six retrieval, scoped cache, persistence, streaming and usage"
     const fallbackFrames = (await fallbackResponse.text()).trim().split("\n\n").map(frame => JSON.parse(frame.slice(6)));
     assert.ok(!JSON.stringify(fallbackFrames).includes("NOT_COVERED"));
     const fallback = fallbackFrames.find(frame => frame.type === "done").result;
-    assert.equal(fallback.aiAssisted, true);
+    assert.equal(fallback.aiAssisted, undefined);
     assert.equal(fallback.citations.length, 0);
-    assert.match(fallback.answer, /What is not documented/);
+    assert.match(fallback.answer, /^## Not in your Playbook/);
     // Fire-and-forget usage inserts settle before reading report evidence.
     for (let i = 0; i < 20; i++) {
       const logs = await db.select().from(assistantQueriesTable).where(eq(assistantQueriesTable.organizationId, org.id));

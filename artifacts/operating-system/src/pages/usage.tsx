@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 
 function outcomeBadge(outcome: string) {
+  if (outcome === "not_in_playbook") {
+    return <Badge variant="outline">Not in your Playbook</Badge>;
+  }
   if (outcome === "grounded") {
     return (
       <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-transparent">
@@ -291,19 +294,17 @@ export default function Usage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <CircleAlert className="h-5 w-5 text-amber-600" /> Questions the
-                playbook could not answer
+                <CircleAlert className="h-5 w-5 text-amber-600" /> Not in your Playbook
               </CardTitle>
               <p className="text-sm text-muted-foreground">
-                These went to AI or web guidance, or got no answer — each one is
-                a standard worth documenting next.
+                Recent questions where Ask did not find a supported Playbook answer.
+                Review the question and sources before deciding whether documentation is missing.
               </p>
             </CardHeader>
             <CardContent>
               {recent.length === 0 ? (
                 <div className="text-sm text-muted-foreground">
-                  None — every question was answered from your documented
-                  standards.
+                  No Playbook misses have been logged recently.
                 </div>
               ) : (
                 <ul className="space-y-3">

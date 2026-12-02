@@ -8,7 +8,7 @@ export type AssistantChunk = {
   content: string;
 };
 
-export type ScoredChunk = AssistantChunk & { score: number; termScore: number };
+export type ScoredChunk = AssistantChunk & { score: number; termScore: number; headingScore?: number };
 
 export function isReferentialQuestion(question: string) {
   return /\b(it|that|they|them|those|this|these|same|above|previous|again)\b/i.test(question) ||

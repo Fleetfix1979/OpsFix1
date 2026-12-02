@@ -7,17 +7,15 @@ import {
 } from "@workspace/db";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
-import { openai } from "@workspace/integrations-openai-ai-server";
 import { getOrg } from "../middlewares/tenancy";
 import { knowledgeScopeFilter } from "../lib/knowledgeAccess";
 import { tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
 import { buildGroundedMessages } from "../lib/assistantAnswerContract";
 import { GROUNDING_VERSION, recoverGroundedAnswer, sourceEvidence } from "../lib/assistantGrounding";
-import { buildFallbackMessages, buildWebFallbackMessages } from "../lib/assistantFallbackContract";
 import { AssistantTiming } from "../lib/assistantTiming";
 import { retrieveAssistantDocuments } from "../lib/assistantSearch";
 import { loadAssistantSession, answerCacheKey, getCachedAnswer, saveAssistantTurn, cacheAssistantAnswer } from "../lib/assistantSession";
-import { ASSISTANT_MODEL, generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
+import { generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
 import { citedEcManualPdfPage } from "../restore/applyStellarEcCraneManuals";
 
 const router: IRouter = Router();
@@ -89,33 +87,29 @@ router.post("/assistant/ask", async (req, res) => {
     }, "Assistant response timing");
   });
 
-  // Usage logging for the owner report. Fire-and-forget: a logging failure
-  // (e.g. the table missing in an un-migrated environment) must never break
-  // the assistant itself.
-  const logOutcome = (outcome: string) => {
+  // Await miss logging before telling staff it has been logged for the owner.
+  const logOutcome = async (outcome: string) => {
     answerOutcome = outcome;
     if (logged) return;
     logged = true;
     const snapshot = timing.snapshot();
-    void (async () => {
       try {
         await db.insert(assistantQueriesTable).values({
           organizationId,
           userId,
           userName: name ?? "",
-          question: question.slice(0, 500),
+          question,
           outcome,
           retrievalMs: snapshot.stagesMs.retrieval ?? 0,
-          generationMs: (snapshot.stagesMs.groundedGeneration ?? 0) +
-            (snapshot.stagesMs.webGeneration ?? 0) + (snapshot.stagesMs.generalGeneration ?? 0),
+          generationMs: snapshot.stagesMs.groundedGeneration ?? 0,
           totalMs: snapshot.totalMs,
           firstTextMs: snapshot.firstTextMs,
           documentsRetrieved, cacheHit,
         });
       } catch (err) {
         req.log?.error({ err }, "Assistant usage log failed");
+        if (outcome === "not_in_playbook") throw err;
       }
-    })();
   };
 
   let session: Awaited<ReturnType<typeof loadAssistantSession>>;
@@ -131,6 +125,16 @@ router.post("/assistant/ask", async (req, res) => {
   let correctedWords: string | undefined;
   const complete = async (result: AssistantTurn["result"], outcome: string) => {
     const displayed = correctedWords ? { ...result, correctedWords } : result;
+    if (outcome === "not_in_playbook") {
+      try { await logOutcome(outcome); }
+      catch {
+        if (streaming) {
+          event("error", { message: "The question could not be logged. Please try again." });
+          res.end();
+        } else res.status(503).json({ error: "The question could not be logged. Please try again." });
+        return;
+      }
+    }
     try {
       await saveAssistantTurn(ctx, session.key, session.version, { question, result: displayed });
     } catch (err) {
@@ -147,7 +151,15 @@ router.post("/assistant/ask", async (req, res) => {
       try { await cacheAssistantAnswer(ctx, cacheKey, session.version, result, outcome); }
       catch (err) { req.log?.error({ err }, "Assistant answer cache write failed"); }
     }
-    logOutcome(outcome);
+    try {
+      await logOutcome(outcome);
+    } catch {
+      if (streaming) {
+        event("error", { message: "The question could not be logged. Please try again." });
+        res.end();
+      } else res.status(503).json({ error: "The question could not be logged. Please try again." });
+      return;
+    }
     if (streaming) {
       event("done", { result: displayed });
       res.end();
@@ -201,120 +213,16 @@ router.post("/assistant/ask", async (req, res) => {
     .slice(0, 40);
   const roleLabel = groupKey ? GROUP_LABELS[groupKey] : undefined;
 
-  // Web-augmented "not covered" answer path. Used when (a) nothing in the
-  // corpus genuinely (lexically) matches the question, or (b) the grounded
-  // model reviewed the matched standards and cited none of them (incidental
-  // word overlap, e.g. "email" appearing somewhere, is not real coverage).
-  // Strong unresolved matches never reach this path. Uncited general advice
-  // receives no company background or prior answers, and is labeled non-policy.
+  // No external or general-AI path: insufficient coverage is a logged miss.
   const respondUnanswered = async (reason: string) => {
     fallbackReason = reason;
-    groundingMode = "general_guidance";
-    event("reset", { aiAssisted: true });
-    req.log?.info({ reason, groundingVersion: GROUNDING_VERSION, sources: evidence, cacheStatus }, "Assistant web fallback");
-    const personalization = personalizationFor(firstName, roleLabel);
-    // Never feed company procedures/prior generated answers into an uncited
-    // general path. Relevant company facts must take the validated source path.
-    const webMessages = withConversation(buildWebFallbackMessages(question, [], personalization), [], question);
-
-    // Deterministic last-resort message if every AI path fails.
-    const deadEnd = async () => {
-      await complete({
-        answer:
-          "I hit a technical problem generating an answer for that one — try asking again in a moment. If it keeps failing, flag it to your manager so we can document the answer in the playbook.",
-        citations: [],
-        attachments: [],
-      }, "dead_end");
-    };
-
-    // Preferred path: web-augmented answer via the Responses API + web_search.
-    try {
-      const webRequest = {
-        model: ASSISTANT_MODEL,
-        reasoning: { effort: "low" as const },
-        max_output_tokens: 4096,
-        tools: [{ type: "web_search" as const }],
-        input: webMessages,
-      };
-      const resp = (await timing.measure("webGeneration", async () => {
-        if (!streaming) return openai.responses.create(webRequest);
-        const stream = await openai.responses.create({ ...webRequest, stream: true });
-        let completed;
-        for await (const item of stream) {
-          if (item.type === "response.output_text.delta") delta?.(item.delta);
-          if (item.type === "response.completed") completed = item.response;
-          if (item.type === "response.failed") throw new Error("Web answer generation failed");
-        }
-        if (!completed) throw new Error("Web answer stream did not complete");
-        // SDK streaming completion may omit the convenience output_text.
-        return { ...completed, output_text: completed.output.filter(i => i.type === "message")
-          .flatMap(i => i.content).filter(i => i.type === "output_text").map(i => i.text).join("") };
-      })) as {
-        output_text?: string;
-        output?: Array<{
-          type?: string;
-          content?: Array<{
-            annotations?: Array<{ type?: string; url?: string; title?: string }>;
-          }>;
-        }>;
-      };
-
-      const aiAnswer = (resp.output_text ?? "").trim();
-      if (aiAnswer) {
-        // Surface the web pages the model actually cited (url_citation
-        // annotations), deduped, so staff can verify the outside sources.
-        const webSourcesMap = new Map<string, { title: string; url: string }>();
-        for (const item of resp.output ?? []) {
-          if (item?.type !== "message") continue;
-          for (const part of item.content ?? []) {
-            for (const ann of part.annotations ?? []) {
-              if (ann?.type === "url_citation" && typeof ann.url === "string") {
-                if (!webSourcesMap.has(ann.url)) {
-                  webSourcesMap.set(ann.url, {
-                    title:
-                      (ann.title && String(ann.title).trim()) || ann.url,
-                    url: ann.url,
-                  });
-                }
-              }
-            }
-          }
-        }
-        await complete({
-          answer: aiAnswer,
-          citations: [],
-          attachments: [],
-          aiAssisted: true,
-          webSources: Array.from(webSourcesMap.values()).slice(0, 8),
-        }, "web");
-        return;
-      }
-    } catch (err) {
-      req.log?.error({ err }, "Assistant web fallback error");
-    }
-
-    // Secondary path: plain general AI guidance (no web) if web search failed.
-    event("reset", { aiAssisted: true });
-    const fallbackMessages = withConversation(buildFallbackMessages(question, personalization), [], question);
-
-    try {
-      const aiAnswer = await timing.measure("generalGeneration", () => generateAssistantText(fallbackMessages, delta,
-        undefined, assistantReasoningEffort(question)));
-      if (aiAnswer) {
-        await complete({
-          answer: aiAnswer,
-          citations: [],
-          attachments: [],
-          aiAssisted: true,
-        }, "general_ai");
-        return;
-      }
-    } catch (err) {
-      req.log?.error({ err }, "Assistant fallback error");
-    }
-
+    groundingMode = "not_in_playbook";
     event("reset", { aiAssisted: false });
-    await deadEnd();
+    req.log?.info({ reason, groundingVersion: GROUNDING_VERSION, sources: evidence, cacheStatus }, "Assistant Playbook miss");
+    await complete({
+      answer: "## Not in your Playbook\n\nYour question has been logged for the owner. Ask George through the Help button or ask your manager.",
+      citations: [], attachments: [],
+    }, "not_in_playbook");
   };
 
   if (!hasRealMatch) {
@@ -395,8 +303,7 @@ router.post("/assistant/ask", async (req, res) => {
       }
     }
 
-    await complete({ answer, citations, attachments },
-      recovery.mode === "unresolved" ? "grounding_unresolved" : "grounded");
+    await complete({ answer, citations, attachments }, "grounded");
   } catch (err) {
     req.log?.error({ err }, "Assistant error");
     logOutcome("error");
@@ -513,7 +420,7 @@ router.get("/assistant/usage", async (req, res) => {
   // Recent questions the playbook could not answer from documented standards —
   // these are the documentation gaps worth writing up next.
   const recent = rows
-    .filter((r) => bucketOf(r.outcome) !== "grounded")
+    .filter((r) => r.outcome === "not_in_playbook")
     .slice(0, 25)
     .map((r) => ({
       question: r.question,

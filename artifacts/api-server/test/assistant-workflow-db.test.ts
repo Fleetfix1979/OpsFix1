@@ -392,17 +392,12 @@ test(
           }),
         });
         assert.equal(fallback.status, 200);
-        assert.equal(fallbackPrompts.length, fallbackCount + 1);
-        assert.match(
-          fallbackPrompts.at(-1)!,
-          /Explicitly mark missing company policies/,
-        );
-        assert.match(fallbackPrompts.at(-1)!, /Emergency-first/);
-        assertNoRestrictedMaterial(fallbackPrompts.at(-1));
+        assert.equal(fallbackPrompts.length, fallbackCount, "misses never call web search");
+        assert.match((fallback.body as { answer: string }).answer, /^## Not in your Playbook/);
         assertNoRestrictedMaterial(fallback.body);
         assert.equal(
           (fallback.body as { aiAssisted?: boolean }).aiAssisted,
-          true,
+          undefined,
         );
         assert.deepEqual(
           (fallback.body as { citations: unknown[] }).citations,
@@ -476,20 +471,15 @@ test(
         );
         assert.equal(
           fallbackPrompts.length,
-          webCount + 1,
-          `${fallbackCase.marker} must proceed to web fallback`,
+          webCount,
+          `${fallbackCase.marker} must not call web fallback`,
         );
-        assert.match(
-          fallbackPrompts.at(-1)!,
-          /Explicitly mark missing company policies/,
-        );
-        assert.match(fallbackPrompts.at(-1)!, /Emergency-first/);
         assertNoRestrictedMaterial(groundedPrompts.at(-1));
-        assertNoRestrictedMaterial(fallbackPrompts.at(-1));
         assertNoRestrictedMaterial(result.body);
+        assert.match((result.body as { answer: string }).answer, /^## Not in your Playbook/);
         assert.equal(
           (result.body as { aiAssisted?: boolean }).aiAssisted,
-          true,
+          undefined,
         );
         assert.deepEqual(
           (result.body as { citations: unknown[] }).citations,
@@ -516,27 +506,16 @@ test(
         },
       );
       assert.equal(secondaryFallback.status, 200);
-      assert.equal(fallbackPrompts.length, secondaryWebCount + 1);
+      assert.equal(fallbackPrompts.length, secondaryWebCount);
       assert.equal(
         secondaryFallbackPrompts.length,
-        secondaryChatCount + 1,
+        secondaryChatCount,
       );
-      assert.match(
-        fallbackPrompts.at(-1)!,
-        /Explicitly mark missing company policies/,
-      );
-      assert.match(fallbackPrompts.at(-1)!, /Emergency-first/);
-      assert.match(
-        secondaryFallbackPrompts.at(-1)!,
-        /Explicitly mark missing company policies/,
-      );
-      assert.match(secondaryFallbackPrompts.at(-1)!, /Emergency-first/);
-      assertNoRestrictedMaterial(fallbackPrompts.at(-1));
-      assertNoRestrictedMaterial(secondaryFallbackPrompts.at(-1));
+      assert.match((secondaryFallback.body as { answer: string }).answer, /^## Not in your Playbook/);
       assertNoRestrictedMaterial(secondaryFallback.body);
       assert.equal(
         (secondaryFallback.body as { aiAssisted?: boolean }).aiAssisted,
-        true,
+        undefined,
       );
       assert.deepEqual(
         (secondaryFallback.body as { citations: unknown[] }).citations,

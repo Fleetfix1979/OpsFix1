@@ -45,12 +45,29 @@ test("exact intent survives sentinel, citation failure and provider failure with
   }
 });
 
-test("a lexical strong match without exact intent is unresolved, not declared undocumented", async () => {
+test("a lexical strong match without exact intent serves a cited verbatim excerpt", async () => {
   const result = await recoverGroundedAnswer(question, [{ ...source, content: "Complete your time sheet in HireFix." }],
     async () => "NOT_COVERED");
-  assert.equal(result.mode, "unresolved");
-  assert.match(result.answer, /could not generate a validated answer/);
+  assert.equal(result.mode, "verbatim");
+  assert.match(result.answer, /verbatim source excerpt/);
   assert.deepEqual(result.references, [1]);
+});
+
+test("strong heading evidence binds generation even for paraphrases and cited false negatives", async () => {
+  for (const output of ["NOT_COVERED", "No documented company standard [1].",
+    "We don't have a documented company standard [1].",
+    "I couldn't find a company standard [1].",
+    "General AI guidance [1].", "Read https://example.com [1].", null]) {
+    const match = { ...source, heading: "Employee markup on parts", headingScore: 30,
+      content: "Employee parts markup is 35%." };
+    const result = await recoverGroundedAnswer("employee parts markup", [match], async () => {
+      if (output === null) throw new Error("offline");
+      return output;
+    });
+    assert.equal(result.mode, "verbatim");
+    assert.ok(result.answer.endsWith(match.content));
+    assert.deepEqual(result.references, [1]);
+  }
 });
 
 test("incidental overlap cannot force a source excerpt or a citation", async () => {
