@@ -3,6 +3,14 @@ import { RedeemHubHandoffBody, RedeemHubHandoffResponse } from "@workspace/api-z
 import { Router, type IRouter } from "express";
 import { getClerkProxyHost } from "../middlewares/clerkProxyMiddleware";
 import { findSharedMember, SHARED_MEMBER_REQUIRED } from "../lib/sharedClerkIdentity";
+import {
+  clearedPaneSessionCookie,
+  createPaneSession,
+  paneSessionCookie,
+  readPaneToken,
+  revokePaneSession,
+  type PaneIdentity,
+} from "../lib/paneSession";
 
 const HUB_REDEEM_URL = "https://thefixhq.co/api/hub/handoff/redeem";
 const MODULE_KEY = "opsfix";
@@ -12,6 +20,8 @@ type HandoffDependencies = {
   fetch: typeof fetch;
   clerk: Pick<typeof clerkClient, "users" | "signInTokens">;
   activeUserId: (req: Parameters<typeof getAuth>[0]) => string | null;
+  issuePaneSession: (identity: PaneIdentity) => Promise<string>;
+  revokePaneSession: (token: string) => Promise<void>;
 };
 
 function hubIdentity(body: unknown): string | null {
@@ -79,11 +89,20 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
         return;
       }
       const current = deps.activeUserId(req);
-      if (current && current !== user.id) {
-        reject(); // Do not replace or silently enter an unrelated standalone session.
+      if (current && current !== user.id && !req.paneSession) {
+        // Do not replace or silently enter an unrelated standalone session.
+        // A request that already carries a valid pane session is not
+        // standalone, though: the pane identity is the Hub's, and a stray
+        // Clerk identity in the pane's partition must not kill it.
+        reject();
         return;
       }
-      const ticket = current === user.id ? null :
+      // The pane session is the credential that survives in the Hub pane;
+      // the Clerk ticket remains for the top-level / shared-host flows.
+      // Mint it from the Hub-verified identity only, never from request data.
+      const paneToken = await deps.issuePaneSession({ clerkUserId: user.id, email });
+      res.append("Set-Cookie", paneSessionCookie(paneToken));
+      const ticket = current === user.id || (current !== null && req.paneSession) ? null :
         (await clerk.signInTokens.createSignInToken({ userId: user.id, expiresInSeconds: sharedClerk ? 300 : 60 })).token;
       res.json(RedeemHubHandoffResponse.parse({ ticket }));
     } catch {
@@ -93,6 +112,22 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
       reject();
     }
   });
+
+  // Sign-out from inside the pane: possession of the pane token is the
+  // credential, so no other auth is required to end the session.
+  router.post("/hub-handoff/revoke", async (req, res): Promise<void> => {
+    res.setHeader("Cache-Control", "no-store");
+    const token = readPaneToken(req.headers.cookie);
+    if (token) {
+      try {
+        await deps.revokePaneSession(token);
+      } catch {
+        req.log?.warn("Pane session revoke failed");
+      }
+    }
+    res.append("Set-Cookie", clearedPaneSessionCookie());
+    res.status(204).end();
+  });
   return router;
 }
 
@@ -101,4 +136,6 @@ export default createHubHandoffRouter({
   fetch: (...args) => fetch(...args),
   clerk: clerkClient,
   activeUserId: req => getAuth(req).userId,
+  issuePaneSession: identity => createPaneSession(identity),
+  revokePaneSession: token => revokePaneSession(token),
 });

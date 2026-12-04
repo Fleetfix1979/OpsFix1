@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
+import { useAppAuthStatus } from "@/lib/appAuth";
 import { useToast } from "@/hooks/use-toast";
 import type { PlatformEmailDeliveryAlerts } from "@workspace/api-client-react";
 
@@ -100,7 +101,7 @@ export function usePlatformEmailApi() {
 
 export function usePlatformAccess() {
   const { fetchApi } = usePlatformEmailApi();
-  const { userId, isLoaded, isSignedIn } = useAuth();
+  const { userId, isLoaded, isSignedIn } = useAppAuthStatus();
   return useQuery<{ allowed: boolean }>({
     queryKey: ["platform-email-access", userId],
     queryFn: () => fetchApi("/api/platform-email/access"),
@@ -114,7 +115,7 @@ export function usePlatformAccess() {
 
 export function usePlatformEmailData(allowed: boolean) {
   const { fetchApi } = usePlatformEmailApi();
-  const { userId, isLoaded, isSignedIn } = useAuth();
+  const { userId, isLoaded, isSignedIn } = useAppAuthStatus();
   return useQuery<PlatformEmailData>({
     queryKey: ["platform-email-data", userId],
     queryFn: () => fetchApi("/api/platform-email"),
@@ -271,7 +272,7 @@ export function useUpdatePublicEmailPreferences() {
 
 export function usePlatformDeliveries(before: number | null, jobIds: number[] | null = null) {
   const { fetchApi } = usePlatformEmailApi();
-  const { userId, isLoaded, isSignedIn } = useAuth();
+  const { userId, isLoaded, isSignedIn } = useAppAuthStatus();
   const isFirstPage = before === null;
   
   return useQuery<PlatformDeliveriesResponse>({
@@ -294,7 +295,7 @@ export function usePlatformDeliveries(before: number | null, jobIds: number[] | 
 
 export function useDeliveryAlerts() {
   const { fetchApi, queryClient } = usePlatformEmailApi();
-  const { userId, isLoaded, isSignedIn } = useAuth();
+  const { userId, isLoaded, isSignedIn } = useAppAuthStatus();
   const queryKey = ["platform-email-delivery-alerts", userId];
   const alerts = useQuery<PlatformEmailDeliveryAlerts>({
     queryKey,
@@ -320,7 +321,7 @@ export function useDeliveryAlerts() {
 export function useReconcileDelivery() {
   const { toast } = useToast();
   const { fetchApi, queryClient } = usePlatformEmailApi();
-  const { userId } = useAuth();
+  const { userId } = useAppAuthStatus();
   
   return useMutation({
     mutationFn: (id: number) => 
@@ -355,7 +356,7 @@ export function useReconcileDelivery() {
 export function useRetryDelivery() {
   const { toast } = useToast();
   const { fetchApi, queryClient } = usePlatformEmailApi();
-  const { userId } = useAuth();
+  const { userId } = useAppAuthStatus();
   
   return useMutation({
     mutationFn: (id: number) => 

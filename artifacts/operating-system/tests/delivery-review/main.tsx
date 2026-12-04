@@ -8,6 +8,7 @@ import PlatformEmails from "@/pages/platform-emails";
 import EmailOnboardingTemplateEditor from "@/components/EmailOnboardingTemplateEditor";
 import { RevisionBaselineFixture } from "./revision-baseline";
 import HubHandoff from "@/pages/hub-handoff";
+import { AuthShow } from "@/components/auth-show";
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -34,6 +35,11 @@ createRoot(document.getElementById("root")!).render(
       {location.pathname === "/apps/opsfix" ? (
         <iframe title="OpsFix app" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
           src={`http://127.0.0.1:4179/hub-handoff${location.search}#t=fixture-launch`} />
+      ) : location.pathname === "/pane-gate" ? (
+        <>
+          <AuthShow when="signed-in"><p>PANE GATE SIGNED IN</p></AuthShow>
+          <AuthShow when="signed-out"><p>PANE GATE SIGNED OUT</p></AuthShow>
+        </>
       ) : location.pathname === "/hub-handoff" ? <HubLaunchFixture /> :
         location.pathname === "/revisions" ? <EmailOnboardingTemplateEditor isOwner /> :
         location.pathname === "/revision-baseline" ? <RevisionBaselineFixture /> : <PlatformEmails />}

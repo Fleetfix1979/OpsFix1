@@ -26,10 +26,17 @@ function content(body: any, partial = false): { subject?: string; body?: string 
   }
   return result;
 }
+function actorId(req: Request): string | null {
+  // Legacy Clerk authority, or the Hub pane session that stands in for it
+  // inside the pane (its clerkUserId is a legacy-lane identity; the cookie
+  // is host-scoped, so a shared-lane session can never be presented here).
+  return getAuth(req).userId ?? req.paneSession?.clerkUserId ?? null;
+}
+
 async function isAdmin(req: Request): Promise<boolean> {
   // This separate platform-admin lane continues to use legacy Clerk authority.
   if (req.sharedClerk) return false;
-  const { userId } = getAuth(req);
+  const userId = actorId(req);
   if (!userId) return false;
   const user = await clerkClient.users.getUser(userId);
   return allowedAdmin(user.emailAddresses);
@@ -90,7 +97,7 @@ router.post("/delivery-alerts/acknowledge", run(async (req, res) => {
   const ids = req.body?.jobIds;
   input(Array.isArray(ids) && ids.length > 0 && ids.length <= 100 &&
     ids.every((n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n > 0 && n <= 2147483647), "Invalid job identifiers");
-  res.set("Cache-Control", "no-store").json(await acknowledgePlatformDeliveryAlerts(ids, getAuth(req).userId!));
+  res.set("Cache-Control", "no-store").json(await acknowledgePlatformDeliveryAlerts(ids, actorId(req)!));
 }));
 router.get("/deliveries", run(async (req, res) => {
   const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
@@ -107,10 +114,10 @@ router.get("/deliveries", run(async (req, res) => {
   res.set("Cache-Control", "no-store").json(await listPlatformDeliveries(limit, before, jobIds));
 }));
 router.post("/deliveries/:id/reconcile", run(async (req, res) => {
-  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), getAuth(req).userId!, "reconcile"));
+  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), actorId(req)!, "reconcile"));
 }));
 router.post("/deliveries/:id/retry", run(async (req, res) => {
-  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), getAuth(req).userId!, "retry", req.body?.confirm === true));
+  res.set("Cache-Control", "no-store").json(await recoverPlatformDelivery(id(req), actorId(req)!, "retry", req.body?.confirm === true));
   kick();
 }));
 router.patch("/settings", run(async (req, res) => {

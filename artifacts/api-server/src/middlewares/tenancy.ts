@@ -266,8 +266,9 @@ async function resolveOrganization(
 }
 
 /**
- * Authenticates the request via Clerk, JIT-provisions the local user, and
- * resolves the active organization. Populates `req.orgContext`.
+ * Authenticates the request (Hub pane session first, Clerk otherwise),
+ * JIT-provisions the local user, and resolves the active organization.
+ * Populates `req.orgContext`.
  */
 export async function requireAuthAndOrg(
   req: Request,
@@ -275,29 +276,46 @@ export async function requireAuthAndOrg(
   next: NextFunction,
 ) {
   try {
-    const auth = getAuth(req);
-    const clerkUserId = auth?.userId;
-    if (!clerkUserId) {
-      res.status(401).json({ error: "Unauthorized" });
-      return;
-    }
-
+    // A Hub pane session is authoritative whenever it is present: it was
+    // minted from a Hub-verified identity at redeem time, and it is the
+    // only credential that survives in the cross-site pane. A Clerk
+    // identity riding along in the pane's partition — including a
+    // different, stale one — must not override or kill it. Either way,
+    // identity acquisition ends with the local `user`; everything below
+    // (membership, organization, onboarding) is shared by both lanes.
     let user;
-    if (req.sharedClerk) {
-      let email: string | null;
-      try {
-        email = verifiedPrimaryEmail(await req.sharedClerk.client.users.getUser(clerkUserId));
-      } catch {
-        res.status(503).json({ error: "Shared sign-in is temporarily unavailable." });
-        return;
-      }
-      user = email ? await findSharedMember(email) : null;
+    const pane = req.paneSession;
+    if (pane) {
+      user = req.sharedClerk
+        ? await findSharedMember(pane.email)
+        : await ensureUser(pane.clerkUserId);
       if (!user) {
         res.status(403).set("Cache-Control", "no-store").json({ error: SHARED_MEMBER_REQUIRED });
         return;
       }
     } else {
-      user = await ensureUser(clerkUserId);
+      const auth = getAuth(req);
+      const clerkUserId = auth?.userId;
+      if (!clerkUserId) {
+        res.status(401).json({ error: "Unauthorized" });
+        return;
+      }
+      if (req.sharedClerk) {
+        let email: string | null;
+        try {
+          email = verifiedPrimaryEmail(await req.sharedClerk.client.users.getUser(clerkUserId));
+        } catch {
+          res.status(503).json({ error: "Shared sign-in is temporarily unavailable." });
+          return;
+        }
+        user = email ? await findSharedMember(email) : null;
+        if (!user) {
+          res.status(403).set("Cache-Control", "no-store").json({ error: SHARED_MEMBER_REQUIRED });
+          return;
+        }
+      } else {
+        user = await ensureUser(clerkUserId);
+      }
     }
 
     const requestedOrgId = requestedOrganizationId(req);

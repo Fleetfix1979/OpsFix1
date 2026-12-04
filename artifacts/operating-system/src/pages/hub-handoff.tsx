@@ -30,6 +30,7 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
   const [failure, setFailure] = useState<"expired" | "membership" | "session">();
   const [activated, setActivated] = useState<string | undefined>();
   const [verifiedSession, setVerifiedSession] = useState<string | undefined>();
+  const [paneVerified, setPaneVerified] = useState(false);
 
   useEffect(() => {
     const onTimeout = () => setFailure(previous => previous ?? "session");
@@ -58,6 +59,29 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
         });
         redeemed = true;
         deadline.throwIfAborted();
+        if (framed) {
+          // The redeem just set the server-side pane session cookie. If it
+          // authenticates /me, that session — not Clerk's ticket — is the
+          // way in: Clerk's own session cannot stick in a cross-site pane.
+          try {
+            const me = await getMe({
+              cache: "no-store",
+              credentials: "same-origin",
+              redirect: "manual",
+              signal: AbortSignal.any([deadline, AbortSignal.timeout(25_000)]),
+            });
+            deadline.throwIfAborted();
+            // The API client resolves non-JSON 200s as text; only a real
+            // /me payload proves the pane session authenticated.
+            if (typeof me?.user?.id !== "number") throw new Error("Pane session did not verify");
+            queryClient.setQueryData(getGetMeQueryKey(), me);
+            setPaneVerified(true);
+            return;
+          } catch {
+            deadline.throwIfAborted();
+            // No pane session took — fall through to the Clerk ticket flow.
+          }
+        }
         if (ticket === null) {
           if (!clerk.session?.id) throw new Error("Session unavailable");
           setActivated(clerk.session.id);
@@ -125,8 +149,9 @@ export default function HubHandoff({ shared = false }: { shared?: boolean }) {
     })();
   }, [activated, clerk, deadline, framed, isSignedIn, queryClient, sessionId]);
 
-  if (!failure && isLoaded && isSignedIn &&
-      (!fragment.supplied || (activated && activated === sessionId && (!framed || verifiedSession === activated)))) {
+  const clerkReady = isLoaded && isSignedIn &&
+    (!fragment.supplied || (activated && activated === sessionId && (!framed || verifiedSession === activated)));
+  if (!failure && (paneVerified || clerkReady)) {
     return <Redirect to="/" replace />;
   }
 
