@@ -43,6 +43,8 @@ test("Shared handoff accepts current members only and leaves legacy account IDs 
   }, createHubHandoffRouter({
     bearer: () => "fixture",
     activeUserId: () => null,
+    issuePaneSession: async () => "B".repeat(43),
+    revokePaneSession: async () => {},
     fetch: async () => Response.json({ ok: true, shop_code: "FIXTURE", shop_id: "fixture", role: "owner", email }),
     clerk: {
       users: { getUserList: () => { assert.fail("Shared handoff must not use legacy Clerk"); } },

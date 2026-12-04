@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import {
@@ -49,6 +49,8 @@ import { useGetMe, type Me } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
 import { resolveBrowserClerkConfig } from "@/lib/browserClerkConfig";
+import { AuthShow } from "@/components/auth-show";
+import { revokePaneSession } from "@/lib/appAuth";
 
 const browserClerk = resolveBrowserClerkConfig(window.location.hostname, {
   VITE_CLERK_SHARED_APP_HOST: import.meta.env.VITE_CLERK_SHARED_APP_HOST,
@@ -212,7 +214,7 @@ function AccessRemoved() {
         </p>
         <button
           type="button"
-          onClick={() => signOut({ redirectUrl: basePath || "/" })}
+          onClick={async () => { await revokePaneSession(); await signOut({ redirectUrl: basePath || "/" }); }}
           className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
         >
           Sign out
@@ -322,12 +324,12 @@ function AskEmbedRoute() {
   const signInTo = `/sign-in?redirect_url=${encodeURIComponent(target)}`;
   return (
     <>
-      <Show when="signed-in">
+      <AuthShow when="signed-in">
         <AskEmbed />
-      </Show>
-      <Show when="signed-out">
+      </AuthShow>
+      <AuthShow when="signed-out">
         <Redirect to={signInTo} />
-      </Show>
+      </AuthShow>
     </>
   );
 }
@@ -335,12 +337,12 @@ function AskEmbedRoute() {
 function HomeRoute() {
   return (
     <>
-      <Show when="signed-in">
+      <AuthShow when="signed-in">
         <AppOrOnboarding />
-      </Show>
-      <Show when="signed-out">
+      </AuthShow>
+      <AuthShow when="signed-out">
         <Landing />
-      </Show>
+      </AuthShow>
     </>
   );
 }
@@ -348,12 +350,12 @@ function HomeRoute() {
 function ProtectedRoutes() {
   return (
     <>
-      <Show when="signed-in">
+      <AuthShow when="signed-in">
         <AppOrOnboarding />
-      </Show>
-      <Show when="signed-out">
+      </AuthShow>
+      <AuthShow when="signed-out">
         <Redirect to="/" />
-      </Show>
+      </AuthShow>
     </>
   );
 }

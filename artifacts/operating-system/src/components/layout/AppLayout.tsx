@@ -21,6 +21,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
+import { revokePaneSession } from "@/lib/appAuth";
 import { useGetMe } from "@workspace/api-client-react";
 import { AskPlaybook } from "@/components/AskPlaybook";
 import { usePlatformAccess } from "@/hooks/use-platform-email";
@@ -195,7 +196,7 @@ function UserFooter() {
       </div>
       <button
         type="button"
-        onClick={() => signOut({ redirectUrl: basePath || "/" })}
+        onClick={async () => { await revokePaneSession(); await signOut({ redirectUrl: basePath || "/" }); }}
         className="mt-1 w-full flex items-center gap-3 px-3 py-2 rounded-md text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground transition-colors text-sm"
       >
         <LogOut className="h-4 w-4" />

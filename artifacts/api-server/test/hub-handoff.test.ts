@@ -16,7 +16,16 @@ test("Hub exchange validates the issuer, account and session without provisionin
   let count = 1;
   let requests = 0;
   let tickets = 0;
-  const app = express().use(express.json(), createHubHandoffRouter({
+  const paneToken = "A".repeat(43);
+  const issuedPane: Array<{ clerkUserId: string; email: string }> = [];
+  const revokedPane: string[] = [];
+  let attachPane = false;
+  const app = express().use(express.json(), (req, _res, next) => {
+    if (attachPane) {
+      Object.assign(req, { paneSession: { clerkUserId: "user_fixture", email: identity.email } });
+    }
+    next();
+  }, createHubHandoffRouter({
     bearer: () => bearer,
     activeUserId: () => active,
     fetch: async (url, init) => {
@@ -43,6 +52,13 @@ test("Hub exchange validates the issuer, account and session without provisionin
         return { token: "synthetic-clerk-ticket" };
       } },
     } as Parameters<typeof createHubHandoffRouter>[0]["clerk"],
+    issuePaneSession: async (paneIdentity: { clerkUserId: string; email: string }) => {
+      issuedPane.push(paneIdentity);
+      return paneToken;
+    },
+    revokePaneSession: async (token: string) => {
+      revokedPane.push(token);
+    },
   }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>(resolve => server.once("listening", resolve));
@@ -79,15 +95,51 @@ test("Hub exchange validates the issuer, account and session without provisionin
     active = "another-account";
     assert.equal((await post()).status, 400);
     assert.equal(tickets, 0);
+    assert.equal(issuedPane.length, 0); // No pane session is minted on any rejection.
     active = "user_fixture";
     assert.deepEqual(await (await post()).json(), { ticket: null });
     assert.equal(tickets, 0);
+    // A successful exchange also mints the pane session for the verified identity.
+    assert.deepEqual(issuedPane, [{ clerkUserId: "user_fixture", email: identity.email }]);
     active = null;
     const response = await post();
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.deepEqual(await response.json(), { ticket: "synthetic-clerk-ticket" });
     assert.equal(tickets, 1);
+    const setCookie = response.headers.getSetCookie().join("\n");
+    assert.ok(setCookie.startsWith(`opsfix_pane=${paneToken};`), "pane cookie carries the issued token");
+    for (const attribute of ["HttpOnly", "Secure", "SameSite=None", "Partitioned", "Path=/", "Max-Age=2592000"]) {
+      assert.ok(setCookie.includes(attribute), `pane cookie sets ${attribute}`);
+    }
+    assert.ok(!setCookie.includes("__Host-"), "pane cookie must not use the __Host- prefix");
+    assert.equal(issuedPane.length, 2);
+
+    // A different Clerk identity still blocks a standalone exchange, but it
+    // must not kill a browser that already holds a valid pane session.
+    active = "another-account";
+    assert.equal((await post()).status, 400);
+    assert.equal(issuedPane.length, 2);
+    attachPane = true;
+    const paneResponse = await post();
+    assert.equal(paneResponse.status, 200);
+    assert.deepEqual(await paneResponse.json(), { ticket: null });
+    assert.equal(issuedPane.length, 3);
+    attachPane = false;
+    active = null;
+
+    // Revoke ends the pane session and clears the cookie, cookie or not.
+    const revokeUrl = url.replace("/redeem", "/revoke");
+    const revoked = await fetch(revokeUrl, {
+      method: "POST",
+      headers: { cookie: `other=1; opsfix_pane=${paneToken}` },
+    });
+    assert.equal(revoked.status, 204);
+    assert.deepEqual(revokedPane, [paneToken]);
+    assert.ok(revoked.headers.getSetCookie().join("\n").includes("Max-Age=0"));
+    const revokedWithoutCookie = await fetch(revokeUrl, { method: "POST" });
+    assert.equal(revokedWithoutCookie.status, 204);
+    assert.equal(revokedPane.length, 1);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
   }

@@ -1,8 +1,10 @@
 # OpsFix Hub pane sign-in — diagnosis (Dec 4, 2026)
 
-**Status: root cause identified from production evidence. Fix NOT built —
-the production source is not in this repo (see MISTAKES.md, 2026-12-04).
-Do not publish anything from this snapshot over production.**
+**Status: root cause CONFIRMED against the production source (now on
+`main` @ 0f1e8a9) and the pane-session fix is built on `lane/opsfix`.
+See the verification addendum at the end of this file. Acceptance is still
+Sean's real Hub tile click in his Chrome at fixmyshop.pro — nothing here
+counts as done until that passes.**
 
 ## Symptom (Sean's acceptance sweep, Dec 4, 2026, his Chrome, Hub at fixmyshop.pro)
 
@@ -90,6 +92,69 @@ server-side pane session (HUB-PANE-CHECKS.md checks 1–3):
 3. **Acceptance is Sean's real Hub tile click in his Chrome at
    fixmyshop.pro** — landing signed in with OpsFix content rendered. An
    API-level proof does not count (HUB-PANE-CHECKS.md check #6).
+
+## Verification addendum — against the real production source (Dec 4, 2026)
+
+The production workspace code reached GitHub (`main` @ 0f1e8a9) and the
+diagnosis above was re-checked line by line against it.
+
+**Confirmed exactly as diagnosed:**
+- The escape hatch is `artifacts/operating-system/src/lib/hubPaneLaunch.ts`
+  (`getHubPaneLaunchTarget`, called from `src/main.tsx` before first
+  render): framed + legacy origin + `/hub-handoff` path + hash `t` +
+  `document.referrer` origin === `https://thefixhq.co`, else no redirect.
+- The `/hub-handoff` page (`src/pages/hub-handoff.tsx`) runs the Clerk
+  ticket chain (`signIn.create({strategy:"ticket"})` → `setActive` →
+  session-id match → framed `/api/me` re-check); any failure renders error
+  kind `"session"` → the exact message Sean saw.
+- The server redeem (`artifacts/api-server/src/routes/hubHandoff.ts`)
+  validates the token with the Hub, resolves the Clerk user by verified
+  primary email, and checks shared-lane membership — the Hub audit's
+  successful redeems match this code.
+
+**Corrections / refinements to the original diagnosis:**
+1. **Extending the escape hatch to fixmyshop.pro could never work.**
+   `opsfix.thefixhq.co` is same-site only with a thefixhq.co top-level
+   page; from fixmyshop.pro it is still cross-site, so no satellite origin
+   can make Clerk's cookies first-party for Sean's domain. The hatch is
+   left untouched (it serves thefixhq.co Hub users); the server-side pane
+   session is the only correct mechanism for fixmyshop.pro.
+2. **Identity unit:** OpsFix has no "technician" (that is ShopCoach
+   vocabulary). `/api/me` returns the local user + organization +
+   membership role, resolved by `requireAuthAndOrg`
+   (`artifacts/api-server/src/middlewares/tenancy.ts`) — that middleware
+   is the single identity chokepoint the pane session now feeds.
+3. **Signed-out layers found in the real code** (HUB-PANE-CHECKS #2
+   enumeration): the three Clerk `<Show>` gates in `src/App.tsx`
+   (HomeRoute, ProtectedRoutes, AskEmbedRoute); the handoff page itself;
+   the platform-email lane (`src/hooks/use-platform-email.ts` gates its
+   queries on Clerk, and `routes/platformEmail.ts` resolves the admin
+   from Clerk alone). All now honor the pane session. Inventoried and
+   intentionally left: `AppLayout`'s `useUser` (display only, has
+   fallbacks) and `NativeFeedback`'s `useUser` gate (a feedback widget
+   keyed to a Clerk profile; pane users simply don't get the widget —
+   it never blocked the app).
+4. **Check #4 (double-boot handoff): NOT present.** The handoff page is a
+   route inside the single SPA boot and leaves via a client-side wouter
+   redirect — the app boots once. No change made.
+5. **Check #5 (retry-on-404): present in milder form.** The shared
+   QueryClient retried EVERY error once (`retry: 1`), including 401/404.
+   Now 4xx answers are never retried; other errors keep the single retry.
+6. **Check #1 (production config):** the fix depends on no feature flag.
+   The pane session is issued on every successful redeem and honored
+   whenever the cookie is present, in the exact production shape.
+
+**The fix as built (lane/opsfix):** new `hub_pane_sessions` table (SHA-256
+hash only, expiry enforced on read); on redeem the server sets the
+`opsfix_pane` cookie (HttpOnly, Secure, SameSite=None, Partitioned,
+Path=/, no `__Host-` prefix) and `requireAuthAndOrg` treats it as the
+authoritative identity whenever present — a conflicting Clerk identity no
+longer overrides or kills it, and the redeem's different-user guard no
+longer rejects when a valid pane session already exists for the browser.
+The framed handoff page verifies `/api/me` (pane cookie) BEFORE the Clerk
+ticket dance and falls back to the ticket flow untouched; top-level and
+new-tab behavior is exactly as before. Sign-out revokes the pane session
+(`POST /api/hub-handoff/revoke` + the layout's Log out button).
 
 ## Evidence index
 

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-const launch = window.location.pathname === "/hub-handoff";
+const launch = window.location.pathname === "/hub-handoff" || window.location.pathname === "/pane-gate";
 const mode = new URLSearchParams(window.location.search).get("mode");
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -21,6 +21,7 @@ const hubClerk = {
   client: {
     signIn: {
       async create({ strategy, ticket }: { strategy: string; ticket: string }) {
+        if (mode === "pane-session") throw new Error("The pane session must sign in without the Clerk ticket");
         if (strategy !== "ticket" || ticket !== "fixture-ticket") throw new Error("Unexpected sign-in request");
         return { status: "complete", createdSessionId: session.id };
       },
