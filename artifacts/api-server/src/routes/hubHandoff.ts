@@ -57,6 +57,10 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
       return;
     }
 
+    // Safe step diagnostics: `step` names the stage currently in flight so
+    // the catch below can say WHERE an exchange died. Step names only —
+    // never bodies, headers, emails, tokens, or error text.
+    let step = "hub_fetch";
     try {
       const response = await deps.fetch(HUB_REDEEM_URL, {
         method: "POST",
@@ -65,7 +69,17 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
         redirect: "error",
         signal: AbortSignal.timeout(15_000),
       });
-      const email = response.ok ? hubIdentity(await response.json()) : null;
+      if (!response.ok) {
+        // Status only — the Hub response body is never logged.
+        req.log?.warn(
+          { event: "handoff_hub_not_ok", hubStatus: response.status },
+          "FixHQ handoff rejected: Hub response not OK",
+        );
+        reject();
+        return;
+      }
+      step = "hub_parse";
+      const email = hubIdentity(await response.json());
       if (!email) {
         reject();
         return;
@@ -75,12 +89,21 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
       // primary email avoids minting a ticket for a different Clerk account.
       // Shop and role data from the Hub never grant OpsFix membership or roles.
       const sharedClerk = req.sharedClerk;
+      step = "shared_member";
       if (sharedClerk && !await findSharedMember(email)) {
         res.status(400).json({ error: SHARED_MEMBER_REQUIRED });
         return;
       }
       const clerk = sharedClerk?.client ?? deps.clerk;
+      step = "clerk_lookup";
       const users = await clerk.users.getUserList({ emailAddress: [email], limit: 2 });
+      if (users.data.length !== 1 || users.totalCount !== 1) {
+        // Counts only — never the looked-up email.
+        req.log?.warn(
+          { event: "handoff_clerk_lookup", userCount: users.data.length, totalCount: users.totalCount },
+          "FixHQ handoff rejected: Clerk lookup did not return exactly one user",
+        );
+      }
       const user = users.data.length === 1 && users.totalCount === 1 ? users.data[0] : undefined;
       const primary = user?.emailAddresses.find(address => address.id === user.primaryEmailAddressId);
       if (!user || user.banned || user.locked || primary?.verification?.status !== "verified" ||
@@ -100,15 +123,31 @@ export function createHubHandoffRouter(deps: HandoffDependencies): IRouter {
       // The pane session is the credential that survives in the Hub pane;
       // the Clerk ticket remains for the top-level / shared-host flows.
       // Mint it from the Hub-verified identity only, never from request data.
+      step = "pane_session";
       const paneToken = await deps.issuePaneSession({ clerkUserId: user.id, email });
       res.append("Set-Cookie", paneSessionCookie(paneToken));
+      step = "ticket_mint";
       const ticket = current === user.id || (current !== null && req.paneSession) ? null :
         (await clerk.signInTokens.createSignInToken({ userId: user.id, expiresInSeconds: sharedClerk ? 300 : 60 })).token;
       res.json(RedeemHubHandoffResponse.parse({ ticket }));
-    } catch {
+    } catch (error) {
       // SDK/network errors can contain request bodies and headers. Never log
-      // the exception, upstream response, email, handoff token, or ticket.
-      req.log?.warn("FixHQ handoff exchange failed");
+      // the exception itself, its message, the upstream response, email,
+      // handoff token, or ticket. Name, machine-readable code/status, and
+      // the failing step only — Clerk SDK and pg errors carry safe
+      // .name/.code values; anything that could embed a header dump or a
+      // bearer stays out.
+      const err = error as { code?: unknown; status?: unknown } | null | undefined;
+      const code = err?.code ?? err?.status;
+      req.log?.warn(
+        {
+          event: "handoff_redeem_threw",
+          step,
+          errName: error instanceof Error ? error.constructor.name : "NonErrorThrow",
+          errCode: typeof code === "string" || typeof code === "number" ? code : undefined,
+        },
+        "FixHQ handoff exchange failed",
+      );
       reject();
     }
   });
