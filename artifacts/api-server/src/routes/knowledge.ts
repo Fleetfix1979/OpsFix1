@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Router, type IRouter } from "express";
 import {
   db,
@@ -20,6 +21,51 @@ import {
 } from "../lib/knowledgeAccess";
 
 const router: IRouter = Router();
+
+// Flicker containment (Dec 10, 2026): knowledge list/detail responses
+// previously carried no Cache-Control at all, and Express's default weak
+// ETag let browsers and the edge revalidate a previously captured —
+// possibly wrong — body into 304 Not Modified responses indefinitely.
+// Knowledge reads are now uncacheable: no-store, no ETag to revalidate
+// against, and conditional request headers are dropped for this router,
+// so a read always returns the current record with a 200.
+router.use("/knowledge", (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  delete req.headers["if-none-match"];
+  delete req.headers["if-modified-since"];
+  // Express generates the ETag inside res.send(), after middleware runs,
+  // so strip it at the last moment before the headers are written.
+  const writeHead = res.writeHead.bind(res);
+  res.writeHead = ((...args: Parameters<typeof res.writeHead>) => {
+    res.removeHeader("ETag");
+    return writeHead(...args);
+  }) as typeof res.writeHead;
+  next();
+});
+
+let cachedDbFingerprint: string | undefined;
+
+// sha256 fingerprint of the connected database (host + port + database
+// name only — never the URL, username, or password), so serve logs can
+// show which database answered without logging any credential material.
+function databaseFingerprint(): string {
+  if (cachedDbFingerprint !== undefined) return cachedDbFingerprint;
+  const raw = process.env.DATABASE_URL;
+  if (!raw) {
+    cachedDbFingerprint = "unset";
+    return cachedDbFingerprint;
+  }
+  try {
+    const url = new URL(raw);
+    cachedDbFingerprint = createHash("sha256")
+      .update(`${url.hostname}:${url.port}/${url.pathname.replace(/^\//, "")}`)
+      .digest("hex")
+      .slice(0, 16);
+  } catch {
+    cachedDbFingerprint = "unparseable";
+  }
+  return cachedDbFingerprint;
+}
 
 function serializeSummary(a: KnowledgeArticle) {
   return {
@@ -94,7 +140,6 @@ router.get("/knowledge/search", async (req, res): Promise<void> => {
   }
   const { q, category } = SearchKnowledgeQueryParams.parse(req.query);
   const result = await searchKnowledgeArticles(getOrg(req), q.trim(), category);
-  res.setHeader("Cache-Control", "no-store");
   res.json(SearchKnowledgeResponse.parse(result));
 });
 
@@ -120,7 +165,26 @@ router.get("/knowledge/:id", async (req, res) => {
     res.status(404).json({ error: "Knowledge article not found" });
     return;
   }
-  res.json(serializeFull(row));
+  const served = serializeFull(row);
+  // Flicker containment (Dec 10, 2026), log-only: record exactly what was
+  // served — the requested id, the record's id and title, a sha256 of the
+  // served payload, and a fingerprint of the connected database — so a
+  // wrong-serve event can be attributed to an instance/database from the
+  // logs. This never changes the response.
+  req.log?.info(
+    {
+      event: "knowledge.served",
+      requestedId: id,
+      articleId: row.id,
+      title: row.title,
+      contentSha256: createHash("sha256")
+        .update(JSON.stringify(served))
+        .digest("hex"),
+      dbFingerprint: databaseFingerprint(),
+    },
+    "Knowledge article served",
+  );
+  res.json(served);
 });
 
 router.patch("/knowledge/:id", async (req, res) => {

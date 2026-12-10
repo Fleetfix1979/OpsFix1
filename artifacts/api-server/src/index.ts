@@ -132,63 +132,80 @@ if (Number.isNaN(port) || port <= 0) {
 
 void initStripe();
 
-await maybeRestoreObryan();
-await maybeApplyTechStandards();
-await maybeApplyAbandonedVehicleDoc();
-await maybeApplyPlaybookVideos();
-await maybeApplyRepairOrderStandard();
-await maybeApplyDrugTestStandard();
-await maybeApplyMailingAddressStandard();
-await maybeApplyLunchTimeStandard();
-await maybeApplyLaundryStandard();
-await maybeApplyBottledWaterStandard();
-await maybeApplyPrinterPaperStandard();
-await maybeApplyRelayTestStandard();
-await maybeApplyUberPartsDeliveryStandard();
-await maybeApplyLocationSelfieStandard();
-await maybeApplyBaseSystemsChangeStandard();
-await maybeApplyPrinterPaperSizeStandard();
-await maybeApplyShopFaq();
-await maybeApplySteerAxleJackingStandard();
-await maybeApplyTrailerAxleJackingStandard();
-await maybeApplyDriveAxleJackingStandard();
-await maybeApplyHandbook();
-await maybeApplyShopLightsStandard();
-await maybeApplyShopOpeningStandard();
-await maybeApplyShopClosingStandard();
-await maybeApplyUBoltTorqueStandard();
-await maybeApplyBoltTorqueChartStandard();
-await maybeApplyFivePartInspectionStandard();
-await maybeApplyTrailerDoorLatchStandard();
-await maybeApplyValvolineDexosNotice();
-await maybeApplyHeavyDutyDrivelineStandards();
-await maybeApplyAirBrakeLineStandard();
-await maybeApplyProvidedMealsStandard();
-await maybeApplyProDemandAccess();
-await maybeApplyTrailerAxleMeasurementStandard();
-await maybeApplyCanBusVoltageTraining();
-await maybeApplySolenoidValveTraining();
-await maybeApplyTechnicianIncentivePlan();
-await maybeApplyMvrCheckStandard();
-await maybeApplyPoNumberStandard();
-await maybeApplyProDemandSupportContact();
-await maybeApplyMitchellAdditionalAccountNumber();
-await maybeApplyJustinOnboarding();
-await maybeLinkCompanyAccount();
-await maybeApplyLegacyCheckInTimingAmendment();
-await maybeApplyUpdatedCheckInOutWorkflows();
-await maybeApplyNoWrenchWalkInPolicy();
-await maybeApplyStellar3200CraneManual();
-await maybeApplyStellarEcCraneManuals();
-await maybeApplyPhoneOutageSupport();
-await maybeApplyPartsCommissionStandard();
-await maybeApplyCylinderLeakDownTraining();
-await maybeApplyDiagnosticTestTraining();
-await maybeApplySynchronyProcessingStandard();
-await maybeApplyCustomerMakeItHappenPolicy();
-await maybeApplyServiceCallDistancePolicy();
-await maybeApplyMissionVisionValues();
-await maybeApplyMorningSchedule();
+// Flicker containment (Dec 10, 2026): the startup restore writers are
+// seed-if-absent and amendment writers that run against the live database.
+// Ungated, they re-create deliberately deleted articles on every boot
+// (under new IDs) and can patch live content without any user edit. They
+// therefore run ONLY on explicit opt-in; content changes are made
+// deliberately through the UI. A fresh environment that needs seeding
+// sets RESTORE_WRITERS_ENABLED=true for its first boot.
+const restoreWritersEnabled = process.env.RESTORE_WRITERS_ENABLED === "true";
+if (restoreWritersEnabled) {
+  logger.info(
+    "Startup restore writers ENABLED: RESTORE_WRITERS_ENABLED=true; running all seed/amendment writers",
+  );
+  await maybeRestoreObryan();
+  await maybeApplyTechStandards();
+  await maybeApplyAbandonedVehicleDoc();
+  await maybeApplyPlaybookVideos();
+  await maybeApplyRepairOrderStandard();
+  await maybeApplyDrugTestStandard();
+  await maybeApplyMailingAddressStandard();
+  await maybeApplyLunchTimeStandard();
+  await maybeApplyLaundryStandard();
+  await maybeApplyBottledWaterStandard();
+  await maybeApplyPrinterPaperStandard();
+  await maybeApplyRelayTestStandard();
+  await maybeApplyUberPartsDeliveryStandard();
+  await maybeApplyLocationSelfieStandard();
+  await maybeApplyBaseSystemsChangeStandard();
+  await maybeApplyPrinterPaperSizeStandard();
+  await maybeApplyShopFaq();
+  await maybeApplySteerAxleJackingStandard();
+  await maybeApplyTrailerAxleJackingStandard();
+  await maybeApplyDriveAxleJackingStandard();
+  await maybeApplyHandbook();
+  await maybeApplyShopLightsStandard();
+  await maybeApplyShopOpeningStandard();
+  await maybeApplyShopClosingStandard();
+  await maybeApplyUBoltTorqueStandard();
+  await maybeApplyBoltTorqueChartStandard();
+  await maybeApplyFivePartInspectionStandard();
+  await maybeApplyTrailerDoorLatchStandard();
+  await maybeApplyValvolineDexosNotice();
+  await maybeApplyHeavyDutyDrivelineStandards();
+  await maybeApplyAirBrakeLineStandard();
+  await maybeApplyProvidedMealsStandard();
+  await maybeApplyProDemandAccess();
+  await maybeApplyTrailerAxleMeasurementStandard();
+  await maybeApplyCanBusVoltageTraining();
+  await maybeApplySolenoidValveTraining();
+  await maybeApplyTechnicianIncentivePlan();
+  await maybeApplyMvrCheckStandard();
+  await maybeApplyPoNumberStandard();
+  await maybeApplyProDemandSupportContact();
+  await maybeApplyMitchellAdditionalAccountNumber();
+  await maybeApplyJustinOnboarding();
+  await maybeLinkCompanyAccount();
+  await maybeApplyLegacyCheckInTimingAmendment();
+  await maybeApplyUpdatedCheckInOutWorkflows();
+  await maybeApplyNoWrenchWalkInPolicy();
+  await maybeApplyStellar3200CraneManual();
+  await maybeApplyStellarEcCraneManuals();
+  await maybeApplyPhoneOutageSupport();
+  await maybeApplyPartsCommissionStandard();
+  await maybeApplyCylinderLeakDownTraining();
+  await maybeApplyDiagnosticTestTraining();
+  await maybeApplySynchronyProcessingStandard();
+  await maybeApplyCustomerMakeItHappenPolicy();
+  await maybeApplyServiceCallDistancePolicy();
+  await maybeApplyMissionVisionValues();
+  await maybeApplyMorningSchedule();
+} else {
+  logger.warn(
+    "Startup restore writers SKIPPED: RESTORE_WRITERS_ENABLED is not \"true\" (default off); no seed/amendment writers ran",
+  );
+}
 // Future messages are scheduled with Resend so autoscale sleep is harmless.
 // This timer only retries durable queued work created by a real event; there
 // is intentionally no existing-user backfill.
