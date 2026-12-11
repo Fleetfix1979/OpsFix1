@@ -790,6 +790,24 @@ export interface KnowledgeArticleUpdate {
   body?: string;
 }
 
+export interface AssistantNarrowingChoice {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface AssistantNarrowing {
+  rootQuestion: string;
+  /** The one-line clarifying question or list prompt. */
+  question: string;
+  choices: AssistantNarrowingChoice[];
+  /** Choice keys already picked, echoed so the client can continue the flow. */
+  path: string[];
+  depth: number;
+  /** How many entries still match at this step. */
+  remaining: number;
+}
+
 export interface AssistantCitation {
   articleId: number;
   title: string;
@@ -816,6 +834,7 @@ export interface AssistantWebSource {
 
 export interface AssistantAnswer {
   answer: string;
+  narrowing?: AssistantNarrowing;
   /** Corpus spelling corrections used to retrieve sources, if any. */
   correctedWords?: string;
   citations: AssistantCitation[];
@@ -890,11 +909,21 @@ export interface AssistantUsage {
   recent: AssistantUsageEntry[];
 }
 
+export interface AssistantNarrowingInput {
+  /** @minLength 1 */
+  rootQuestion: string;
+  /** @maxItems 3 */
+  path: string[];
+  /** Set when the person tapped a specific entry from a narrowing title list; the server serves that entry verbatim. */
+  pickArticleId?: number;
+}
+
 export interface AssistantAskInput {
   /** @minLength 1 */
   question: string;
   /** @nullable */
   groupKey?: string | null;
+  narrowing?: AssistantNarrowingInput;
 }
 
 export interface HubHandoffInput {

@@ -3071,6 +3071,69 @@ components:
           minLength: 1
         groupKey:
           type: ["string", "null"]
+        narrowing:
+          $ref: "#/components/schemas/AssistantNarrowingInput"
+    AssistantNarrowingInput:
+      type: object
+      required:
+        - rootQuestion
+        - path
+      properties:
+        rootQuestion:
+          type: string
+          minLength: 1
+        path:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+        pickArticleId:
+          type: integer
+          description: >-
+            Set when the person tapped a specific entry from a narrowing
+            title list; the server serves that entry verbatim.
+    AssistantNarrowingChoice:
+      type: object
+      required:
+        - key
+        - label
+        - count
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+    AssistantNarrowing:
+      type: object
+      required:
+        - rootQuestion
+        - question
+        - choices
+        - path
+        - depth
+        - remaining
+      properties:
+        rootQuestion:
+          type: string
+        question:
+          type: string
+          description: The one-line clarifying question or list prompt.
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantNarrowingChoice"
+        path:
+          type: array
+          items:
+            type: string
+          description: Choice keys already picked, echoed so the client can continue the flow.
+        depth:
+          type: integer
+        remaining:
+          type: integer
+          description: How many entries still match at this step.
     AssistantCitation:
       type: object
       required:
@@ -3113,6 +3176,8 @@ components:
       properties:
         answer:
           type: string
+        narrowing:
+          $ref: "#/components/schemas/AssistantNarrowing"
         correctedWords:
           type: string
           description: Corpus spelling corrections used to retrieve sources, if any.
@@ -4497,6 +4562,69 @@ x-task-stage-components:
           minLength: 1
         groupKey:
           type: ["string", "null"]
+        narrowing:
+          $ref: "#/components/schemas/AssistantNarrowingInput"
+    AssistantNarrowingInput:
+      type: object
+      required:
+        - rootQuestion
+        - path
+      properties:
+        rootQuestion:
+          type: string
+          minLength: 1
+        path:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+        pickArticleId:
+          type: integer
+          description: >-
+            Set when the person tapped a specific entry from a narrowing
+            title list; the server serves that entry verbatim.
+    AssistantNarrowingChoice:
+      type: object
+      required:
+        - key
+        - label
+        - count
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+    AssistantNarrowing:
+      type: object
+      required:
+        - rootQuestion
+        - question
+        - choices
+        - path
+        - depth
+        - remaining
+      properties:
+        rootQuestion:
+          type: string
+        question:
+          type: string
+          description: The one-line clarifying question or list prompt.
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantNarrowingChoice"
+        path:
+          type: array
+          items:
+            type: string
+          description: Choice keys already picked, echoed so the client can continue the flow.
+        depth:
+          type: integer
+        remaining:
+          type: integer
+          description: How many entries still match at this step.
     AssistantCitation:
       type: object
       required:
@@ -4539,6 +4667,8 @@ x-task-stage-components:
       properties:
         answer:
           type: string
+        narrowing:
+          $ref: "#/components/schemas/AssistantNarrowing"
         correctedWords:
           type: string
           description: Corpus spelling corrections used to retrieve sources, if any.

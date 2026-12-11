@@ -7,10 +7,12 @@
  */
 import type { AssistantAttachment } from './assistantAttachment';
 import type { AssistantCitation } from './assistantCitation';
+import type { AssistantNarrowing } from './assistantNarrowing';
 import type { AssistantWebSource } from './assistantWebSource';
 
 export interface AssistantAnswer {
   answer: string;
+  narrowing?: AssistantNarrowing;
   /** Corpus spelling corrections used to retrieve sources, if any. */
   correctedWords?: string;
   citations: AssistantCitation[];

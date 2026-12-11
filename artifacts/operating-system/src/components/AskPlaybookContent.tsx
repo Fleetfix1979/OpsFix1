@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { ApiError } from "@workspace/api-client-react";
-import type { AssistantAnswer } from "@workspace/api-client-react";
+import type { AssistantAnswer, AssistantNarrowing, AssistantNarrowingChoice } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -129,6 +129,21 @@ export function AskPlaybookContent({
     setSubmittedQuestion(trimmed);
     setHistoryOpen(false);
     await ask.submit(trimmed);
+  };
+
+  // Tapping a narrowing choice continues the flow: category/topic choices
+  // extend the path; a title choice (key "article:<id>") picks that entry
+  // and the server serves it verbatim.
+  const submitNarrowingChoice = async (narrowing: AssistantNarrowing, choice: AssistantNarrowingChoice) => {
+    if (ask.isPending || !ask.ready) return;
+    setSubmittedQuestion(choice.label);
+    setHistoryOpen(false);
+    const isPick = choice.key.startsWith("article:");
+    await ask.submit(choice.label, {
+      rootQuestion: narrowing.rootQuestion,
+      path: isPick ? narrowing.path : [...narrowing.path, choice.key],
+      ...(isPick ? { pickArticleId: Number(choice.key.slice("article:".length)) } : {}),
+    });
   };
 
   // When opened with a prefilled question (e.g. from the browser extension's
@@ -265,7 +280,11 @@ export function AskPlaybookContent({
         ))}
 
       {(result || completedAnswer) && (
-        <PlaybookAnswer result={(result || completedAnswer)!} onCitationClick={onCitationClick} />
+        <PlaybookAnswer
+          result={(result || completedAnswer)!}
+          onCitationClick={onCitationClick}
+          onNarrowingChoice={submitNarrowingChoice}
+        />
       )}
       {turns.length > 0 && !ask.isPending && (
         <Button variant="outline" size="sm" onClick={reset}>Ask a follow-up</Button>
@@ -299,9 +318,10 @@ export function AskPlaybookContent({
   );
 }
 
-function PlaybookAnswer({ result, onCitationClick }: {
+function PlaybookAnswer({ result, onCitationClick, onNarrowingChoice }: {
   result: AssistantAnswer;
   onCitationClick?: () => void;
+  onNarrowingChoice?: (narrowing: AssistantNarrowing, choice: AssistantNarrowingChoice) => void;
 }) {
   const cleanAnswer = stripCitationMarkers(result.answer);
   return (
@@ -310,6 +330,21 @@ function PlaybookAnswer({ result, onCitationClick }: {
             <p className="text-sm text-muted-foreground">
               Showing results for <strong>“{result.correctedWords}”</strong>.
             </p>
+          )}
+          {result.narrowing && onNarrowingChoice && result.narrowing.choices.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {result.narrowing.choices.map((choice) => (
+                <button
+                  key={choice.key}
+                  type="button"
+                  onClick={() => onNarrowingChoice(result.narrowing!, choice)}
+                  className="rounded-full border px-3.5 py-1.5 text-sm hover:border-primary/50 hover:bg-muted/40 transition-colors"
+                >
+                  {choice.label}
+                  {choice.count > 1 ? ` (${choice.count})` : ""}
+                </button>
+              ))}
+            </div>
           )}
           {result.answer && <div className="rounded-xl border bg-card p-5">
             {result.citations.length > 0 && (

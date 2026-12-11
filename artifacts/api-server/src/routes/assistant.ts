@@ -5,15 +5,21 @@ import {
   assistantQueriesTable,
   type AssistantTurn,
 } from "@workspace/db";
-import { eq, and, inArray, desc } from "drizzle-orm";
+import { eq, and, inArray, desc, ne } from "drizzle-orm";
 import { AskAssistantBody } from "@workspace/api-zod";
 import { getOrg } from "../middlewares/tenancy";
-import { knowledgeScopeFilter } from "../lib/knowledgeAccess";
-import { tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
+import { findVisibleKnowledgeArticle, knowledgeScopeFilter } from "../lib/knowledgeAccess";
+import { isReferentialQuestion, tokenize, type ScoredChunk } from "../lib/assistantRetrieval";
 import { buildGroundedMessages } from "../lib/assistantAnswerContract";
 import { GROUNDING_VERSION, recoverGroundedAnswer, sourceEvidence } from "../lib/assistantGrounding";
 import { AssistantTiming } from "../lib/assistantTiming";
-import { retrieveAssistantDocuments } from "../lib/assistantSearch";
+import { retrieveAssistantCandidates, retrieveAssistantDocuments } from "../lib/assistantSearch";
+import {
+  planNarrowing,
+  shouldNarrow,
+  verbatimResult,
+  type NarrowingPlan,
+} from "../lib/assistantNarrowing";
 import { loadAssistantSession, answerCacheKey, getCachedAnswer, saveAssistantTurn, cacheAssistantAnswer } from "../lib/assistantSession";
 import { generateAssistantText, withConversation, retrievalQuestionFor, assistantReasoningEffort } from "../lib/assistantGeneration";
 import { citedEcManualPdfPage } from "../restore/applyStellarEcCraneManuals";
@@ -50,7 +56,7 @@ function personalizationFor(
 router.post("/assistant/ask", async (req, res) => {
   const ctx = getOrg(req);
   const { organizationId, name, userId } = ctx;
-  const { question, groupKey } = AskAssistantBody.parse(req.body);
+  const { question, groupKey, narrowing } = AskAssistantBody.parse(req.body);
   const timing = new AssistantTiming();
   const streaming = req.get("accept")?.includes("text/event-stream") ?? false;
   let documentsRetrieved = 0;
@@ -60,6 +66,9 @@ router.post("/assistant/ask", async (req, res) => {
   let groundingMode = "pending";
   let evidence: ReturnType<typeof sourceEvidence> = [];
   let logged = false;
+  // Narrowing steps log a descriptive record (root question + step detail)
+  // instead of the raw follow-up label, so the usage log shows the flow.
+  let logQuestion = question;
   const event = (type: string, data: object) => {
     if (!streaming || res.destroyed || res.writableEnded) return;
     if (!res.headersSent) {
@@ -98,7 +107,7 @@ router.post("/assistant/ask", async (req, res) => {
           organizationId,
           userId,
           userName: name ?? "",
-          question,
+          question: logQuestion,
           outcome,
           retrievalMs: snapshot.stagesMs.retrieval ?? 0,
           generationMs: snapshot.stagesMs.groundedGeneration ?? 0,
@@ -147,7 +156,9 @@ router.post("/assistant/ask", async (req, res) => {
       return;
     }
     // Cache failures must not discard a successfully persisted answer.
-    if (!cacheHit) {
+    // Narrowing turns are never cached: their result depends on the flow
+    // state, not just on the question text.
+    if (!cacheHit && !narrowing) {
       try { await cacheAssistantAnswer(ctx, cacheKey, session.version, result, outcome); }
       catch (err) { req.log?.error({ err }, "Assistant answer cache write failed"); }
     }
@@ -188,8 +199,10 @@ router.post("/assistant/ask", async (req, res) => {
     corpusVersion: session.version, sources: evidence, streaming,
   });
   try {
-    const cached = await timing.measure("retrieval", () => getCachedAnswer(cacheKey, session.version));
-    cacheStatus = cached ? "hit" : "miss";
+    const cached = narrowing
+      ? null
+      : await timing.measure("retrieval", () => getCachedAnswer(cacheKey, session.version));
+    cacheStatus = narrowing ? "narrowing_skip" : cached ? "hit" : "miss";
     if (cached && cached.outcome === "grounded" && !cached.result.aiAssisted && cached.result.citations.length) {
       cacheHit = true;
       groundingMode = "cached_grounded";
@@ -224,6 +237,138 @@ router.post("/assistant/ask", async (req, res) => {
       citations: [], attachments: [],
     }, "not_in_playbook");
   };
+
+  // Files authored as markdown links in an article body (forms as
+  // [name](x.pdf), diagrams as ![alt](x.png)), surfaced alongside an answer.
+  const attachmentsFor = (articleRows: { body: string }[]) => {
+    const attachments: { name: string; url: string }[] = [];
+    const seen = new Set<string>();
+    const linkPattern = /\[([^\]]+)\]\((\S+?\.(?:pdf|png|jpe?g|webp|gif))\)/gi;
+    for (const a of articleRows) {
+      for (const m of a.body.matchAll(linkPattern)) {
+        const name = m[1]!.trim();
+        const url = m[2]!.trim();
+        if (!seen.has(url)) {
+          seen.add(url);
+          attachments.push({ name, url });
+        }
+      }
+    }
+    return attachments;
+  };
+
+  // Terminal narrowing step: serve the picked entry itself, word-for-word.
+  // No generation runs on this path, so the text cannot be rewritten.
+  const serveVerbatim = async (articleId: number, rootQuestion: string, path: string[]) => {
+    const rows = await timing.measure("retrieval", async () => db
+      .select({
+        id: knowledgeArticlesTable.id,
+        title: knowledgeArticlesTable.title,
+        source: knowledgeArticlesTable.source,
+        body: knowledgeArticlesTable.body,
+        groupKey: knowledgeArticlesTable.groupKey,
+      })
+      .from(knowledgeArticlesTable)
+      .where(
+        and(
+          eq(knowledgeArticlesTable.id, articleId),
+          eq(knowledgeArticlesTable.organizationId, organizationId),
+          knowledgeScopeFilter(ctx),
+        ),
+      ));
+    const article = findVisibleKnowledgeArticle(ctx, rows);
+    if (!article) {
+      await respondUnanswered("narrowing_entry_unavailable");
+      return;
+    }
+    groundingMode = "narrowing_verbatim";
+    logQuestion = `${rootQuestion} [narrowing: opened "${article.title}" (#${article.id}) after ${path.length} step(s)]`;
+    req.log?.info(
+      { narrowing: { rootQuestion, depth: path.length, pickArticleId: article.id } },
+      "Assistant narrowing step",
+    );
+    event("reset", { aiAssisted: false });
+    await complete(
+      verbatimResult({ ...article, attachments: attachmentsFor([article]) }),
+      "grounded",
+    );
+  };
+
+  // One narrowing step: a clarifying question with tappable choices, or a
+  // short title list. Logged as its own usage row (outcome "narrowing") with
+  // the choices offered, so the daily review shows where staff get stuck.
+  const respondNarrowing = async (rootQuestion: string, plan: NarrowingPlan, path: string[]) => {
+    if (plan.kind === "entry") {
+      await serveVerbatim(plan.entry.articleId, rootQuestion, path);
+      return;
+    }
+    groundingMode = "narrowing";
+    const isList = plan.kind === "list";
+    const questionLine = isList ? "Tap the one you need:" : plan.question;
+    const choices = isList
+      ? plan.entries.map((e) => ({ key: `article:${e.articleId}`, label: e.title, count: 1 }))
+      : plan.choices;
+    logQuestion = `${rootQuestion} [narrowing step ${path.length + 1}: offered ${choices.map((c) => c.label).join(" | ")}]`;
+    req.log?.info(
+      { narrowing: { rootQuestion, depth: path.length, question: questionLine, choices, remaining: plan.remaining } },
+      "Assistant narrowing step",
+    );
+    event("reset", { aiAssisted: false });
+    await complete({
+      answer: questionLine,
+      citations: [],
+      attachments: [],
+      narrowing: {
+        rootQuestion,
+        question: questionLine,
+        choices,
+        path: [...path],
+        depth: path.length,
+        remaining: plan.remaining,
+      },
+    }, "narrowing");
+  };
+
+  // Narrowing continuation: the client echoes the root question, the choice
+  // keys picked so far, and (from a title list) the tapped entry. Candidates
+  // are recomputed from the root question on every step — the flow is
+  // stateless and always reflects the current, access-scoped corpus.
+  if (narrowing) {
+    const rootQuestion = narrowing.rootQuestion.slice(0, 500);
+    const path = narrowing.path.slice(0, 3);
+    const candidates = await timing.measure("retrieval", () =>
+      retrieveAssistantCandidates(ctx, rootQuestion, groupKey));
+    documentsRetrieved = candidates.length;
+    if (
+      narrowing.pickArticleId != null &&
+      candidates.some((c) => c.articleId === narrowing.pickArticleId)
+    ) {
+      await serveVerbatim(narrowing.pickArticleId, rootQuestion, path);
+      return;
+    }
+    const plan = planNarrowing(rootQuestion, candidates, path);
+    if (!plan) {
+      await respondUnanswered("narrowing_no_match");
+      return;
+    }
+    await respondNarrowing(rootQuestion, plan, path);
+    return;
+  }
+
+  // Fresh broad or short questions enter the narrowing flow instead of
+  // flooding the answer path or dead-ending in the coverage check.
+  // Referential follow-ups ("and for techs?") keep the conversational path.
+  if (hasRealMatch && !isReferentialQuestion(question)) {
+    const candidates = await timing.measure("retrieval", () =>
+      retrieveAssistantCandidates(ctx, question, groupKey));
+    if (shouldNarrow(question, candidates)) {
+      const plan = planNarrowing(question, candidates, []);
+      if (plan) {
+        await respondNarrowing(question, plan, []);
+        return;
+      }
+    }
+  }
 
   if (!hasRealMatch) {
     await respondUnanswered("no_real_match");
@@ -274,7 +419,7 @@ router.post("/assistant/ask", async (req, res) => {
     const citedArticleIds = Array.from(
       new Set(citationSource.map((c) => c.articleId)),
     );
-    const attachments: { name: string; url: string }[] = [];
+    let attachments: { name: string; url: string }[] = [];
     if (citedArticleIds.length) {
       const articleRows = await timing.measure("attachments", async () => db
         .select({
@@ -289,18 +434,7 @@ router.post("/assistant/ask", async (req, res) => {
             knowledgeScopeFilter(ctx),
           ),
         ));
-      const seen = new Set<string>();
-      const linkPattern = /\[([^\]]+)\]\((\S+?\.(?:pdf|png|jpe?g|webp|gif))\)/gi;
-      for (const a of articleRows) {
-        for (const m of a.body.matchAll(linkPattern)) {
-          const name = m[1]!.trim();
-          const url = m[2]!.trim();
-          if (!seen.has(url)) {
-            seen.add(url);
-            attachments.push({ name, url });
-          }
-        }
-      }
+      attachments = attachmentsFor(articleRows);
     }
 
     await complete({ answer, citations, attachments }, "grounded");
@@ -337,10 +471,19 @@ router.get("/assistant/usage", async (req, res) => {
     return;
   }
 
+  // Narrowing steps share the query log as step telemetry (outcome
+  // "narrowing", with the flow record in the question field). They are not
+  // questions, so the statistics below exclude them; the daily report still
+  // lists them so the owner can see where staff get stuck.
   const rows = await db
     .select()
     .from(assistantQueriesTable)
-    .where(eq(assistantQueriesTable.organizationId, ctx.organizationId))
+    .where(
+      and(
+        eq(assistantQueriesTable.organizationId, ctx.organizationId),
+        ne(assistantQueriesTable.outcome, "narrowing"),
+      ),
+    )
     .orderBy(desc(assistantQueriesTable.createdAt))
     .limit(5000);
 
