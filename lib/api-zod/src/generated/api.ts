@@ -1387,10 +1387,18 @@ export const DeleteKnowledgeParams = zod.object({
  */
 
 
+export const askAssistantBodyNarrowingPathMax = 3;
+
+
 
 export const AskAssistantBody = zod.object({
   "question": zod.string().min(1),
-  "groupKey": zod.string().nullish()
+  "groupKey": zod.string().nullish(),
+  "narrowing": zod.object({
+  "rootQuestion": zod.string().min(1),
+  "path": zod.array(zod.string()).max(askAssistantBodyNarrowingPathMax),
+  "pickArticleId": zod.number().optional().describe('Set when the person tapped a specific entry from a narrowing title list; the server serves that entry verbatim.')
+}).optional()
 })
 
 
@@ -1398,6 +1406,18 @@ export const AskAssistantBody = zod.object({
 
 export const AskAssistantResponse = zod.object({
   "answer": zod.string(),
+  "narrowing": zod.object({
+  "rootQuestion": zod.string(),
+  "question": zod.string().describe('The one-line clarifying question or list prompt.'),
+  "choices": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.number()
+})),
+  "path": zod.array(zod.string()).describe('Choice keys already picked, echoed so the client can continue the flow.'),
+  "depth": zod.number(),
+  "remaining": zod.number().describe('How many entries still match at this step.')
+}).optional(),
   "correctedWords": zod.string().optional().describe('Corpus spelling corrections used to retrieve sources, if any.'),
   "citations": zod.array(zod.object({
   "articleId": zod.number(),
@@ -1434,6 +1454,18 @@ export const GetAssistantConversationResponse = zod.object({
   "question": zod.string(),
   "result": zod.object({
   "answer": zod.string(),
+  "narrowing": zod.object({
+  "rootQuestion": zod.string(),
+  "question": zod.string().describe('The one-line clarifying question or list prompt.'),
+  "choices": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.number()
+})),
+  "path": zod.array(zod.string()).describe('Choice keys already picked, echoed so the client can continue the flow.'),
+  "depth": zod.number(),
+  "remaining": zod.number().describe('How many entries still match at this step.')
+}).optional(),
   "correctedWords": zod.string().optional().describe('Corpus spelling corrections used to retrieve sources, if any.'),
   "citations": zod.array(zod.object({
   "articleId": zod.number(),
