@@ -76,6 +76,49 @@ export async function retrieveAssistantDocuments(ctx: OrgContext, question: stri
   })), spelling };
 }
 
+export type AssistantCandidate = {
+  articleId: number;
+  title: string;
+  source: string;
+  category: string;
+  groupKey: string | null;
+  score: number;
+};
+
+/** Article-level match set for conversational narrowing (assistantNarrowing):
+ * every entry the question plausibly matches, metadata only, scored with the
+ * same signals as document retrieval. Capped well above the direct-answer
+ * limit so broad questions can be counted and grouped, never dumped.
+ */
+export async function retrieveAssistantCandidates(
+  ctx: OrgContext,
+  question: string,
+  groupKey?: string | null,
+): Promise<AssistantCandidate[]> {
+  await ensureKnowledgeSectionIndex(ctx);
+  const spelling = await resolveKnowledgeSpelling(ctx, question);
+  const correctedQuestion = spelling.apply(question);
+  const terms = [...new Set([...spelling.terms, ...retrievalConcepts(correctedQuestion)])];
+  if (!terms.length) return [];
+  const tsQuery = searchTsQuery(terms);
+  const text = correctedQuestion.toLowerCase().slice(0, 1000);
+  const scope = knowledgeScopeFilter(ctx) ?? sql`true`;
+  const result = await db.execute(sql`
+    SELECT id AS "articleId", title, source, category, group_key AS "groupKey",
+      ts_rank_cd(search_vector, ${tsQuery}, 32) +
+      word_similarity(${text}, search_text) * 0.2 +
+      CASE WHEN group_key = ${groupKey ?? null} THEN 0.02 ELSE 0 END AS score
+    FROM ${knowledgeArticlesTable}
+    WHERE organization_id = ${ctx.organizationId} AND ${scope}
+      AND (search_vector @@ ${tsQuery} OR search_text %> ${text} OR ${fuzzyBodyMatch(spelling.fuzzy)})
+    ORDER BY score DESC, id ASC LIMIT 60
+  `);
+  return visibleKnowledgeArticles(ctx, result.rows as AssistantCandidate[]).map((c) => ({
+    ...c,
+    score: Number(c.score),
+  }));
+}
+
 /** Metadata only: edits/deletions/new sources invalidate completed answers and
  * old conversation context. No document text is loaded to compute this version.
  */

@@ -68,6 +68,21 @@ export const assistantQueriesTable = pgTable("assistant_queries", {
 
 // Conversation/cache keys include organization, identity/visibility and team.
 // Prior answers are conversational data only, never a replacement for sources.
+export type AssistantNarrowingChoice = {
+  key: string;
+  label: string;
+  count: number;
+};
+
+export type AssistantNarrowing = {
+  rootQuestion: string;
+  question: string;
+  choices: AssistantNarrowingChoice[];
+  path: string[];
+  depth: number;
+  remaining: number;
+};
+
 export type AssistantTurn = {
   question: string;
   result: {
@@ -77,6 +92,7 @@ export type AssistantTurn = {
     aiAssisted?: boolean;
     correctedWords?: string;
     webSources?: { title: string; url: string }[];
+    narrowing?: AssistantNarrowing;
   };
 };
 

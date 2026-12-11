@@ -48,6 +48,7 @@ function outcomeLabel(outcome: string): string {
   if (outcome === "web") return "AI + web guidance";
   if (outcome === "general_ai") return "General AI guidance";
   if (outcome === "dead_end" || outcome === "error") return "No usable answer / error";
+  if (outcome === "narrowing") return "Clarifying question (narrowing)";
   return "Unknown outcome";
 }
 
