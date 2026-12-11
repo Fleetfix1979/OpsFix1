@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { customFetch, useGetMe } from "@workspace/api-client-react";
-import type { AssistantAnswer, AssistantConversationTurn } from "@workspace/api-client-react";
+import type { AssistantAnswer, AssistantConversationTurn, AssistantNarrowingInput } from "@workspace/api-client-react";
 
 export function usePlaybookConversation(groupKey: string | null) {
   const me = useGetMe().data;
@@ -42,7 +42,7 @@ export function usePlaybookConversation(groupKey: string | null) {
     return () => abort.abort();
   }, [scope]);
 
-  const submit = async (question: string) => {
+  const submit = async (question: string, narrowing?: AssistantNarrowingInput) => {
     if (busy.current || !ready) return;
     busy.current = true;
     const version = epoch.current;
@@ -56,7 +56,8 @@ export function usePlaybookConversation(groupKey: string | null) {
     try {
       const response = await customFetch<Response>("/api/assistant/ask", {
         method: "POST", headers: { Accept: "text/event-stream" },
-        body: JSON.stringify({ question, groupKey }), signal: abort.signal, responseType: "response",
+        body: JSON.stringify({ question, groupKey, ...(narrowing ? { narrowing } : {}) }),
+        signal: abort.signal, responseType: "response",
       });
       if (!response.body) throw new Error("No answer stream received");
       const reader = response.body.getReader();
