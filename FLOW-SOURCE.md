@@ -185,3 +185,34 @@ BOARD: (7) from 11 AM techs can pull tickets with parts on the parts table, in t
   QC DUTIES (under Technicians): loaner check-ins (cleanliness standard, fuel refilled, always clean when required), all company vehicles/property maintained and clean, every customer touch point EXCEPT front customer bathroom (= Parts Assistant / Front Counter Assistant, same role).
 - REFUNDS RESTATED (Sean, Dec 15, 2026, 11:17 PM) — QUEUED as the next edit to the FOH Guidelines view (supersedes/refines the /322-based panel built earlier tonight): NO refunds; credit on account only. Authorized repairs + parts ordered = customer pays for what they authorized; labor not charged if the repair hasn't started, but parts must be compensated, period. Simple ordered part that doesn't fit on test fit (e.g. a wheel) = exchange for a like item. TIRES: only warranty is our road hazard / tire protection plan; all other claims incl. treadwear go to the manufacturer, tires must be off the vehicle, proven rotation record + twice-a-year alignment checks + at least one alignment required. Road hazard excludes sidewall damage and run-flats. Operating TPMS expected. Manager discretion applies; Store Manager may spend up to $350 to take care of the customer.
 - LOANERS EXPANDED (same dictation): free, but fuel returns at the same level or minimum $5/gallon refill charge; cleaning + damage fees apply, no waiving out of sympathy; loaners owned by an OUTSIDE company, shop pays rent + damages, uncharged damage comes out of O'Bryan's budget and the bonus/commission fund.
+
+---
+
+## GAP FILLS — approved by Sean Dec 16, 2026 ("fill all three gaps from those sources")
+These fill the three slots left empty in the Dec 15 build. Sources are Sean's own records, quoted in the gaps packet (opsfix-three-gaps-found, Dec 15). Build them in under Direction #2.
+
+### A. Technicians — the five-part inspection (fills Technicians Steps 1 and 4; relabel "five-step" → "five-part" everywhere)
+Source: OpsFix Knowledge #162 "The Five-Part Inspection" (also ShopCoach #480 video / #481 quick reference).
+- "This is the inspection you do on every car, every time. It is a no-wrench inspection, it should take about 15 minutes, and it is what drives your tech quote to where it should be."
+- The five parts, in order: 1. Walk around · 2. Interior · 3. Test drive · 4. Under hood · 5. Under car
+- Habit, verbatim: "do not stop to write things down while you are inspecting. Memorize what you see during each part, then make all your notes after you finish that part."
+
+### B. Parts Step 8 — Cash Drawer Count (verbatim; source: Sean's Drive doc "OAR Deposits, Cash Handling & Reports," Dec 1, 2026)
+- Print Tekmetric end-of-day report, then drawer countdown begins
+- Starting and ending drawer = $250.00 (5×$20, 5×$10, 11×$5, 27×$1, 40×.25, 50×.10, 40×.05, 100×.01)
+- No payouts from the cash drawer — petty cash or credit card only, receipts documented
+- Drawer light (<$250): figure out why and fix it; if it can't be made right, make a change order
+- Verify cash deposit vs Cash Payments on the EOD report — must match the count sheet
+- Petty bag under $500 → cash into petty bag with deposit slip, logged on Petty Cash Log; petty at $500 → deposit slip to CNB
+- Checks verified vs EOD, deposit slip to CNB, photocopy with Daily Report
+- Both deposits → bag/envelope → CNB night deposit, every day
+- Count sheet also records Credit Card, Other Payment, charged-to-AR, cleared-from-AR (all from EOD)
+(The source doc's Basecamp scanning and Monday.com lines are struck — dead tools; FileFix is the scanning home. Sean approved the strike Dec 16.)
+
+### C. Parts Step 7 — the cash-count link slot gets the real Tekmetric link (from the same Drive doc)
+Tekmetric "Managing the Cash Drawer": https://support.tekmetric.com/hc/en-us/articles/28218034330007-Managing-the-Cash-Drawer
+
+### D. Parts Step 9 — Lead Sheet (from OpsFix Knowledge 340; assembled from records, approved by Sean Dec 16 to fill the panel as-is)
+- Sarah files the Parts lead sheet in ShopCoach, daily, before she leaves, every field from the day's real numbers
+- It feeds OwnerHQ nightly
+- The 9 fields, exact labels: Parts Sold $ MTD · Parts Cost $ MTD · Parts Cost % MTD · Parts Gross Profit $ · Profit $ · Returns/Credits Processed Today · Returns/Credits Received Today · Shop Supplies Purchased Today $ · Cores $ Outstanding
