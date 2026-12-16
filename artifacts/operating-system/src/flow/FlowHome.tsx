@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { FLOW_POSITIONS } from "./flow-data";
 
 /**
@@ -30,6 +30,7 @@ function labelPoint(cx: number, cy: number, r: number, midDeg: number): { x: num
 }
 
 export default function FlowHome() {
+  const [, navigate] = useLocation();
   const size = 420;
   const cx = size / 2;
   const cy = size / 2;
@@ -56,8 +57,20 @@ export default function FlowHome() {
             const mid = start + sliceDeg / 2;
             const label = labelPoint(cx, cy, r * 0.62, mid);
             return (
-              <Link key={position.id} href={`/flow/${position.id}`}>
-                <a aria-label={`${i + 1}. ${position.label}`}>
+              <g
+                key={position.id}
+                role="link"
+                tabIndex={0}
+                aria-label={`${i + 1}. ${position.label}`}
+                className="cursor-pointer"
+                onClick={() => navigate(`/flow/${position.id}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/flow/${position.id}`);
+                  }
+                }}
+              >
                   <path
                     d={slicePath(cx, cy, r, start, end)}
                     fill={SLICE_FILLS[i % SLICE_FILLS.length]}
@@ -87,8 +100,7 @@ export default function FlowHome() {
                   >
                     {position.label}
                   </text>
-                </a>
-              </Link>
+              </g>
             );
           })}
         </svg>
