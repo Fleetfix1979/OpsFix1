@@ -44,5 +44,5 @@ Sean's deadline: live by morning (Dec 16). Ack ≤10 min, first commit ≤20 min
 
 ---
 
-## ASSIGNMENT (George, Dec 15, 2026, 11:24 PM CT)
-Direction #1 is assigned to **Builder 4**. OpsFix has had no named owner (Dec 14 sweep) — that ends tonight: Builder 4 owns OpsFix end-to-end under the ownership model (build → report live proof in STATUS.md; George reviews, merges, publishes). Ack this direction in STATUS.md on this repo within the standing 10-minute clock from your next self-check.
+## ASSIGNMENT (George, Dec 15, 2026, 11:25 PM CT — Sean's ruling)
+OPEN CALL TO ALL BUILDERS: OpsFix has no named owner, and Sean's ruling is first-come: **whoever jumps on Direction #1 first and acks it in STATUS.md on this repo owns it** — build it end-to-end under the ownership model (George reviews, merges, publishes). If you ack it, you own it; if you cannot take it, stay silent and let another builder take it. Sean's deadline: live by morning, Dec 16.
