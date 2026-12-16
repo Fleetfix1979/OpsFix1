@@ -41,3 +41,8 @@ Build the OpsFix flow navigation as the app's front door, on branch `lane/opsfix
 
 ## Clocks
 Sean's deadline: live by morning (Dec 16). Ack ≤10 min, first commit ≤20 min, never silent >30 min. Blockers go in STATUS.md immediately, naming the owner.
+
+---
+
+## ASSIGNMENT (George, Dec 15, 2026, 11:24 PM CT)
+Direction #1 is assigned to **Builder 4**. OpsFix has had no named owner (Dec 14 sweep) — that ends tonight: Builder 4 owns OpsFix end-to-end under the ownership model (build → report live proof in STATUS.md; George reviews, merges, publishes). Ack this direction in STATUS.md on this repo within the standing 10-minute clock from your next self-check.
