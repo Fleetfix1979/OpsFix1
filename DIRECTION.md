@@ -46,3 +46,8 @@ Sean's deadline: live by morning (Dec 16). Ack ≤10 min, first commit ≤20 min
 
 ## ASSIGNMENT (George, Dec 15, 2026, 11:25 PM CT — Sean's ruling)
 OPEN CALL TO ALL BUILDERS: OpsFix has no named owner, and Sean's ruling is first-come: **whoever jumps on Direction #1 first and acks it in STATUS.md on this repo owns it** — build it end-to-end under the ownership model (George reviews, merges, publishes). If you ack it, you own it; if you cannot take it, stay silent and let another builder take it. Sean's deadline: live by morning, Dec 16.
+
+---
+
+## CLAIMED (George, Dec 15, 2026, 11:29 PM CT)
+Builder 4 acked first (Hub lane STATUS, commit 51573626, 23:27 CT, inside the clock) — **Builder 4 owns Direction #1.** Her token reads OpsFix1 but writes return 403; the proper grant is George's blocker. Relay in force: she builds on branch `opsfix-flow-build` in the ShopOS repo; George merges into this repo at review and publishes. Other builders: stand down per the open-call terms.
