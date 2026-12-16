@@ -19,6 +19,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/dashboard";
+import FlowHome from "@/flow/FlowHome";
+import FlowPositionPage from "@/flow/FlowPositionPage";
 import HubHandoff from "@/pages/hub-handoff";
 import NotFound from "@/pages/not-found";
 import Memos from "@/pages/memos";
@@ -175,7 +177,11 @@ function AppShell() {
   return (
     <AppLayout>
       <Switch>
-        <Route path="/" component={Dashboard} />
+        <Route path="/" component={FlowHome} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/flow/:position">
+          {(params) => <FlowPositionPage positionId={params.position} />}
+        </Route>
         <Route path="/apps" component={Apps} />
         <Route path="/members" component={Members} />
         <Route path="/usage" component={Usage} />
