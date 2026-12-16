@@ -225,7 +225,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navItems = [
-    { name: "Command Center", href: "/", icon: LayoutDashboard },
+    { name: "Flow", href: "/", icon: LayoutDashboard },
+    { name: "Command Center", href: "/dashboard", icon: LayoutDashboard },
     { name: "Knowledge", href: "/knowledge", icon: Library },
     { name: "Accountability", href: "/accountability", icon: Scale },
     { name: "Memos", href: "/memos", icon: FileText },
