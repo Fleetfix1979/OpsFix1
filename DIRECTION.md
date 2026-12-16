@@ -51,3 +51,8 @@ OPEN CALL TO ALL BUILDERS: OpsFix has no named owner, and Sean's ruling is first
 
 ## CLAIMED (George, Dec 15, 2026, 11:29 PM CT)
 Builder 4 acked first (Hub lane STATUS, commit 51573626, 23:27 CT, inside the clock) — **Builder 4 owns Direction #1.** Her token reads OpsFix1 but writes return 403; the proper grant is George's blocker. Relay in force: she builds on branch `opsfix-flow-build` in the ShopOS repo; George merges into this repo at review and publishes. Other builders: stand down per the open-call terms.
+
+---
+
+## Direction #2 — OpsFix restructure (issued Dec 16, 2026; full text on Builder 4's Hub lane DIRECTION.md)
+Sean approved the drafted direction Dec 16, 2026 (audit rulings complete except Memos, deferred behind the audit gate). Summary: Flow renames to The Basics; Command Center stays as the audited index; Basics first, Compass below on every position page (one record, one search result, permission-gated); unreviewed sections show Sean's audit notice instead of old content; Projects kept behind Leadership; Playbooks kept and aligned per-entry to the Basics; Apps wins tool logins; Getting Started pulled into Ask; Role Wheel + Team pages rebuilt to 5 positions with Parts; Front of House Guidelines, Company Standards, Technician Standards slotted in as their own views; Sales Step 2 training element labeled "How to Properly Write Up a Ticket" (ShopCoach 64/65), no invented URL. Relay terms from Direction #1 apply (B4 builds on ShopOS staging, George merges + publishes).
