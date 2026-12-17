@@ -1,20 +1,28 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   useGetDashboardSummary,
   useGetMe,
   useListRoles,
   useGetCompanyProfile,
-  useRequestUploadUrl,
-  useUpdateCompanyProfile,
-  getGetCompanyProfileQueryKey,
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
-import { FileText, Calendar, ImagePlus, Loader2 } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { Calendar, FileText } from "lucide-react";
 import { ROLE_GROUPS, type RoleGroup } from "@/lib/roleGroups";
-import { RoleWheelDialog } from "@/components/RoleWheelDialog";
+import { FLOW_POSITIONS, stepHash } from "@/flow/flow-data";
+import { STANDARDS_VIEWS } from "@/flow/standards-data";
+import { AuditNotice } from "@/flow/audit-gate";
+
+/**
+ * Command Center — OpsFix Direction #2, item 2: the index behind the
+ * Basics. Audited items only, each matched to a Basics position/step,
+ * organized position-by-position. The Role Wheel runs on the 5 Basics
+ * positions (item 10, Parts included); company name/logo editing moved
+ * to Compass (item 4), so the wheel hub is display-only. Pinned Memos
+ * sits behind the audit gate (item 5). Projects sits behind Leadership
+ * (item 6). The Improvement Wheel dialog is pulled (item 9).
+ */
 
 const CENTER = 200;
 const R_OUTER = 188;
@@ -42,34 +50,28 @@ function annularSector(startDeg: number, endDeg: number): string {
   ].join(" ");
 }
 
-// Four 90-degree wedges centered at the cardinal points (top, right, bottom, left).
-const WEDGE_BASES = [-135, -45, 45, 135];
-
 function RoleWheel({
   counts,
   onSelectGroup,
   companyName,
   logoUrl,
-  onPickLogo,
-  uploadingLogo,
 }: {
   counts: Record<string, number>;
   onSelectGroup: (group: RoleGroup) => void;
   companyName: string;
   logoUrl: string;
-  onPickLogo: (file: File) => void;
-  uploadingLogo: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const wedgeDeg = 360 / ROLE_GROUPS.length;
 
   return (
     <div className="relative mx-auto w-full max-w-[460px] aspect-square">
       <svg viewBox="0 0 400 400" className="w-full h-full overflow-visible">
         {ROLE_GROUPS.map((group: RoleGroup, i) => {
-          const start = WEDGE_BASES[i]! + GAP_DEG;
-          const end = WEDGE_BASES[i]! + 90 - GAP_DEG;
-          const midDeg = WEDGE_BASES[i]! + 45;
+          const base = -90 + i * wedgeDeg;
+          const start = base + GAP_DEG;
+          const end = base + wedgeDeg - GAP_DEG;
+          const midDeg = base + wedgeDeg / 2;
           const isHover = hovered === group.key;
           const [ox, oy] = polar(isHover ? 8 : 0, midDeg);
           const offX = ox - CENTER;
@@ -126,10 +128,11 @@ function RoleWheel({
         })}
       </svg>
 
-      {/* Center hub */}
+      {/* Center hub: display only. Company name/logo editing lives in
+          Compass now (Direction #2, item 4). */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div
-          className="group relative flex flex-col items-center justify-center overflow-hidden rounded-full bg-card border shadow-sm text-center"
+          className="relative flex flex-col items-center justify-center overflow-hidden rounded-full bg-card border shadow-sm text-center"
           style={{ width: "47%", height: "47%" }}
         >
           {logoUrl ? (
@@ -147,42 +150,10 @@ function RoleWheel({
                 {companyName || "Your Company"}
               </div>
               <div className="mt-1 text-[10px] text-muted-foreground">
-                Pick your team
+                Pick your position
               </div>
             </>
           )}
-
-          {/* Upload control: appears on hover (always visible while uploading). */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onPickLogo(file);
-              e.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            disabled={uploadingLogo}
-            onClick={() => fileInputRef.current?.click()}
-            className={`pointer-events-auto absolute bottom-3 inline-flex items-center gap-1 rounded-full border bg-background/90 px-2.5 py-1 text-[10px] font-medium text-foreground shadow-sm backdrop-blur transition-opacity hover:bg-background ${
-              uploadingLogo ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            {uploadingLogo ? (
-              <>
-                <Loader2 className="h-3 w-3 animate-spin" /> Uploading
-              </>
-            ) : (
-              <>
-                <ImagePlus className="h-3 w-3" />
-                {logoUrl ? "Change logo" : "Add logo"}
-              </>
-            )}
-          </button>
         </div>
       </div>
     </div>
@@ -194,44 +165,7 @@ export default function Dashboard() {
   const { data: summary, isLoading } = useGetDashboardSummary();
   const { data: roles } = useListRoles();
   const { data: company } = useGetCompanyProfile();
-  const [wheelGroup, setWheelGroup] = useState<RoleGroup | null>(null);
-
-  const queryClient = useQueryClient();
-  const requestUpload = useRequestUploadUrl();
-  const updateCompany = useUpdateCompanyProfile();
-  const [uploadingLogo, setUploadingLogo] = useState(false);
-  const [logoError, setLogoError] = useState<string | null>(null);
-
-  const handlePickLogo = async (file: File) => {
-    if (!company) return;
-    setLogoError(null);
-    setUploadingLogo(true);
-    try {
-      const { uploadUrl, objectPath } = await requestUpload.mutateAsync();
-      const putRes = await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type || "application/octet-stream" },
-      });
-      if (!putRes.ok) throw new Error("upload failed");
-      await updateCompany.mutateAsync({
-        data: {
-          name: company.name,
-          mission: company.mission,
-          vision: company.vision,
-          targetMarket: company.targetMarket,
-          logoUrl: `/api/storage${objectPath}`,
-        },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: getGetCompanyProfileQueryKey(),
-      });
-    } catch {
-      setLogoError("Could not upload logo. Please try again.");
-    } finally {
-      setUploadingLogo(false);
-    }
-  };
+  const [, navigate] = useLocation();
 
   const counts: Record<string, number> = {};
   for (const g of ROLE_GROUPS) counts[g.key] = 0;
@@ -260,22 +194,18 @@ export default function Dashboard() {
           </Link>
         )}
         <p className="text-muted-foreground mt-2">
-          {company?.name ? `${company.name} — ` : ""}choose a team to see exactly what they should be doing today.
+          {company?.name ? `${company.name} — ` : ""}the audited index behind{" "}
+          <Link href="/"><a className="text-primary underline">The Basics</a></Link>,
+          organized position by position.
         </p>
       </div>
 
       <RoleWheel
         counts={counts}
-        onSelectGroup={setWheelGroup}
+        onSelectGroup={(group) => navigate(`/flow/${group.positionId}`)}
         companyName={company?.name ?? ""}
         logoUrl={company?.logoUrl ?? ""}
-        onPickLogo={handlePickLogo}
-        uploadingLogo={uploadingLogo}
       />
-
-      {logoError && (
-        <p className="-mt-6 text-center text-sm text-destructive">{logoError}</p>
-      )}
 
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         {ROLE_GROUPS.map((g) => (
@@ -288,6 +218,69 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {/* Audited index: position by position, each item matched to its
+          Basics position/step. Unreviewed material is not indexed here;
+          it sits behind the audit gate. */}
+      {FLOW_POSITIONS.map((position) => (
+        <section key={position.id} aria-label={`${position.label} index`} className="space-y-3">
+          <h2 className="text-xl font-serif font-bold">
+            <Link href={`/flow/${position.id}`}>
+              <a className="hover:underline">{position.label} — The Basics</a>
+            </Link>
+          </h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {position.steps.map((step) => (
+              <li key={step.id}>
+                <Link href={`/flow/${position.id}#${stepHash(step)}`}>
+                  <a className="block rounded-xl border bg-card px-4 py-3 shadow-sm hover:bg-accent">
+                    <span className="font-medium">
+                      Step {step.number} — {step.label}
+                    </span>
+                    <span className="block text-sm text-muted-foreground">{position.label}</span>
+                  </a>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href={`/flow/${position.id}#compass`}>
+                <a className="block rounded-xl border bg-card px-4 py-3 shadow-sm hover:bg-accent">
+                  <span className="font-medium">Compass — {position.label}</span>
+                  <span className="block text-sm text-muted-foreground">Below the Basics</span>
+                </a>
+              </Link>
+            </li>
+            {position.id === "leadership" ? (
+              <li>
+                <Link href="/projects">
+                  <a className="block rounded-xl border bg-card px-4 py-3 shadow-sm hover:bg-accent">
+                    <span className="font-medium">Projects</span>
+                    <span className="block text-sm text-muted-foreground">
+                      Tracker behind Leadership — IDS to-dos live there
+                    </span>
+                  </a>
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        </section>
+      ))}
+
+      <section aria-label="Standards index" className="space-y-3">
+        <h2 className="text-xl font-serif font-bold">Standards</h2>
+        <ul className="grid gap-2 md:grid-cols-2">
+          {STANDARDS_VIEWS.map((view) => (
+            <li key={view.id}>
+              <Link href={`/standards/${view.id}`}>
+                <a className="block rounded-xl border bg-card px-4 py-3 shadow-sm hover:bg-accent">
+                  <span className="font-medium">{view.label}</span>
+                  <span className="block text-sm text-muted-foreground">{view.audience}</span>
+                </a>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <Card>
           <CardHeader className="pb-3 border-b">
@@ -295,23 +288,10 @@ export default function Dashboard() {
               <FileText className="h-5 w-5 text-primary" /> Pinned Memos
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
-            {summary.pinnedMemos.length === 0 ? (
-              <div className="p-6 text-center text-muted-foreground text-sm">No pinned memos</div>
-            ) : (
-              <div className="divide-y">
-                {summary.pinnedMemos.map((memo) => (
-                  <Link href="/memos" key={memo.id} className="block p-4 hover:bg-muted/50 transition-colors">
-                    <div className="font-medium">{memo.title}</div>
-                    <div className="text-xs text-muted-foreground mt-1 flex gap-2">
-                      <span className="text-primary">{memo.category}</span>
-                      <span>&bull;</span>
-                      <span>{memo.author}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+          <CardContent className="p-4">
+            {/* Memos is unreviewed: gated, Pinned Memos card included
+                (Direction #2, item 5). */}
+            <AuditNotice />
           </CardContent>
         </Card>
 
@@ -342,17 +322,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
-
-      {wheelGroup && (
-        <RoleWheelDialog
-          subject={{
-            groupKey: wheelGroup.key,
-            centerTitle: wheelGroup.label,
-            centerSubtitle: wheelGroup.tagline,
-          }}
-          onClose={() => setWheelGroup(null)}
-        />
-      )}
     </div>
   );
 }

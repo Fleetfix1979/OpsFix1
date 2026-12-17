@@ -58,7 +58,7 @@ export function ExtensionInstallCard() {
             )}
             {!url && (
               <Link
-                href="/getting-started#extension"
+                href="/ask"
                 className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 Installation instructions

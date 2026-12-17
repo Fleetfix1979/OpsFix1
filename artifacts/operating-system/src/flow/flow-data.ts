@@ -87,7 +87,7 @@ const SALES: FlowPosition = {
             "Customer concerns.",
           ],
         },
-        { kind: "slot", label: "Training link to be added — \"Get a ticket made\" links to the training (Tekmetric training or our own training on how to write up a ticket). Exact training URL not yet in hand." },
+        { kind: "pointer", text: "How to Properly Write Up a Ticket (ShopCoach training — video entry 64 / quick reference entry 65)", href: "/apps" },
         { kind: "heading", text: "Service Call Write-Up" },
         {
           kind: "lines",
@@ -102,7 +102,7 @@ const SALES: FlowPosition = {
             "Deposit: half down on anything over $1,000 (except established accounts like Penske / MWS).",
           ],
         },
-        { kind: "slot", label: "Training link to be added — \"Get a ticket made\" links to the training (Tekmetric training or our own training on how to write up a ticket). Exact training URL not yet in hand." },
+        { kind: "pointer", text: "How to Properly Write Up a Ticket (ShopCoach training — video entry 64 / quick reference entry 65)", href: "/apps" },
         {
           kind: "note",
           text: "Both run the same order every time: ticket -> customer info -> vehicle info -> customer concerns.",
@@ -394,20 +394,52 @@ const PARTS: FlowPosition = {
             "Cash count put into Tekmetric through that process.",
           ],
         },
-        { kind: "slot", label: "Link slot — Tekmetric cash-count process (URL not in hand)." },
+        { kind: "pointer", text: "Tekmetric — Managing the Cash Drawer", href: "https://support.tekmetric.com/hc/en-us/articles/28218034330007-Managing-the-Cash-Drawer" },
       ],
     },
     {
       id: "cash-drawer-count",
       number: 8,
       label: "Cash Drawer Count",
-      blocks: [{ kind: "slot", label: "Cash Drawer Count — to be dictated." }],
+      blocks: [
+        {
+          kind: "lines",
+          lines: [
+            "Print Tekmetric end-of-day report, then drawer countdown begins",
+            "Starting and ending drawer = $250.00 (5×$20, 5×$10, 11×$5, 27×$1, 40×.25, 50×.10, 40×.05, 100×.01)",
+            "No payouts from the cash drawer — petty cash or credit card only, receipts documented",
+            "Drawer light (<$250): figure out why and fix it; if it can't be made right, make a change order",
+            "Verify cash deposit vs Cash Payments on the EOD report — must match the count sheet",
+            "Petty bag under $500 → cash into petty bag with deposit slip, logged on Petty Cash Log; petty at $500 → deposit slip to CNB",
+            "Checks verified vs EOD, deposit slip to CNB, photocopy with Daily Report",
+            "Both deposits → bag/envelope → CNB night deposit, every day",
+            "Count sheet also records Credit Card, Other Payment, charged-to-AR, cleared-from-AR (all from EOD)",
+          ],
+        },
+      ],
     },
     {
       id: "lead-sheet",
       number: 9,
       label: "Lead Sheet",
-      blocks: [{ kind: "slot", label: "Lead Sheet — to be dictated." }],
+      blocks: [
+        {
+          kind: "lines",
+          lines: [
+            "Sarah files the Parts lead sheet in ShopCoach, daily, before she leaves, every field from the day's real numbers",
+            "It feeds OwnerHQ nightly",
+            "Parts Sold $ MTD",
+            "Parts Cost $ MTD",
+            "Parts Cost % MTD",
+            "Parts Gross Profit $",
+            "Profit $",
+            "Returns/Credits Processed Today",
+            "Returns/Credits Received Today",
+            "Shop Supplies Purchased Today $",
+            "Cores $ Outstanding",
+          ],
+        },
+      ],
     },
   ],
 };
@@ -432,7 +464,7 @@ const TECHNICIANS: FlowPosition = {
             {
               kind: "lines",
               lines: [
-                "Test drive with Step 1, as part of the five-step inspection (verify the concern).",
+                "Test drive with Step 1, as part of the five-part inspection (verify the concern).",
                 "Tow-ins: sometimes no initial test drive is possible — a TOW-IN INSPECTION is charged on ALL tow-ins for the extra time: initial inspection, pushing the vehicle in or out, etc.",
               ],
             },
@@ -443,13 +475,25 @@ const TECHNICIANS: FlowPosition = {
         {
           kind: "lines",
           lines: [
-            "Receive waiter RO -> walk-around + walk-around pictures at the car -> five-step inspection.",
+            "Receive waiter RO -> walk-around + walk-around pictures at the car -> five-part inspection.",
             "Notes updated on what you found — Concern, Cause, Correction (the 3 C's).",
           ],
         },
         {
-          kind: "note",
-          text: "The FIVE STEPS of the inspection are not yet in the source record — referenced honestly until sourced or dictated.",
+          kind: "heading",
+          text: "The Five-Part Inspection",
+        },
+        {
+          kind: "lines",
+          lines: [
+            "This is the inspection you do on every car, every time. It is a no-wrench inspection, it should take about 15 minutes, and it is what drives your tech quote to where it should be.",
+            "1. Walk around",
+            "2. Interior",
+            "3. Test drive",
+            "4. Under hood",
+            "5. Under car",
+            "do not stop to write things down while you are inspecting. Memorize what you see during each part, then make all your notes after you finish that part.",
+          ],
         },
       ],
     },
@@ -461,7 +505,7 @@ const TECHNICIANS: FlowPosition = {
         {
           kind: "lines",
           lines: [
-            "Raise it up, initial Show & Sell look — the ONE item should already be found in the five-step inspection.",
+            "Raise it up, initial Show & Sell look — the ONE item should already be found in the five-part inspection.",
             "Tech takes it to the advisor, advisor brings the customer out, TECH does the showing.",
             "\"How much\" -> hand back to advisor.",
             "Tech never discusses pricing.",
@@ -506,14 +550,26 @@ const TECHNICIANS: FlowPosition = {
         {
           kind: "lines",
           lines: [
-            "RO from the dispatch bin -> five-step inspection, CUSTOMER CONCERN FIRST, anything else secondary.",
+            "RO from the dispatch bin -> five-part inspection, CUSTOMER CONCERN FIRST, anything else secondary.",
             "Tow-ins: sometimes no initial test drive is possible — a TOW-IN INSPECTION is charged on ALL tow-ins for the extra time: initial inspection, pushing the vehicle in or out, etc.",
             "Notes updated on what you found — Concern, Cause, Correction (the 3 C's).",
           ],
         },
         {
-          kind: "note",
-          text: "The FIVE STEPS of the inspection are not yet in the source record — referenced honestly until sourced or dictated.",
+          kind: "heading",
+          text: "The Five-Part Inspection",
+        },
+        {
+          kind: "lines",
+          lines: [
+            "This is the inspection you do on every car, every time. It is a no-wrench inspection, it should take about 15 minutes, and it is what drives your tech quote to where it should be.",
+            "1. Walk around",
+            "2. Interior",
+            "3. Test drive",
+            "4. Under hood",
+            "5. Under car",
+            "do not stop to write things down while you are inspecting. Memorize what you see during each part, then make all your notes after you finish that part.",
+          ],
         },
       ],
     },

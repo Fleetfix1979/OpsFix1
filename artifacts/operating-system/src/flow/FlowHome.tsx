@@ -1,13 +1,18 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { FLOW_POSITIONS } from "./flow-data";
+import { searchBasics } from "./basics-search";
+import { STANDARDS_VIEWS } from "./standards-data";
 
 /**
- * OpsFix flow home — Direction #1 Phase 1.
- * Home = the circle: five word-labeled slices (Sales, Parts, Technicians,
- * Leadership, Managers). Every slice carries its word label and number —
- * never color alone. Tapping a slice opens that position's running-arrow
- * process page. The document library (Knowledge, Playbooks, Memos, Ask the
- * Playbook, Command Center) stays reachable behind this landing.
+ * The Basics — OpsFix Direction #2, item 1 (renamed from Flow).
+ * Front door = the circle: five word-labeled slices (Sales, Parts,
+ * Technicians, Leadership, Managers). Every slice carries its word label
+ * and number — never color alone. Tapping a slice opens that position's
+ * page: Basics steps first, Compass below (items 3-4). Search covers the
+ * audited surface only and lands on the operation card; Compass returns
+ * once. The three standards views sit off this home (item 11). Command
+ * Center stays as the audited index behind the Basics (item 2).
  */
 
 // Distinct fills; identification never relies on color — every slice is
@@ -31,6 +36,8 @@ function labelPoint(cx: number, cy: number, r: number, midDeg: number): { x: num
 
 export default function FlowHome() {
   const [, navigate] = useLocation();
+  const [query, setQuery] = useState("");
+  const results = searchBasics(query);
   const size = 420;
   const cx = size / 2;
   const cy = size / 2;
@@ -39,10 +46,42 @@ export default function FlowHome() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="text-center font-serif text-3xl font-bold">OpsFix</h1>
+      <h1 className="text-center font-serif text-3xl font-bold">The Basics</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Tap a position to open its process.
       </p>
+
+      <div className="mx-auto mt-6 max-w-xl">
+        <label htmlFor="basics-search" className="sr-only">Search The Basics</label>
+        <input
+          id="basics-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search The Basics (e.g. deposit, Compass)"
+          className="w-full rounded-xl border bg-card px-4 py-3 shadow-sm"
+        />
+        {query.trim() ? (
+          results.length ? (
+            <ul aria-label="Search results" className="mt-2 divide-y rounded-xl border bg-card shadow-sm">
+              {results.map((r) => (
+                <li key={r.id}>
+                  <Link href={r.href}>
+                    <a className="block px-4 py-3 hover:bg-accent">
+                      <span className="font-medium">{r.title}</span>
+                      <span className="block text-sm text-muted-foreground">{r.detail}</span>
+                    </a>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
+              No Basics match. Refer to the Basics circle below.
+            </p>
+          )
+        ) : null}
+      </div>
 
       <div className="mt-6 flex justify-center">
         <svg
@@ -126,11 +165,21 @@ export default function FlowHome() {
         ))}
       </nav>
 
+      <nav aria-label="Standards" className="mx-auto mt-8 grid max-w-xl gap-2">
+        {STANDARDS_VIEWS.map((view) => (
+          <Link key={view.id} href={`/standards/${view.id}`}>
+            <a className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 font-medium shadow-sm transition-colors hover:bg-accent">
+              <span>{view.label}</span>
+              <span className="ml-auto text-sm text-muted-foreground">{view.audience}</span>
+            </a>
+          </Link>
+        ))}
+      </nav>
+
       <nav aria-label="Library" className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-medium">
         <Link href="/dashboard"><a className="text-primary hover:underline">Command Center</a></Link>
         <Link href="/knowledge"><a className="text-primary hover:underline">Knowledge</a></Link>
         <Link href="/playbooks"><a className="text-primary hover:underline">Playbooks</a></Link>
-        <Link href="/memos"><a className="text-primary hover:underline">Memos</a></Link>
         <Link href="/ask"><a className="text-primary hover:underline">Ask the Playbook</a></Link>
       </nav>
     </main>

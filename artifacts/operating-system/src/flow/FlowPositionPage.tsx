@@ -10,6 +10,7 @@ import {
   type FlowBlock,
   type FlowStep,
 } from "./flow-data";
+import CompassSection from "./CompassSection";
 
 /**
  * One position page — Direction #1 Phase 1.
@@ -58,11 +59,22 @@ function Blocks({ blocks }: { blocks: FlowBlock[] }) {
           case "pointer":
             return (
               <p key={i}>
-                <Link href={block.href}>
-                  <a className="font-semibold text-primary underline">
+                {block.href.startsWith("http") ? (
+                  <a
+                    href={block.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline"
+                  >
                     {block.text}
                   </a>
-                </Link>
+                ) : (
+                  <Link href={block.href}>
+                    <a className="font-semibold text-primary underline">
+                      {block.text}
+                    </a>
+                  </Link>
+                )}
               </p>
             );
           case "note":
@@ -131,7 +143,7 @@ export default function FlowPositionPage({ positionId }: { positionId: string })
       return (
         <main className="mx-auto w-full max-w-3xl px-4 py-8">
           <p>
-            <Link href="/"><a className="font-semibold text-primary underline">← Circle</a></Link>
+            <Link href="/"><a className="font-semibold text-primary underline">← The Basics</a></Link>
           </p>
           <h1 className="mt-4 font-serif text-3xl font-bold">{position.label}</h1>
           <p className="mt-4 rounded-xl border bg-card px-4 py-4 shadow-sm">
@@ -157,7 +169,7 @@ export default function FlowPositionPage({ positionId }: { positionId: string })
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8">
       <p>
-        <Link href="/"><a className="font-semibold text-primary underline">← Circle</a></Link>
+        <Link href="/"><a className="font-semibold text-primary underline">← The Basics</a></Link>
       </p>
       <h1 className="mt-3 font-serif text-3xl font-bold">{position.label}</h1>
 
@@ -250,6 +262,43 @@ export default function FlowPositionPage({ positionId }: { positionId: string })
         </p>
       )}
 
+      {position.id === "leadership" ? (
+        <section aria-label="Projects" className="mt-6 rounded-2xl border bg-card px-5 py-5 shadow-sm">
+          <h2 className="font-serif text-2xl font-bold">Projects</h2>
+          <p className="mt-2">
+            The project tracker sits behind Leadership — IDS to-dos live there.
+          </p>
+          <p className="mt-3">
+            <Link href="/projects">
+              <a className="font-semibold text-primary underline">Open Projects</a>
+            </Link>
+          </p>
+        </section>
+      ) : null}
+
+      {position.id === "sales" || position.id === "parts" || position.id === "managers" ? (
+        <p className="mt-6 text-sm font-medium">
+          <Link href="/standards/front-of-house-guidelines">
+            <a className="text-primary underline">Front of House Guidelines</a>
+          </Link>
+          {" · "}
+          <Link href="/standards/company-standards">
+            <a className="text-primary underline">Company Standards</a>
+          </Link>
+        </p>
+      ) : null}
+      {position.id === "technicians" ? (
+        <p className="mt-6 text-sm font-medium">
+          <Link href="/standards/technician-standards">
+            <a className="text-primary underline">Technician Standards</a>
+          </Link>
+          {" · "}
+          <Link href="/standards/company-standards">
+            <a className="text-primary underline">Company Standards</a>
+          </Link>
+        </p>
+      ) : null}
+
       {position.sections?.map((section) => (
         <section
           key={section.id}
@@ -262,6 +311,10 @@ export default function FlowPositionPage({ positionId }: { positionId: string })
           </div>
         </section>
       ))}
+
+      {/* Compass below the Basics on the same page, every position
+          (Direction #2 items 3-4). Compass is not a Basics step. */}
+      <CompassSection positionId={position.id} positionLabel={position.label} />
     </main>
   );
 }

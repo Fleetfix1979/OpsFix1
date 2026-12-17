@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { ApiError } from "@workspace/api-client-react";
 import type { AssistantAnswer, AssistantNarrowing, AssistantNarrowingChoice } from "@workspace/api-client-react";
@@ -17,6 +17,7 @@ import {
 import { ROLE_GROUPS } from "@/lib/roleGroups";
 import { ExtensionInstallCard } from "./ExtensionInstallCard";
 import { usePlaybookConversation } from "@/hooks/usePlaybookConversation";
+import { searchBasics } from "@/flow/basics-search";
 
 // Image attachments (diagrams) are rendered inline; other files (manuals,
 // forms, etc.) are listed as downloads.
@@ -123,9 +124,37 @@ export function AskPlaybookContent({
     setSubmittedQuestion(null);
   }, [groupKey]);
 
+  const [, navigate] = useLocation();
+  const [showFirstOpenNote, setShowFirstOpenNote] = useState(() => {
+    try {
+      return !window.localStorage.getItem("opsfix-ask-first-open-seen");
+    } catch {
+      return false;
+    }
+  });
+  const dismissFirstOpenNote = () => {
+    setShowFirstOpenNote(false);
+    try {
+      window.localStorage.setItem("opsfix-ask-first-open-seen", "1");
+    } catch {
+      // storage unavailable; note simply shows again next open
+    }
+  };
+
   const submit = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed || ask.isPending || !ask.ready) return;
+    // Basics routing (Direction #2 proof): a process question lands on
+    // the operation card, not a document dump — "deposit" opens the
+    // Sales Step 4 Deposit card; "Compass" returns the one Compass door.
+    const words = trimmed.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3);
+    const hit = searchBasics(trimmed)[0] ??
+      words.map((w) => searchBasics(w)[0]).find(Boolean);
+    if (hit && (hit.id.startsWith("step-") || hit.id === "compass")) {
+      onCitationClick?.();
+      navigate(hit.href);
+      return;
+    }
     setSubmittedQuestion(trimmed);
     setHistoryOpen(false);
     await ask.submit(trimmed);
@@ -167,6 +196,25 @@ export function AskPlaybookContent({
 
   return (
     <div className="min-h-0 space-y-4 overflow-y-auto pr-1">
+      {showFirstOpenNote ? (
+        <div className="rounded-xl border bg-card px-4 py-3 text-sm shadow-sm" role="note">
+          <p className="font-medium">First time here?</p>
+          <p className="mt-1 text-muted-foreground">
+            Start at The Basics — tap your position on the circle and follow
+            its arrow, step by step. Ask a process question here (for
+            example, &ldquo;how do I take a deposit&rdquo;) and Ask takes you
+            straight to that step. The browser extension puts Ask one click
+            away while you work.
+          </p>
+          <button
+            type="button"
+            onClick={dismissFirstOpenNote}
+            className="mt-2 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+          >
+            Got it
+          </button>
+        </div>
+      ) : null}
       <div className="sticky top-0 z-10 space-y-3 bg-background pb-3">
         <Textarea
           ref={inputRef}

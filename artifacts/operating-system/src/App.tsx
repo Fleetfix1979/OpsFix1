@@ -21,6 +21,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/dashboard";
 import FlowHome from "@/flow/FlowHome";
 import FlowPositionPage from "@/flow/FlowPositionPage";
+import BasicsStandards from "@/pages/basics-standards";
 import HubHandoff from "@/pages/hub-handoff";
 import NotFound from "@/pages/not-found";
 import Memos from "@/pages/memos";
@@ -43,10 +44,8 @@ import Onboarding from "@/pages/onboarding";
 import Billing from "@/pages/billing";
 import Feedback from "@/pages/feedback";
 import NativeFeedback from "@/components/NativeFeedback";
-import GettingStarted from "@/pages/getting-started";
 import EmailPreferences from "@/pages/email-preferences";
 import PublicEmailPreferences from "@/pages/public-email-preferences";
-import PlatformEmails from "@/pages/platform-emails";
 import { useGetMe, type Me } from "@workspace/api-client-react";
 import { Spinner } from "@/components/ui/spinner";
 import { isOrgGated } from "@/lib/access";
@@ -182,6 +181,9 @@ function AppShell() {
         <Route path="/flow/:position">
           {(params) => <FlowPositionPage positionId={params.position} />}
         </Route>
+        <Route path="/standards/:view">
+          {(params) => <BasicsStandards viewId={params.view} />}
+        </Route>
         <Route path="/apps" component={Apps} />
         <Route path="/members" component={Members} />
         <Route path="/usage" component={Usage} />
@@ -197,7 +199,6 @@ function AppShell() {
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
         <Route path="/feedback" component={Feedback} />
-        <Route path="/platform/emails" component={PlatformEmails} />
         <Route path="/billing">
           <Billing />
         </Route>
@@ -432,7 +433,6 @@ function ClerkProviderWithRoutes({ publishableKey, clerkJSVersion }: { publishab
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             <Route path="/ask" component={AskEmbedRoute} />
-            <Route path="/getting-started" component={GettingStarted} />
             <Route path="/email-preferences" component={EmailPreferences} />
             <Route path="/email-updates/preferences" component={PublicEmailPreferences} />
             <Route component={ProtectedRoutes} />

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
-  useGetCompanyProfile, useUpdateCompanyProfile, 
+  useGetCompanyProfile, useUpdateCompanyProfile, useGetMe, useRequestUploadUrl, 
   useListValues, useCreateValue, useUpdateValue, useDeleteValue,
   useListGoals, useCreateGoal, useUpdateGoal, useDeleteGoal,
   getGetCompanyProfileQueryKey, getListValuesQueryKey, getListGoalsQueryKey,
@@ -16,11 +16,45 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { ROLE_GROUPS } from "@/lib/roleGroups";
+import { Link } from "wouter";
+import { ImagePlus, Loader2 } from "lucide-react";
 
 function CompanyProfileSection() {
   const queryClient = useQueryClient();
   const { data: profile, isLoading } = useGetCompanyProfile();
+  const { data: me } = useGetMe();
+  const canEdit = me?.role === "owner" || me?.role === "admin";
   const updateProfile = useUpdateCompanyProfile();
+  const requestUpload = useRequestUploadUrl();
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+
+  // Company name/logo editing lives in Compass (Direction #2, item 4) —
+  // moved here from the old Command Center wheel hub.
+  const handlePickLogo = async (file: File) => {
+    if (!profile) return;
+    setLogoError(null);
+    setUploadingLogo(true);
+    try {
+      const { uploadUrl, objectPath } = await requestUpload.mutateAsync();
+      const putRes = await fetch(uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+      });
+      if (!putRes.ok) throw new Error("upload failed");
+      await updateProfile.mutateAsync({
+        data: { ...profile, logoUrl: `/api/storage${objectPath}` },
+      });
+      await queryClient.invalidateQueries({
+        queryKey: getGetCompanyProfileQueryKey(),
+      });
+    } catch {
+      setLogoError("Could not upload logo. Please try again.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
   
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({ name: "", mission: "", vision: "", targetMarket: "" });
@@ -43,11 +77,39 @@ function CompanyProfileSection() {
     <Card>
       <CardHeader className="flex flex-row justify-between items-center pb-2">
         <CardTitle className="font-serif">Company Profile</CardTitle>
-        <Button variant="ghost" size="icon" onClick={() => editing ? handleSave() : setEditing(true)}>
-          {editing ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
-        </Button>
+        {canEdit ? (
+          <Button variant="ghost" size="icon" onClick={() => editing ? handleSave() : setEditing(true)}>
+            {editing ? <Save className="h-4 w-4" /> : <Edit className="h-4 w-4" />}
+          </Button>
+        ) : null}
       </CardHeader>
       <CardContent className="space-y-4">
+        <div>
+          <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1 block">Company Logo</label>
+          {profile?.logoUrl ? (
+            <img src={profile.logoUrl} alt={`${profile?.name || "Company"} logo`} className="max-h-16 object-contain" />
+          ) : (
+            <div className="text-sm text-muted-foreground">No logo yet.</div>
+          )}
+          {canEdit ? (
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+              {uploadingLogo ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImagePlus className="h-3 w-3" />}
+              {profile?.logoUrl ? "Change logo" : "Add logo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={uploadingLogo}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handlePickLogo(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          ) : null}
+          {logoError ? <p className="mt-1 text-sm text-destructive">{logoError}</p> : null}
+        </div>
         {editing ? (
           <>
             <div>
@@ -301,8 +363,17 @@ export default function Compass() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-serif font-bold tracking-tight">Strategic Compass</h1>
-          <p className="text-muted-foreground mt-2">Vision, values, and long-term goals.</p>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Compass</h1>
+          <p className="text-muted-foreground mt-2">
+            Vision, values, and goals — one record per position, below the Basics on each position page.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+            {ROLE_GROUPS.map((g) => (
+              <Link key={g.key} href={`/flow/${g.positionId}#compass`}>
+                <a className="text-primary underline">{g.label} Compass</a>
+              </Link>
+            ))}
+          </p>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">

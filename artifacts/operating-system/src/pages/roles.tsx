@@ -9,11 +9,10 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Trash2, Edit, User, ChevronRight } from "lucide-react";
+import { Plus, Trash2, Edit, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { RoleWheelDialog } from "@/components/RoleWheelDialog";
 
 export default function Roles() {
   const queryClient = useQueryClient();
@@ -26,7 +25,6 @@ export default function Roles() {
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({ title: "", holder: "", department: "", reportsTo: "", responsibilities: "", kpis: [{name: "", target: ""}] });
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [wheelRole, setWheelRole] = useState<Role | null>(null);
 
   const handleSave = async () => {
     const data = { 
@@ -115,21 +113,7 @@ export default function Roles() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {roles?.map((role) => (
-          <Card
-            key={role.id}
-            role="button"
-            tabIndex={0}
-            aria-label={`Open continuous improvement wheel for ${role.title}`}
-            className="cursor-pointer transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-            onClick={() => setWheelRole(role)}
-            onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setWheelRole(role);
-              }
-            }}
-          >
+          <Card key={role.id}>
             <CardHeader className="bg-muted/30 border-b">
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-4">
@@ -179,26 +163,11 @@ export default function Roles() {
                 </div>
               )}
 
-              <div className="flex items-center gap-1 pt-1 text-xs font-medium text-primary">
-                Open continuous improvement wheel
-                <ChevronRight className="h-3.5 w-3.5" />
-              </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {wheelRole && (
-        <RoleWheelDialog
-          subject={{
-            groupKey: wheelRole.groupKey ?? null,
-            centerTitle: wheelRole.title,
-            centerSubtitle: wheelRole.holder,
-            role: wheelRole,
-          }}
-          onClose={() => setWheelRole(null)}
-        />
-      )}
     </div>
   );
 }

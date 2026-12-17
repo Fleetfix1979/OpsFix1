@@ -2,12 +2,9 @@ import React from "react";
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard,
-  FileText,
   BookOpen,
   Users,
-  Compass,
   Calendar,
-  FolderKanban,
   Sparkles,
   Library,
   Scale,
@@ -17,14 +14,12 @@ import {
   LogOut,
   Volume2,
   BarChart3,
-  Mail,
   MessageSquare,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/react";
 import { revokePaneSession } from "@/lib/appAuth";
 import { useGetMe } from "@workspace/api-client-react";
 import { AskPlaybook } from "@/components/AskPlaybook";
-import { usePlatformAccess } from "@/hooks/use-platform-email";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -210,7 +205,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [askOpen, setAskOpen] = React.useState(false);
   const { data: me } = useGetMe();
-  const { data: platformAccess } = usePlatformAccess();
   const showBilling = me?.organization.accessStatus !== "free_domain";
 
   React.useEffect(() => {
@@ -225,16 +219,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   const navItems = [
-    { name: "Flow", href: "/", icon: LayoutDashboard },
+    { name: "The Basics", href: "/", icon: LayoutDashboard },
     { name: "Command Center", href: "/dashboard", icon: LayoutDashboard },
     { name: "Knowledge", href: "/knowledge", icon: Library },
     { name: "Accountability", href: "/accountability", icon: Scale },
-    { name: "Memos", href: "/memos", icon: FileText },
     { name: "Playbooks", href: "/playbooks", icon: BookOpen },
     { name: "Roles", href: "/roles", icon: Users },
-    { name: "Compass", href: "/compass", icon: Compass },
     { name: "Meetings", href: "/meetings", icon: Calendar },
-    { name: "Projects", href: "/projects", icon: FolderKanban },
     { name: "Apps", href: "/apps", icon: LayoutGrid },
     { name: "Team", href: "/members", icon: UserPlus },
     ...(me?.role === "owner"
@@ -242,9 +233,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       : []),
     ...(me?.role === "owner" || me?.role === "admin"
       ? [{ name: "Feedback inbox", href: "/feedback", icon: MessageSquare }]
-      : []),
-    ...(platformAccess?.allowed
-      ? [{ name: "Platform Emails", href: "/platform/emails", icon: Mail }]
       : []),
     ...(showBilling
       ? [{ name: "Billing", href: "/billing", icon: CreditCard }]

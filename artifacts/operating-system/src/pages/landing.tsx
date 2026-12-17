@@ -15,8 +15,8 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const features = [
   {
     icon: LayoutDashboard,
-    title: "Command Center",
-    body: "One dashboard for memos, projects, meetings, and the metrics that matter.",
+    title: "The Basics",
+    body: "Five positions, one arrow each: Sales, Parts, Technicians, Leadership, Managers — with the Command Center as the audited index behind them.",
   },
   {
     icon: Library,
@@ -40,7 +40,7 @@ const features = [
   },
   {
     icon: Compass,
-    title: "Strategic Compass",
+    title: "Compass",
     body: "Mission, vision, values, and goals to keep everyone pointed north.",
   },
 ];
