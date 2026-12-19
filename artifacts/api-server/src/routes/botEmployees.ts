@@ -1,0 +1,346 @@
+import { Router, type IRouter } from "express";
+import { and, eq, or } from "drizzle-orm";
+import {
+  db,
+  employeeCascadeRemovalsTable,
+  invitationsTable,
+  membershipRemovalsTable,
+  membershipsTable,
+  onboardingAssignmentsTable,
+  organizationsTable,
+  usersTable,
+} from "@workspace/db";
+import {
+  createBotEmployeeHandlers,
+  encodePriorRole,
+  type BotEmployee,
+  type BotEmployeeStore,
+  type CascadeRemovalRecord,
+  type MembershipRecord,
+} from "../lib/botEmployees";
+import { normalizeMemberEmail } from "../lib/membershipAccess";
+import { stopEmailOnboardingForRecipientInTransaction } from "../lib/emailOnboarding";
+
+/**
+ * OpsFix Direction #3 — Hub #65 cascade endpoints. Mounted in app.ts
+ * after the JSON body parser and before pane/Clerk auth: these are
+ * machine-to-machine routes authenticated only by the bot bearer
+ * (GEORGE_API_TOKEN, sent by the Hub as EMPLOYEE_SYNC_BOT_TOKEN).
+ * See lib/botEmployees.ts for the contract and model mapping.
+ */
+
+const dbStore: BotEmployeeStore = {
+  async listEmployees(organizationId): Promise<BotEmployee[]> {
+    const activeRows = await db
+      .select({
+        id: membershipsTable.id,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(
+        organizationId === null
+          ? undefined
+          : eq(membershipsTable.organizationId, organizationId),
+      )
+      .orderBy(membershipsTable.id);
+    const removalRows = await db
+      .select({
+        id: employeeCascadeRemovalsTable.priorMembershipId,
+        email: employeeCascadeRemovalsTable.email,
+        name: usersTable.name,
+        priorRole: employeeCascadeRemovalsTable.priorRole,
+        priorGroupKey: employeeCascadeRemovalsTable.priorGroupKey,
+      })
+      .from(employeeCascadeRemovalsTable)
+      .innerJoin(usersTable, eq(employeeCascadeRemovalsTable.userId, usersTable.id))
+      .where(
+        organizationId === null
+          ? undefined
+          : eq(employeeCascadeRemovalsTable.organizationId, organizationId),
+      )
+      .orderBy(employeeCascadeRemovalsTable.id);
+    return [
+      ...activeRows.map((r) => ({
+        id: r.id,
+        email: r.email,
+        phone: null,
+        name: r.name,
+        role: encodePriorRole(r.role, r.groupKey),
+        active: true,
+      })),
+      ...removalRows.map((r) => ({
+        id: r.id,
+        email: r.email,
+        phone: null,
+        name: r.name,
+        role: encodePriorRole(r.priorRole, r.priorGroupKey),
+        active: false,
+      })),
+    ];
+  },
+
+  async getMembershipById(recordId): Promise<MembershipRecord | null> {
+    const [row] = await db
+      .select({
+        id: membershipsTable.id,
+        organizationId: membershipsTable.organizationId,
+        userId: membershipsTable.userId,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(eq(membershipsTable.id, recordId));
+    return row ?? null;
+  },
+
+  async getRemovalByPriorMembershipId(
+    recordId,
+  ): Promise<CascadeRemovalRecord | null> {
+    const [row] = await db
+      .select({
+        id: employeeCascadeRemovalsTable.id,
+        organizationId: employeeCascadeRemovalsTable.organizationId,
+        userId: employeeCascadeRemovalsTable.userId,
+        email: employeeCascadeRemovalsTable.email,
+        name: usersTable.name,
+        priorRole: employeeCascadeRemovalsTable.priorRole,
+        priorGroupKey: employeeCascadeRemovalsTable.priorGroupKey,
+        priorMembershipId: employeeCascadeRemovalsTable.priorMembershipId,
+      })
+      .from(employeeCascadeRemovalsTable)
+      .innerJoin(usersTable, eq(employeeCascadeRemovalsTable.userId, usersTable.id))
+      .where(eq(employeeCascadeRemovalsTable.priorMembershipId, recordId));
+    return row ?? null;
+  },
+
+  async applyDeactivation(membership): Promise<void> {
+    const email = normalizeMemberEmail(membership.email);
+    await db.transaction(async (tx) => {
+      // Same organization-row lock order as team removal / role change /
+      // re-invite, so cascade and owner operations cannot race.
+      await tx
+        .select({ id: organizationsTable.id })
+        .from(organizationsTable)
+        .where(eq(organizationsTable.id, membership.organizationId))
+        .for("update");
+
+      await stopEmailOnboardingForRecipientInTransaction(
+        tx,
+        membership.organizationId,
+        email,
+      );
+
+      // Tenancy tombstone: a terminated employee must not be silently
+      // re-provisioned by a domain rule or stale invitation.
+      await tx
+        .insert(membershipRemovalsTable)
+        .values({
+          organizationId: membership.organizationId,
+          userId: membership.userId,
+          email,
+          removedByUserId: null,
+        })
+        .onConflictDoUpdate({
+          target: [
+            membershipRemovalsTable.organizationId,
+            membershipRemovalsTable.userId,
+          ],
+          set: { email, removedByUserId: null, removedAt: new Date() },
+        });
+
+      // Exact prior role/group + record_id for idempotent deactivate
+      // and exact reactivate.
+      await tx
+        .insert(employeeCascadeRemovalsTable)
+        .values({
+          organizationId: membership.organizationId,
+          userId: membership.userId,
+          email,
+          priorRole: membership.role,
+          priorGroupKey: membership.groupKey,
+          priorMembershipId: membership.id,
+        })
+        .onConflictDoUpdate({
+          target: [
+            employeeCascadeRemovalsTable.organizationId,
+            employeeCascadeRemovalsTable.userId,
+          ],
+          set: {
+            email,
+            priorRole: membership.role,
+            priorGroupKey: membership.groupKey,
+            priorMembershipId: membership.id,
+            removedAt: new Date(),
+          },
+        });
+
+      // A pending invite or onboarding grant must not become an implicit
+      // re-entry path (mirrors team removal).
+      await tx
+        .delete(invitationsTable)
+        .where(
+          and(
+            eq(invitationsTable.organizationId, membership.organizationId),
+            eq(invitationsTable.email, email),
+            eq(invitationsTable.status, "pending"),
+          ),
+        );
+      await tx
+        .update(onboardingAssignmentsTable)
+        .set({ status: "revoked" })
+        .where(
+          and(
+            eq(onboardingAssignmentsTable.organizationId, membership.organizationId),
+            eq(onboardingAssignmentsTable.email, email),
+            eq(onboardingAssignmentsTable.status, "pending"),
+          ),
+        );
+
+      // Safe removal: only the membership (access) goes. The user row
+      // and all history (tasks, memos, goals, meetings…) stay intact.
+      await tx
+        .delete(membershipsTable)
+        .where(
+          and(
+            eq(membershipsTable.id, membership.id),
+            eq(membershipsTable.organizationId, membership.organizationId),
+          ),
+        );
+    });
+  },
+
+  async getUserByEmail(email) {
+    const [row] = await db
+      .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name })
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+    if (row) return row;
+    // Emails are stored as supplied at signup; fall back to a
+    // case-insensitive match on the normalized address.
+    const rows = await db
+      .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name })
+      .from(usersTable);
+    return rows.find((r) => normalizeMemberEmail(r.email) === email) ?? null;
+  },
+
+  async getRemovalForUser(organizationId, userId, email) {
+    const [row] = await db
+      .select({
+        id: employeeCascadeRemovalsTable.id,
+        organizationId: employeeCascadeRemovalsTable.organizationId,
+        userId: employeeCascadeRemovalsTable.userId,
+        email: employeeCascadeRemovalsTable.email,
+        name: usersTable.name,
+        priorRole: employeeCascadeRemovalsTable.priorRole,
+        priorGroupKey: employeeCascadeRemovalsTable.priorGroupKey,
+        priorMembershipId: employeeCascadeRemovalsTable.priorMembershipId,
+      })
+      .from(employeeCascadeRemovalsTable)
+      .innerJoin(usersTable, eq(employeeCascadeRemovalsTable.userId, usersTable.id))
+      .where(
+        and(
+          organizationId === null
+            ? undefined
+            : eq(employeeCascadeRemovalsTable.organizationId, organizationId),
+          or(
+            eq(employeeCascadeRemovalsTable.userId, userId),
+            eq(employeeCascadeRemovalsTable.email, email),
+          ),
+        ),
+      );
+    return row ?? null;
+  },
+
+  async getMembership(userId, organizationId) {
+    const [row] = await db
+      .select({
+        id: membershipsTable.id,
+        organizationId: membershipsTable.organizationId,
+        userId: membershipsTable.userId,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(
+        and(
+          eq(membershipsTable.userId, userId),
+          eq(membershipsTable.organizationId, organizationId),
+        ),
+      );
+    return row ?? null;
+  },
+
+  async applyReactivation(input): Promise<void> {
+    await db.transaction(async (tx) => {
+      await tx
+        .select({ id: organizationsTable.id })
+        .from(organizationsTable)
+        .where(eq(organizationsTable.id, input.organizationId))
+        .for("update");
+
+      await tx
+        .delete(employeeCascadeRemovalsTable)
+        .where(
+          and(
+            eq(employeeCascadeRemovalsTable.organizationId, input.organizationId),
+            eq(employeeCascadeRemovalsTable.userId, input.userId),
+          ),
+        );
+      await tx
+        .delete(membershipRemovalsTable)
+        .where(
+          and(
+            eq(membershipRemovalsTable.organizationId, input.organizationId),
+            or(
+              eq(membershipRemovalsTable.userId, input.userId),
+              eq(membershipRemovalsTable.email, input.email),
+            ),
+          ),
+        );
+
+      // Restore access with the exact prior role/group — upsert so a
+      // repeat reactivate (or a membership an owner already restored)
+      // converges on the recorded role instead of erroring.
+      await tx
+        .insert(membershipsTable)
+        .values({
+          userId: input.userId,
+          organizationId: input.organizationId,
+          role: input.role,
+          groupKey: input.groupKey,
+        })
+        .onConflictDoUpdate({
+          target: [membershipsTable.userId, membershipsTable.organizationId],
+          set: { role: input.role, groupKey: input.groupKey },
+        });
+    });
+  },
+};
+
+export function createBotEmployeesRouter(
+  store: BotEmployeeStore = dbStore,
+  token: () => string | undefined = () => process.env.GEORGE_API_TOKEN,
+): IRouter {
+  const router: IRouter = Router();
+  const handlers = createBotEmployeeHandlers({ store, token });
+  router.get("/bot/employees", (req, res) => void handlers.list(req, res));
+  router.post("/bot/employees/deactivate", (req, res) =>
+    void handlers.deactivate(req, res),
+  );
+  router.post("/bot/employees/reactivate", (req, res) =>
+    void handlers.reactivate(req, res),
+  );
+  return router;
+}
+
+export default createBotEmployeesRouter();
