@@ -56,3 +56,42 @@ Builder 4 acked first (Hub lane STATUS, commit 51573626, 23:27 CT, inside the cl
 
 ## Direction #2 — OpsFix restructure (issued Dec 16, 2026; full text on Builder 4's Hub lane DIRECTION.md)
 Sean approved the drafted direction Dec 16, 2026 (audit rulings complete except Memos, deferred behind the audit gate). Summary: Flow renames to The Basics; Command Center stays as the audited index; Basics first, Compass below on every position page (one record, one search result, permission-gated); unreviewed sections show Sean's audit notice instead of old content; Projects kept behind Leadership; Playbooks kept and aligned per-entry to the Basics; Apps wins tool logins; Getting Started pulled into Ask; Role Wheel + Team pages rebuilt to 5 positions with Parts; Front of House Guidelines, Company Standards, Technician Standards slotted in as their own views; Sales Step 2 training element labeled "How to Properly Write Up a Ticket" (ShopCoach 64/65), no invented URL. Relay terms from Direction #1 apply (B4 builds on ShopOS staging, George merges + publishes).
+
+---
+
+## Direction #3 — Employee offboarding cascade endpoints (Hub #65 app side) (issued 2026-12-19, George — Sean ordered)
+
+**Why:** The Hub employee-offboarding cascade (Hub Direction #65, live) removes a terminated employee from every app automatically — HireFix is the trigger, and when an employee is removed there, their access is stripped from ALL apps with no manual cleanup, and restored with the exact prior role if they are reactivated. Only ShopCoach and HireFix have the app-side endpoints today. This lane's app is one of the 8 still missing them, so a terminated employee keeps access here until someone cleans it up by hand. Sean ordered this closed now.
+
+**Template:** ShopCoach Direction #17 (built Dec 19, 2026, live) is the proven implementation of this exact contract — mirror it.
+
+**Contract (quoted exactly from the Hub's employee-access-sync-store.ts header — this is the interface the Hub poller calls):**
+
+```
+  Each cascade app (base URL EMPLOYEE_SYNC_<APPKEY>_URL):
+    GET  {base}/bot/employees?shop_id=<uuid>
+         -> { employees: [{ id, email, phone, name, role, active }] }
+    POST {base}/bot/employees/deactivate
+         { shop_id, record_id, safe_removal } -> { prior_role }
+         safe_removal=true is ShopCoach's Direction #16 safe-removal
+         (audit preserved, never a bare delete).
+    POST {base}/bot/employees/reactivate
+         { shop_id, email, phone, name, prior_role } -> {}
+  All calls carry Authorization: Bearer $EMPLOYEE_SYNC_BOT_TOKEN and a
+  10s timeout (the receiver-probe pattern: a cold origin waking up is
+  not a failure verdict by itself, but it is flagged and retried).
+```
+
+**Build:**
+1. `GET {base}/bot/employees?shop_id=<uuid>` → `{ employees: [{ id, email, phone, name, role, active }] }` listing this app's employee/user records for the shop.
+2. `POST {base}/bot/employees/deactivate` with `{ shop_id, record_id, safe_removal }` → `{ prior_role }`. Deactivation must record the employee's role at removal time and return it as `prior_role`. Safe removal: preserve the employee's history/audit records — never a bare delete. Deactivate must be **idempotent**: a repeat call for an already-deactivated record succeeds and returns the same recorded `prior_role`, never an error and never a second destructive action.
+3. `POST {base}/bot/employees/reactivate` with `{ shop_id, email, phone, name, prior_role }` → `{}`. Reactivation restores access with the **exact prior role** recorded at deactivation — not a default role.
+4. **Auth: bot token only.** Every one of these routes requires `Authorization: Bearer <token>` validated against this app's existing bot token (the GEORGE_API_TOKEN value — the Hub sends it as EMPLOYEE_SYNC_BOT_TOKEN; same value). No Clerk session, no user login: these are machine-to-machine routes. Missing or wrong token → 401. The routes must not be reachable without the token.
+
+**Acceptance criteria (all must hold; prove each in the suite):**
+- Tests cover all three routes: list shape matches the contract exactly (id, email, phone, name, role, active); deactivate returns and records `prior_role`; a second deactivate on the same record is a no-op success (idempotent); reactivate restores the exact recorded prior role; unauthenticated and wrong-token calls to each route return 401.
+- Deactivation preserves the employee's existing records/history in this app (safe removal) — a test proves the history survives deactivation.
+- Full suite green + typecheck clean; counts in STATUS.md.
+- Build-Right Rules v1 apply.
+
+**Then:** report "Built — ball is with George for review/publish" in STATUS.md with commit sha and proof numbers. George reviews, merges, publishes, sets the Hub-side EMPLOYEE_SYNC_<APPKEY>_URL secret, and runs the live sync to verify. Do NOT publish.
