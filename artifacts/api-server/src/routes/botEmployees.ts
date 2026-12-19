@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import {
   db,
   employeeCascadeRemovalsTable,
@@ -217,17 +217,13 @@ const dbStore: BotEmployeeStore = {
   },
 
   async getUserByEmail(email) {
+    // Emails are stored as supplied at signup; match case-insensitively
+    // against the normalized address the Hub sends.
     const [row] = await db
       .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name })
       .from(usersTable)
-      .where(eq(usersTable.email, email));
-    if (row) return row;
-    // Emails are stored as supplied at signup; fall back to a
-    // case-insensitive match on the normalized address.
-    const rows = await db
-      .select({ id: usersTable.id, email: usersTable.email, name: usersTable.name })
-      .from(usersTable);
-    return rows.find((r) => normalizeMemberEmail(r.email) === email) ?? null;
+      .where(sql`lower(${usersTable.email}) = ${email}`);
+    return row ?? null;
   },
 
   async getRemovalForUser(organizationId, userId, email) {
