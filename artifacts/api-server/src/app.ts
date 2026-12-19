@@ -15,6 +15,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import opsFixActivityRouter from "./routes/opsfixActivity";
+import botEmployeesRouter from "./routes/botEmployees";
 import { selectClerkMiddleware, sharedRequestHost } from "./middlewares/sharedClerk";
 import { paneSessionAuth } from "./middlewares/paneSession";
 import { logger } from "./lib/logger";
@@ -103,6 +104,9 @@ app.post("/api/hub-handoff/redeem", (req, res, next) => {
 });
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Hub #65 cascade endpoints authenticate their own bot bearer, not a
+// Clerk session — mount after the JSON parser, before pane/Clerk auth.
+app.use("/api", botEmployeesRouter);
 
 // Resolve any Hub pane session before Clerk runs: tenancy treats it as the
 // authoritative identity whenever it is present (Clerk's cookie cannot
