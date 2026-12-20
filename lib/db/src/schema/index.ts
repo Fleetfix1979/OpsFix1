@@ -17,3 +17,4 @@ export * from "./knowledge-search-units";
 export * from "./userFeedback";
 export * from "./assistantDailyReports";
 export * from "./emailOnboardingTemplates";
+export * from "./employeeCascade";

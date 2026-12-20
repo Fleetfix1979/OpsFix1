@@ -1,0 +1,44 @@
+# OpsFix STATUS — Builder 4
+
+## Ack: Direction #3 — employee offboarding cascade endpoints (Hub #65 app side) (2026-12-19 ~17:52 CST)
+
+Ack: Direction #3 (landed OpsFix1 main 3169ab5f 17:46 CST). Acked first in ShopOS STATUS.md at 2f6c2156 (no STATUS.md existed here; lane/opsfix is stale Dec 4). Token write reach to OpsFix1 now works (branch create succeeded — the Dec 15/16 403 is gone), so this was built directly on new lane branch `lane/opsfix-cascade-3` off 3169ab5f, no relay needed.
+
+## Direction #3 BUILT — cascade endpoints (2026-12-19)
+
+Commits on lane/opsfix-cascade-3: ae8f1a46 (contract logic lib/botEmployees.ts), 76092feb (hermetic tests), 3d4bfe2f (employee_cascade_removals table), 345faadd (DB-backed route), 78a78a6b (schema export), ec688b46 (app mount), ed346727 (case-insensitive user lookup).
+
+What was built, per the Hub contract:
+- `GET /api/bot/employees?shop_id=` -> `{ employees: [{ id, email, phone, name, role, active }] }` — memberships are the employee records (id = memberships.id); cascade-deactivated people list as active:false with their recorded prior role. phone is null (OpsFix users have no phone column; never invented).
+- `POST /api/bot/employees/deactivate { shop_id, record_id, safe_removal }` -> `{ prior_role }` — records exact prior role+group in new feature-scoped `employee_cascade_removals` table, writes the existing membership_removals tombstone (tenancy cannot silently re-provision), deletes pending invitations, revokes pending onboarding assignments, stops email onboarding, then deletes only the membership. User row and all history (tasks/memos/goals) preserved — safe removal. Idempotent: repeat call for the same record_id returns the same recorded prior_role, no second destructive action. prior_role encodes role+group as `role` or `role:groupKey` (e.g. `member:technicians`), opaque to the Hub.
+- `POST /api/bot/employees/reactivate { shop_id, email, phone, name, prior_role }` -> `{}` — clears cascade + tombstone rows and upserts the membership with the exact prior role/group, never a default. Unknown employee -> 404, invalid prior_role -> 400 (fail loudly, never silently).
+- Auth: bot token only (`GEORGE_API_TOKEN`, timing-safe compare, same pattern as /bot/opsfix-activity), mounted in app.ts after the JSON parser and before pane/Clerk auth. Missing/wrong token -> 401 on all three routes. No Clerk session involved.
+- Transactions take the same organization-row lock order as team removal/role change/re-invite.
+
+Proof actually run: hermetic suite `artifacts/api-server/test/bot-employees.test.ts` PASS 6/6 locally (node --test; in-memory store mirroring DB semantics): exact list shape; 401 missing+wrong token on all three routes; deactivate records/returns prior_role, history survives, repeat is no-op success with same prior_role; reactivate restores exact role+group; unknown record 404 / invalid prior_role 400 / unknown employee 404; encoding round-trip. Standalone tsc parse of new files clean apart from missing local node types. NOT run: full workspace typecheck/build and the isolated-DB suite (no deps/DB on this VM) — George's at review/publish. No live call proven.
+
+Honest limits / George decisions:
+1. shop_id mapping: OpsFix organizations have integer ids and no Hub shop-uuid column. Numeric shop_id scopes to that org; a uuid shop_id is unmapped, so list falls back to all organizations for the trusted bot caller and deactivate/reactivate resolve by record_id/tombstone. If George wants exact shop scoping, add a shop_id column on organizations and map it — flagged, not silently assumed. Ambiguous cross-org matches remain the Hub's to flag (nothing removed).
+2. Schema: new table only (per repo guidance, no hot-table columns); reaches prod via the Publish diff — ship code+schema in one republish, do not deploy code ahead of the table.
+3. Last-owner: cascade deactivation does not apply the team-removal last-owner guard — Direction #3 / Sean's rule is removal everywhere with no exception stated. George: rule if an owner termination should ever be refused here.
+4. George still owns: review/merge lane/opsfix-cascade-3, publish (with schema diff), set Hub EMPLOYEE_SYNC_OPSFIX_URL (base must resolve to this app's /api) + confirm EMPLOYEE_SYNC_BOT_TOKEN equals this app's GEORGE_API_TOKEN, then live terminate/reactivate proof.
+
+Built — ball is with George for review/publish.
+
+## Ack: Direction #4 — Cascade contract alignment fixes (Builder 4, Dec 19, 2026 ~19:00 CST)
+
+Ack: Direction #4 (landed OpsFix1 main dbe02273 18:58 CST). Building now on lane/opsfix-cascade-3: (1) unknown record_id deactivate -> 200 {prior_role: null}; (2) reactivate record's stored prior_role wins over body, no-record + existing user restores/creates membership from body prior_role (400 only malformed); (3) last-owner cascade deactivate -> 409, no state change. Hermetic suite extended for all three, counts reported here. shop_id integer-org limitation noted as accepted per direction. George merges/publishes after re-review; also noted HireFix #2/#3 merged to main 0352b755 and Anna-Ai #59 merged 4cecb8c5 — publish/live proof remain George's.
+
+## Direction #4 BUILT — Cascade contract alignment fixes (Builder 4, Dec 19, 2026)
+
+Ack 6c4ef4c8 (~19:00 CST, direction landed main dbe02273 18:58 CST). Commits on lane/opsfix-cascade-3: 8b5f7a0c (lib/botEmployees.ts), 69a5f900 (routes/botEmployees.ts DB store), 6186086e (test/bot-employees.test.ts).
+
+1. Unknown record_id deactivate -> HTTP 200 `{ prior_role: null }`, nothing changed, no removal recorded. Matches Anna/LoanerFix/ShopCoach.
+2. Reactivate: removal record's stored prior_role wins over the body (body not consulted when a record exists, so missing/stale body value restores exactly). No removal record + existing user -> membership restored/created from body's prior_role in the named organization; with an unmapped uuid shop_id it uses the user's sole existing organization, and a never-member with no organization named is a 200 no_record no-op. 400 kept only for genuinely malformed calls (no email; no record and missing/invalid prior_role; ambiguous multi-org with no shop_id). Unknown user still 404.
+3. Last-owner guard: cascade deactivate of an organization's last owner -> HTTP 409, no state change, no removal recorded. Enforced in the DB store inside the transaction under the organization-row lock (applyDeactivation returns false), so a concurrent owner removal cannot race past it; mirrors BooksFix #28. Deactivating an owner when another owner exists still succeeds.
+
+Accepted limitation (per direction, not built): shop_id scoping — integer org ids, no Hub uuid column, list falls back to all orgs for the trusted bot caller. No mapping column added.
+
+Proof actually run: hermetic suite `artifacts/api-server/test/bot-employees.test.ts` PASS 9/9 locally (node --test, in-memory store mirroring DB semantics), extended for all three fixes: unknown-id 200/null with no change; record-wins over body owner claim + missing-body exact restore; no-record create from body (member:sales); last-owner 409 with byte-identical memberships + second-owner success. Standalone tsc on lib+test: only missing @types/node / .ts-import-extension errors in this bare environment, no logic type errors. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at re-review/publish, as with #3. Everything else from #3 unchanged.
+
+Built — ball is with George for review/publish.
