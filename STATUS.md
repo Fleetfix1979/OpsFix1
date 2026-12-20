@@ -48,3 +48,8 @@ Built — ball is with George for review/publish.
 George merged Directions #3 + #4 (cascade endpoints + contract alignment fixes) from lane/opsfix-cascade-3 (91502f54) into OpsFix1 main at b13aa354 (19:49 CST). No new direction in DIRECTION.md at that head. Remaining is George's: publish OpsFix, set the Hub-side EMPLOYEE_SYNC_<APPKEY>_URL / bot-token env, and run the live sync proof — merged is not yet published/live, and no live cascade call is claimed here. Nothing owed by Builder 4 on OpsFix.
 
 Built — ball is with George for review/publish.
+
+---
+## Ack: Direction #5 — Cascade sync live errors: reactivate 404s + timeouts (Builder 4, Dec 19, 2026 ~21:42 CST)
+
+Ack: Direction #5 (landed OpsFix1 main bf0f122a 21:35 CST). Building now on lane/opsfix-cascade-3: (1) reactivate unknown user + valid body -> create user + membership with body prior_role, 200 (400 only malformed); (2) diagnose/fix the 4 timeout pairs so every route answers well inside Hub timeout on production data; (3) reproduce Sean's owner-role reactivate 400, report what validation rejected, fix owner restore if that is the cause; (4) extend hermetic suite: unknown-user reactivate creates, owner-role round-trip. Root causes + proof counts + head sha reported here. George reviews/republishes. Note: Hub #68 (poisoned-row purge + ordering + missing-email guard) and HireFix #4 (Sean email) are the coordinator/feed halves of the same live failures, acked in parallel.
