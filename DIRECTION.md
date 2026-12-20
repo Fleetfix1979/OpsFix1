@@ -95,3 +95,15 @@ Sean approved the drafted direction Dec 16, 2026 (audit rulings complete except 
 - Build-Right Rules v1 apply.
 
 **Then:** report "Built — ball is with George for review/publish" in STATUS.md with commit sha and proof numbers. George reviews, merges, publishes, sets the Hub-side EMPLOYEE_SYNC_<APPKEY>_URL secret, and runs the live sync to verify. Do NOT publish.
+
+## Direction #4 — Cascade contract alignment fixes (issued 2026-12-19, George)
+
+George's review of Direction #3 (build on lane/opsfix-cascade-3, tests 6/6): the build is sound, but three deviations from the Hub contract / ShopCoach #17 pattern need fixing before George merges — in the normal Hub flow they would leave OpsFix pairs permanently flagged failed.
+
+1. **Deactivate on an unknown record_id must return HTTP 200 `{ prior_role: null }`** — not 404. The Hub deactivates every terminated employee in every app; a person who was never an OpsFix member is a no_record case, not a failure. Match Anna/LoanerFix/ShopCoach exactly.
+2. **Reactivate restores the REMOVAL RECORD's stored prior_role** (record wins over the request body, same as ShopCoach), and when there is NO removal record and the user exists, restore/create the membership using the body's prior_role instead of 404ing. Keep the 400 only for a genuinely malformed body (missing fields that make the call meaningless) — a well-formed reactivate for a real user must not fail.
+3. **Last-owner guard:** a cascade deactivate that would remove the organization's LAST owner must refuse with HTTP 409 and change nothing (BooksFix #28 has this guard — mirror it). A cascade must never lock an org out of its own app.
+
+The shop_id scoping note (integer org ids, no Hub uuid column — list falls back to all orgs for the trusted bot caller) is ACCEPTED for now; do not build a mapping column in this direction. Note it in STATUS.md as a known accepted limitation.
+
+Acceptance: hermetic suite extended for all three fixes (unknown-id deactivate 200/null; reactivate record-wins + no-record restore; last-owner 409 with no state change) and green on re-run — report counts. Everything else from #3 stays as built. Build-Right Rules v1 apply. George merges and publishes after a clean re-review.
