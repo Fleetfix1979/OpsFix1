@@ -428,7 +428,11 @@ export function createBotEmployeeHandlers(deps: {
     async (req: BotRequest, res: BotResponse): Promise<void> => {
       try {
         await fn(req, res);
-      } catch {
+      } catch (error) {
+        // Direction #6: log server-side before answering. The silent
+        // catch hid the deactivate 500's cause from everyone — the
+        // Hub only ever saw "HTTP 500". Client body unchanged.
+        console.error("bot employees route failed:", error);
         try {
           res.status(500).json({ error: "Internal error" });
         } catch {

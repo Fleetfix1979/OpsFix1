@@ -168,49 +168,62 @@ const dbStore: BotEmployeeStore = {
         email,
       );
 
+      // Direction #6: delete-then-insert under the organization-row
+      // lock, NOT ON CONFLICT upserts. The cascade-removal upsert was
+      // the only deactivate-only statement never proven live, and it
+      // 500'd every real removal in production (list/reactivate,
+      // which only select/delete that table, worked): it depended on
+      // the production table carrying the (organization_id, user_id)
+      // unique constraint for its ON CONFLICT target and a removed_at
+      // default from the Publish schema diff. Plain delete + insert
+      // with explicit removed_at depends on neither, and clearing by
+      // prior_membership_id too removes any stale row that would
+      // trip that unique constraint. The org lock above makes the
+      // delete/insert pair race-safe, same as team removal.
+      //
       // Tenancy tombstone: a terminated employee must not be silently
       // re-provisioned by a domain rule or stale invitation.
       await tx
-        .insert(membershipRemovalsTable)
-        .values({
-          organizationId: membership.organizationId,
-          userId: membership.userId,
-          email,
-          removedByUserId: null,
-        })
-        .onConflictDoUpdate({
-          target: [
-            membershipRemovalsTable.organizationId,
-            membershipRemovalsTable.userId,
-          ],
-          set: { email, removedByUserId: null, removedAt: new Date() },
-        });
+        .delete(membershipRemovalsTable)
+        .where(
+          and(
+            eq(membershipRemovalsTable.organizationId, membership.organizationId),
+            eq(membershipRemovalsTable.userId, membership.userId),
+          ),
+        );
+      await tx.insert(membershipRemovalsTable).values({
+        organizationId: membership.organizationId,
+        userId: membership.userId,
+        email,
+        removedByUserId: null,
+        removedAt: new Date(),
+      });
 
       // Exact prior role/group + record_id for idempotent deactivate
       // and exact reactivate.
       await tx
-        .insert(employeeCascadeRemovalsTable)
-        .values({
-          organizationId: membership.organizationId,
-          userId: membership.userId,
-          email,
-          priorRole: membership.role,
-          priorGroupKey: membership.groupKey,
-          priorMembershipId: membership.id,
-        })
-        .onConflictDoUpdate({
-          target: [
-            employeeCascadeRemovalsTable.organizationId,
-            employeeCascadeRemovalsTable.userId,
-          ],
-          set: {
-            email,
-            priorRole: membership.role,
-            priorGroupKey: membership.groupKey,
-            priorMembershipId: membership.id,
-            removedAt: new Date(),
-          },
-        });
+        .delete(employeeCascadeRemovalsTable)
+        .where(
+          or(
+            and(
+              eq(
+                employeeCascadeRemovalsTable.organizationId,
+                membership.organizationId,
+              ),
+              eq(employeeCascadeRemovalsTable.userId, membership.userId),
+            ),
+            eq(employeeCascadeRemovalsTable.priorMembershipId, membership.id),
+          ),
+        );
+      await tx.insert(employeeCascadeRemovalsTable).values({
+        organizationId: membership.organizationId,
+        userId: membership.userId,
+        email,
+        priorRole: membership.role,
+        priorGroupKey: membership.groupKey,
+        priorMembershipId: membership.id,
+        removedAt: new Date(),
+      });
 
       // A pending invite or onboarding grant must not become an implicit
       // re-entry path (mirrors team removal).

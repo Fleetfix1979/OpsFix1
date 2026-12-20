@@ -75,6 +75,17 @@ function makeStore(state: FakeState): BotEmployeeStore {
         return false;
       }
       state.memberships = state.memberships.filter((m) => m.id !== membership.id);
+      // Direction #6: DB store delete-then-inserts the removal record
+      // (by org+user or prior membership id) under the org lock, so a
+      // stale removal row is replaced, never a unique-conflict 500.
+      state.removals = state.removals.filter(
+        (r) =>
+          !(
+            (r.organizationId === membership.organizationId &&
+              r.userId === membership.userId) ||
+            r.priorMembershipId === membership.id
+          ),
+      );
       state.removals.push({
         id: state.nextRemovalId++,
         organizationId: membership.organizationId,
@@ -526,7 +537,89 @@ test("store failure answers 500 immediately instead of hanging (Direction #5)", 
   store.listEmployees = async () => { throw new Error("db down"); };
   const h = createBotEmployeeHandlers({ store, token: () => TOKEN });
   const { res, captured } = fakeRes();
-  await h.list(authed({ query: { shop_id: "7" } }), res);
+  // Direction #6: the failure is logged server-side, not swallowed —
+  // the silent catch is why the live deactivate 500 had no named cause.
+  const logged: unknown[][] = [];
+  const originalError = console.error;
+  console.error = (...args: unknown[]) => { logged.push(args); };
+  try {
+    await h.list(authed({ query: { shop_id: "7" } }), res);
+  } finally {
+    console.error = originalError;
+  }
   assert.equal(captured.status, 500);
   assert.deepEqual(captured.body, { error: "Internal error" });
+  assert.equal(logged.length, 1, "error logged server-side");
+  assert.match(String(logged[0]?.[1]), /db down/);
+});
+
+test("existing active user deactivate -> list inactive -> reactivate restores (Direction #6)", async () => {
+  // Production shape from George's live report: the Hub sends
+  // { shop_id: <uuid>, record_id, safe_removal: true } for a
+  // terminated employee who HAS a user/membership row — a real
+  // removal, not an unknown-record no-op. That path 500'd live.
+  const state = seed();
+  const h = handlersFor(state);
+  const shopId = "00000000-0000-4000-8000-000000000001";
+
+  const off = fakeRes();
+  await h.deactivate(
+    authed({ body: { shop_id: shopId, record_id: 101, safe_removal: true } }),
+    off.res,
+  );
+  assert.equal(off.captured.status, 200, "deactivate of existing member succeeds");
+  assert.deepEqual(off.captured.body, { prior_role: "member:technicians" });
+  assert.equal(state.removals.length, 1, "removal snapshot recorded");
+
+  const list = fakeRes();
+  await h.list(authed({ query: { shop_id: shopId } }), list.res);
+  assert.equal(list.captured.status, 200);
+  const employees = (list.captured.body as { employees: BotEmployee[] }).employees;
+  assert.equal(
+    employees.find((e) => e.id === 101)?.active,
+    false,
+    "list shows the deactivated employee active:false",
+  );
+
+  const on = fakeRes();
+  await h.reactivate(
+    authed({
+      body: {
+        shop_id: shopId,
+        email: "tech@example.com",
+        phone: null,
+        name: "Tech One",
+        prior_role: "member:technicians",
+      },
+    }),
+    on.res,
+  );
+  assert.equal(on.captured.status, 200);
+  const restored = state.memberships.find((m) => m.userId === 11);
+  assert.equal(restored?.role, "member", "recorded role restored");
+  assert.equal(restored?.groupKey, "technicians", "recorded group restored");
+  assert.equal(state.removals.length, 0, "removal record cleared");
+
+  // A stale removal row (same org+user / prior membership id, e.g.
+  // left by an earlier partial cascade) must not fail the next
+  // deactivate — delete-then-insert replaces it (Direction #6).
+  state.removals.push({
+    id: 999,
+    organizationId: 7,
+    userId: 11,
+    email: "tech@example.com",
+    name: "Tech One",
+    priorRole: "member",
+    priorGroupKey: null,
+    priorMembershipId: restored!.id,
+  });
+  const off2 = fakeRes();
+  await h.deactivate(
+    authed({ body: { shop_id: shopId, record_id: restored!.id, safe_removal: true } }),
+    off2.res,
+  );
+  assert.equal(off2.captured.status, 200, "stale removal row does not 500");
+  assert.deepEqual(off2.captured.body, { prior_role: "member:technicians" });
+  assert.equal(state.removals.length, 1, "stale row replaced, not duplicated");
+  assert.equal(state.removals[0]?.priorGroupKey, "technicians");
 });
