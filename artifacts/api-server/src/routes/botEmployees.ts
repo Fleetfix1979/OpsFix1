@@ -120,8 +120,9 @@ const dbStore: BotEmployeeStore = {
     return row ?? null;
   },
 
-  async applyDeactivation(membership): Promise<void> {
+  async applyDeactivation(membership): Promise<boolean> {
     const email = normalizeMemberEmail(membership.email);
+    let applied = true;
     await db.transaction(async (tx) => {
       // Same organization-row lock order as team removal / role change /
       // re-invite, so cascade and owner operations cannot race.
@@ -130,6 +131,27 @@ const dbStore: BotEmployeeStore = {
         .from(organizationsTable)
         .where(eq(organizationsTable.id, membership.organizationId))
         .for("update");
+
+      // Direction #4 last-owner guard (mirrors BooksFix #28): a
+      // cascade deactivate that would remove the organization's last
+      // owner refuses and changes nothing. Checked inside the
+      // transaction, under the organization-row lock, so a concurrent
+      // owner removal cannot race past it.
+      if (membership.role === "owner") {
+        const owners = await tx
+          .select({ id: membershipsTable.id })
+          .from(membershipsTable)
+          .where(
+            and(
+              eq(membershipsTable.organizationId, membership.organizationId),
+              eq(membershipsTable.role, "owner"),
+            ),
+          );
+        if (owners.length <= 1) {
+          applied = false;
+          return;
+        }
+      }
 
       await stopEmailOnboardingForRecipientInTransaction(
         tx,
@@ -214,6 +236,7 @@ const dbStore: BotEmployeeStore = {
           ),
         );
     });
+    return applied;
   },
 
   async getUserByEmail(email) {
@@ -274,6 +297,22 @@ const dbStore: BotEmployeeStore = {
         ),
       );
     return row ?? null;
+  },
+
+  async listMembershipsForUser(userId) {
+    return db
+      .select({
+        id: membershipsTable.id,
+        organizationId: membershipsTable.organizationId,
+        userId: membershipsTable.userId,
+        email: usersTable.email,
+        name: usersTable.name,
+        role: membershipsTable.role,
+        groupKey: membershipsTable.groupKey,
+      })
+      .from(membershipsTable)
+      .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+      .where(eq(membershipsTable.userId, userId));
   },
 
   async applyReactivation(input): Promise<void> {
