@@ -28,3 +28,17 @@ Built — ball is with George for review/publish.
 ## Ack: Direction #4 — Cascade contract alignment fixes (Builder 4, Dec 19, 2026 ~19:00 CST)
 
 Ack: Direction #4 (landed OpsFix1 main dbe02273 18:58 CST). Building now on lane/opsfix-cascade-3: (1) unknown record_id deactivate -> 200 {prior_role: null}; (2) reactivate record's stored prior_role wins over body, no-record + existing user restores/creates membership from body prior_role (400 only malformed); (3) last-owner cascade deactivate -> 409, no state change. Hermetic suite extended for all three, counts reported here. shop_id integer-org limitation noted as accepted per direction. George merges/publishes after re-review; also noted HireFix #2/#3 merged to main 0352b755 and Anna-Ai #59 merged 4cecb8c5 — publish/live proof remain George's.
+
+## Direction #4 BUILT — Cascade contract alignment fixes (Builder 4, Dec 19, 2026)
+
+Ack 6c4ef4c8 (~19:00 CST, direction landed main dbe02273 18:58 CST). Commits on lane/opsfix-cascade-3: 8b5f7a0c (lib/botEmployees.ts), 69a5f900 (routes/botEmployees.ts DB store), 6186086e (test/bot-employees.test.ts).
+
+1. Unknown record_id deactivate -> HTTP 200 `{ prior_role: null }`, nothing changed, no removal recorded. Matches Anna/LoanerFix/ShopCoach.
+2. Reactivate: removal record's stored prior_role wins over the body (body not consulted when a record exists, so missing/stale body value restores exactly). No removal record + existing user -> membership restored/created from body's prior_role in the named organization; with an unmapped uuid shop_id it uses the user's sole existing organization, and a never-member with no organization named is a 200 no_record no-op. 400 kept only for genuinely malformed calls (no email; no record and missing/invalid prior_role; ambiguous multi-org with no shop_id). Unknown user still 404.
+3. Last-owner guard: cascade deactivate of an organization's last owner -> HTTP 409, no state change, no removal recorded. Enforced in the DB store inside the transaction under the organization-row lock (applyDeactivation returns false), so a concurrent owner removal cannot race past it; mirrors BooksFix #28. Deactivating an owner when another owner exists still succeeds.
+
+Accepted limitation (per direction, not built): shop_id scoping — integer org ids, no Hub uuid column, list falls back to all orgs for the trusted bot caller. No mapping column added.
+
+Proof actually run: hermetic suite `artifacts/api-server/test/bot-employees.test.ts` PASS 9/9 locally (node --test, in-memory store mirroring DB semantics), extended for all three fixes: unknown-id 200/null with no change; record-wins over body owner claim + missing-body exact restore; no-record create from body (member:sales); last-owner 409 with byte-identical memberships + second-owner success. Standalone tsc on lib+test: only missing @types/node / .ts-import-extension errors in this bare environment, no logic type errors. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at re-review/publish, as with #3. Everything else from #3 unchanged.
+
+Built — ball is with George for review/publish.
