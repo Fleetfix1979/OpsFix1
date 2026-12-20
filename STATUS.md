@@ -72,3 +72,8 @@ Built — ball is with George for review/publish.
 George merged Direction #5 to OpsFix1 main at 012f3aad (Dec 19, 2026 ~23:49 CST, "Merge Direction #5: cascade reactivate-create, timeout guard, owner restore"), carrying the lane build reported above at 4a04f466 (hermetic suite PASS 11/11). No new direction landed with the merge. Remaining is George's: publish/republish OpsFix1 (incl. any schema Publish diff), then live Hub employee-sync proof — no live cascade call is proven yet from Builder 4's seat. Nothing open owed by Builder 4 on this lane.
 
 Built — ball is with George for review/publish.
+
+---
+## Ack: Direction #6 — Cascade deactivate HTTP 500 for terminated employees (Builder 4, Dec 20, 2026 ~04:55 CST)
+
+Ack: Direction #6 (landed OpsFix1 main 4c7336db ~04:52 CST). Building now on lane/opsfix-cascade-3: (1) reproduce/name root cause of deactivate 500 for existing active membership (Studyvin/Nally/Brown/McEvoy) from code before fixing; (2) fix so deactivate snapshots prior_role, deactivates membership, returns 200 { prior_role }; (3) extend hermetic suite with existing-active-user deactivate -> list active:false -> reactivate restores recorded role round-trip. Proof counts + head sha reported here. Ball is with George to review, merge, and republish.
