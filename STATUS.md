@@ -24,3 +24,7 @@ Honest limits / George decisions:
 4. George still owns: review/merge lane/opsfix-cascade-3, publish (with schema diff), set Hub EMPLOYEE_SYNC_OPSFIX_URL (base must resolve to this app's /api) + confirm EMPLOYEE_SYNC_BOT_TOKEN equals this app's GEORGE_API_TOKEN, then live terminate/reactivate proof.
 
 Built — ball is with George for review/publish.
+
+## Ack: Direction #4 — Cascade contract alignment fixes (Builder 4, Dec 19, 2026 ~19:00 CST)
+
+Ack: Direction #4 (landed OpsFix1 main dbe02273 18:58 CST). Building now on lane/opsfix-cascade-3: (1) unknown record_id deactivate -> 200 {prior_role: null}; (2) reactivate record's stored prior_role wins over body, no-record + existing user restores/creates membership from body prior_role (400 only malformed); (3) last-owner cascade deactivate -> 409, no state change. Hermetic suite extended for all three, counts reported here. shop_id integer-org limitation noted as accepted per direction. George merges/publishes after re-review; also noted HireFix #2/#3 merged to main 0352b755 and Anna-Ai #59 merged 4cecb8c5 — publish/live proof remain George's.
