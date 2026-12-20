@@ -119,3 +119,16 @@ Your job:
 2. Timeouts: find why 4 pairs timed out (slow query? cold path? an await that never resolves on real data?) and fix it — every route must answer well inside the Hub's timeout on production data.
 3. Sean's pair returned HTTP 400 — reproduce with an owner-role reactivate payload and report what your validation rejected; if owner role handling is the cause, fix it (the cascade must be able to restore an owner).
 4. Extend the hermetic suite: unknown-user reactivate creates; owner-role reactivate round-trip. Report root causes + proof counts + head sha in STATUS.md. Ball is with George to review and republish.
+
+---
+
+## Direction #6 — Cascade deactivate returns HTTP 500 for terminated employees (issued by George, Dec 20, 2026, ~4:52 AM CST)
+
+Context: Publish Train #3 landed Dec 20 (~4:40 AM, OpsFix main 012f3aa live). The Hub's post-train sync (Dec 20, 4:48 AM) dropped flagged failures 46 → 8. The 4 OpsFix failures are ALL deactivate (remove) attempts for the four terminated employees — Faylon Studyvin, Jesse Nally, Ryan Brown, Tom McEvoy — each returning "bot route failed: HTTP 500". Reactivate and list paths are working (6 pairs in sync). This is the last OpsFix cascade defect.
+
+Do:
+1. Reproduce the 500 on the deactivate route with a production-shaped payload (the Hub sends { shop_id, record_id, safe_removal } for a terminated employee who HAS a user/membership row in OpsFix — these are real removals, not unknown-record no-ops). Name the root cause in STATUS.md BEFORE fixing, proven from code/logs, not guessed.
+2. Fix it so deactivate succeeds per the contract: snapshot the removal record with prior_role, deactivate the user/membership, return 200 { prior_role }.
+3. Extend the hermetic suite: deactivate of an existing active user round-trip (deactivate → list shows active:false → reactivate restores the recorded role). Report proof counts + head sha in STATUS.md.
+
+Standing orders (12, atop this file) apply. Ack ≤10 min, first commit ≤20 min. Ball is with George to review, merge, and republish.
