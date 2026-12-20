@@ -85,8 +85,13 @@ export interface BotEmployeeStore {
   getRemovalByPriorMembershipId(
     recordId: number,
   ): Promise<CascadeRemovalRecord | null>;
-  /** Transactionally tombstone + record prior role + drop the membership. */
-  applyDeactivation(membership: MembershipRecord): Promise<void>;
+  /**
+   * Transactionally tombstone + record prior role + drop the membership.
+   * Returns false, changing nothing, when the membership is the
+   * organization's last owner (Direction #4: a cascade must never lock
+   * an org out of its own app).
+   */
+  applyDeactivation(membership: MembershipRecord): Promise<boolean>;
   getUserByEmail(
     email: string,
   ): Promise<{ id: number; email: string; name: string } | null>;
@@ -99,6 +104,7 @@ export interface BotEmployeeStore {
     userId: number,
     organizationId: number,
   ): Promise<MembershipRecord | null>;
+  listMembershipsForUser(userId: number): Promise<MembershipRecord[]>;
   /** Transactionally clear tombstones and restore the exact prior role. */
   applyReactivation(input: {
     userId: number;
@@ -234,7 +240,14 @@ export function createBotEmployeeHandlers(deps: {
     const membership = await deps.store.getMembershipById(recordId);
     if (membership) {
       const priorRole = encodePriorRole(membership.role, membership.groupKey);
-      await deps.store.applyDeactivation(membership);
+      const applied = await deps.store.applyDeactivation(membership);
+      if (!applied) {
+        // Last owner: refuse, change nothing (Direction #4).
+        res.status(409).json({
+          error: "Cannot deactivate the organization's last owner",
+        });
+        return;
+      }
       res.status(200).json({ prior_role: priorRole });
       return;
     }
@@ -247,7 +260,11 @@ export function createBotEmployeeHandlers(deps: {
       });
       return;
     }
-    res.status(404).json({ error: "Employee record not found" });
+    // Direction #4: the Hub deactivates every terminated employee in
+    // every app. A record_id this app never had is a no_record case,
+    // not a failure — 200 with prior_role null, matching
+    // Anna/LoanerFix/ShopCoach exactly.
+    res.status(200).json({ prior_role: null });
   }
 
   async function reactivate(req: BotRequest, res: BotResponse): Promise<void> {
@@ -257,11 +274,6 @@ export function createBotEmployeeHandlers(deps: {
       typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (!email) {
       res.status(400).json({ error: "email is required" });
-      return;
-    }
-    const decoded = decodePriorRole(body.prior_role);
-    if (!decoded) {
-      res.status(400).json({ error: "prior_role is required and must be valid" });
       return;
     }
     const user = await deps.store.getUserByEmail(email);
@@ -275,10 +287,59 @@ export function createBotEmployeeHandlers(deps: {
       user.id,
       email,
     );
-    const organizationId = removal?.organizationId ?? shopOrganizationId;
-    if (organizationId === null) {
-      res.status(404).json({ error: "No deactivated record for employee" });
+    if (removal) {
+      // Direction #4: the removal record's stored prior_role wins over
+      // the request body (same as ShopCoach). The body value is not
+      // consulted, so a stale or missing body prior_role cannot fail
+      // or alter an exact restore.
+      const recorded = decodePriorRole(
+        encodePriorRole(removal.priorRole, removal.priorGroupKey),
+      );
+      if (!recorded) {
+        res.status(400).json({ error: "Recorded prior_role is invalid" });
+        return;
+      }
+      await deps.store.applyReactivation({
+        userId: user.id,
+        email,
+        organizationId: removal.organizationId,
+        role: recorded.role,
+        groupKey: recorded.groupKey,
+        removal,
+      });
+      res.status(200).json({});
       return;
+    }
+    // No removal record: restore/create the membership from the body's
+    // prior_role instead of 404ing (Direction #4). A missing/invalid
+    // prior_role here is genuinely malformed — there is nothing else
+    // to restore from — so it stays a 400.
+    const decoded = decodePriorRole(body.prior_role);
+    if (!decoded) {
+      res.status(400).json({ error: "prior_role is required and must be valid" });
+      return;
+    }
+    let organizationId = shopOrganizationId;
+    if (organizationId === null) {
+      // Unmapped (uuid) shop_id — the accepted limitation in the
+      // header. If the user already belongs to exactly one
+      // organization, that is unambiguously the one to restore.
+      const memberships = await deps.store.listMembershipsForUser(user.id);
+      if (memberships.length === 1) {
+        organizationId = memberships[0]!.organizationId;
+      } else if (memberships.length === 0) {
+        // Never a member here and no organization named: the
+        // no_record counterpart of unknown-id deactivate. Nothing to
+        // restore in this app; a well-formed reactivate for a real
+        // user must not fail (Direction #4).
+        res.status(200).json({});
+        return;
+      } else {
+        res.status(400).json({
+          error: "shop_id is required to choose an organization",
+        });
+        return;
+      }
     }
     await deps.store.applyReactivation({
       userId: user.id,
@@ -286,7 +347,7 @@ export function createBotEmployeeHandlers(deps: {
       organizationId,
       role: decoded.role,
       groupKey: decoded.groupKey,
-      removal,
+      removal: null,
     });
     res.status(200).json({});
   }
