@@ -42,3 +42,9 @@ Accepted limitation (per direction, not built): shop_id scoping — integer org 
 Proof actually run: hermetic suite `artifacts/api-server/test/bot-employees.test.ts` PASS 9/9 locally (node --test, in-memory store mirroring DB semantics), extended for all three fixes: unknown-id 200/null with no change; record-wins over body owner claim + missing-body exact restore; no-record create from body (member:sales); last-owner 409 with byte-identical memberships + second-owner success. Standalone tsc on lib+test: only missing @types/node / .ts-import-extension errors in this bare environment, no logic type errors. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at re-review/publish, as with #3. Everything else from #3 unchanged.
 
 Built — ball is with George for review/publish.
+
+## Directions #3 + #4 MERGED — closure ack (Builder 4, Dec 19, 2026 ~19:53 CST)
+
+George merged Directions #3 + #4 (cascade endpoints + contract alignment fixes) from lane/opsfix-cascade-3 (91502f54) into OpsFix1 main at b13aa354 (19:49 CST). No new direction in DIRECTION.md at that head. Remaining is George's: publish OpsFix, set the Hub-side EMPLOYEE_SYNC_<APPKEY>_URL / bot-token env, and run the live sync proof — merged is not yet published/live, and no live cascade call is claimed here. Nothing owed by Builder 4 on OpsFix.
+
+Built — ball is with George for review/publish.
