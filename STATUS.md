@@ -42,3 +42,27 @@ Accepted limitation (per direction, not built): shop_id scoping — integer org 
 Proof actually run: hermetic suite `artifacts/api-server/test/bot-employees.test.ts` PASS 9/9 locally (node --test, in-memory store mirroring DB semantics), extended for all three fixes: unknown-id 200/null with no change; record-wins over body owner claim + missing-body exact restore; no-record create from body (member:sales); last-owner 409 with byte-identical memberships + second-owner success. Standalone tsc on lib+test: only missing @types/node / .ts-import-extension errors in this bare environment, no logic type errors. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at re-review/publish, as with #3. Everything else from #3 unchanged.
 
 Built — ball is with George for review/publish.
+
+## Directions #3 + #4 MERGED — closure ack (Builder 4, Dec 19, 2026 ~19:53 CST)
+
+George merged Directions #3 + #4 (cascade endpoints + contract alignment fixes) from lane/opsfix-cascade-3 (91502f54) into OpsFix1 main at b13aa354 (19:49 CST). No new direction in DIRECTION.md at that head. Remaining is George's: publish OpsFix, set the Hub-side EMPLOYEE_SYNC_<APPKEY>_URL / bot-token env, and run the live sync proof — merged is not yet published/live, and no live cascade call is claimed here. Nothing owed by Builder 4 on OpsFix.
+
+Built — ball is with George for review/publish.
+
+---
+## Ack: Direction #5 — Cascade sync live errors: reactivate 404s + timeouts (Builder 4, Dec 19, 2026 ~21:42 CST)
+
+Ack: Direction #5 (landed OpsFix1 main bf0f122a 21:35 CST). Building now on lane/opsfix-cascade-3: (1) reactivate unknown user + valid body -> create user + membership with body prior_role, 200 (400 only malformed); (2) diagnose/fix the 4 timeout pairs so every route answers well inside Hub timeout on production data; (3) reproduce Sean's owner-role reactivate 400, report what validation rejected, fix owner restore if that is the cause; (4) extend hermetic suite: unknown-user reactivate creates, owner-role round-trip. Root causes + proof counts + head sha reported here. George reviews/republishes. Note: Hub #68 (poisoned-row purge + ordering + missing-email guard) and HireFix #4 (Sean email) are the coordinator/feed halves of the same live failures, acked in parallel.
+
+---
+## Direction #5 BUILT — reactivate unknown-user create, timeout root cause, Sean 400 reproduced (Builder 4, Dec 19, 2026)
+
+Ack f3483664 (21:42 CST, direction landed OpsFix1 main bf0f122a 21:35 CST). Commits on lane/opsfix-cascade-3: 672230a5 (lib/botEmployees.ts), 880b0129 (routes/botEmployees.ts), 12d27d70 (middlewares/tenancy.ts), be393636 (test/bot-employees.test.ts).
+
+1. Reactivate 404s (the five reactivated employees): unknown user no longer 404s. Valid body (email + name + decodable prior_role) creates the user + membership with the body's prior_role and returns 200; organization resolves from numeric shop_id or the deployment's sole organization (uuid shop_id), ambiguous multi-org still 400s rather than guessing. Existing user with no membership likewise creates in the sole organization. Genuinely malformed bodies (missing/invalid email, no name, no valid prior_role for a create) stay 400 and create nothing. users.clerk_user_id is NOT NULL unique and real rows are Clerk-created, so a cascade-created user carries a marked placeholder (cascade-pending:<email>); tenancy ensureUser adopts that row on the person's first Clerk sign-in with the same verified primary email, so the created membership becomes theirs instead of a duplicate row.
+2. Timeouts root cause: the router fired handlers with `void handlers.*(req,res)` and the handlers had no error catch — any async store/DB failure left the Hub request hanging until its 10s operation timeout. Handlers are now error-guarded: failures answer 500 immediately (Hub flags + retries). Belt: applyDeactivation/applyReactivation transactions set statement_timeout 8s so lock waits error inside the Hub clock instead of hanging; listEmployees runs its two reads in parallel. No slow-query evidence in the code paths themselves (indexed id/email lookups, small tables); cold-origin wake remains possible on first call after idle, now distinguishable because real errors answer 500 instead of timing out.
+3. Sean's 400 reproduced: it was NOT owner-role handling. Owner prior_role decodes and restores fine (round-trip test below). His payload carried email: null from the HireFix feed (HireFix Direction #4), and reactivate rejects that first with 400 "email is required" — exact body asserted in the suite. Fix halves: HireFix #4 (email on the record) and Hub #68 (missing-email guard, no call fired) are built in parallel.
+
+Proof actually run: hermetic suite artifacts/api-server/test/bot-employees.test.ts PASS 11/11 locally (node --test, in-memory store mirroring DB semantics), extended for: unknown-user create (user+membership, group preserved), malformed unknown-user 400 creating nothing, owner round-trip (unknown owner created via uuid shop_id + sole org, deactivate returns prior_role owner, reactivate restores owner), Sean missing-email 400 exact body, store failure answers 500 instead of hanging. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at review/republish. Note the Hub #68 purge will settle the poisoned prior_role-null pairs in_sync without firing restores, so this create path serves genuine restore-or-create cases going forward.
+
+Built — ball is with George for review/publish.

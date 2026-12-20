@@ -23,6 +23,7 @@ import {
   markFirstSignIn,
 } from "../lib/emailOnboarding";
 import { findSharedMember, SHARED_MEMBER_REQUIRED, verifiedPrimaryEmail } from "../lib/sharedClerkIdentity";
+import { cascadePendingClerkId } from "../lib/botEmployees";
 const TRIAL_DAYS = 10;
 
 export interface OrgContext {
@@ -106,6 +107,18 @@ async function ensureUser(clerkUserId: string) {
     [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
     clerkUser.username ||
     primaryEmail;
+
+  // Direction #5: adopt a cascade-created placeholder user (same
+  // verified primary email) so the membership the Hub restore created
+  // belongs to this Clerk identity instead of a duplicate row.
+  if (primaryEmail) {
+    const [adopted] = await db
+      .update(usersTable)
+      .set({ clerkUserId, name })
+      .where(eq(usersTable.clerkUserId, cascadePendingClerkId(primaryEmail)))
+      .returning();
+    if (adopted) return adopted;
+  }
 
   await db
     .insert(usersTable)

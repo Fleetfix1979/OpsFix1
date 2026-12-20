@@ -11,6 +11,7 @@ import {
   usersTable,
 } from "@workspace/db";
 import {
+  cascadePendingClerkId,
   createBotEmployeeHandlers,
   encodePriorRole,
   type BotEmployee,
@@ -31,7 +32,10 @@ import { stopEmailOnboardingForRecipientInTransaction } from "../lib/emailOnboar
 
 const dbStore: BotEmployeeStore = {
   async listEmployees(organizationId): Promise<BotEmployee[]> {
-    const activeRows = await db
+    // Direction #5: both reads in parallel — the list is on the Hub's
+    // 10s clock and neither query depends on the other.
+    const [activeRows, removalRows] = await Promise.all([
+      db
       .select({
         id: membershipsTable.id,
         email: usersTable.email,
@@ -46,8 +50,8 @@ const dbStore: BotEmployeeStore = {
           ? undefined
           : eq(membershipsTable.organizationId, organizationId),
       )
-      .orderBy(membershipsTable.id);
-    const removalRows = await db
+      .orderBy(membershipsTable.id),
+      db
       .select({
         id: employeeCascadeRemovalsTable.priorMembershipId,
         email: employeeCascadeRemovalsTable.email,
@@ -62,7 +66,8 @@ const dbStore: BotEmployeeStore = {
           ? undefined
           : eq(employeeCascadeRemovalsTable.organizationId, organizationId),
       )
-      .orderBy(employeeCascadeRemovalsTable.id);
+      .orderBy(employeeCascadeRemovalsTable.id),
+    ]);
     return [
       ...activeRows.map((r) => ({
         id: r.id,
@@ -124,6 +129,10 @@ const dbStore: BotEmployeeStore = {
     const email = normalizeMemberEmail(membership.email);
     let applied = true;
     await db.transaction(async (tx) => {
+      // Direction #5: answer inside the Hub's 10s timeout — a lock
+      // wait or slow statement errors (flagged + retried) instead of
+      // hanging the request into an operation timeout.
+      await tx.execute(sql`set local statement_timeout = '8000'`);
       // Same organization-row lock order as team removal / role change /
       // re-invite, so cascade and owner operations cannot race.
       await tx
@@ -249,6 +258,30 @@ const dbStore: BotEmployeeStore = {
     return row ?? null;
   },
 
+  async createUser(email, name) {
+    // Direction #5 restore-or-create. users.clerk_user_id is NOT NULL
+    // unique and real rows are Clerk-created, so a cascade-created
+    // user carries a marked placeholder id; tenancy's ensureUser
+    // adopts the row (same verified email) on first Clerk sign-in.
+    const [row] = await db
+      .insert(usersTable)
+      .values({ clerkUserId: cascadePendingClerkId(email), email, name })
+      .onConflictDoUpdate({
+        target: usersTable.clerkUserId,
+        set: { email, name },
+      })
+      .returning({ id: usersTable.id, email: usersTable.email, name: usersTable.name });
+    return row!;
+  },
+
+  async listOrganizationIds() {
+    const rows = await db
+      .select({ id: organizationsTable.id })
+      .from(organizationsTable)
+      .orderBy(organizationsTable.id);
+    return rows.map((r) => r.id);
+  },
+
   async getRemovalForUser(organizationId, userId, email) {
     const [row] = await db
       .select({
@@ -317,6 +350,7 @@ const dbStore: BotEmployeeStore = {
 
   async applyReactivation(input): Promise<void> {
     await db.transaction(async (tx) => {
+      await tx.execute(sql`set local statement_timeout = '8000'`);
       await tx
         .select({ id: organizationsTable.id })
         .from(organizationsTable)

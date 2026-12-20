@@ -23,6 +23,8 @@ import {
 const TOKEN = "test-bot-token";
 
 interface FakeState {
+  organizationIds: number[];
+  nextUserId: number;
   memberships: MembershipRecord[];
   removals: CascadeRemovalRecord[];
   users: { id: number; email: string; name: string }[];
@@ -89,6 +91,14 @@ function makeStore(state: FakeState): BotEmployeeStore {
     async getUserByEmail(email) {
       return state.users.find((u) => u.email === email) ?? null;
     },
+    async createUser(email, name) {
+      const user = { id: state.nextUserId++, email, name };
+      state.users.push(user);
+      return user;
+    },
+    async listOrganizationIds() {
+      return [...state.organizationIds];
+    },
     async getRemovalForUser(organizationId, userId, email) {
       return (
         state.removals.find(
@@ -136,6 +146,8 @@ function makeStore(state: FakeState): BotEmployeeStore {
 
 function seed(): FakeState {
   return {
+    organizationIds: [7],
+    nextUserId: 100,
     users: [
       { id: 11, email: "tech@example.com", name: "Tech One" },
       { id: 12, email: "owner@example.com", name: "Owner One" },
@@ -336,12 +348,34 @@ test("unknown deactivate is 200 prior_role null; malformed reactivate still fail
   );
   assert.equal(badRole.captured.status, 400);
 
+  // Direction #5: unknown user + valid body creates user + membership.
   const ghost = fakeRes();
   await h.reactivate(
-    authed({ body: { shop_id: "7", email: "ghost@example.com", prior_role: "member" } }),
+    authed({
+      body: {
+        shop_id: "7", email: "ghost@example.com", name: "Ghost New",
+        prior_role: "member:sales",
+      },
+    }),
     ghost.res,
   );
-  assert.equal(ghost.captured.status, 404);
+  assert.equal(ghost.captured.status, 200, "unknown user created, not 404");
+  const ghostUser = state.users.find((u) => u.email === "ghost@example.com");
+  assert.ok(ghostUser, "user row created");
+  const ghostMembership = state.memberships.find((m) => m.userId === ghostUser!.id);
+  assert.equal(ghostMembership?.organizationId, 7);
+  assert.equal(ghostMembership?.role, "member");
+  assert.equal(ghostMembership?.groupKey, "sales");
+
+  // Unknown user with a genuinely malformed body (no name / no valid
+  // prior_role) still 400s and creates nothing.
+  const malformed = fakeRes();
+  await h.reactivate(
+    authed({ body: { shop_id: "7", email: "nobody@example.com", prior_role: null } }),
+    malformed.res,
+  );
+  assert.equal(malformed.captured.status, 400);
+  assert.equal(state.users.some((u) => u.email === "nobody@example.com"), false);
 });
 
 test("prior_role encoding round-trips and rejects unknown roles/groups", () => {
@@ -438,4 +472,61 @@ test("last-owner cascade deactivate refuses 409 and changes nothing (Direction #
   await h.deactivate(authed({ body: { shop_id: "7", record_id: 102 } }), res2.res);
   assert.equal(res2.captured.status, 200);
   assert.deepEqual(res2.captured.body, { prior_role: "owner" });
+});
+
+test("owner-role reactivate round-trip + Sean missing-email 400 (Direction #5)", async () => {
+  const state = seed();
+  const h = handlersFor(state);
+  // Unknown owner (uuid shop_id, sole organization resolves): created
+  // as owner — owner prior_role is accepted, not rejected.
+  const on = fakeRes();
+  await h.reactivate(
+    authed({
+      body: {
+        shop_id: "00000000-0000-4000-8000-000000000001",
+        email: "sean@example.com", name: "Sean Owner", prior_role: "owner",
+      },
+    }),
+    on.res,
+  );
+  assert.equal(on.captured.status, 200);
+  const sean = state.users.find((u) => u.email === "sean@example.com")!;
+  const membership = state.memberships.find((m) => m.userId === sean.id);
+  assert.equal(membership?.organizationId, 7, "sole organization resolved");
+  assert.equal(membership?.role, "owner", "owner restored exactly");
+
+  // Round-trip: deactivate (a second owner exists in seed) then
+  // reactivate returns the owner role.
+  const off = fakeRes();
+  await h.deactivate(authed({ body: { shop_id: "7", record_id: membership!.id } }), off.res);
+  assert.equal(off.captured.status, 200);
+  assert.deepEqual(off.captured.body, { prior_role: "owner" });
+  const back = fakeRes();
+  await h.reactivate(
+    authed({ body: { shop_id: "7", email: "sean@example.com", name: "Sean Owner", prior_role: "owner" } }),
+    back.res,
+  );
+  assert.equal(back.captured.status, 200);
+  assert.equal(state.memberships.find((m) => m.userId === sean.id)?.role, "owner");
+
+  // Sean's live 400 reproduced: email null (HireFix feed) is rejected
+  // as "email is required" before any role handling.
+  const noEmail = fakeRes();
+  await h.reactivate(
+    authed({ body: { shop_id: "7", email: null, name: "Sean Owner", prior_role: "owner" } }),
+    noEmail.res,
+  );
+  assert.equal(noEmail.captured.status, 400);
+  assert.deepEqual(noEmail.captured.body, { error: "email is required" });
+});
+
+test("store failure answers 500 immediately instead of hanging (Direction #5)", async () => {
+  const state = seed();
+  const store = makeStore(state);
+  store.listEmployees = async () => { throw new Error("db down"); };
+  const h = createBotEmployeeHandlers({ store, token: () => TOKEN });
+  const { res, captured } = fakeRes();
+  await h.list(authed({ query: { shop_id: "7" } }), res);
+  assert.equal(captured.status, 500);
+  assert.deepEqual(captured.body, { error: "Internal error" });
 });
