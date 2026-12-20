@@ -95,6 +95,18 @@ export interface BotEmployeeStore {
   getUserByEmail(
     email: string,
   ): Promise<{ id: number; email: string; name: string } | null>;
+  /**
+   * Direction #5: create the user row for a reactivate naming a person
+   * with no OpsFix user yet (restore-or-create). The DB store creates a
+   * placeholder Clerk id (cascadePendingClerkId) that tenancy adopts on
+   * the person's first real Clerk sign-in.
+   */
+  createUser(
+    email: string,
+    name: string,
+  ): Promise<{ id: number; email: string; name: string }>;
+  /** All organization ids — a sole organization resolves an unmapped shop_id. */
+  listOrganizationIds(): Promise<number[]>;
   getRemovalForUser(
     organizationId: number | null,
     userId: number,
@@ -114,6 +126,11 @@ export interface BotEmployeeStore {
     groupKey: CascadeGroup | null;
     removal: CascadeRemovalRecord | null;
   }): Promise<void>;
+}
+
+/** Placeholder Clerk id for cascade-created users (Direction #5). */
+export function cascadePendingClerkId(email: string): string {
+  return `cascade-pending:${email.trim().toLowerCase()}`;
 }
 
 export function encodePriorRole(
@@ -213,6 +230,19 @@ export function createBotEmployeeHandlers(deps: {
     return true;
   }
 
+  /**
+   * Numeric shop_id wins; an unmapped (uuid) shop_id resolves to the
+   * sole organization when the deployment has exactly one — otherwise
+   * null (ambiguous, caller 400s rather than guessing an org).
+   */
+  async function resolveOrganizationId(
+    shopOrganizationId: number | null,
+  ): Promise<number | null> {
+    if (shopOrganizationId !== null) return shopOrganizationId;
+    const ids = await deps.store.listOrganizationIds();
+    return ids.length === 1 ? ids[0]! : null;
+  }
+
   async function list(req: BotRequest, res: BotResponse): Promise<void> {
     if (!authorize(req, res)) return;
     const organizationId = parseShopOrganizationId(req.query?.shop_id);
@@ -272,13 +302,47 @@ export function createBotEmployeeHandlers(deps: {
     const body = bodyRecord(req);
     const email =
       typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!email) {
+    if (!email || !email.includes("@")) {
+      // Direction #5 / Sean's pair: this is the 400 his restore hit —
+      // the HireFix feed emitted email: null (HireFix Direction #4),
+      // not an owner-role rejection. Owner prior_role decodes fine.
       res.status(400).json({ error: "email is required" });
       return;
     }
-    const user = await deps.store.getUserByEmail(email);
+    let user = await deps.store.getUserByEmail(email);
     if (!user) {
-      res.status(404).json({ error: "Employee not found" });
+      // Direction #5 restore-or-create: a person who exists in HireFix
+      // but has no OpsFix user row yet gets the user + membership
+      // created from the body, not a 404. Genuinely malformed bodies
+      // (no name, no valid prior_role) stay 400 — there is nothing
+      // honest to create from them.
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const decoded = decodePriorRole(body.prior_role);
+      if (!name || !decoded) {
+        res.status(400).json({
+          error: "name and a valid prior_role are required to create an employee",
+        });
+        return;
+      }
+      const organizationId = await resolveOrganizationId(
+        parseShopOrganizationId(body.shop_id),
+      );
+      if (organizationId === null) {
+        res.status(400).json({
+          error: "shop_id is required to choose an organization",
+        });
+        return;
+      }
+      user = await deps.store.createUser(email, name);
+      await deps.store.applyReactivation({
+        userId: user.id,
+        email,
+        organizationId,
+        role: decoded.role,
+        groupKey: decoded.groupKey,
+        removal: null,
+      });
+      res.status(200).json({});
       return;
     }
     const shopOrganizationId = parseShopOrganizationId(body.shop_id);
@@ -328,12 +392,15 @@ export function createBotEmployeeHandlers(deps: {
       if (memberships.length === 1) {
         organizationId = memberships[0]!.organizationId;
       } else if (memberships.length === 0) {
-        // Never a member here and no organization named: the
-        // no_record counterpart of unknown-id deactivate. Nothing to
-        // restore in this app; a well-formed reactivate for a real
-        // user must not fail (Direction #4).
-        res.status(200).json({});
-        return;
+        // Never a member here. Direction #5: if the deployment has a
+        // sole organization, create the membership there; only when
+        // no organization can be chosen is this the no_record no-op
+        // (Direction #4) — a well-formed reactivate must not fail.
+        organizationId = await resolveOrganizationId(null);
+        if (organizationId === null) {
+          res.status(200).json({});
+          return;
+        }
       } else {
         res.status(400).json({
           error: "shop_id is required to choose an organization",
@@ -352,5 +419,27 @@ export function createBotEmployeeHandlers(deps: {
     res.status(200).json({});
   }
 
-  return { list, deactivate, reactivate };
+  // Direction #5 timeout fix: the router fires these with `void`, so an
+  // async rejection used to leave the Hub request hanging until its
+  // 10s timeout — the live "operation timeout" pairs. Every failure
+  // now answers immediately with a 500 the Hub flags and retries.
+  const guarded =
+    (fn: (req: BotRequest, res: BotResponse) => Promise<void>) =>
+    async (req: BotRequest, res: BotResponse): Promise<void> => {
+      try {
+        await fn(req, res);
+      } catch {
+        try {
+          res.status(500).json({ error: "Internal error" });
+        } catch {
+          // Response already gone; nothing honest left to send.
+        }
+      }
+    };
+
+  return {
+    list: guarded(list),
+    deactivate: guarded(deactivate),
+    reactivate: guarded(reactivate),
+  };
 }
