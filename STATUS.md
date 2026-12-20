@@ -66,3 +66,9 @@ Ack f3483664 (21:42 CST, direction landed OpsFix1 main bf0f122a 21:35 CST). Comm
 Proof actually run: hermetic suite artifacts/api-server/test/bot-employees.test.ts PASS 11/11 locally (node --test, in-memory store mirroring DB semantics), extended for: unknown-user create (user+membership, group preserved), malformed unknown-user 400 creating nothing, owner round-trip (unknown owner created via uuid shop_id + sole org, deactivate returns prior_role owner, reactivate restores owner), Sean missing-email 400 exact body, store failure answers 500 instead of hanging. NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at review/republish. Note the Hub #68 purge will settle the poisoned prior_role-null pairs in_sync without firing restores, so this create path serves genuine restore-or-create cases going forward.
 
 Built — ball is with George for review/publish.
+
+## Direction #5 MERGED — closure ack (Builder 4, Dec 19, 2026 ~23:53 CST)
+
+George merged Direction #5 to OpsFix1 main at 012f3aad (Dec 19, 2026 ~23:49 CST, "Merge Direction #5: cascade reactivate-create, timeout guard, owner restore"), carrying the lane build reported above at 4a04f466 (hermetic suite PASS 11/11). No new direction landed with the merge. Remaining is George's: publish/republish OpsFix1 (incl. any schema Publish diff), then live Hub employee-sync proof — no live cascade call is proven yet from Builder 4's seat. Nothing open owed by Builder 4 on this lane.
+
+Built — ball is with George for review/publish.
