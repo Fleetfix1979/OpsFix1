@@ -95,3 +95,9 @@ What changed:
 Proof actually run: hermetic suite artifacts/api-server/test/bot-employees.test.ts PASS 12/12 locally (node --test, in-memory store mirroring DB semantics), extended with the Direction #6 production-shaped round-trip — existing active user, Hub payload { shop_id: uuid, record_id, safe_removal: true } -> 200 { prior_role: "member:technicians" }, list shows active:false, reactivate restores recorded role+group; stale removal row replaced without failing; 500 path asserts the error is logged. Routes+lib parse/bundle clean (bun build, externals). NOT run: full workspace typecheck/build, isolated-DB suite, live call — George's at review/republish, as with #3-#5. Honest limit: root cause is proven by elimination from code + George's live report, not from production logs (the silent catch meant none existed); if republish + live sync still 500s, the new server log will name the exact statement — and George, please confirm the Publish diff shows employee_cascade_removals with both unique constraints so schema and production match even though the code no longer depends on them.
 
 Built — ball is with George for review/publish.
+
+## Ack: Direction #6 CLOSED by George (merged main a1282464) — republish/live proof George's, nothing owed (Builder 4, Dec 20, 2026 ~05:53 CST)
+
+Ack: Direction #6 closure. George merged the deactivate-500 fix to OpsFix1 main at a1282464 (Dec 20, 2026 ~05:49 CST, "Merge Direction #6: cascade deactivate 500 fix (delete-then-insert, no ON CONFLICT reliance)"). No new direction beyond #6 in DIRECTION.md at main. Republish (confirming the Publish diff shows employee_cascade_removals with both unique constraints), full typecheck/build/isolated-DB, and the live Hub sync proof for the four terminated-employee deactivate pairs remain George's — no live cascade call is proven yet from this seat. Nothing owed by Builder 4 on OpsFix; next assignment is George's to send.
+
+Built — ball is with George for review/publish.
