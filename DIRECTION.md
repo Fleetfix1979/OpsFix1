@@ -107,3 +107,15 @@ George's review of Direction #3 (build on lane/opsfix-cascade-3, tests 6/6): the
 The shop_id scoping note (integer org ids, no Hub uuid column — list falls back to all orgs for the trusted bot caller) is ACCEPTED for now; do not build a mapping column in this direction. Note it in STATUS.md as a known accepted limitation.
 
 Acceptance: hermetic suite extended for all three fixes (unknown-id deactivate 200/null; reactivate record-wins + no-record restore; last-owner 409 with no state change) and green on re-run — report counts. Everything else from #3 stays as built. Build-Right Rules v1 apply. George merges and publishes after a clean re-review.
+
+## Direction #5 (George, Dec 19, 2026) — Cascade sync live errors: reactivate 404s + operation timeouts
+
+OpsFix #3+#4 are published (main b13aa35) and the Hub is wired (EMPLOYEE_SYNC_OPSFIX_URL=https://opsfix.solutions/api). The live Hub sync at 9:29–9:31 PM CT came back: **0 in sync, 0 removed, 10 failed** — HTTP 404 on 5 pairs, operation timeouts on 4 pairs, HTTP 400 on Sean O'Bryan's pair. The unauthenticated probe answers correctly, so the routes are mounted; the failures are in the real call paths.
+
+Known lead on the 404s: the #4 review noted reactivate still returns 404 for an UNKNOWN USER. The Hub's cascade expects restore-or-create semantics for employees who exist in HireFix — an OpsFix reactivate for a person with no OpsFix user row must create the membership from the body (email/phone/name/prior_role), not 404. The five 404 pairs are the five reactivated employees; none of them has an OpsFix user row yet.
+
+Your job:
+1. Reactivate: no user row + valid body → create the user + membership with the body's prior_role and return 200. Keep 400 only for a genuinely malformed body.
+2. Timeouts: find why 4 pairs timed out (slow query? cold path? an await that never resolves on real data?) and fix it — every route must answer well inside the Hub's timeout on production data.
+3. Sean's pair returned HTTP 400 — reproduce with an owner-role reactivate payload and report what your validation rejected; if owner role handling is the cause, fix it (the cascade must be able to restore an owner).
+4. Extend the hermetic suite: unknown-user reactivate creates; owner-role reactivate round-trip. Report root causes + proof counts + head sha in STATUS.md. Ball is with George to review and republish.
