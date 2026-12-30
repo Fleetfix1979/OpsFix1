@@ -15,6 +15,7 @@ export const knowledgeArticlesTable = pgTable("knowledge_articles", {
   source: text("source").notNull().default(""),
   category: text("category").notNull().default(""),
   groupKey: text("group_key"),
+  approved: boolean("approved").notNull().default(false),
   summary: text("summary").notNull().default(""),
   body: text("body").notNull().default(""),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

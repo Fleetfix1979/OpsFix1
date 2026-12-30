@@ -9,6 +9,7 @@ type Article = {
   id: number;
   title: string;
   groupKey: string | null;
+  approved: boolean;
   content: string;
 };
 
@@ -16,18 +17,21 @@ const companyWide: Article = {
   id: 1,
   title: "Company handbook",
   groupKey: null,
+  approved: true,
   content: "Everyone clocks in at the start of a shift.",
 };
 const managementLogin: Article = {
   id: 2,
   title: "Management-only login",
   groupKey: "management",
+  approved: true,
   content: "Secret management login: manager-only@example.invalid",
 };
 const technicianStandard: Article = {
   id: 3,
   title: "Technician procedure",
   groupKey: "technicians",
+  approved: true,
   content: "Technicians inspect the vehicle before repair.",
 };
 const articles = [companyWide, managementLogin, technicianStandard];
@@ -87,4 +91,18 @@ test("members with no group see only company-wide articles", () => {
     findVisibleKnowledgeArticle(noGroupMember, [technicianStandard]),
     undefined,
   );
+});
+test("gate option 2: unapproved entries stay gated for staff, owner still sees them", () => {
+  const unreviewed: Article = {
+    id: 4,
+    title: "Unreviewed standard",
+    groupKey: null,
+    approved: false,
+    content: "Not yet reviewed by Sean.",
+  };
+  const member = { role: "member", groupKey: null };
+  assert.deepEqual(visibleKnowledgeArticles(member, [unreviewed, companyWide]), [companyWide]);
+  assert.equal(findVisibleKnowledgeArticle(member, [unreviewed]), undefined);
+  const owner = { role: "owner", groupKey: null };
+  assert.deepEqual(visibleKnowledgeArticles(owner, [unreviewed]), [unreviewed]);
 });

@@ -1,12 +1,39 @@
-import { AuditGate } from "@/flow/audit-gate";
+import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { AuditNotice } from "@/flow/audit-gate";
 
-/**
- * Playbooks — OpsFix Direction #2, items 5+7: Playbooks are kept and
- * aligned to the Basics per entry; until an entry is reviewed-and-ruled
- * (and fixed to the Basics where it contradicts a Basics step — never the
- * reverse), it shows only the audit notice. No second process system
- * beside the Basics.
- */
+type Entry = { id: number; title: string; description: string; approved: boolean; knowledgeArticleId: number | null };
+
+/** Gate option 2 (Sean, Dec 30 2026): approved playbooks listed; unreviewed stays gated. */
 export default function Playbooks() {
-  return <AuditGate title="Playbooks" />;
+  const [rows, setRows] = useState<Entry[] | null>(null);
+  useEffect(() => {
+    fetch("/api/playbooks", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => setRows(Array.isArray(d) ? d.filter((e: Entry) => e.approved) : []))
+      .catch(() => setRows([]));
+  }, []);
+  return (
+    <main className="mx-auto w-full max-w-3xl px-4 py-8">
+      <h1 className="font-serif text-3xl font-bold">Playbooks</h1>
+      <div className="mt-4"><AuditNotice /></div>
+      <h2 className="mt-8 text-xl font-bold">Approved standards</h2>
+      {rows === null ? <p className="mt-4 text-lg">Loading…</p> : rows.length === 0 ? (
+        <p className="mt-4 text-lg">No approved standards filed yet.</p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {rows.map((e) => (
+            <li key={e.id}>
+              <Link href={e.knowledgeArticleId ? `/knowledge/${e.knowledgeArticleId}` : "/playbooks"}>
+                <a className="block rounded-2xl border bg-card px-5 py-4 shadow-sm">
+                  <span className="block text-lg font-bold">{e.title}</span>
+                  {e.description ? <span className="mt-1 block">{e.description}</span> : null}
+                </a>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
 }

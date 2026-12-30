@@ -74,6 +74,7 @@ function serializeSummary(a: KnowledgeArticle) {
     source: a.source,
     category: a.category,
     groupKey: a.groupKey ?? null,
+    approved: a.approved,
     summary: a.summary,
     updatedAt: a.updatedAt.toISOString(),
   };
@@ -112,6 +113,7 @@ router.post("/knowledge", async (req, res) => {
       source: "Standard",
       category: body.category.trim(),
       groupKey,
+      approved: true,
       summary: body.summary.trim(),
       body: body.body,
     }),

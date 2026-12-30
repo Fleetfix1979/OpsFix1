@@ -5,6 +5,7 @@ import {
   jsonb,
   timestamp,
   integer,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
@@ -22,6 +23,7 @@ export const playbooksTable = pgTable("playbooks", {
   owner: text("owner").notNull(),
   videoUrl: text("video_url"),
   groupKey: text("group_key"),
+  approved: boolean("approved").notNull().default(false),
   knowledgeArticleId: integer("knowledge_article_id"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

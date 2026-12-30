@@ -1,5 +1,5 @@
 import { knowledgeArticlesTable } from "@workspace/db";
-import { eq, isNull, or, type SQL } from "drizzle-orm";
+import { and, eq, isNull, or, type SQL } from "drizzle-orm";
 
 export type KnowledgeAccessContext = {
   role: string;
@@ -8,6 +8,7 @@ export type KnowledgeAccessContext = {
 
 export type GroupScopedArticle = {
   groupKey: string | null;
+  approved?: boolean;
 };
 
 /**
@@ -18,10 +19,13 @@ export function canAccessKnowledgeArticle(
   ctx: KnowledgeAccessContext,
   article: GroupScopedArticle,
 ): boolean {
+  // Gate option 2 (Sean, Dec 30 2026): unreviewed entries stay gated for
+  // staff; only owner-filed approved standards are reachable.
   return (
     ctx.role === "owner" ||
-    article.groupKey === null ||
-    (ctx.groupKey !== null && article.groupKey === ctx.groupKey)
+    (article.approved === true &&
+      (article.groupKey === null ||
+        (ctx.groupKey !== null && article.groupKey === ctx.groupKey)))
   );
 }
 
@@ -47,11 +51,15 @@ export function knowledgeScopeFilter(
   ctx: KnowledgeAccessContext,
 ): SQL | undefined {
   if (ctx.role === "owner") return undefined;
+  const approved = eq(knowledgeArticlesTable.approved, true);
   if (ctx.groupKey) {
-    return or(
-      isNull(knowledgeArticlesTable.groupKey),
-      eq(knowledgeArticlesTable.groupKey, ctx.groupKey),
+    return and(
+      approved,
+      or(
+        isNull(knowledgeArticlesTable.groupKey),
+        eq(knowledgeArticlesTable.groupKey, ctx.groupKey),
+      ),
     );
   }
-  return isNull(knowledgeArticlesTable.groupKey);
+  return and(approved, isNull(knowledgeArticlesTable.groupKey));
 }

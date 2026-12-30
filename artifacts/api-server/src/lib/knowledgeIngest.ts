@@ -13,6 +13,7 @@ export interface ArticleInput {
   source: string;
   category: string;
   groupKey?: string | null;
+  approved?: boolean;
   summary: string;
   body: string;
 }
@@ -109,6 +110,7 @@ export async function ingestArticle(
       source: article.source,
       category: article.category,
       groupKey: article.groupKey ?? null,
+      approved: article.approved ?? false,
       summary: article.summary,
       body: article.body,
     })
@@ -230,6 +232,7 @@ export interface PlaybookArticleInput {
   description: string;
   steps: string[];
   groupKey?: string | null;
+  approved?: boolean;
   videoUrl?: string | null;
 }
 
@@ -249,6 +252,7 @@ export async function ingestPlaybook(
     source: "Playbook",
     category: playbook.category,
     groupKey: playbook.groupKey ?? null,
+    approved: playbook.approved ?? false,
     summary: playbook.description,
     body,
   });

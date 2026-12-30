@@ -17,39 +17,51 @@ function serialize(p: Playbook) {
     owner: p.owner,
     videoUrl: p.videoUrl ?? null,
     groupKey: p.groupKey ?? null,
+    approved: p.approved,
+    knowledgeArticleId: p.knowledgeArticleId ?? null,
     updatedAt: p.updatedAt.toISOString(),
   };
 }
 
 router.get("/playbooks", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx = getOrg(req);
   const rows = await db
     .select()
     .from(playbooksTable)
-    .where(eq(playbooksTable.organizationId, organizationId))
+    .where(
+      ctx.role === "owner"
+        ? eq(playbooksTable.organizationId, ctx.organizationId)
+        : and(
+            eq(playbooksTable.organizationId, ctx.organizationId),
+            eq(playbooksTable.approved, true),
+          ),
+    )
     .orderBy(desc(playbooksTable.updatedAt));
   res.json(rows.map(serialize));
 });
 
 router.get("/playbooks/:id", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx = getOrg(req);
+  const { organizationId } = ctx;
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Invalid id parameter" }); return; }
   const [row] = await db
     .select()
     .from(playbooksTable)
     .where(and(eq(playbooksTable.id, id), eq(playbooksTable.organizationId, organizationId)));
-  if (!row) { res.status(404).json({ error: "Playbook not found" }); return; }
+  if (!row || (ctx.role !== "owner" && !row.approved)) { res.status(404).json({ error: "Playbook not found" }); return; }
   res.json(serialize(row));
 });
 
 router.post("/playbooks", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") { res.status(403).json({ error: "Only owners can change playbooks" }); return; }
+  const { organizationId } = ctx;
   const body = CreatePlaybookBody.parse(req.body);
   const row = await db.transaction(async (tx) => {
     const [created] = await tx
       .insert(playbooksTable)
-      .values({ ...body, organizationId, updatedAt: new Date() })
+      .values({ ...body, approved: true, organizationId, updatedAt: new Date() })
       .returning();
     // Mirror the playbook into the knowledge base so the assistant can cite it.
     const articleId = await ingestPlaybook(tx, organizationId, {
@@ -58,6 +70,7 @@ router.post("/playbooks", async (req, res) => {
       description: created!.description,
       steps: created!.steps,
       groupKey: created!.groupKey,
+      approved: true,
       videoUrl: created!.videoUrl,
     });
     if (articleId !== null) {
@@ -79,7 +92,9 @@ router.post("/playbooks", async (req, res) => {
 });
 
 router.patch("/playbooks/:id", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") { res.status(403).json({ error: "Only owners can change playbooks" }); return; }
+  const { organizationId } = ctx;
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Invalid id parameter" }); return; }
   const body = UpdatePlaybookBody.parse(req.body);
@@ -100,6 +115,7 @@ router.patch("/playbooks/:id", async (req, res) => {
       description: merged.description,
       steps: merged.steps,
       groupKey: merged.groupKey,
+      approved: merged.approved,
       videoUrl: merged.videoUrl,
     });
     const [updated] = await tx
@@ -114,7 +130,9 @@ router.patch("/playbooks/:id", async (req, res) => {
 });
 
 router.delete("/playbooks/:id", async (req, res) => {
-  const { organizationId } = getOrg(req);
+  const ctx = getOrg(req);
+  if (ctx.role !== "owner") { res.status(403).json({ error: "Only owners can change playbooks" }); return; }
+  const { organizationId } = ctx;
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Invalid id parameter" }); return; }
   const deleted = await db.transaction(async (tx) => {
